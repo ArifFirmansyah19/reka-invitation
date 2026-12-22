@@ -1,0 +1,380 @@
+import { uraiTanggal } from "@/lib/tanggal";
+
+// Sampul memakai satuan cqi (lebar kotaknya sendiri), jadi ukurannya selalu pas
+// di hero, katalog, maupun di dalam HP demo.
+const pas = (maks, ruang, huruf) => ({
+  fontSize: `${Math.min(maks, ruang / huruf).toFixed(1)}cqi`,
+});
+
+// Foto unggahan pengunjung menggantikan foto contoh dan selalu memenuhi kotaknya
+const gambar = (nama, foto) =>
+  foto
+    ? {
+        backgroundImage: `url("${foto.url}")`,
+        backgroundSize: "cover",
+        backgroundPosition: foto.posisi,
+      }
+    : { backgroundImage: `url("/foto/${nama}.webp")` };
+
+export const LATAR = {
+  siger: "#D9DADA",
+  bali: "#6B1546",
+  bunga: "#FBE3E6",
+  rimba: "#17301F",
+  sunyi: "#E9E6E2",
+  komik: "#FFFFFF",
+  rilis: "#FF8A3D",
+  loket: "#FFC93C",
+};
+
+function Siger({ a, b, panjang, foto }) {
+  return (
+    <>
+      <div
+        className="absolute inset-0 bg-cover bg-[position:58%_100%]"
+        style={gambar("siger", foto)}
+      />
+      {foto && (
+        <div className="absolute inset-x-0 top-0 h-[52%] bg-linear-to-b from-[#D9DADA] from-55% to-transparent" />
+      )}
+      <div className="absolute inset-x-[6cqi] top-[10cqi] text-center text-[#4A3A1C]">
+        <p className="text-[4.6cqi] font-semibold">Akad dan resepsi</p>
+        <p
+          className="mt-[2cqi] font-[family-name:var(--font-gilda)] leading-[1.1]"
+          style={pas(17, 130, panjang + 2)}
+        >
+          {a}
+          <br />
+          &amp; {b}
+        </p>
+      </div>
+    </>
+  );
+}
+
+function Bali({ a, b, panjang, tanggal, foto }) {
+  return (
+    <>
+      <div
+        className="absolute inset-x-0 top-0 h-[62%] bg-cover bg-[position:60%_0%]"
+        style={gambar("bali", foto)}
+      />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 200 20"
+        preserveAspectRatio="none"
+        className="absolute top-[calc(62%-5cqi)] left-0 h-[10cqi] w-full"
+      >
+        <rect width="200" height="20" fill="#6B1546" />
+        {Array.from({ length: 10 }, (_, i) => (
+          <g key={i} transform={`translate(${10 + i * 20} 10)`}>
+            <path d="M0-8L8 0 0 8-8 0z" fill="#F7BE4B" />
+            <circle r="2.5" fill="#6B1546" />
+          </g>
+        ))}
+      </svg>
+      <div className="absolute inset-x-[6cqi] top-[calc(62%+11cqi)] text-center text-white">
+        <p
+          className="font-[family-name:var(--font-gloock)] leading-[1.1] text-[#F7BE4B]"
+          style={pas(15, 130, panjang + 2)}
+        >
+          {a} &amp;
+          <br />
+          {b}
+        </p>
+        <p className="mt-[5cqi] text-[4.6cqi] font-semibold">
+          {tanggal.pendek}
+        </p>
+      </div>
+    </>
+  );
+}
+
+function Mawar({ x, y, skala = 1, muda = false }) {
+  const jumlah = muda ? 6 : 5;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${skala})`}>
+      {Array.from({ length: jumlah }, (_, i) => (
+        <ellipse
+          key={i}
+          cy={muda ? -8 : -9}
+          rx={muda ? 6 : 7}
+          ry={muda ? 9 : 10}
+          transform={`rotate(${(360 / jumlah) * i})`}
+          fill={muda ? "#F48FA8" : "#D8345F"}
+        />
+      ))}
+      <circle r={muda ? 4 : 4.5} fill={muda ? "#FFFFFF" : "#FFD27A"} />
+    </g>
+  );
+}
+
+const DAUN = [
+  [30, 178, -50],
+  [26, 192, -100],
+  [48, 200, 70],
+  [24, 164, -8],
+  [152, 184, 50],
+  [140, 200, -75],
+  [158, 166, 10],
+  [34, 36, -60],
+];
+
+function Bunga({ a, b, tanggal, foto }) {
+  return (
+    <>
+      <div
+        className="absolute inset-x-[13%] top-[7%] h-[55%] rounded-t-[50cqi] bg-size-[142%] bg-[position:42%_0%]"
+        style={gambar("bunga", foto)}
+      />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 180 320"
+        className="absolute inset-0 size-full"
+      >
+        {DAUN.map(([x, y, putar]) => (
+          <path
+            key={`${x}-${y}`}
+            d="M0 0C6-12 6-24 0-34C-6-24-6-12 0 0z"
+            fill="#3E7B5A"
+            transform={`translate(${x} ${y}) rotate(${putar})`}
+          />
+        ))}
+        <Mawar x={26} y={184} skala={1.35} />
+        <Mawar x={48} y={198} skala={1.1} muda />
+        <Mawar x={16} y={160} skala={0.8} muda />
+        <Mawar x={152} y={194} skala={1.2} />
+        <Mawar x={164} y={170} skala={0.95} muda />
+        <Mawar x={130} y={202} skala={0.7} />
+        <Mawar x={36} y={34} skala={0.95} muda />
+        <Mawar x={54} y={18} skala={0.7} />
+      </svg>
+      <div className="absolute inset-x-[4cqi] bottom-[11cqi] text-center whitespace-nowrap text-[#8C1D3F]">
+        <p
+          className="font-[family-name:var(--font-pinyon)] leading-none"
+          style={pas(17, 185, a.length + b.length + 3)}
+        >
+          {a} &amp; {b}
+        </p>
+        <p className="mt-[5cqi] text-[4.6cqi] font-semibold">
+          {tanggal.pendek}
+        </p>
+      </div>
+    </>
+  );
+}
+
+function Rimba({ a, b, panjang, tanggal, foto }) {
+  return (
+    <>
+      <div
+        className="absolute inset-0 bg-size-[auto_100%] bg-[position:62%_100%]"
+        style={gambar("rimba", foto)}
+      />
+      <div className="absolute inset-x-0 top-0 h-[31%] bg-[#17301F] px-[7cqi] pt-[9cqi] text-[#F4EBD9]">
+        <p
+          className="font-[family-name:var(--font-bodoni)] leading-[1.02] italic"
+          style={pas(18, 140, panjang + 4)}
+        >
+          {a}
+          <br />
+          dan {b}
+        </p>
+      </div>
+      <p className="absolute inset-x-0 bottom-0 bg-[#17301F] px-[7cqi] py-[4cqi] text-[4.6cqi] font-semibold text-[#F4EBD9]">
+        {tanggal.pendek}, di kebun
+      </p>
+    </>
+  );
+}
+
+function Sunyi({ a, b, panjang, tanggal, foto }) {
+  return (
+    <div className="text-tinta">
+      <p
+        className="absolute top-[9cqi] left-[8cqi] leading-[1.12] font-medium tracking-[-0.04em]"
+        style={pas(15, 130, panjang)}
+      >
+        {a}
+        <br />
+        {b}
+      </p>
+      <div
+        className="absolute right-0 bottom-0 h-[56%] w-[74%] bg-size-[150%] bg-[position:48%_34%]"
+        style={gambar("sunyi", foto)}
+      />
+      <p className="absolute bottom-[8cqi] left-[8cqi] text-[5.5cqi] leading-[1.35] font-semibold">
+        {tanggal.angka.map((angka, i) => (
+          <span key={i} className="block">
+            {angka}
+          </span>
+        ))}
+      </p>
+    </div>
+  );
+}
+
+function PanelKomik({ posisi, foto, perbesar }) {
+  if (foto)
+    return (
+      <div className="relative overflow-hidden border-[1cqi] border-black contrast-[1.35] grayscale">
+        <div
+          className={`absolute inset-0 ${perbesar ? "scale-160" : ""}`}
+          style={{
+            background: `radial-gradient(#111 24%, transparent 26%) 0 0 / 1.6cqi 1.6cqi, url("${foto.url}") ${foto.posisi} / cover`,
+            backgroundBlendMode: "soft-light",
+          }}
+        />
+      </div>
+    );
+  return (
+    <div
+      className="border-[1cqi] border-black contrast-[1.35] grayscale"
+      style={{
+        background: `radial-gradient(#111 24%, transparent 26%) 0 0 / 1.6cqi 1.6cqi, url("/foto/kstudio.webp") ${posisi} / 290%`,
+        backgroundBlendMode: "soft-light",
+      }}
+    />
+  );
+}
+
+function Komik({ a, b, tanggal, foto, foto2 }) {
+  return (
+    <div className="absolute inset-[3cqi] grid grid-cols-2 grid-rows-[27%_1fr_25%] gap-[2.5cqi] text-center text-black">
+      <p className="col-span-2 grid place-items-center border-[1cqi] border-black bg-[#FFD400] font-[family-name:var(--font-bangers)] text-[15cqi] leading-[0.95] tracking-[0.02em] text-[#D30027]">
+        <span>
+          Episode terakhir:
+          <br />
+          SAH!
+        </span>
+      </p>
+      <PanelKomik posisi="27% 4%" foto={foto} />
+      <PanelKomik posisi="78% 13%" foto={foto2 ?? foto} perbesar={!foto2} />
+      <div className="col-span-2 flex flex-col items-center justify-center border-[1cqi] border-black bg-white">
+        <p
+          className="font-[family-name:var(--font-bangers)] leading-none tracking-[0.02em]"
+          style={pas(14, 180, a.length + b.length + 3)}
+        >
+          {a} x {b}
+        </p>
+        <p className="mt-[2cqi] text-[4.6cqi] font-bold">
+          Tayang {tanggal.pendek}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Rilis({ a, b, panjang, tanggal, foto }) {
+  return (
+    <>
+      <div
+        className="absolute inset-x-[8cqi] top-[9cqi] aspect-square bg-size-[118%] bg-[position:50%_8%]"
+        style={gambar("kstudio", foto)}
+      />
+      <div className="absolute inset-x-[8cqi] top-[101cqi] text-[#160E33]">
+        <p
+          className="font-[family-name:var(--font-unbounded)] leading-[1.15] font-bold tracking-[-0.03em]"
+          style={pas(11, 88, panjang + 2)}
+        >
+          {a}
+          <br />
+          &amp; {b}
+        </p>
+        <p className="mt-[2.5cqi] text-[4.8cqi] font-semibold">
+          Rilis {tanggal.pendek}
+        </p>
+        <div className="mt-[7cqi] h-[1.4cqi] bg-[#160E33]/30">
+          <div className="h-full w-[68%] bg-[#160E33]" />
+        </div>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 160 40"
+          className="mx-auto mt-[5cqi] block w-[62cqi]"
+          fill="#160E33"
+          stroke="#160E33"
+          strokeWidth="3"
+        >
+          <path d="M18 10v20M36 10L20 20l16 10zM142 10v20M124 10l16 10-16 10z" />
+          <circle cx="80" cy="20" r="18" />
+          <path d="M75 12v16M85 12v16" stroke="#FF8A3D" strokeWidth="4.5" />
+        </svg>
+      </div>
+    </>
+  );
+}
+
+function Loket({ a, b, panjang, tanggal, lubang }) {
+  return (
+    <div className="text-[#1B1714]">
+      <div className="absolute inset-x-[8cqi] top-[9cqi]">
+        <p className="text-[5cqi] font-bold">Tiket masuk nikahan</p>
+        <p
+          className="mt-[7cqi] font-[family-name:var(--font-anton)] leading-[1.08] whitespace-nowrap uppercase"
+          style={pas(32, 168, panjang + 2)}
+        >
+          {a}
+          <br />
+          &amp; {b}
+        </p>
+      </div>
+      <div className="absolute inset-x-0 bottom-[36%] border-t-3 border-dashed border-[#1B1714]" />
+      <div
+        className="absolute bottom-[calc(36%-6cqi)] -left-[6cqi] size-[12cqi] rounded-full"
+        style={{ background: lubang }}
+      />
+      <div
+        className="absolute -right-[6cqi] bottom-[calc(36%-6cqi)] size-[12cqi] rounded-full"
+        style={{ background: lubang }}
+      />
+      <div className="absolute inset-x-[8cqi] bottom-[9cqi]">
+        <p className="flex justify-between text-[5cqi] font-bold">
+          <span>{tanggal.pendek}</span>
+          <span>2 orang</span>
+        </p>
+        <div
+          aria-hidden="true"
+          className="mt-[7cqi] h-[22cqi] bg-[repeating-linear-gradient(90deg,#1B1714_0_3px,transparent_3px_5px,#1B1714_5px_6px,transparent_6px_10px,#1B1714_10px_15px,transparent_15px_18px)]"
+        />
+      </div>
+    </div>
+  );
+}
+
+const ISI = {
+  siger: Siger,
+  bali: Bali,
+  bunga: Bunga,
+  rimba: Rimba,
+  sunyi: Sunyi,
+  komik: Komik,
+  rilis: Rilis,
+  loket: Loket,
+};
+
+export default function Sampul({
+  tema,
+  wanita,
+  pria,
+  tanggal,
+  foto = [],
+  lubang = "#FFFFFF",
+}) {
+  const Isi = ISI[tema] ?? Bunga;
+  return (
+    <div
+      className="@container relative aspect-9/16 w-full overflow-hidden leading-[1.3]"
+      style={{ background: LATAR[tema] }}
+    >
+      <Isi
+        a={wanita}
+        b={pria}
+        panjang={Math.max(wanita.length, pria.length)}
+        tanggal={uraiTanggal(tanggal)}
+        foto={foto[0]}
+        foto2={foto[1]}
+        lubang={lubang}
+      />
+    </div>
+  );
+}

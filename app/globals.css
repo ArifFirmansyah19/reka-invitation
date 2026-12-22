@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* Layar pendek, misalnya laptop 14 inci: jarak dan tinggi kolom dirapatkan */
+@custom-variant pendek (@media (max-height: 860px));
+
+@theme inline {
+  --font-sans:
+    var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@theme {
+  --color-tinta: #1f1b1d;
+  --color-redup: #655f62;
+  --color-ceri: #b80f3a;
+  --color-ceri-muda: #fbe9ee;
+  --color-garis: #d5d0d2;
+  --color-tepi: #8a8387;
+  --color-kabut: #f1eff0;
+
+  --animate-jatuh: jatuh 10s linear infinite;
+
+  @keyframes jatuh {
+    from {
+      transform: translate(0, -40px) rotate(0);
+    }
+    to {
+      transform: translate(36px, 680px) rotate(320deg);
+    }
+  }
+}

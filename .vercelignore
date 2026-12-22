@@ -1,0 +1,8 @@
+_cadangan
+reka
+.next
+node_modules
+.env*
+.vscode
+kirim-ke-vercel.cmd
+kirim-vercel.log

@@ -1,0 +1,185 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Footer from "@/components/landing/Footer";
+import { Lambang } from "@/components/landing/Logo";
+import Sampul, { LATAR } from "@/components/landing/Sampul";
+import {
+  FOKUS,
+  FOKUS_TERANG,
+  JUDUL,
+  TAUTAN,
+  TOMBOL_GARIS,
+  TOMBOL_UTAMA,
+  WADAH,
+} from "@/components/landing/gaya";
+import { CONTOH } from "@/lib/contoh";
+import { fontTema } from "@/lib/font";
+import { ambilStatistik, angka } from "@/lib/statistik";
+import { TEMA } from "@/lib/tema";
+
+const PASANGAN = {
+  wanita: CONTOH.wanita.panggilan,
+  pria: CONTOH.pria.panggilan,
+  tanggal: CONTOH.tanggal,
+};
+
+export const generateStaticParams = () => TEMA.map(({ id }) => ({ id }));
+
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const tema = TEMA.find((t) => t.id === id);
+  return tema
+    ? { title: `Tema ${tema.nama}, Reka Invitation`, description: tema.cerita }
+    : {};
+}
+
+function Angka({ nilai, ada, kosong }) {
+  return (
+    <div className="border-t-2 border-tinta pt-4">
+      <dd className="text-[clamp(44px,5vw,68px)] leading-none font-extrabold tracking-[-0.045em]">
+        {angka(nilai)}
+      </dd>
+      <dt className="mt-2 text-redup">{nilai > 0 ? ada : kosong}</dt>
+    </div>
+  );
+}
+
+export default async function DetailTema({ params }) {
+  const { id } = await params;
+  const posisi = TEMA.findIndex((t) => t.id === id);
+  if (posisi === -1) notFound();
+
+  const tema = TEMA[posisi];
+  const statistik = await ambilStatistik(tema.id);
+  const lainnya = [1, 2, 3, 4].map((n) => TEMA[(posisi + n) % TEMA.length]);
+  const warna = [
+    { nama: "Utama", kode: tema.gelap },
+    { nama: "Aksen", kode: tema.aksen },
+    { nama: "Latar", kode: LATAR[tema.id] },
+  ];
+
+  return (
+    <div className={fontTema}>
+      <header className={`${WADAH} flex items-center justify-between py-4`}>
+        <Link
+          href="/"
+          aria-label="Reka Invitation, beranda"
+          className={`inline-flex items-center gap-2.5 text-[26px] font-extrabold tracking-[-0.04em] ${FOKUS}`}
+        >
+          <Lambang className="size-10" />
+          Reka
+        </Link>
+        <Link href="/#tema" className={`${TAUTAN} ${FOKUS}`}>
+          Semua tema
+        </Link>
+      </header>
+
+      <main className="leading-[1.55]">
+        <section
+          className={`${WADAH} grid items-center gap-12 pt-6 pb-20 lg:grid-cols-[1.15fr_1fr] lg:gap-24 lg:pt-10 lg:pb-28`}
+        >
+          <div className="flex flex-col gap-8">
+            <div>
+              <p className="font-semibold text-redup">
+                {tema.asal ?? tema.kategori}
+              </p>
+              <h1 className="mt-1 text-[clamp(46px,6.4vw,92px)] leading-none font-extrabold tracking-[-0.05em]">
+                {tema.nama}
+              </h1>
+              <p className="mt-5 max-w-[52ch] text-lg">{tema.cerita}</p>
+            </div>
+
+            <dl className="grid grid-cols-2 gap-x-6">
+              <Angka
+                nilai={statistik.undangan}
+                ada="undangan memakai tema ini"
+                kosong="undangan. Jadi yang pertama memakai tema ini."
+              />
+              <Angka
+                nilai={statistik.tamu}
+                ada="tamu sudah membuka undangannya"
+                kosong="tamu yang membuka undangannya."
+              />
+            </dl>
+
+            <div>
+              <h2 className="font-bold">Warna</h2>
+              <ul className="mt-3 flex flex-wrap gap-x-7 gap-y-3">
+                {warna.map((w) => (
+                  <li key={w.nama} className="flex items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="size-11 rounded-full border border-garis"
+                      style={{ backgroundColor: w.kode }}
+                    />
+                    <span className="leading-tight">
+                      <span className="block font-semibold">{w.nama}</span>
+                      <span className="text-[15px] text-redup">{w.kode}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="font-bold">Cocok untuk</h2>
+              <p className="mt-1 max-w-[52ch]">{tema.cocok}</p>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href={`/demo/${tema.id}`}
+                className={`${TOMBOL_UTAMA} ${FOKUS}`}
+              >
+                Lihat demo
+              </Link>
+              <Link href="/register" className={`${TOMBOL_GARIS} ${FOKUS}`}>
+                Pakai tema ini
+              </Link>
+            </div>
+          </div>
+
+          <div
+            className="flex justify-center px-4 py-8 lg:py-13"
+            style={{ backgroundColor: tema.gelap }}
+          >
+            {/* HP: cukup sampulnya, demo dibuka satu layar penuh */}
+            <Link
+              href={`/demo/${tema.id}`}
+              aria-label={`Lihat demo ${tema.nama}`}
+              className={`w-[min(74vw,300px)] lg:hidden ${FOKUS_TERANG}`}
+            >
+              <Sampul tema={tema.id} lubang={tema.gelap} {...PASANGAN} />
+            </Link>
+            <iframe
+              src={`/demo/${tema.id}?bingkai=1`}
+              title={`Demo undangan ${tema.nama}`}
+              loading="lazy"
+              allow="autoplay; encrypted-media"
+              className="hidden h-172 w-85 max-w-full rounded-[42px] border-[9px] border-[#0E0B0C] lg:block"
+              style={{ backgroundColor: tema.gelap }}
+            />
+          </div>
+        </section>
+
+        <section className={`${WADAH} pb-20 lg:pb-28`}>
+          <h2 className={JUDUL}>Tema lainnya</h2>
+          <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 lg:gap-x-7">
+            {lainnya.map((t) => (
+              <li key={t.id}>
+                <Link href={`/tema/${t.id}`} className={`group block ${FOKUS}`}>
+                  <Sampul tema={t.id} {...PASANGAN} />
+                  <h3 className="mt-3 text-[19px] font-bold tracking-[-0.02em] group-hover:underline">
+                    {t.nama}
+                  </h3>
+                  <p className="text-redup">{t.asal ?? t.kategori}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+      <Footer />
+    </div>
+  );
+}
