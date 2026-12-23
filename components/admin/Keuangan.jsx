@@ -5,6 +5,7 @@ import { rupiah } from "@/lib/paket";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { Angka, Kepala, Kosong } from "./Bagian";
 import GrafikHarian from "./GrafikHarian";
+import { DAFTAR } from "./gaya";
 
 const total = (daftar) => daftar.reduce((n, p) => n + p.harga, 0);
 
@@ -39,7 +40,7 @@ export default function Keuangan({ pesanan }) {
             Paket yang terjual
           </h2>
           {paket.length === 0 && <Kosong>Belum ada yang terjual.</Kosong>}
-          <dl className="border-t border-garis empty:hidden">
+          <dl className={`${DAFTAR} empty:hidden`}>
             {paket.map((nama) => {
               const isi = lunas.filter((p) => p.paket_nama === nama);
               return (
@@ -64,7 +65,7 @@ export default function Keuangan({ pesanan }) {
             Pembayaran masuk
           </h2>
           {lunas.length === 0 && <Kosong>Belum ada pembayaran.</Kosong>}
-          <ul className="border-t border-garis empty:hidden">
+          <ul className={`${DAFTAR} empty:hidden`}>
             {lunas.map((p) => (
               <li key={p.id} className="border-b border-garis">
                 <Link

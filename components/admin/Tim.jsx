@@ -23,7 +23,7 @@ export default function Tim({ pengguna }) {
         </div>
         <p className="font-semibold">Pemilik utama</p>
       </div>
-      <p className="mb-10 rounded bg-kabut px-4 py-3">
+      <p className="mb-10 rounded bg-kabut px-4 py-3 max-lg:rounded-2xl max-lg:bg-white">
         Menambah admin dari halaman ini belum tersedia.
       </p>
       <h2 className="mb-3 text-xl font-bold tracking-[-0.02em]">

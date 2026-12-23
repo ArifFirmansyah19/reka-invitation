@@ -5,6 +5,7 @@ import { rupiah } from "@/lib/paket";
 import { hariJakarta, sisaHari, uraiTanggal } from "@/lib/tanggal";
 import { waktuAcara } from "./Bagian";
 import GrafikHarian from "./GrafikHarian";
+import { DAFTAR } from "./gaya";
 
 const TUGAS = {
   dikerjakan: (p) => `Kerjakan undangan ${p.pasangan}`,
@@ -59,7 +60,7 @@ export default function Ringkasan({ pengguna, pesanan, undangan, kunjungan }) {
 
   return (
     <>
-      <section className="rounded-lg bg-[#8C1D3F] p-5 text-white md:p-8">
+      <section className="rounded-lg bg-[#8C1D3F] p-5 text-white max-lg:rounded-3xl md:p-8">
         <h1 className="text-[28px] leading-tight font-bold tracking-[-0.03em] text-balance md:text-4xl">
           {tugas.length
             ? `${tugas.length} pekerjaan menunggu kamu`
@@ -98,12 +99,12 @@ export default function Ringkasan({ pengguna, pesanan, undangan, kunjungan }) {
         )}
       </section>
 
-      <dl className="mt-8 grid grid-cols-3 divide-x divide-garis border-y border-garis">
+      <dl className="mt-8 grid grid-cols-3 divide-x divide-garis border-y border-garis max-lg:mt-4 max-lg:rounded-2xl max-lg:border-0 max-lg:bg-white">
         {angka.map(([nama, nilai, href]) => (
           <Link
             key={nama}
             href={href}
-            className={`flex flex-col-reverse justify-end px-3 py-4 first:pl-0 hover:text-ceri md:px-6 ${FOKUS}`}
+            className={`flex flex-col-reverse justify-end px-3 py-4 lg:first:pl-0 hover:text-ceri md:px-6 ${FOKUS}`}
           >
             <dt className="text-sm text-redup md:text-base">{nama}</dt>
             <dd className="text-3xl font-bold tracking-[-0.03em] md:text-4xl">
@@ -114,7 +115,7 @@ export default function Ringkasan({ pengguna, pesanan, undangan, kunjungan }) {
       </dl>
 
       {segeraHabis.length > 0 && (
-        <p className="mt-6 rounded bg-[#FFF1CC] px-4 py-3 text-[#6B4700]">
+        <p className="mt-6 rounded bg-[#FFF1CC] max-lg:mt-4 max-lg:rounded-2xl px-4 py-3 text-[#6B4700]">
           Masa tayang hampir habis:{" "}
           {segeraHabis.map((u) => u.pasangan).join(", ")}.
         </p>
@@ -148,7 +149,7 @@ export default function Ringkasan({ pengguna, pesanan, undangan, kunjungan }) {
             <h2 className="mb-3 text-xl font-bold tracking-[-0.02em]">
               Acara terdekat
             </h2>
-            <ul className="border-t border-garis">
+            <ul className={DAFTAR}>
               {dekat.map((u) => (
                 <li key={u.id} className="border-b border-garis">
                   <Link

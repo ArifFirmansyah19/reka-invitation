@@ -35,25 +35,39 @@ export function Status({ id }) {
   );
 }
 
-export function Kepala({ judul, children, aksi }) {
+// Di HP judulnya sudah ada di bar atas, dan tombol aksinya melayang di kanan
+// bawah. aksiHp={false} kalau tombol yang sama sudah ada di menu bawah.
+export function Kepala({ judul, children, aksi, aksiHp = true }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 md:mb-8">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 max-lg:mb-4 md:mb-8">
       <div>
-        <h1 className="text-[28px] leading-tight font-bold tracking-[-0.03em] text-balance md:text-4xl">
+        <h1 className="text-[28px] leading-tight font-bold tracking-[-0.03em] text-balance max-lg:sr-only md:text-4xl">
           {judul}
         </h1>
         {children && (
-          <p className="mt-2 max-w-[62ch] text-pretty text-redup">{children}</p>
+          <p className="mt-2 max-w-[62ch] text-pretty text-redup max-lg:mt-0">
+            {children}
+          </p>
         )}
       </div>
-      {aksi}
+      {aksi && (
+        <div
+          className={
+            aksiHp
+              ? "max-lg:fixed max-lg:right-4 max-lg:bottom-[calc(5.75rem+env(safe-area-inset-bottom))] max-lg:z-10 max-lg:rounded-xl max-lg:shadow-[0_6px_20px_rgb(31_27_29/0.28)] max-lg:motion-safe:animate-muncul"
+              : "max-lg:hidden"
+          }
+        >
+          {aksi}
+        </div>
+      )}
     </div>
   );
 }
 
 export function Kosong({ children }) {
   return (
-    <p className="border-y border-garis py-10 text-center text-redup">
+    <p className="border-y border-garis px-5 py-10 text-center text-redup max-lg:rounded-2xl max-lg:border-0 max-lg:bg-white">
       {children}
     </p>
   );

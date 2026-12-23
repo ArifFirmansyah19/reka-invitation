@@ -19,6 +19,26 @@
 
   --animate-jatuh: jatuh 10s linear infinite;
 
+  --animate-tampil: tampil 0.24s cubic-bezier(0.2, 0, 0, 1);
+  --animate-naik: naik 0.32s cubic-bezier(0.2, 0, 0, 1);
+  --animate-muncul: muncul 0.2s 0.24s ease-out backwards;
+
+  @keyframes tampil {
+    from {
+      opacity: 0;
+      transform: translateX(20px);
+    }
+  }
+  @keyframes naik {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes muncul {
+    from {
+      opacity: 0;
+    }
+  }
   @keyframes jatuh {
     from {
       transform: translate(0, -40px) rotate(0);
@@ -26,5 +46,21 @@
     to {
       transform: translate(36px, 680px) rotate(320deg);
     }
+  }
+}
+
+/* Halaman admin di HP dibuat seperti aplikasi: latar abu sampai ke tepi layar,
+   tanpa kilatan biru saat disentuh dan tanpa tarikan halaman browser */
+@media (width < 64rem) {
+  html:has([data-aplikasi]) {
+    background-color: var(--color-kabut);
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html:has([data-aplikasi]) body {
+    background-color: transparent;
+  }
+  [data-aplikasi] :is(nav, header, button) {
+    user-select: none;
   }
 }

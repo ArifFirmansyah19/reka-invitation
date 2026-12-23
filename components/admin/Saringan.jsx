@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { useState } from "react";
 import { FOKUS, pilihan } from "@/components/landing/gaya";
 import { Kosong, STATUS } from "./Bagian";
+import { DAFTAR } from "./gaya";
 
 // Pencarian dan tombol status di atas daftar. Tiap butir: { kunci, status,
 // kata (teks yang dicari), isi (tampilannya) }.
@@ -27,7 +28,7 @@ export default function Saringan({
   if (!butir.length) return <Kosong>{kosong}</Kosong>;
   return (
     <>
-      <label className="relative mb-4 block max-w-md">
+      <label className="relative mb-4 block lg:max-w-md">
         <span className="sr-only">Cari</span>
         <Search
           aria-hidden="true"
@@ -39,17 +40,17 @@ export default function Saringan({
           value={cari}
           onChange={(e) => setCari(e.target.value)}
           placeholder="Cari nama, email, atau nomor"
-          className={`h-12 w-full rounded border-[1.5px] border-tepi bg-white pr-3 pl-11 placeholder:text-redup ${FOKUS}`}
+          className={`h-12 w-full rounded border-[1.5px] border-tepi bg-white pr-3 pl-11 max-lg:rounded-full max-lg:border placeholder:text-redup ${FOKUS}`}
         />
       </label>
-      <div className="-mx-5 mb-5 flex [scrollbar-width:none] gap-2 overflow-x-auto px-5 py-1 md:mx-0 md:flex-wrap md:px-0">
+      <div className="-mx-4 mb-5 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0">
         {semua.map((s) => (
           <button
             key={s}
             type="button"
             aria-pressed={status === s}
             onClick={() => setStatus(s)}
-            className={`min-h-11 shrink-0 ${pilihan(status === s)} ${FOKUS}`}
+            className={`min-h-11 shrink-0 max-lg:rounded-full max-lg:border ${pilihan(status === s)} ${FOKUS}`}
           >
             {s === "semua" ? "Semua" : STATUS[s].nama} ({jumlah(s)})
           </button>
@@ -59,7 +60,7 @@ export default function Saringan({
         {hasil.length} ditampilkan
       </p>
       {hasil.length ? (
-        <ul className="border-t border-garis">
+        <ul className={DAFTAR}>
           {hasil.map((b) => (
             <li key={b.kunci} className="border-b border-garis">
               {b.isi}

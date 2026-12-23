@@ -4,7 +4,7 @@ import { useState } from "react";
 import { fiturPaket, rupiah } from "@/lib/paket";
 import { Kepala } from "./Bagian";
 import { Centang, FormAksi, Jendela, Kolom, TombolAksi } from "./Formulir";
-import { KOLOM, gayaTombol } from "./gaya";
+import { DAFTAR, KOLOM, gayaTombol } from "./gaya";
 import { Dihapus } from "./Tema";
 import { aturPaket, simpanPaket } from "./aksi";
 
@@ -122,7 +122,7 @@ export default function Paket({ paket }) {
         Langsung tampil di tabel harga website. Pesanan yang sudah masuk tetap
         memakai harga dan masa tayang lamanya.
       </Kepala>
-      <ul className="border-t border-garis">
+      <ul className={DAFTAR}>
         {ada.map((p) => (
           <li
             key={p.id}

@@ -25,7 +25,7 @@ export default function BagikanTautan({ alamat }) {
           className={KOLOM}
         />
       </Kolom>
-      <p className="my-3 rounded bg-kabut px-3 py-2.5 text-sm break-all">
+      <p className="my-3 rounded bg-kabut px-3 py-2.5 text-sm break-all max-lg:rounded-xl max-lg:bg-white">
         {tautan}
       </p>
       <button

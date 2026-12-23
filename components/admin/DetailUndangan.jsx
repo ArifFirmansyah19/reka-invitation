@@ -7,7 +7,7 @@ import EditorUndangan from "./EditorUndangan";
 import { TombolAksi } from "./Formulir";
 import GrafikHarian from "./GrafikHarian";
 import { aturUndangan, hapusUcapan } from "./aksi";
-import { KOLOM, gayaTombol } from "./gaya";
+import { DAFTAR, KOLOM, gayaTombol } from "./gaya";
 
 const JUDUL = "mb-4 text-xl font-bold tracking-[-0.02em]";
 
@@ -23,7 +23,7 @@ function Penayangan({ u, lunas }) {
   const data = (tindakan) => ({ id: u.id, tindakan });
   const siapTayang = ["draf", "menunggu", "nonaktif"].includes(u.keadaan);
   return (
-    <section className="rounded border border-garis p-5">
+    <section className="rounded border border-garis p-5 max-lg:rounded-2xl max-lg:border-0 max-lg:bg-white">
       <h2 className="text-xl font-bold tracking-[-0.02em]">Penayangan</h2>
       <p className="mt-1 mb-4 text-redup">
         {KETERANGAN[u.keadaan]}
@@ -88,7 +88,10 @@ export default function DetailUndangan({ u, tema, lagu, situs, alamatFoto }) {
   const { ringkas, pesanan } = u;
   return (
     <>
-      <Link href="/admin/undangan" className={`${TAUTAN} mb-3 ${FOKUS}`}>
+      <Link
+        href="/admin/undangan"
+        className={`max-lg:hidden! ${TAUTAN} mb-3 ${FOKUS}`}
+      >
         Kembali ke undangan
       </Link>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -152,7 +155,7 @@ export default function DetailUndangan({ u, tema, lagu, situs, alamatFoto }) {
             {u.ucapan.length === 0 ? (
               <p className="text-redup">Belum ada tamu yang menjawab.</p>
             ) : (
-              <ul className="max-h-120 overflow-y-auto border-t border-garis">
+              <ul className={`max-h-120 overflow-y-auto ${DAFTAR}`}>
                 {u.ucapan.map((x) => (
                   <li
                     key={x.id}

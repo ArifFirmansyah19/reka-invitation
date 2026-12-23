@@ -5,7 +5,7 @@ import { rupiah } from "@/lib/paket";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { Baris, CARA, Status, waktuAcara } from "./Bagian";
 import { FormAksi, Kolom, TombolAksi } from "./Formulir";
-import { KOLOM, gayaTombol } from "./gaya";
+import { DAFTAR, KOLOM, gayaTombol } from "./gaya";
 import { aturPesanan, hapusPesanan, simpanCatatan, ubahHarga } from "./aksi";
 
 export default function DetailPesanan({ p, pemilik }) {
@@ -18,7 +18,10 @@ export default function DetailPesanan({ p, pemilik }) {
   const jalan = p.status !== "batal";
   return (
     <>
-      <Link href="/admin/pesanan" className={`${TAUTAN} mb-3 ${FOKUS}`}>
+      <Link
+        href="/admin/pesanan"
+        className={`max-lg:hidden! ${TAUTAN} mb-3 ${FOKUS}`}
+      >
         Kembali ke pesanan
       </Link>
       <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -57,7 +60,7 @@ export default function DetailPesanan({ p, pemilik }) {
       </div>
 
       <div className="grid gap-x-14 gap-y-10 xl:grid-cols-[1.3fr_1fr]">
-        <dl className="self-start border-t border-garis">
+        <dl className={`self-start ${DAFTAR}`}>
           <Baris nama="Nomor pesanan">{p.nomor}</Baris>
           <Baris nama="Pemesan">
             {p.nama}
@@ -101,7 +104,7 @@ export default function DetailPesanan({ p, pemilik }) {
 
         <div className="flex flex-col gap-8">
           {jalan && !lunas && (
-            <section className="rounded bg-[#FFF1CC] p-5">
+            <section className="rounded bg-[#FFF1CC] p-5 max-lg:rounded-2xl">
               <h2 className="mb-3 text-xl font-bold tracking-[-0.02em]">
                 Catat pembayaran
               </h2>

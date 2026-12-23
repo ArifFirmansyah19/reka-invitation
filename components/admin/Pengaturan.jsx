@@ -2,7 +2,7 @@ import { FormAksi, Kolom } from "./Formulir";
 import { Baris, Kepala } from "./Bagian";
 import PilihLagu from "./PilihLagu";
 import { simpanPengaturan } from "./aksi";
-import { KOLOM } from "./gaya";
+import { DAFTAR, KOLOM } from "./gaya";
 
 const JUDUL = "text-xl font-bold tracking-[-0.02em]";
 
@@ -30,7 +30,7 @@ export default function Pengaturan({ atur, lagu, google }) {
       >
         <fieldset>
           <legend className={JUDUL}>Persetujuan undangan</legend>
-          <div className="mt-3 border-t border-garis">
+          <div className={`mt-3 ${DAFTAR}`}>
             {CARA_SETUJU.map(([nilai, nama, ket]) => (
               <label
                 key={nilai}
@@ -110,7 +110,7 @@ export default function Pengaturan({ atur, lagu, google }) {
 
       <section className="mt-12 max-w-3xl">
         <h2 className={`${JUDUL} mb-3`}>Sambungan</h2>
-        <dl className="border-t border-garis">
+        <dl className={DAFTAR}>
           <Baris nama="Masuk dengan Google">
             {google ? "Aktif" : "Belum aktif"}
           </Baris>

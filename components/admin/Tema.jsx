@@ -9,7 +9,7 @@ import { Kepala, Kosong } from "./Bagian";
 import FormTema from "./FormTema";
 import { TombolAksi } from "./Formulir";
 import { aturTema, ubahJenis } from "./aksi";
-import { KOLOM, gayaTombol } from "./gaya";
+import { DAFTAR, KOLOM, gayaTombol } from "./gaya";
 
 function Template({ t, statistik, onUbah }) {
   const s = statistik.find((x) => x.tema_id === t.id);
@@ -183,7 +183,7 @@ export function Dihapus({ daftar, aksi }) {
       <h2 className="mb-2 text-xl font-bold tracking-[-0.02em]">
         Sudah dihapus
       </h2>
-      <ul className="border-t border-garis">
+      <ul className={DAFTAR}>
         {daftar.map((d) => (
           <li
             key={d.id}

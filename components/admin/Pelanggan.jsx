@@ -3,6 +3,7 @@ import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { Kepala } from "./Bagian";
+import { DAFTAR } from "./gaya";
 
 // Pemilik akun, ditambah pemesan yang dibuatkan admin dan belum punya akun
 function gabung(akun, pesanan) {
@@ -45,7 +46,7 @@ export default function Pelanggan({ akun, pesanan }) {
       <Kepala judul={`${orang.length} pelanggan`}>
         Semua yang punya akun, dan pemesan yang undangannya dibuatkan admin.
       </Kepala>
-      <ul className="border-t border-garis">
+      <ul className={DAFTAR}>
         {orang.map((o) => {
           const wa = tautanWhatsApp(
             o.whatsapp,

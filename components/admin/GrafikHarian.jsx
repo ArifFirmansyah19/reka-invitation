@@ -8,7 +8,7 @@ export default function GrafikHarian({ data, satuan }) {
   const tulis = (n) => (satuan === "rupiah" ? rupiah(n) : `${n} ${satuan}`);
   const tertinggi = Math.max(...data.map((d) => d.jumlah));
   return (
-    <figure>
+    <figure className="max-lg:rounded-2xl max-lg:bg-white max-lg:p-4">
       <ol className="flex h-36 items-end gap-1 border-b border-tepi sm:gap-2">
         {data.map((d) => (
           <li

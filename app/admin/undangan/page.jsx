@@ -16,6 +16,7 @@ export default async function Halaman({ searchParams }) {
     <>
       <Kepala
         judul="Undangan"
+        aksiHp={false}
         aksi={
           <Link href="/admin/buat" className={gayaTombol("utama")}>
             Buat undangan

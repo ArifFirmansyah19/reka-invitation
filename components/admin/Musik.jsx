@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { Kepala, Kosong } from "./Bagian";
 import { Centang, FormAksi, Jendela, Kolom, TombolAksi } from "./Formulir";
-import { KOLOM, gayaTombol } from "./gaya";
+import { DAFTAR, KOLOM, gayaTombol } from "./gaya";
 import { aturLagu, periksaLagu, simpanLagu } from "./aksi";
 import { unggah } from "./unggah";
 
@@ -234,7 +234,7 @@ export default function Musik({ lagu }) {
       {kelompok.map((k) => (
         <section key={k} className="mb-9">
           <h2 className="mb-2 text-xl font-bold tracking-[-0.02em]">{k}</h2>
-          <ul className="border-t border-garis">
+          <ul className={DAFTAR}>
             {lagu
               .filter((l) => l.kelompok === k)
               .map((l) => {

@@ -75,6 +75,11 @@ export default function Footer({ whatsapp, onChat }) {
                 Masuk
               </Link>
             </li>
+            <li>
+              <Link href="/aplikasi" className={TAUTAN_FOOTER}>
+                Pasang aplikasi
+              </Link>
+            </li>
           </ul>
         </nav>
       </div>

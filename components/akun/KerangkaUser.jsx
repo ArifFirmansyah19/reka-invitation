@@ -18,7 +18,7 @@ export default function UserLayout({ children }) {
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
-    router.push("/login");
+    router.push("/");
     router.refresh();
   };
 

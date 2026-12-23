@@ -30,6 +30,7 @@ export async function proxy(request) {
 
 export const config = {
   matcher: [
+    "/buka",
     "/user/:path*",
     "/admin/:path*",
     "/invoice/:path*",
