@@ -49,14 +49,27 @@ export default function DetailSaya({ u, tema, lagu, situs, alamatFoto }) {
       </p>
       <div className="mb-8 flex flex-wrap gap-3">
         <Link
-          href={`/pratinjau/${u.id}`}
+          href={
+            u.keadaan === "aktif"
+              ? `${situs}/u/${u.slug}`
+              : `/pratinjau/${u.id}`
+          }
           target="_blank"
           className={gayaTombol("garis")}
         >
-          Lihat hasil
+          {u.keadaan === "aktif" ? "Buka undangan" : "Lihat pratinjau"}
         </Link>
-        <Link href={`${dasar}/kirim`} className={gayaTombol("garis")}>
-          Kirim lewat WhatsApp
+        <Link
+          href={`/user/tamu?undangan=${u.id}`}
+          className={gayaTombol("garis")}
+        >
+          Tamu dan ucapan
+        </Link>
+        <Link href={`${dasar}/booth`} className={gayaTombol("garis")}>
+          RekaBooth
+        </Link>
+        <Link href={`${dasar}/suara`} className={gayaTombol("garis")}>
+          Pesan suara
         </Link>
       </div>
 

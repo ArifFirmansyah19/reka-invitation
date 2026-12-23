@@ -1,6 +1,10 @@
 "use client";
 
+import { Pause, Play } from "lucide-react";
 import { useState, useTransition } from "react";
+import PemutarYouTube from "@/components/landing/PemutarYouTube";
+import { FOKUS, TAUTAN } from "@/components/landing/gaya";
+import { PAKAI_YOUTUBE } from "@/lib/youtube";
 import { Kepala, Kosong } from "./Bagian";
 import { Centang, FormAksi, Jendela, Kolom } from "./Formulir";
 import { DAFTAR, KOLOM, gayaTombol } from "./gaya";
@@ -26,7 +30,9 @@ function kesimpulan(hasil) {
 }
 
 function FormLagu({ lagu, kelompok, onTutup }) {
-  const [jenis, setJenis] = useState(lagu.jenis ?? "youtube");
+  const [jenis, setJenis] = useState(
+    lagu.jenis ?? (PAKAI_YOUTUBE ? "youtube" : "berkas"),
+  );
   const [berkas, setBerkas] = useState(lagu.berkas ?? "");
   const [suara, setSuara] = useState(lagu.alamat ?? "");
   const [kabar, setKabar] = useState("");
@@ -57,28 +63,31 @@ function FormLagu({ lagu, kelompok, onTutup }) {
       >
         <input type="hidden" name="id" value={lagu.id ?? ""} />
         <input type="hidden" name="berkas" value={berkas} />
-        <fieldset className="mb-5 flex flex-wrap gap-x-7">
-          <legend className="font-semibold">Asal lagu</legend>
-          {[
-            ["youtube", "Link YouTube"],
-            ["berkas", "Unggah file"],
-          ].map(([nilai, nama]) => (
-            <label
-              key={nilai}
-              className="flex min-h-11 cursor-pointer items-center gap-2.5"
-            >
-              <input
-                type="radio"
-                name="jenis"
-                value={nilai}
-                checked={jenis === nilai}
-                onChange={() => setJenis(nilai)}
-                className="size-5 accent-ceri"
-              />
-              {nama}
-            </label>
-          ))}
-        </fieldset>
+        {!PAKAI_YOUTUBE && <input type="hidden" name="jenis" value={jenis} />}
+        {PAKAI_YOUTUBE && (
+          <fieldset className="mb-5 flex flex-wrap gap-x-7">
+            <legend className="font-semibold">Asal lagu</legend>
+            {[
+              ["youtube", "Link YouTube"],
+              ["berkas", "Unggah file"],
+            ].map(([nilai, nama]) => (
+              <label
+                key={nilai}
+                className="flex min-h-11 cursor-pointer items-center gap-2.5"
+              >
+                <input
+                  type="radio"
+                  name="jenis"
+                  value={nilai}
+                  checked={jenis === nilai}
+                  onChange={() => setJenis(nilai)}
+                  className="size-5 accent-ceri"
+                />
+                {nama}
+              </label>
+            ))}
+          </fieldset>
+        )}
         <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
           {jenis === "youtube" ? (
             <Kolom
@@ -182,7 +191,52 @@ function FormLagu({ lagu, kelompok, onTutup }) {
   );
 }
 
+// Muncul di bawah lagu yang sedang diputar. Begitu ditutup, suaranya berhenti.
+function Pemutar({ l }) {
+  const [gagal, setGagal] = useState("");
+  return (
+    <div className="col-span-3 pt-1 pb-2">
+      {gagal ? (
+        <p role="alert" className="font-semibold text-ceri">
+          {gagal}
+        </p>
+      ) : l.jenis === "youtube" ? (
+        <PemutarYouTube
+          idVideo={l.youtube_id}
+          nyala
+          onMulai={() => {}}
+          onGagal={setGagal}
+          className="aspect-video w-full max-w-md rounded-xl"
+        />
+      ) : (
+        <audio
+          controls
+          autoPlay
+          src={l.alamat}
+          aria-label={l.judul}
+          onError={() =>
+            setGagal("File lagunya tidak bisa dibuka. Unggah ulang lewat Ubah.")
+          }
+          className="h-11 w-full max-w-md"
+        />
+      )}
+      {l.jenis === "youtube" && (
+        <a
+          href={`https://www.youtube.com/watch?v=${l.youtube_id}`}
+          target="_blank"
+          rel="noreferrer"
+          className={`${TAUTAN} ${FOKUS}`}
+        >
+          Buka di YouTube
+        </a>
+      )}
+    </div>
+  );
+}
+
 export default function Musik({ lagu }) {
+  // Hanya satu lagu yang diputar, jadi cukup disimpan id-nya
+  const [diputar, setDiputar] = useState(null);
   const [dibuka, setDibuka] = useState(null);
   const [hasil, setHasil] = useState(null);
   const [galat, setGalat] = useState(false);
@@ -195,34 +249,37 @@ export default function Musik({ lagu }) {
         judul={`${lagu.filter((l) => l.aktif).length} lagu aktif`}
         aksi={<TombolTambah apa="lagu" onClick={() => setDibuka({})} />}
       >
-        Lagu YouTube bisa dihapus pemiliknya kapan saja. Cek sesekali supaya
-        undangan tidak kehilangan musik.
+        {PAKAI_YOUTUBE
+          ? "Lagu YouTube bisa dihapus pemiliknya kapan saja. Cek sesekali supaya undangan tidak kehilangan musik."
+          : "Lagu diputar dari file, tanpa video dan tanpa iklan."}
       </Kepala>
-      <div className="mb-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <button
-          type="button"
-          disabled={memeriksa}
-          onClick={() =>
-            mulai(async () => {
-              try {
-                const baru = await periksaLagu();
-                setHasil(baru);
-                setGalat(false);
-              } catch {
-                setGalat(true);
-              }
-            })
-          }
-          className={gayaTombol("garis")}
-        >
-          {memeriksa ? "Sedang mengecek" : "Cek semua lagu YouTube"}
-        </button>
-        <p role="status" className="font-semibold">
-          {galat
-            ? "Pengecekan belum berhasil. Coba lagi."
-            : hasil && kesimpulan(hasil)}
-        </p>
-      </div>
+      {PAKAI_YOUTUBE && (
+        <div className="mb-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <button
+            type="button"
+            disabled={memeriksa}
+            onClick={() =>
+              mulai(async () => {
+                try {
+                  const baru = await periksaLagu();
+                  setHasil(baru);
+                  setGalat(false);
+                } catch {
+                  setGalat(true);
+                }
+              })
+            }
+            className={gayaTombol("garis")}
+          >
+            {memeriksa ? "Sedang mengecek" : "Cek semua lagu YouTube"}
+          </button>
+          <p role="status" className="font-semibold">
+            {galat
+              ? "Pengecekan belum berhasil. Coba lagi."
+              : hasil && kesimpulan(hasil)}
+          </p>
+        </div>
+      )}
       {!lagu.length && <Kosong>Belum ada lagu.</Kosong>}
       {kelompok.map((k) => (
         <section key={k} className="mb-9">
@@ -232,12 +289,37 @@ export default function Musik({ lagu }) {
               .filter((l) => l.kelompok === k)
               .map((l) => {
                 const h = hasil && HASIL[hasil[l.id]];
+                const nyala = diputar === l.id;
                 return (
                   <li
                     key={l.id}
-                    className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-b border-garis py-2.5"
+                    className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 border-b border-garis py-2.5"
                   >
-                    <div className={l.aktif ? "" : "text-redup"}>
+                    <button
+                      type="button"
+                      onClick={() => setDiputar(nyala ? null : l.id)}
+                      aria-label={`${nyala ? "Hentikan" : "Putar"} ${l.judul}`}
+                      title={nyala ? "Hentikan" : "Putar"}
+                      className={`grid size-11 cursor-pointer place-items-center rounded-full active:scale-95 ${FOKUS} ${
+                        nyala ? "bg-ceri text-white" : "bg-ceri-muda text-ceri"
+                      }`}
+                    >
+                      {nyala ? (
+                        <Pause
+                          aria-hidden="true"
+                          size={19}
+                          fill="currentColor"
+                        />
+                      ) : (
+                        <Play
+                          aria-hidden="true"
+                          size={19}
+                          fill="currentColor"
+                          className="ml-0.5"
+                        />
+                      )}
+                    </button>
+                    <div className={`min-w-0 ${l.aktif ? "" : "text-redup"}`}>
                       <p className="font-bold">
                         {l.judul}
                         {!l.aktif && (
@@ -247,29 +329,19 @@ export default function Musik({ lagu }) {
                       <p className="text-sm text-redup">{l.keterangan}</p>
                       {h && <p className={`text-sm ${h.kelas}`}>{h.teks}</p>}
                     </div>
-                    {l.jenis === "berkas" && (
-                      <audio
-                        controls
-                        preload="none"
-                        src={l.alamat}
-                        aria-label={`Putar ${l.judul}`}
-                        className="order-last col-span-2 h-11 w-full max-w-md"
-                      />
-                    )}
                     <TombolIkon
                       nama={l.judul}
                       id={l.id}
                       aktif={l.aktif}
                       aksi={aturLagu}
-                      onUbah={() => setDibuka(l)}
-                      lihat={
-                        l.jenis === "youtube" &&
-                        `https://www.youtube.com/watch?v=${l.youtube_id}`
-                      }
-                      labelLihat="Buka di YouTube"
+                      onUbah={() => {
+                        setDiputar(null);
+                        setDibuka(l);
+                      }}
                       yakinHapus={`Hapus “${l.judul}” permanen? Tema dan undangan yang memakainya akan diganti lagu cadangan.`}
                       className="-mr-2.5 justify-end"
                     />
+                    {nyala && <Pemutar l={l} />}
                   </li>
                 );
               })}

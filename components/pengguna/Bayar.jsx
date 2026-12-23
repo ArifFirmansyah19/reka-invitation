@@ -9,6 +9,7 @@ import { KOLOM, gayaTombol } from "@/components/admin/gaya";
 import { unggahFoto } from "@/components/admin/unggah";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { rupiah } from "@/lib/paket";
+import { TAMBAHAN } from "@/lib/tambahan";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { kirimBukti } from "./aksi";
 
@@ -79,7 +80,7 @@ const Tujuan = ({ r, alamatFoto }) => (
   </li>
 );
 
-function KirimBukti({ u, rekening }) {
+function KirimBukti({ u, rekening, untuk }) {
   const [foto, setFoto] = useState(null);
   const [proses, setProses] = useState(false);
   const [kabar, setKabar] = useState("");
@@ -105,6 +106,7 @@ function KirimBukti({ u, rekening }) {
     >
       <h2 className={JUDUL}>Kirim bukti bayar</h2>
       <input type="hidden" name="id" value={u.id} />
+      <input type="hidden" name="untuk" value={untuk} />
       <input type="hidden" name="bukti" value={foto?.berkas ?? ""} />
       <label
         className={`mt-4 grid cursor-pointer place-items-center gap-2 rounded-xl border-2 border-dashed border-tepi p-5 text-center font-semibold outline-offset-3 focus-within:outline-3 focus-within:outline-ceri ${foto ? "" : "min-h-40"}`}
@@ -156,7 +158,17 @@ function KirimBukti({ u, rekening }) {
   );
 }
 
-export default function Bayar({ u, rekening, foto, alamatFoto, kontak }) {
+// untuk: "undangan", "booth", atau "suara". Tagihan tambahan tidak punya invoice
+// sendiri.
+export default function Bayar({
+  u,
+  rekening,
+  foto,
+  alamatFoto,
+  kontak,
+  untuk = "undangan",
+}) {
+  const tambahan = TAMBAHAN[untuk]?.nama;
   const { pesanan, pembayaran } = u;
   const lunas = Boolean(pesanan.lunas_pada);
   const terakhir = pembayaran[0];
@@ -165,14 +177,16 @@ export default function Bayar({ u, rekening, foto, alamatFoto, kontak }) {
   return (
     <>
       <Link
-        href={`/user/undangan/${u.id}`}
+        href={`/user/undangan/${u.id}${tambahan ? `/${untuk}` : ""}`}
         className={`max-lg:hidden! ${TAUTAN} mb-3 ${FOKUS}`}
       >
-        Kembali ke undangan
+        {tambahan ? `Kembali ke ${tambahan}` : "Kembali ke undangan"}
       </Link>
       <section className="rounded-3xl bg-[#8C1D3F] p-5 text-white lg:rounded-lg lg:p-7">
         <h1 className="text-white/85">
-          Undangan {u.pasangan}, paket {pesanan.paket_nama}
+          {tambahan
+            ? `${tambahan} untuk undangan ${u.pasangan}`
+            : `Undangan ${u.pasangan}, paket ${pesanan.paket_nama}`}
         </h1>
         <p className="mt-1 text-4xl font-extrabold tracking-[-0.035em]">
           {rupiah(pesanan.harga)}
@@ -214,10 +228,10 @@ export default function Bayar({ u, rekening, foto, alamatFoto, kontak }) {
                 ))}
               </ul>
             </section>
-            <KirimBukti u={u} rekening={rekening} />
+            <KirimBukti u={u} rekening={rekening} untuk={untuk} />
           </>
         )}
-        {(dicek || !bisaBayar) && (
+        {(dicek || (!bisaBayar && !tambahan)) && (
           <section className={KARTU}>
             <h2 className={JUDUL}>
               {dicek ? "Mau lebih cepat?" : "Bukti pembelian"}
@@ -240,13 +254,15 @@ export default function Bayar({ u, rekening, foto, alamatFoto, kontak }) {
                     WhatsApp {k.nama}
                   </a>
                 ))}
-              <Link
-                href={`/invoice/${pesanan.nomor}`}
-                target="_blank"
-                className={gayaTombol("garis")}
-              >
-                Lihat invoice
-              </Link>
+              {!tambahan && (
+                <Link
+                  href={`/invoice/${pesanan.nomor}`}
+                  target="_blank"
+                  className={gayaTombol("garis")}
+                >
+                  Lihat invoice
+                </Link>
+              )}
             </div>
           </section>
         )}

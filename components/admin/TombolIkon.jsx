@@ -39,7 +39,7 @@ export default function TombolIkon({
       {lihat && (
         <Link
           href={lihat}
-          target="_blank"
+          target={lihat.startsWith("/admin") ? undefined : "_blank"}
           rel="noreferrer"
           aria-label={`${labelLihat} ${nama}`}
           title={labelLihat}

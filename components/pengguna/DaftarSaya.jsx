@@ -125,6 +125,22 @@ export default function DaftarSaya({ undangan }) {
               <Kartu key={u.id} u={u} />
             ))}
           </ul>
+          <Link
+            href="/user/booth"
+            className={`mt-4 flex items-center justify-between gap-4 rounded-2xl bg-[#FFC2CC] p-5 lg:mt-6 ${FOKUS}`}
+          >
+            <span>
+              <span className="block text-2xl font-extrabold tracking-[-0.045em]">
+                RekaBooth
+              </span>
+              <span className="block max-w-[44ch] text-pretty">
+                Photobooth di HP tiap tamu, fotonya masuk ke Google Drive kamu.
+              </span>
+            </span>
+            <span className="shrink-0 font-bold underline underline-offset-[5px]">
+              Lihat
+            </span>
+          </Link>
         </>
       )}
     </>

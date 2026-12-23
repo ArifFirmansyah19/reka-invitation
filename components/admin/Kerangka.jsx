@@ -3,8 +3,10 @@
 import { ArrowLeft, ArrowLeftRight, ExternalLink, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { Lambang } from "@/components/landing/Logo";
 import { FOKUS } from "@/components/landing/gaya";
+import { jagaTautan } from "@/lib/browser";
 import FotoProfil from "./FotoProfil";
 import TombolKeluar from "./TombolKeluar";
 import { AREA, aktif } from "./menu";
@@ -178,6 +180,11 @@ function MenuBawah({ area, jalur }) {
 export default function Kerangka({ bagian = "admin", pengguna, children }) {
   const area = AREA[bagian];
   const jalur = usePathname();
+  // Didahulukan dari Link supaya halamannya tidak sempat dibuka di aplikasi
+  useEffect(() => {
+    document.addEventListener("click", jagaTautan, true);
+    return () => document.removeEventListener("click", jagaTautan, true);
+  }, []);
   return (
     <div data-aplikasi className="min-h-dvh lg:pl-64">
       <Samping area={area} jalur={jalur} pengguna={pengguna} />

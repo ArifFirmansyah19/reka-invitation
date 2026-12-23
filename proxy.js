@@ -32,6 +32,8 @@ export const config = {
   matcher: [
     "/buka",
     "/user/:path*",
+    "/drive/:path*",
+    "/qr/:path*",
     "/admin/:path*",
     "/invoice/:path*",
     "/pratinjau/:path*",

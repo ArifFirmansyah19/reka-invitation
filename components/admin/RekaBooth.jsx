@@ -1,9 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import StripBooth from "@/components/landing/StripBooth";
+import MiniStrip from "@/components/booth/MiniStrip";
 import { FOKUS } from "@/components/landing/gaya";
-import { CONTOH } from "@/lib/contoh";
 import { BINGKAI, HURUF } from "@/lib/tema";
 import { Kepala, Kosong } from "./Bagian";
 import { FormAksi, Jendela, Kolom, TombolAksi } from "./Formulir";
@@ -12,30 +12,6 @@ import TombolTambah from "./TombolTambah";
 import { aturBingkai, simpanBingkai } from "./aksi";
 import { DAFTAR, KOLOM, gayaTombol } from "./gaya";
 import { unggahFoto } from "./unggah";
-
-const PASANGAN = {
-  wanita: CONTOH.wanita.panggilan,
-  pria: CONTOH.pria.panggilan,
-  tanggal: CONTOH.tanggal,
-};
-
-// Strip aslinya selebar 310px, jadi dikecilkan supaya hurufnya tetap sebanding
-const Mini = ({ bingkai }) => (
-  <span
-    aria-hidden="true"
-    className="block overflow-hidden rounded-xl p-[10%] lg:rounded"
-    style={{ background: bingkai.latar }}
-  >
-    <span className="@container block aspect-[310/785] overflow-hidden">
-      <span
-        className="block w-[310px] origin-top-left"
-        style={{ transform: "scale(tan(atan2(100cqw, 310px)))" }}
-      >
-        <StripBooth bingkai={bingkai} pasangan={PASANGAN} jepretan={0} />
-      </span>
-    </span>
-  </span>
-);
 
 function FormBingkai({ b, alamatFoto, onTutup }) {
   const bawaan = BINGKAI.some((x) => x.id === b.id);
@@ -81,7 +57,7 @@ function FormBingkai({ b, alamatFoto, onTutup }) {
         <input type="hidden" name="gambar" value={gambar.berkas} />
         <div className="grid gap-x-7 gap-y-6 sm:grid-cols-[190px_1fr]">
           <div className="mx-auto w-full max-w-[190px]">
-            <Mini bingkai={pratinjau} />
+            <MiniStrip bingkai={pratinjau} />
           </div>
           <div className="grid content-start gap-4">
             <Kolom label="Nama template">
@@ -226,6 +202,22 @@ export default function RekaBooth({ bingkai, alamatFoto }) {
         Bingkai yang bisa dipilih tamu. Yang aktif langsung tampil di halaman
         depan.
       </Kepala>
+      {ada.length > 0 && (
+        <div className="mb-6 flex flex-wrap gap-3">
+          <Link
+            href="/admin/rekabooth/coba"
+            className={`max-lg:w-full ${gayaTombol("garis")}`}
+          >
+            Coba pakai kamera
+          </Link>
+          <Link
+            href="/demo/booth/qr"
+            className={`max-lg:w-full ${gayaTombol("garis")}`}
+          >
+            Kode QR contoh
+          </Link>
+        </div>
+      )}
       {ada.length === 0 && <Kosong>Belum ada template.</Kosong>}
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-9 xl:grid-cols-5">
         {ada.map((b) => (
@@ -239,7 +231,7 @@ export default function RekaBooth({ bingkai, alamatFoto }) {
               aria-label={`Ubah template ${b.nama}`}
               className={`block w-full cursor-pointer rounded-xl lg:rounded ${b.aktif ? "" : "opacity-45 grayscale"} ${FOKUS}`}
             >
-              <Mini bingkai={b.tampil} />
+              <MiniStrip bingkai={b.tampil} />
             </button>
             <h2 className="mt-2.5 px-1.5 font-bold lg:px-0 lg:text-lg">
               {b.nama}
@@ -253,6 +245,8 @@ export default function RekaBooth({ bingkai, alamatFoto }) {
               aktif={b.aktif}
               aksi={aturBingkai}
               onUbah={() => setDibuka(b)}
+              lihat={`/admin/rekabooth/coba?template=${b.id}`}
+              labelLihat="Coba"
               yakinHapus={`Hapus template ${b.nama} dari daftar?`}
               className="justify-between lg:-ml-2.5 lg:justify-start"
             />

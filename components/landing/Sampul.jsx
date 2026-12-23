@@ -17,6 +17,7 @@ const gambar = (nama, foto) =>
     : { backgroundImage: `url("/foto/${nama}.webp")` };
 
 export const LATAR = {
+  ronce: "#23281F",
   siger: "#D9DADA",
   bali: "#6B1546",
   bunga: "#FBE3E6",
@@ -26,6 +27,58 @@ export const LATAR = {
   rilis: "#FF8A3D",
   loket: "#FFC93C",
 };
+
+const KUNTUM = [
+  "M0-9c4 3 5 8 0 12c-5-4-4-9 0-12z",
+  "M-1 2c-2 5-6 6-10 3c1-5 5-6 10-3z",
+  "M1 2c2 5 6 6 10 3c-1-5-5-6-10-3z",
+];
+
+function Ronce({ a, b, panjang, tanggal, foto }) {
+  return (
+    <>
+      <div
+        className="absolute inset-0 bg-cover bg-[position:54%_100%]"
+        style={gambar("siger", foto)}
+      />
+      <div className="absolute inset-0 bg-linear-to-t from-[#23281F] from-6% via-[#23281F]/60 via-32% to-transparent to-62%" />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 30 320"
+        className="absolute top-0 left-[3cqi] h-full w-[16.7cqi]"
+      >
+        <path d="M15 0v262" stroke="#8FA06B" strokeWidth="1" />
+        {Array.from({ length: 11 }, (_, i) => (
+          <g key={i} transform={`translate(15 ${10 + i * 24})`}>
+            {KUNTUM.map((d) => (
+              <path
+                key={d}
+                d={d}
+                fill="#FFFDF4"
+                stroke="#D9D2B0"
+                strokeWidth=".5"
+              />
+            ))}
+            <circle cy="3" r="1.4" fill="#E9C95B" />
+          </g>
+        ))}
+      </svg>
+      <div className="absolute right-[5cqi] bottom-[9cqi] left-[21cqi] text-[#F4EBC6]">
+        <p
+          className="font-[family-name:var(--font-bodoni)] leading-none italic"
+          style={pas(20, 118, panjang + 1.5)}
+        >
+          {a}
+          <br />
+          &amp; {b}
+        </p>
+        <p className="mt-[4cqi] text-[4.6cqi] font-semibold text-white">
+          {tanggal.panjang}
+        </p>
+      </div>
+    </>
+  );
+}
 
 function Siger({ a, b, panjang, foto }) {
   return (
@@ -342,6 +395,7 @@ function Loket({ a, b, panjang, tanggal, lubang }) {
 }
 
 const ISI = {
+  ronce: Ronce,
   siger: Siger,
   bali: Bali,
   bunga: Bunga,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import EditorAmplop from "./EditorAmplop";
 import { FormAksi, Kolom } from "./Formulir";
 import PilihLagu from "./PilihLagu";
 import { KOLOM, gayaTombol } from "./gaya";
@@ -15,7 +16,7 @@ async function unggahFotoUndangan(file) {
   return { foto: { url: berkas, y: 30 }, tampil };
 }
 
-function KotakFoto({ label, foto, alamat, onGanti, onKabar }) {
+export function KotakFoto({ label, foto, alamat, onGanti, onKabar }) {
   const [proses, setProses] = useState(false);
   return (
     <div>
@@ -114,6 +115,20 @@ function Orang({ judul, nama, panggilan, isi, onUbah }) {
           className={KOLOM}
         />
       </Kolom>
+      <Kolom
+        label="Instagram"
+        ket="Boleh dikosongkan."
+        className="sm:col-span-2"
+      >
+        <input
+          maxLength={31}
+          autoCapitalize="none"
+          value={isi.instagram ?? ""}
+          onChange={(e) => onUbah({ ...isi, instagram: e.target.value })}
+          placeholder="@namapengguna"
+          className={KOLOM}
+        />
+      </Kolom>
     </section>
   );
 }
@@ -139,7 +154,16 @@ export default function EditorUndangan({
         ],
     tempat: awal.tempat ?? {},
     cerita: awal.cerita ?? [],
-    amplop: awal.amplop ?? {},
+    // Undangan lama menyimpan satu rekening saja
+    amplop: Array.isArray(awal.amplop)
+      ? awal.amplop
+      : awal.amplop?.nomor
+        ? [{ jenis: "nomor", ...awal.amplop }]
+        : [],
+    kutipan: awal.kutipan ?? {},
+    turut: awal.turut ?? [],
+    busana: { warna: [], ...awal.busana },
+    siaran: awal.siaran ?? "",
     foto: { galeri: [], ...awal.foto },
   }));
   // Foto yang baru diunggah ditampilkan dari memori browser
@@ -499,29 +523,136 @@ export default function EditorUndangan({
 
       <section className={BAGIAN}>
         <div className="sm:col-span-2">
-          <h2 className={JUDUL}>Amplop digital</h2>
+          <h2 className={JUDUL}>Tambahan</h2>
           <p className="mt-1 text-redup">
-            Kosongkan nomor rekening kalau tidak dipakai.
+            Semuanya boleh dikosongkan. Yang kosong tidak tampil di undangan.
           </p>
         </div>
-        {[
-          ["bank", "Bank atau dompet digital", 40],
-          ["nomor", "Nomor", 40],
-          ["nama", "Atas nama", 80],
-        ].map(([nama, label, maks]) => (
-          <Kolom key={nama} label={label}>
-            <input
-              maxLength={maks}
-              autoComplete="off"
-              value={isi.amplop[nama] ?? ""}
-              onChange={(e) =>
-                ubah("amplop", { ...isi.amplop, [nama]: e.target.value })
-              }
-              className={KOLOM}
-            />
-          </Kolom>
-        ))}
+        <Kolom label="Kutipan atau ayat" className="sm:col-span-2">
+          <textarea
+            rows={3}
+            maxLength={400}
+            value={isi.kutipan.teks ?? ""}
+            onChange={(e) =>
+              ubah("kutipan", { ...isi.kutipan, teks: e.target.value })
+            }
+            className={KOLOM}
+          />
+        </Kolom>
+        <Kolom label="Sumber kutipan" className="sm:col-span-2">
+          <input
+            maxLength={80}
+            value={isi.kutipan.sumber ?? ""}
+            onChange={(e) =>
+              ubah("kutipan", { ...isi.kutipan, sumber: e.target.value })
+            }
+            placeholder="Misalnya nama surah atau penulisnya"
+            className={KOLOM}
+          />
+        </Kolom>
+        <Kolom
+          label="Turut mengundang"
+          ket="Satu nama tiap baris, paling banyak 24."
+          className="sm:col-span-2"
+        >
+          <textarea
+            rows={4}
+            value={isi.turut.join("\n")}
+            onChange={(e) =>
+              ubah("turut", e.target.value.split("\n").slice(0, 24))
+            }
+            placeholder={"Keluarga Besar Bapak …\nKeluarga Besar Ibu …"}
+            className={KOLOM}
+          />
+        </Kolom>
+        <Kolom label="Pesan warna busana" className="sm:col-span-2">
+          <input
+            maxLength={160}
+            value={isi.busana.catatan ?? ""}
+            onChange={(e) =>
+              ubah("busana", { ...isi.busana, catatan: e.target.value })
+            }
+            placeholder="Pakai yang nyaman, dengan warna senada ini."
+            className={KOLOM}
+          />
+        </Kolom>
+        <div className="sm:col-span-2">
+          <p className="mb-1.5 font-semibold">Warna busana</p>
+          <div className="flex flex-wrap items-center gap-3">
+            {isi.busana.warna.map((w, i) => (
+              <div key={i} className="flex flex-col items-center">
+                <input
+                  type="color"
+                  aria-label={`Warna busana ${i + 1}`}
+                  value={w}
+                  onChange={(e) =>
+                    ubah("busana", {
+                      ...isi.busana,
+                      warna: isi.busana.warna.map((x, n) =>
+                        n === i ? e.target.value : x,
+                      ),
+                    })
+                  }
+                  className="size-13 cursor-pointer rounded border border-tepi bg-white p-1"
+                />
+                <button
+                  type="button"
+                  aria-label={`Hapus warna busana ${i + 1}`}
+                  onClick={() =>
+                    ubah("busana", {
+                      ...isi.busana,
+                      warna: isi.busana.warna.filter((_, n) => n !== i),
+                    })
+                  }
+                  className={`text-sm ${gayaTombol("teks")}`}
+                >
+                  Hapus
+                </button>
+              </div>
+            ))}
+            {isi.busana.warna.length < 5 && (
+              <button
+                type="button"
+                onClick={() =>
+                  ubah("busana", {
+                    ...isi.busana,
+                    warna: [...isi.busana.warna, "#C9B98A"],
+                  })
+                }
+                className={gayaTombol("garis")}
+              >
+                Tambah warna
+              </button>
+            )}
+          </div>
+        </div>
+        <Kolom
+          label="Link siaran langsung"
+          ket="YouTube, Instagram, TikTok, atau Zoom."
+          className="sm:col-span-2"
+        >
+          <input
+            type="url"
+            maxLength={300}
+            pattern="https://.+"
+            value={isi.siaran}
+            onChange={(e) => ubah("siaran", e.target.value)}
+            placeholder="https://"
+            className={KOLOM}
+          />
+        </Kolom>
       </section>
+
+      <EditorAmplop
+        daftar={isi.amplop}
+        alamat={alamat}
+        onUbah={(buat) =>
+          setIsi((lama) => ({ ...lama, amplop: buat(lama.amplop) }))
+        }
+        onTampil={(berkas, url) =>
+          setTampil((lama) => ({ ...lama, [berkas]: url }))
+        }
+      />
     </FormAksi>
   );
 }

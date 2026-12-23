@@ -28,6 +28,8 @@ function simpanPilihan(nilai) {
 export default function useMusik({ lagu, idVideo, laguCadangan }) {
   const audioRef = useRef(null);
   const [nyala, setNyala] = useState(false);
+  // Berhenti sementara, misalnya saat tamu merekam suara
+  const [jeda, setJeda] = useState(false);
   // Pesan untuk tiap video yang gagal, disimpan per id
   const [videoGagal, setVideoGagal] = useState({});
 
@@ -51,7 +53,7 @@ export default function useMusik({ lagu, idVideo, laguCadangan }) {
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!nyala || pakaiVideo) {
+    if (!nyala || jeda || pakaiVideo) {
       audio.pause();
       return;
     }
@@ -74,7 +76,7 @@ export default function useMusik({ lagu, idVideo, laguCadangan }) {
       batal = true;
       document.removeEventListener("visibilitychange", saatPindahTab);
     };
-  }, [nyala, pakaiVideo, idReka]);
+  }, [nyala, jeda, pakaiVideo, idReka]);
 
   useEffect(() => {
     if (bacaPilihan() === "mati") return;
@@ -96,7 +98,8 @@ export default function useMusik({ lagu, idVideo, laguCadangan }) {
   }, []);
 
   return {
-    nyala,
+    nyala: nyala && !jeda,
+    jeda: setJeda,
     pakaiVideo,
     pesanVideo,
     daftarGagal: Object.keys(videoGagal).filter((id) => videoGagal[id]),
@@ -107,6 +110,7 @@ export default function useMusik({ lagu, idVideo, laguCadangan }) {
     // Dari tombol musik: video yang tadi gagal dicoba sekali lagi
     cobaLagi: () => {
       simpanPilihan("hidup");
+      setJeda(false);
       setVideoGagal((lama) => ({ ...lama, [idVideo]: "" }));
       setNyala(true);
     },

@@ -2,15 +2,18 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
+import KodeQr from "@/components/booth/KodeQr";
 import { useKatalog } from "@/components/Katalog";
 import StripBooth from "./StripBooth";
-import { FOKUS, WADAH, pilihan } from "./gaya";
+import { FOKUS, TAUTAN, WADAH, pilihan } from "./gaya";
 
-export default function RekaBooth({ pasangan }) {
+export default function RekaBooth({ pasangan, situs }) {
   const { bingkai: daftar } = useKatalog();
   const [idBingkai, setIdBingkai] = useState(daftar[0].id);
   const [jepretan, setJepretan] = useState(0);
   const bingkai = daftar.find((b) => b.id === idBingkai) ?? daftar[0];
+
+  const coba = `/demo/booth?template=${encodeURIComponent(bingkai.id)}`;
 
   const gantiBingkai = (id) => {
     setIdBingkai(id);
@@ -59,6 +62,31 @@ export default function RekaBooth({ pasangan }) {
           >
             Jepret lagi
           </motion.button>
+          {/* Di laptop kodenya discan pakai HP. Di HP cukup ditekan. */}
+          <div className="flex items-center gap-5 max-lg:hidden">
+            <KodeQr
+              tautan={situs + coba}
+              label="Kode QR untuk mencoba RekaBooth di HP"
+              className="size-40 shrink-0 rounded-lg"
+            />
+            <div>
+              <p className="max-w-[24ch] text-xl leading-snug font-bold">
+                Scan pakai kamera HP, langsung bisa jepret.
+              </p>
+              <a
+                href={`/demo/booth/qr?template=${encodeURIComponent(bingkai.id)}`}
+                className={`mt-1 ${TAUTAN} ${FOKUS}`}
+              >
+                Lihat poster untuk meja tamu
+              </a>
+            </div>
+          </div>
+          <a
+            href={coba}
+            className={`inline-flex min-h-14 items-center self-start rounded border-[1.5px] border-tinta px-6 text-lg font-bold lg:hidden ${FOKUS}`}
+          >
+            Coba pakai kameramu
+          </a>
         </div>
 
         <div className="flex flex-col items-center">

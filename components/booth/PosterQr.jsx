@@ -1,0 +1,176 @@
+"use client";
+
+import { ArrowLeft, Download, Printer, QrCode } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Kolom } from "@/components/admin/Formulir";
+import { KOLOM, gayaTombol } from "@/components/admin/gaya";
+import Stiker from "@/components/landing/Stiker";
+import { FOKUS, TAUTAN } from "@/components/landing/gaya";
+import { gambarPoster, gambarQr } from "@/lib/poster";
+import { uraiTanggal } from "@/lib/tanggal";
+
+const KERTAS = {
+  A5: "A5, untuk meja tamu",
+  A4: "A4, untuk dinding atau pintu masuk",
+  A6: "A6, untuk tiap meja makan",
+};
+
+function unduh(blob, nama) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = nama;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+export default function PosterQr({
+  desain,
+  wanita,
+  pria,
+  tanggal,
+  tautan,
+  slug,
+  siap,
+  kembali,
+}) {
+  const bahanRef = useRef(null);
+  const [poster, setPoster] = useState(null);
+  const [kertas, setKertas] = useState("A5");
+  const [galat, setGalat] = useState("");
+  const nama = `${wanita} & ${pria}`;
+
+  useEffect(() => {
+    let batal = false;
+    let url;
+    const svg = bahanRef.current.querySelector("svg");
+    const huruf = (q) =>
+      getComputedStyle(bahanRef.current.querySelector(q)).fontFamily;
+    gambarPoster({
+      tautan,
+      latar: desain.latar,
+      // Tinta putih atau emas dipakai di bingkai gelap, tidak terbaca di poster
+      tinta: ["film", "melati"].includes(desain.desain)
+        ? "#1F1B1D"
+        : desain.tinta,
+      nama,
+      tanggal: uraiTanggal(tanggal).pendek,
+      huruf: { nama: huruf("[data-judul]"), isi: huruf("[data-isi]") },
+      stiker:
+        svg &&
+        `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`,
+    })
+      .then((blob) => {
+        if (batal) return;
+        url = URL.createObjectURL(blob);
+        setPoster({ blob, url });
+      })
+      .catch((e) => !batal && setGalat(e.message));
+    return () => {
+      batal = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [desain, nama, tanggal, tautan]);
+
+  return (
+    <main className="mx-auto grid max-w-5xl gap-8 px-5 py-6 md:grid-cols-[1fr_1.1fr] md:py-12 print:block print:max-w-none print:p-0">
+      <style>{`@page{size:${kertas};margin:0}@media print{html,body{background:#fff;margin:0}}`}</style>
+      <div
+        ref={bahanRef}
+        aria-hidden="true"
+        className="fixed -left-[999px] print:hidden"
+      >
+        <Stiker jenis={desain.desain} className="size-16" />
+        <span data-judul style={{ fontFamily: desain.font }}>
+          a
+        </span>
+        <span data-isi>a</span>
+      </div>
+      <div className="print:hidden">
+        <a href={kembali} className={`${TAUTAN} mb-4 gap-2 ${FOKUS}`}>
+          <ArrowLeft aria-hidden="true" size={20} />
+          Kembali
+        </a>
+        <h1 className="text-[32px] leading-tight font-bold tracking-[-0.03em] md:text-4xl">
+          Kode QR untuk hari H
+        </h1>
+        <p className="mt-3 max-w-[48ch] text-redup">
+          Cetak dan pasang di dekat pelaminan atau meja tamu. Tamu cukup scan
+          pakai kamera HP, lalu RekaBooth {nama} langsung terbuka.
+        </p>
+        {!siap && (
+          <p className="mt-4 rounded-2xl bg-[#FFF1CC] px-4 py-3 text-[#6B4700]">
+            RekaBooth-nya belum menyala. Kodenya sudah boleh dicetak, tapi baru
+            bisa dipakai setelah semua langkahnya beres.
+          </p>
+        )}
+        <div className="mt-6 max-w-sm">
+          <Kolom label="Ukuran kertas">
+            <select
+              value={kertas}
+              onChange={(e) => setKertas(e.target.value)}
+              className={KOLOM}
+            >
+              {Object.entries(KERTAS).map(([id, label]) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </Kolom>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button
+            type="button"
+            disabled={!poster}
+            onClick={() => window.print()}
+            className={`gap-2 ${gayaTombol("utama")}`}
+          >
+            <Printer aria-hidden="true" size={19} />
+            Cetak
+          </button>
+          <button
+            type="button"
+            disabled={!poster}
+            onClick={() => unduh(poster.blob, `RekaBooth ${slug}.png`)}
+            className={`gap-2 ${gayaTombol("garis")}`}
+          >
+            <Download aria-hidden="true" size={19} />
+            Unduh poster
+          </button>
+          <button
+            type="button"
+            onClick={async () =>
+              unduh(await gambarQr(tautan), `QR ${slug}.png`)
+            }
+            className={`gap-2 ${gayaTombol("garis")}`}
+          >
+            <QrCode aria-hidden="true" size={19} />
+            Kode QR saja
+          </button>
+        </div>
+        <p role="alert" className="mt-4 font-semibold text-ceri empty:hidden">
+          {galat}
+        </p>
+        <p className="mt-6 max-w-[48ch] text-sm text-redup">
+          Coba scan dulu dari layar sebelum mencetak banyak. Kodenya tetap sama
+          walaupun alamat undangan atau templatenya kamu ganti.
+        </p>
+      </div>
+      {poster ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={poster.url}
+          alt={`Poster kode QR RekaBooth ${nama}`}
+          className="w-full rounded-2xl print:h-screen print:w-screen print:rounded-none print:object-contain"
+        />
+      ) : (
+        <div
+          role="status"
+          className="grid aspect-[1748/2480] place-items-center rounded-2xl bg-kabut font-semibold print:hidden"
+        >
+          Menyiapkan poster
+        </div>
+      )}
+    </main>
+  );
+}

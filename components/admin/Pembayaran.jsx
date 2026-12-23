@@ -5,6 +5,7 @@ import { useState } from "react";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { rupiah } from "@/lib/paket";
+import { TAMBAHAN } from "@/lib/tambahan";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { Kepala, Kosong, Status } from "./Bagian";
 import { FormAksi, Jendela, Kolom, TombolAksi } from "./Formulir";
@@ -47,7 +48,10 @@ function Bukti({ b }) {
         </p>
       )}
       <div>
-        <h3 className="text-lg font-bold">{pasangan(b)}</h3>
+        <h3 className="text-lg font-bold">
+          {TAMBAHAN[b.untuk] && `${TAMBAHAN[b.untuk].nama}, `}
+          {pasangan(b)}
+        </h3>
         <p className="text-3xl font-extrabold tracking-[-0.03em]">
           {rupiah(b.jumlah)}
         </p>
@@ -56,7 +60,7 @@ function Bukti({ b }) {
           {uraiTanggal(hariJakarta(b.dibuat_pada)).pendek}
         </p>
         {b.catatan && <p className="mt-1 text-redup">Catatan: {b.catatan}</p>}
-        {b.jumlah !== p.harga && (
+        {b.untuk === "undangan" && b.jumlah !== p.harga && (
           <p className="mt-1 font-semibold text-ceri">
             Harga pesanannya sekarang {rupiah(p.harga)}.
           </p>
@@ -356,6 +360,7 @@ export default function Pembayaran({
                     {pasangan(b)}
                   </Link>
                   <p className="text-sm text-redup wrap-anywhere">
+                    {TAMBAHAN[b.untuk] && `${TAMBAHAN[b.untuk].nama}, `}
                     {rupiah(b.jumlah)}, {b.tujuan}
                     {b.alasan && `. ${b.alasan}`}
                   </p>

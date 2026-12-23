@@ -4,6 +4,7 @@ import { useState } from "react";
 import Sampul from "@/components/landing/Sampul";
 import { CONTOH } from "@/lib/contoh";
 import { HURUF, TEMA } from "@/lib/tema";
+import { KotakFoto } from "./EditorUndangan";
 import { FormAksi, Jendela, Kolom } from "./Formulir";
 import PilihLagu from "./PilihLagu";
 import { simpanTema } from "./aksi";
@@ -75,10 +76,21 @@ export default function FormTema({ tema, lagu, jenis, alamatFoto, onTutup }) {
   const [gambar, setGambar] = useState(
     tema.sampul ? alamatFoto + tema.sampul.gambar : "",
   );
+  const [demo, setDemo] = useState({
+    wanita: null,
+    pria: null,
+    galeri: [],
+    ...tema.foto_demo,
+  });
+  // Foto yang baru diunggah ditampilkan dari memori browser
+  const [baru, setBaru] = useState({});
   const [kabar, setKabar] = useState("");
   const ubahSampul = (nama) => (e) =>
     setSampul((lama) => ({ ...lama, [nama]: e.target.value }));
   const dariGambar = desain === "gambar";
+  const alamatDemo = (url) => baru[url] ?? alamatFoto + url;
+  const catatFoto = (f, tampil) =>
+    tampil && setBaru((lama) => ({ ...lama, [f.url]: tampil }));
 
   const pratinjau = {
     desain,
@@ -96,7 +108,12 @@ export default function FormTema({ tema, lagu, jenis, alamatFoto, onTutup }) {
       judul={tema.id ? `Ubah template ${tema.nama}` : "Tambah template"}
       onTutup={onTutup}
     >
-      <FormAksi aksi={simpanTema} tombol="Simpan template" onBerhasil={onTutup}>
+      <FormAksi
+        aksi={simpanTema}
+        tombol="Simpan template"
+        onBerhasil={onTutup}
+        siapkan={(isi) => isi.set("foto_demo", JSON.stringify(demo))}
+      >
         <input type="hidden" name="id" value={tema.id ?? ""} />
         <input type="hidden" name="foto" value={foto.berkas} />
         <input type="hidden" name="foto_y" value={foto.y} />
@@ -287,6 +304,51 @@ export default function FormTema({ tema, lagu, jenis, alamatFoto, onTutup }) {
           >
             {kabar}
           </p>
+          <details className="border-y border-garis py-3 sm:col-span-2">
+            <summary className="min-h-11 cursor-pointer py-2 font-semibold">
+              Foto demo mempelai dan galeri
+            </summary>
+            <p className="mb-4 text-sm text-redup">
+              Mengganti foto di demo template ini. Kalau dikosongkan, demo
+              memakai foto bawaan desainnya.
+            </p>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+              {[
+                ["wanita", "Mempelai wanita"],
+                ["pria", "Mempelai pria"],
+              ].map(([slot, label]) => (
+                <KotakFoto
+                  key={slot}
+                  label={label}
+                  foto={demo[slot]}
+                  alamat={alamatDemo}
+                  onKabar={setKabar}
+                  onGanti={(f, tampil) => {
+                    catatFoto(f, tampil);
+                    setDemo((lama) => ({ ...lama, [slot]: f }));
+                  }}
+                />
+              ))}
+              {[...demo.galeri, null].slice(0, 5).map((f, i) => (
+                <KotakFoto
+                  key={f?.url ?? `kosong-${i}`}
+                  label={`Galeri ${i + 1}`}
+                  foto={f}
+                  alamat={alamatDemo}
+                  onKabar={setKabar}
+                  onGanti={(ganti, tampil) => {
+                    catatFoto(ganti, tampil);
+                    setDemo((lama) => {
+                      const galeri = [...lama.galeri];
+                      if (ganti) galeri[i] = ganti;
+                      else galeri.splice(i, 1);
+                      return { ...lama, galeri };
+                    });
+                  }}
+                />
+              ))}
+            </div>
+          </details>
           <Kolom label="Warna utama" ket="Latar isi undangan.">
             <input
               name="gelap"

@@ -12,15 +12,24 @@ import { AWALAN_YOUTUBE } from "@/lib/youtube";
 import { uraiTanggal } from "@/lib/tanggal";
 import {
   Acara,
+  AjakBooth,
   Amplop,
+  Busana,
   Cerita,
   Galeri,
   HitungMundur,
+  Kutipan,
   Mempelai,
   Penutup,
+  Siaran,
+  Turut,
   Ucapan,
 } from "./Bagian";
+import Penuh from "./Penuh";
+import TitipSuara from "./TitipSuara";
 
+// booth berisi link RekaBooth kalau pasangannya memakainya.
+// suara berisi alamat kirim pesan suara, juga kalau dipakai.
 // slug diisi untuk undangan asli yang dibuka tamu. pratinjau untuk admin.
 export default function Undangan({
   tema,
@@ -29,6 +38,8 @@ export default function Undangan({
   dalamBingkai,
   slug,
   pratinjau,
+  booth,
+  suara,
 }) {
   const [terbuka, setTerbuka] = useState(false);
   const idVideo = tema.nilaiLagu.startsWith(AWALAN_YOUTUBE)
@@ -43,6 +54,27 @@ export default function Undangan({
   const { wanita, pria } = data;
   const tanggal = uraiTanggal(data.tanggal);
   const gayaNama = { fontFamily: tema.font, color: tema.aksen };
+
+  const titipSuara = (demo || suara) && (
+    <TitipSuara
+      tema={tema}
+      data={data}
+      tamu={tamu}
+      slug={slug}
+      alamat={suara}
+      onJeda={musik.jeda}
+    />
+  );
+
+  const pemutar = musik.pakaiVideo && (
+    <PemutarYouTube
+      idVideo={idVideo}
+      nyala={musik.nyala}
+      onMulai={musik.nyalakan}
+      onGagal={musik.saatVideoGagal}
+      className="aspect-video w-full"
+    />
+  );
 
   return (
     <MotionConfig reducedMotion="user">
@@ -74,7 +106,18 @@ export default function Undangan({
         </aside>
 
         <main className="relative mx-auto min-h-dvh w-full max-w-120 lg:mx-0">
-          {terbuka && (
+          {terbuka && tema.susunan === "penuh" && (
+            <Penuh
+              tema={tema}
+              data={data}
+              tamu={tamu}
+              slug={slug}
+              booth={booth}
+              pemutar={pemutar}
+              titipSuara={titipSuara}
+            />
+          )}
+          {terbuka && tema.susunan !== "penuh" && (
             <>
               <div
                 role="img"
@@ -82,15 +125,7 @@ export default function Undangan({
                 className="h-[42svh] min-h-70"
                 style={{ background: tema.foto }}
               />
-              {musik.pakaiVideo && (
-                <PemutarYouTube
-                  idVideo={idVideo}
-                  nyala={musik.nyala}
-                  onMulai={musik.nyalakan}
-                  onGagal={musik.saatVideoGagal}
-                  className="aspect-video w-full"
-                />
-              )}
+              {pemutar}
               <div className="relative px-6 pt-12 pb-16 text-center">
                 {tema.kelopak && <Kelopak warna={tema.kelopak} />}
                 <p>Halo {tamu}, kami mengundangmu ke hari pernikahan kami.</p>
@@ -103,12 +138,18 @@ export default function Undangan({
                 <p className="mt-4 text-lg font-semibold">{tanggal.panjang}</p>
               </div>
               <HitungMundur tema={tema} data={data} />
+              <Kutipan tema={tema} data={data} />
               <Mempelai tema={tema} data={data} />
               <Acara tema={tema} data={data} />
+              <Turut tema={tema} data={data} />
+              <Busana tema={tema} data={data} />
               {data.cerita.length > 0 && <Cerita tema={tema} data={data} />}
               <Galeri tema={tema} />
+              {booth && <AjakBooth tema={tema} href={booth} />}
               <Ucapan tema={tema} data={data} slug={slug} />
-              {data.amplop && <Amplop tema={tema} data={data} />}
+              {titipSuara}
+              <Siaran tema={tema} data={data} />
+              <Amplop tema={tema} data={data} />
               <Penutup tema={tema} data={data} />
             </>
           )}

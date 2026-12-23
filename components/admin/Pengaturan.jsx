@@ -106,6 +106,52 @@ export default function Pengaturan({ atur, lagu, google }) {
             />
           </Kolom>
         </section>
+
+        <section id="google" className="mt-10 grid scroll-mt-20 gap-y-4">
+          <h2 className={JUDUL}>Google Drive dan tambahan</h2>
+          <Kolom
+            label="Client ID Google"
+            ket="Dari Google Cloud, akhirannya .apps.googleusercontent.com. Ini bukan rahasia. Jangan pernah menempel Client secret di sini."
+          >
+            <input
+              name="google_client_id"
+              maxLength={200}
+              autoComplete="off"
+              spellCheck={false}
+              defaultValue={atur.google_client_id}
+              placeholder="1234567890-abcdef.apps.googleusercontent.com"
+              className={KOLOM}
+            />
+          </Kolom>
+          <Kolom
+            label="Harga RekaBooth tambahan"
+            ket="Untuk undangan yang paketnya belum termasuk RekaBooth. Pesanan lama tetap memakai harga lama."
+          >
+            <input
+              name="harga_booth"
+              type="number"
+              min={0}
+              step={1}
+              required
+              defaultValue={atur.harga_booth}
+              className={KOLOM}
+            />
+          </Kolom>
+          <Kolom
+            label="Harga pesan suara"
+            ket="Untuk semua undangan yang mau menerima pesan suara tamu."
+          >
+            <input
+              name="harga_suara"
+              type="number"
+              min={0}
+              step={1}
+              required
+              defaultValue={atur.harga_suara}
+              className={KOLOM}
+            />
+          </Kolom>
+        </section>
       </FormAksi>
 
       <section className="mt-12 max-w-3xl">
@@ -113,6 +159,9 @@ export default function Pengaturan({ atur, lagu, google }) {
         <dl className={DAFTAR}>
           <Baris nama="Masuk dengan Google">
             {google ? "Aktif" : "Belum aktif"}
+          </Baris>
+          <Baris nama="Google Drive">
+            {atur.google_client_id ? "Aktif" : "Belum aktif"}
           </Baris>
           <Baris nama="Pembayaran otomatis">
             Belum disambungkan. Bukti bayar dicek admin di halaman Pembayaran.

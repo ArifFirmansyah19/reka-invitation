@@ -35,7 +35,7 @@ export function langkah(u) {
   if (u.keadaan === "aktif")
     return {
       ket: "Sudah bisa dibuka tamu.",
-      href: `${atur}/kirim`,
+      href: `/user/tamu?undangan=${u.id}`,
       tombol: "Kirim ke tamu",
       penting: true,
     };

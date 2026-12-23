@@ -17,6 +17,7 @@ import {
 } from "@/lib/isian";
 import { ambilSatuSaya, dbSaya, rpcSaya, tokenSaya } from "@/lib/pengguna";
 import { hapusBerkas } from "@/lib/supabase";
+import { TAMBAHAN } from "@/lib/tambahan";
 
 // Aksi pemilik undangan. Harga, status, dan kepemilikan ditentukan database,
 // bukan dari isian di sini.
@@ -112,8 +113,9 @@ export async function hapusUcapanSaya(_, isi) {
 const HASIL_BUKTI = {
   ok: { pesan: "Bukti terkirim. Admin akan mengeceknya." },
   sudah_ada: { galat: "Bukti sebelumnya masih dicek admin." },
-  lunas: { galat: "Undangan ini sudah lunas." },
+  lunas: { galat: "Ini sudah lunas." },
   batal: { galat: "Pesanan ini sudah dibatalkan." },
+  drive: { galat: "Sambungkan Google Drive dulu sebelum membayar." },
 };
 
 export async function kirimBukti(_, isi) {
@@ -123,7 +125,11 @@ export async function kirimBukti(_, isi) {
   if (!UUID.test(id) || !tujuan) return GAGAL;
   if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/.test(bukti))
     return { galat: "Pilih foto atau tangkapan layar bukti bayarnya dulu." };
-  const { data } = await rpcSaya("kirim_bukti", {
+  const untuk = teks(isi, "untuk");
+  const fungsiBukti = Object.hasOwn(TAMBAHAN, untuk)
+    ? `kirim_bukti_${untuk}`
+    : "kirim_bukti";
+  const { data } = await rpcSaya(fungsiBukti, {
     p_undangan: id,
     p_tujuan: tujuan,
     p_bukti: bukti,

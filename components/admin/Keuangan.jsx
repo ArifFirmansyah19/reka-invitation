@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FOKUS } from "@/components/landing/gaya";
-import { pemasukanHarian } from "@/lib/admin";
+import { pemasukanHarian, uangMasuk } from "@/lib/admin";
 import { rupiah } from "@/lib/paket";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { Angka, Kepala, Kosong } from "./Bagian";
@@ -10,9 +10,9 @@ import { DAFTAR } from "./gaya";
 const total = (daftar) => daftar.reduce((n, p) => n + p.harga, 0);
 
 export default function Keuangan({ pesanan }) {
-  const lunas = pesanan
-    .filter((p) => p.lunas_pada)
-    .sort((a, b) => b.lunas_pada.localeCompare(a.lunas_pada));
+  const lunas = uangMasuk(pesanan).sort((a, b) =>
+    b.lunas_pada.localeCompare(a.lunas_pada),
+  );
   const bulanIni = hariJakarta().slice(0, 7);
   const masukBulanIni = lunas.filter(
     (p) => hariJakarta(p.lunas_pada).slice(0, 7) === bulanIni,
@@ -76,6 +76,7 @@ export default function Keuangan({ pesanan }) {
                     <span className="block font-bold">{p.pasangan}</span>
                     <span className="text-sm text-redup">
                       {uraiTanggal(hariJakarta(p.lunas_pada)).pendek}
+                      {`, ${p.paket_nama}`}
                       {p.metode_bayar && `, ${p.metode_bayar}`}
                     </span>
                   </span>

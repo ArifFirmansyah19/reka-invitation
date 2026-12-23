@@ -1,26 +1,34 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { Kepala, Kosong, Status } from "@/components/admin/Bagian";
+import { redirect } from "next/navigation";
+import { Kepala, Kosong } from "@/components/admin/Bagian";
 import { DAFTAR } from "@/components/admin/gaya";
 import { FOKUS } from "@/components/landing/gaya";
-import { statusSaya } from "./langkah";
+import { ambilUndanganSaya } from "@/lib/pengguna";
+import { uraiTanggal } from "@/lib/tanggal";
 
-export default function PilihUndangan({ undangan }) {
+export const metadata = { title: "RekaBooth, Reka" };
+
+export default async function Halaman() {
+  const undangan = (await ambilUndanganSaya()).filter(
+    (u) => u.status_pesanan !== "batal",
+  );
+  if (undangan.length === 1) redirect(`/user/undangan/${undangan[0].id}/booth`);
   return (
     <>
-      <Kepala judul="Kirim WhatsApp">
-        {undangan.length > 0 && "Pilih undangan yang mau dikirim ke tamu."}
+      <Kepala judul="RekaBooth">
+        {undangan.length > 0 && "Pilih undangan yang mau dipasangi photobooth."}
       </Kepala>
       {undangan.length === 0 && (
         <Kosong>
-          Belum ada undangan. Buat dulu, baru daftar tamunya bisa diisi.
+          RekaBooth dipasang di undangan. Buat undanganmu dulu, ya.
         </Kosong>
       )}
       <ul className={undangan.length ? DAFTAR : ""}>
         {undangan.map((u) => (
           <li key={u.id} className="border-b border-garis">
             <Link
-              href={`/user/undangan/${u.id}/kirim`}
+              href={`/user/undangan/${u.id}/booth`}
               className={`flex items-center gap-4 py-4 hover:text-ceri ${FOKUS}`}
             >
               <span className="min-w-0">
@@ -28,18 +36,13 @@ export default function PilihUndangan({ undangan }) {
                   {u.pasangan}
                 </span>
                 <span className="block text-redup">
-                  {u.tamu
-                    ? `${u.terkirim} dari ${u.tamu} tamu sudah dikirimi`
-                    : "Daftar tamu masih kosong"}
+                  {uraiTanggal(u.tanggal_acara).pendek}
                 </span>
-              </span>
-              <span className="ml-auto shrink-0">
-                <Status id={statusSaya(u.keadaan, u.lunas_pada)} />
               </span>
               <ChevronRight
                 aria-hidden="true"
                 size={20}
-                className="shrink-0 text-redup"
+                className="ml-auto shrink-0 text-redup"
               />
             </Link>
           </li>

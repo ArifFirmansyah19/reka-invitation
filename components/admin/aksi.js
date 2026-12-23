@@ -24,7 +24,7 @@ import { dbSaya, tokenSaya } from "@/lib/pengguna";
 import { TANDA_KATALOG } from "@/lib/katalog";
 import { hapusBerkas, izinUnggah, panggil, simpanSesi } from "@/lib/supabase";
 import { BINGKAI, HURUF, TEMA } from "@/lib/tema";
-import { idDariTautan } from "@/lib/youtube";
+import { PAKAI_YOUTUBE, idDariTautan } from "@/lib/youtube";
 
 // Semua aksi mengembalikan { galat } atau { pesan }. Isian diperiksa di sini
 // dan sekali lagi oleh aturan di database.
@@ -89,7 +89,8 @@ export async function siapkanUnggahan({ wadah, tipe, ukuran }) {
 
 export async function simpanLagu(_, isi) {
   const id = teks(isi, "id");
-  const jenis = teks(isi, "jenis") === "berkas" ? "berkas" : "youtube";
+  const jenis =
+    PAKAI_YOUTUBE && teks(isi, "jenis") !== "berkas" ? "youtube" : "berkas";
   const baris = {
     judul: teks(isi, "judul", 120),
     keterangan: teks(isi, "keterangan"),
@@ -186,6 +187,34 @@ const buatId = (nama, cadangan) =>
 const salahSatu = (nilai, daftar) =>
   daftar.includes(nilai) ? nilai : daftar[0];
 
+// Foto demo dari formulir. null berarti memakai foto bawaan desainnya.
+function bacaFotoDemo(isi) {
+  let m;
+  try {
+    m = JSON.parse(String(isi.get("foto_demo")));
+  } catch {
+    return null;
+  }
+  const satu = (f) =>
+    FOTO.test(f?.url)
+      ? {
+          url: f.url,
+          y: Math.min(100, Math.max(0, Math.round(Number(f.y) || 0))),
+        }
+      : null;
+  const hasil = {
+    wanita: satu(m?.wanita),
+    pria: satu(m?.pria),
+    galeri: (Array.isArray(m?.galeri) ? m.galeri : [])
+      .slice(0, 5)
+      .map(satu)
+      .filter(Boolean),
+  };
+  return hasil.wanita || hasil.pria || hasil.galeri.length ? hasil : null;
+}
+const daftarDemo = (d) =>
+  [d?.wanita, d?.pria, ...(d?.galeri ?? [])].filter(Boolean).map((f) => f.url);
+
 export async function simpanTema(_, isi) {
   const id = teks(isi, "id");
   const lagu = teks(isi, "lagu_id");
@@ -206,6 +235,7 @@ export async function simpanTema(_, isi) {
     urutan: angka(isi, "urutan", 0, 9999) ?? 100,
     foto: FOTO.test(foto) ? foto : null,
     foto_y: angka(isi, "foto_y", 0, 100) ?? 30,
+    foto_demo: bacaFotoDemo(isi),
     sampul: null,
   };
   if (!baris.nama || !baris.kategori)
@@ -239,12 +269,19 @@ export async function simpanTema(_, isi) {
   let buangan = [];
   if (id) {
     const lama = await dbAdmin(
-      `tema?select=foto,sampul&id=eq.${encodeURIComponent(id)}`,
+      `tema?select=foto,sampul,foto_demo&id=eq.${encodeURIComponent(id)}`,
     );
     if (!lama.data?.length) return GAGAL;
-    buangan = [lama.data[0].foto, lama.data[0].sampul?.gambar].filter(
-      (f) => f && f !== baris.foto && f !== baris.sampul?.gambar,
-    );
+    const dipakai = [
+      baris.foto,
+      baris.sampul?.gambar,
+      ...daftarDemo(baris.foto_demo),
+    ];
+    buangan = [
+      lama.data[0].foto,
+      lama.data[0].sampul?.gambar,
+      ...daftarDemo(lama.data[0].foto_demo),
+    ].filter((f) => f && !dipakai.includes(f));
   }
   const hasil = id
     ? await ubah("tema", id, baris)
@@ -363,6 +400,16 @@ export async function simpanPengaturan(_, isi) {
   const lagu = teks(isi, "lagu_bawaan_id");
   const wa = [1, 2].map((n) => nomorWa(teks(isi, `admin${n}_whatsapp`, 30)));
   if (wa.includes(null)) return WA_SALAH;
+  const booth = angka(isi, "harga_booth", 0, 100000000);
+  const suara = angka(isi, "harga_suara", 0, 100000000);
+  if (booth === null || suara === null)
+    return { galat: "Harga tambahan ditulis angka saja." };
+  const google = teks(isi, "google_client_id");
+  if (google && !/^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(google))
+    return {
+      galat:
+        "Client ID Google belum benar. Akhirannya .apps.googleusercontent.com.",
+    };
   const hasil = await ubah("pengaturan", "1", {
     persetujuan:
       teks(isi, "persetujuan") === "otomatis" ? "otomatis" : "manual",
@@ -372,6 +419,9 @@ export async function simpanPengaturan(_, isi) {
     admin2_nama: teks(isi, "admin2_nama", 30) || "Admin 2",
     admin2_whatsapp: wa[1],
     cara_bayar: teks(isi, "cara_bayar", 500),
+    google_client_id: google,
+    harga_booth: booth,
+    harga_suara: suara,
   });
   if (!berhasil(hasil)) return GAGAL;
   return selesai("Pengaturan tersimpan.", true);

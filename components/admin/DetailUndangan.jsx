@@ -106,17 +106,33 @@ export default function DetailUndangan({ u, tema, lagu, situs, alamatFoto }) {
       </p>
       <div className="mb-8 flex flex-wrap gap-3">
         <Link
-          href={`/pratinjau/${u.id}`}
+          href={
+            u.keadaan === "aktif"
+              ? `${situs}/u/${u.slug}`
+              : `/pratinjau/${u.id}`
+          }
           target="_blank"
           className={gayaTombol("garis")}
         >
-          Lihat hasil
+          {u.keadaan === "aktif" ? "Buka undangan" : "Lihat pratinjau"}
         </Link>
         <Link
           href={`/admin/undangan/${u.id}/kirim`}
           className={gayaTombol("garis")}
         >
           Kirim lewat WhatsApp
+        </Link>
+        <Link
+          href={`/admin/undangan/${u.id}/booth`}
+          className={gayaTombol("garis")}
+        >
+          RekaBooth
+        </Link>
+        <Link
+          href={`/admin/undangan/${u.id}/suara`}
+          className={gayaTombol("garis")}
+        >
+          Pesan suara
         </Link>
         <Link
           href={`/admin/pesanan/${pesanan.nomor}`}

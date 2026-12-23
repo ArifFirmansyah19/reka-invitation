@@ -3,6 +3,7 @@ import { Kepala } from "@/components/admin/Bagian";
 import DaftarUndangan from "@/components/admin/DaftarUndangan";
 import { gayaTombol } from "@/components/admin/gaya";
 import { ambilDaftarUndangan, ambilTema } from "@/lib/admin";
+import { SITUS_TAMU } from "@/lib/supabase";
 
 export const metadata = { title: "Undangan, Admin Reka" };
 
@@ -28,6 +29,7 @@ export default async function Halaman({ searchParams }) {
         undangan={undangan}
         tema={tema}
         awal={status}
+        situs={SITUS_TAMU}
       />
     </>
   );

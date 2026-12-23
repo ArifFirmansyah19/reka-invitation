@@ -6,10 +6,10 @@ import { FOKUS, FOKUS_TERANG } from "@/components/landing/gaya";
 import { uraiTanggal } from "@/lib/tanggal";
 import { kirimUcapan } from "./aksi";
 
-const JARAK = "px-6 py-16";
-const TOMBOL = `inline-flex min-h-12 cursor-pointer items-center justify-center rounded border-[1.5px] border-current px-5 font-bold ${FOKUS_TERANG}`;
+export const JARAK = "px-6 py-16";
+export const TOMBOL = `inline-flex min-h-12 cursor-pointer items-center justify-center rounded border-[1.5px] border-current px-5 font-bold ${FOKUS_TERANG}`;
 
-function Judul({ tema, children, gelap = false }) {
+export function Judul({ tema, children, gelap = false }) {
   return (
     <h2
       className="text-[34px] leading-[1.15]"
@@ -28,7 +28,21 @@ function waktuUtc({ tanggal, zona = "WIB" }, jam) {
   return uraiTanggal(tanggal).utc + ((j - SELISIH[zona]) * 60 + menit) * 60000;
 }
 
-export function HitungMundur({ tema, data }) {
+export function tautanKalender(data) {
+  const { tempat, acara } = data;
+  const cap = (jam) =>
+    new Date(waktuUtc(data, jam)).toISOString().replace(/[-:]|\.\d{3}/g, "");
+  const isian = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `Pernikahan ${data.wanita.panggilan} dan ${data.pria.panggilan}`,
+    dates: `${cap(acara[0].mulai)}/${cap(acara.at(-1).selesai || "23.00")}`,
+    location: [tempat.nama, tempat.alamat].filter(Boolean).join(", "),
+  });
+  return `https://calendar.google.com/calendar/render?${isian}`;
+}
+
+// Sisa waktu menuju acara pertama, diperbarui tiap detik
+export function useSisaWaktu(data) {
   const target = waktuUtc(data, data.acara[0].mulai);
   const [sekarang, setSekarang] = useState(() => Date.now());
   useEffect(() => {
@@ -36,12 +50,16 @@ export function HitungMundur({ tema, data }) {
     return () => clearInterval(jeda);
   }, []);
   const detik = Math.max(0, Math.floor((target - sekarang) / 1000));
-  const bagian = [
+  return [
     ["Hari", Math.floor(detik / 86400)],
     ["Jam", Math.floor(detik / 3600) % 24],
     ["Menit", Math.floor(detik / 60) % 60],
     ["Detik", detik % 60],
   ];
+}
+
+export function HitungMundur({ tema, data }) {
+  const bagian = useSisaWaktu(data);
   return (
     <section
       aria-label="Hitung mundur"
@@ -58,6 +76,91 @@ export function HitungMundur({ tema, data }) {
           </p>
         ))}
       </div>
+    </section>
+  );
+}
+
+export const Instagram = ({ nama, className = "" }) =>
+  nama ? (
+    <a
+      href={`https://www.instagram.com/${nama}/`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4 ${FOKUS_TERANG} ${className}`}
+    >
+      @{nama}
+    </a>
+  ) : null;
+
+export function Kutipan({ tema, data }) {
+  const { teks, sumber } = data.kutipan ?? {};
+  if (!teks) return null;
+  return (
+    <blockquote className={JARAK}>
+      <p
+        className="text-2xl leading-snug text-balance"
+        style={{ color: tema.aksen }}
+      >
+        {teks}
+      </p>
+      {sumber && <footer className="mt-4">{sumber}</footer>}
+    </blockquote>
+  );
+}
+
+export function Turut({ tema, data }) {
+  if (!data.turut?.length) return null;
+  return (
+    <section className={JARAK}>
+      <Judul tema={tema}>Turut mengundang</Judul>
+      <ul className="mt-5 flex flex-col gap-1.5 text-lg">
+        {data.turut.map((nama, i) => (
+          <li key={i}>{nama}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function Busana({ tema, data }) {
+  const { catatan, warna = [] } = data.busana ?? {};
+  if (!catatan && !warna.length) return null;
+  return (
+    <section className={JARAK}>
+      <Judul tema={tema}>Warna busana</Judul>
+      {catatan && <p className="mt-3 max-w-[34ch]">{catatan}</p>}
+      {warna.length > 0 && (
+        <ul className="mt-6 flex" aria-label="Pilihan warna">
+          {warna.map((w, i) => (
+            <li
+              key={i}
+              aria-label={`Warna ${i + 1}`}
+              className="-mr-3 size-18 rounded-full border-2"
+              style={{ backgroundColor: w, borderColor: tema.gelap }}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function Siaran({ tema, data }) {
+  if (!data.siaran) return null;
+  return (
+    <section className={JARAK}>
+      <Judul tema={tema}>Belum bisa datang?</Judul>
+      <p className="mt-3 max-w-[34ch]">
+        Ikuti acaranya dari rumah lewat siaran langsung.
+      </p>
+      <a
+        href={data.siaran}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`mt-5 ${TOMBOL}`}
+      >
+        Buka siaran
+      </a>
     </section>
   );
 }
@@ -79,6 +182,7 @@ export function Mempelai({ tema, data }) {
             <Judul tema={tema}>{orang.lengkap}</Judul>
           </div>
           <p className="mt-2">{orang.keluarga}</p>
+          <Instagram nama={orang.instagram} />
         </div>
       ))}
     </section>
@@ -89,14 +193,6 @@ export function Acara({ tema, data }) {
   const { tempat, acara } = data;
   const lokasi = [tempat.nama, tempat.alamat].filter(Boolean).join(", ");
   const tanggal = uraiTanggal(data.tanggal);
-  const cap = (jam) =>
-    new Date(waktuUtc(data, jam)).toISOString().replace(/[-:]|\.\d{3}/g, "");
-  const kalender = new URLSearchParams({
-    action: "TEMPLATE",
-    text: `Pernikahan ${data.wanita.panggilan} dan ${data.pria.panggilan}`,
-    dates: `${cap(acara[0].mulai)}/${cap(acara.at(-1).selesai || "23.00")}`,
-    location: lokasi,
-  });
   const peta = new URLSearchParams({
     api: "1",
     query: lokasi,
@@ -137,7 +233,7 @@ export function Acara({ tema, data }) {
           Buka peta
         </a>
         <a
-          href={`https://calendar.google.com/calendar/render?${kalender}`}
+          href={tautanKalender(data)}
           target="_blank"
           rel="noopener noreferrer"
           className={TOMBOL}
@@ -189,7 +285,30 @@ export function Galeri({ tema }) {
   );
 }
 
-const ISIAN =
+export function AjakBooth({ tema, href }) {
+  return (
+    <section
+      className={`${JARAK} text-center`}
+      style={{ backgroundColor: tema.aksen, color: tema.gelap }}
+    >
+      <Judul tema={tema} gelap>
+        Foto bareng yuk
+      </Judul>
+      <p className="mx-auto mt-3 max-w-[30ch]">
+        Bergaya di RekaBooth dari HP kamu. Fotonya langsung sampai ke kami.
+      </p>
+      <a
+        href={href}
+        className={`mt-6 inline-flex min-h-13 items-center rounded px-7 text-lg font-bold ${FOKUS}`}
+        style={{ backgroundColor: tema.gelap, color: tema.aksen }}
+      >
+        Buka RekaBooth
+      </a>
+    </section>
+  );
+}
+
+export const ISIAN =
   "min-h-12 w-full rounded border-[1.5px] border-tepi bg-white px-3.5 py-2.5 text-tinta";
 
 export function Ucapan({ tema, data, slug }) {
@@ -289,12 +408,12 @@ export function Ucapan({ tema, data, slug }) {
 }
 
 export function Amplop({ tema, data }) {
-  const { bank, nomor, nama } = data.amplop;
   const [status, setStatus] = useState("");
-  const salin = async () => {
+  if (!data.amplop?.length) return null;
+  const salin = async (a) => {
     try {
-      await navigator.clipboard.writeText(nomor);
-      setStatus("Nomor rekening disalin.");
+      await navigator.clipboard.writeText(a.nomor.replace(/[\s-]/g, ""));
+      setStatus(`Nomor ${a.bank} disalin.`);
     } catch {
       setStatus("Belum tersalin. Tekan lama nomornya untuk menyalin.");
     }
@@ -310,16 +429,46 @@ export function Amplop({ tema, data }) {
       <p className="mt-3">
         Doa restumu sudah cukup. Kalau ingin mengirim hadiah, bisa lewat sini.
       </p>
-      <p className="mt-6 text-[30px] leading-tight font-extrabold tracking-[-0.02em]">
-        {nomor}
-      </p>
-      <p>
-        {bank}, atas nama {nama}
-      </p>
-      <button type="button" onClick={salin} className={`mt-5 ${TOMBOL}`}>
-        Salin nomor
-      </button>
-      <p aria-live="polite" className="mt-3 font-semibold empty:hidden">
+      <ul className="mt-6">
+        {data.amplop.map((a, i) => (
+          <li key={i} className="border-t-[1.5px] border-current/40 py-5">
+            <p className="font-semibold">{a.bank || "QRIS"}</p>
+            {a.gambar ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={a.gambar}
+                  alt={`Kode ${a.bank || "QRIS"} ${a.nama}`}
+                  className="mt-3 w-full max-w-72 rounded bg-white p-3"
+                />
+                {a.nama && <p className="mt-2">atas nama {a.nama}</p>}
+                <a
+                  href={`${a.gambar}?download=qris.jpg`}
+                  className={`mt-4 ${TOMBOL}`}
+                >
+                  Simpan gambarnya
+                </a>
+              </>
+            ) : (
+              <>
+                <p className="text-[28px] leading-tight font-extrabold tracking-[-0.02em] tabular-nums wrap-anywhere">
+                  {a.nomor}
+                </p>
+                {a.nama && <p>atas nama {a.nama}</p>}
+                <button
+                  type="button"
+                  onClick={() => salin(a)}
+                  aria-label={`Salin nomor ${a.bank}`}
+                  className={`mt-3 ${TOMBOL}`}
+                >
+                  Salin nomor
+                </button>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p aria-live="polite" className="font-semibold empty:hidden">
         {status}
       </p>
     </section>

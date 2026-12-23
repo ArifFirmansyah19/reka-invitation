@@ -9,7 +9,6 @@ import {
   Music,
   Palette,
   ReceiptText,
-  Send,
   Settings,
   ShieldCheck,
   SquarePen,
@@ -72,8 +71,14 @@ function barAdmin(jalur) {
     return { judul: "Detail pesanan", kembali: "/admin/pesanan" };
   if (/^\/admin\/undangan\/[^/]+\/kirim/.test(jalur))
     return { judul: "Kirim WhatsApp", kembali: jalur.replace("/kirim", "") };
+  if (/^\/admin\/undangan\/[^/]+\/booth/.test(jalur))
+    return { judul: "RekaBooth", kembali: jalur.replace("/booth", "") };
+  if (/^\/admin\/undangan\/[^/]+\/suara/.test(jalur))
+    return { judul: "Pesan suara", kembali: jalur.replace("/suara", "") };
   if (jalur.startsWith("/admin/undangan/"))
     return { judul: "Detail undangan", kembali: "/admin/undangan" };
+  if (jalur === "/admin/rekabooth/coba")
+    return { judul: "Coba RekaBooth", kembali: "/admin/rekabooth" };
   if (jalur === LAINNYA) return { judul: "Lainnya" };
   if (jalur === "/admin/profil")
     return { judul: "Profil saya", kembali: LAINNYA };
@@ -95,11 +100,11 @@ const MENU_PENGGUNA = [
         Ikon: MailOpen,
       },
       {
-        href: "/user/kirim",
-        nama: "Kirim WhatsApp",
-        pendek: "Kirim WA",
-        Ikon: Send,
+        href: "/user/tamu",
+        nama: "Tamu",
+        Ikon: Users,
       },
+      { href: "/user/booth", nama: "RekaBooth", Ikon: Aperture },
       { href: "/user/buat", nama: "Buat undangan", Ikon: SquarePen },
       {
         href: "/user/bayar",
@@ -120,11 +125,17 @@ const MENU_PENGGUNA = [
 function barPengguna(jalur) {
   const satu = /^\/user\/undangan\/[^/]+/.exec(jalur)?.[0];
   if (satu) {
-    if (jalur.endsWith("/kirim"))
-      return { judul: "Kirim WhatsApp", kembali: satu };
+    if (jalur.endsWith("/booth/bayar"))
+      return { judul: "Bayar RekaBooth", kembali: `${satu}/booth` };
+    if (jalur.endsWith("/suara/bayar"))
+      return { judul: "Bayar pesan suara", kembali: `${satu}/suara` };
+    if (jalur.endsWith("/suara"))
+      return { judul: "Pesan suara", kembali: satu };
+    if (jalur.endsWith("/booth")) return { judul: "RekaBooth", kembali: satu };
     if (jalur.endsWith("/bayar")) return { judul: "Bayar", kembali: satu };
     return { judul: "Atur undangan", kembali: "/user" };
   }
+  if (jalur === "/user/booth") return { judul: "RekaBooth", kembali: "/user" };
   if (jalur === "/user/buat")
     return { judul: "Buat undangan", kembali: "/user" };
   return {
@@ -162,7 +173,7 @@ export const AREA = {
     tab: ambilTab(
       MENU_PENGGUNA,
       "/user",
-      "/user/kirim",
+      "/user/tamu",
       "/user/bayar",
       "/user/akun",
     ),

@@ -4,7 +4,11 @@ export default function robots() {
   const resmi = process.env.SITUS_URL?.startsWith("https://");
   return {
     rules: resmi
-      ? { userAgent: "*", allow: "/", disallow: ["/admin", "/user", "/demo"] }
+      ? {
+          userAgent: "*",
+          allow: "/",
+          disallow: ["/admin", "/user", "/demo", "/booth", "/b/", "/qr"],
+        }
       : { userAgent: "*", disallow: "/" },
   };
 }

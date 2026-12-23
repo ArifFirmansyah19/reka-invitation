@@ -6,7 +6,7 @@ import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import Penghitung from "@/components/undangan/Penghitung";
 import Undangan from "@/components/undangan/Undangan";
 import { fontTema } from "@/lib/font";
-import { db } from "@/lib/supabase";
+import { ALAMAT_DRIVE, db } from "@/lib/supabase";
 import { uraiTanggal } from "@/lib/tanggal";
 import { susunUndangan } from "@/lib/undangan";
 
@@ -58,6 +58,11 @@ export default async function HalamanUndangan({ params, searchParams }) {
 
   const undangan = susunUndangan(baris);
   if (!undangan) notFound();
+  // Kalau tambahannya gagal dibaca, undangannya tetap tampil
+  const { data: tambahan } = await db("rpc/tambahan_undangan", {
+    metode: "POST",
+    isi: { p_slug: slug },
+  });
   const tamu = typeof untuk === "string" ? untuk.trim().slice(0, 60) : "";
   return (
     <div className={fontTema}>
@@ -66,6 +71,11 @@ export default async function HalamanUndangan({ params, searchParams }) {
         data={undangan.data}
         tamu={tamu || "Tamu undangan"}
         slug={slug}
+        booth={
+          tambahan?.booth &&
+          `/booth/${slug}${tamu ? `?${new URLSearchParams({ untuk: tamu })}` : ""}`
+        }
+        suara={tambahan?.suara && ALAMAT_DRIVE}
       />
       <Penghitung slug={slug} />
     </div>

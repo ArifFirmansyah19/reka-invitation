@@ -59,7 +59,7 @@ function useCobaan(idTema) {
   return [semua[idTema] ?? KOSONG, ubah];
 }
 
-export default function Landing() {
+export default function Landing({ situs }) {
   const katalog = useKatalog();
   const [idTema, setIdTema] = useState(katalog.tema[0].id);
   const [lagu, setLagu] = useState(katalog.laguBawaan);
@@ -133,7 +133,7 @@ export default function Landing() {
           onTutup={() => setTemaTerbuka(null)}
         />
         <DuaCara onChat={() => setChatTerbuka(true)} />
-        <RekaBooth pasangan={CONTOH} />
+        <RekaBooth pasangan={CONTOH} situs={situs} />
         <Harga />
 
         <section className="bg-ceri text-white">

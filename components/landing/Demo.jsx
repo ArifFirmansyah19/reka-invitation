@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { useKatalog } from "@/components/Katalog";
-import { AWALAN_YOUTUBE } from "@/lib/youtube";
+import { AWALAN_YOUTUBE, PAKAI_YOUTUBE } from "@/lib/youtube";
 import { hitungMundur, uraiTanggal } from "@/lib/tanggal";
 import GantiLagu from "./GantiLagu";
 import Kelopak from "./Kelopak";
@@ -272,9 +272,11 @@ export default function Demo({
                   ))}
                 </optgroup>
               ))}
-              <optgroup label="Lagu lain">
-                <option value={AWALAN_YOUTUBE}>Tempel link YouTube</option>
-              </optgroup>
+              {PAKAI_YOUTUBE && (
+                <optgroup label="Lagu lain">
+                  <option value={AWALAN_YOUTUBE}>Tempel link YouTube</option>
+                </optgroup>
+              )}
             </select>
           </Kolom>
           {pakaiYouTube && (
