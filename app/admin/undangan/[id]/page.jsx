@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import DetailUndangan from "@/components/admin/DetailUndangan";
 import { ambilLagu, ambilTema, ambilUndangan } from "@/lib/admin";
-import { SITUS, alamatBerkas } from "@/lib/supabase";
+import { SITUS_TAMU, alamatBerkas } from "@/lib/supabase";
 import { sisaHari } from "@/lib/tanggal";
 
 export const metadata = { title: "Detail undangan, Admin Reka" };
@@ -21,7 +21,7 @@ export default async function Halaman({ params }) {
         (t) => (t.aktif && !t.dihapus_pada) || t.id === u.tema_id,
       )}
       lagu={lagu.filter((l) => l.aktif || l.id === u.lagu_id)}
-      situs={SITUS}
+      situs={SITUS_TAMU}
       alamatFoto={alamatBerkas("undangan", "")}
     />
   );

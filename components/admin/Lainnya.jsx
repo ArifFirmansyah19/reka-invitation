@@ -1,4 +1,9 @@
-import { ChevronRight, ExternalLink, Smartphone } from "lucide-react";
+import {
+  ArrowLeftRight,
+  ChevronRight,
+  ExternalLink,
+  Smartphone,
+} from "lucide-react";
 import Link from "next/link";
 import { FOKUS } from "@/components/landing/gaya";
 import FotoProfil from "./FotoProfil";
@@ -33,7 +38,7 @@ export default function Lainnya({ pengguna }) {
             {pengguna.nama || pengguna.email}
           </span>
           <span className="block text-sm text-redup">
-            {pengguna.peran === "pemilik" ? "Pemilik utama" : "Admin pengelola"}
+            {pengguna.peran === "pemilik" ? "Admin utama" : "Admin tambahan"}
           </span>
         </span>
         <ChevronRight
@@ -57,6 +62,7 @@ export default function Lainnya({ pengguna }) {
         </section>
       ))}
       <div className={KARTU}>
+        <Baris href="/user" nama="Halaman pengguna" Ikon={ArrowLeftRight} />
         <Baris href="/" nama="Buka website" Ikon={ExternalLink} />
         <Baris href="/aplikasi" nama="Pasang di HP" Ikon={Smartphone} />
       </div>

@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { fiturPaket, rupiah } from "@/lib/paket";
 import { Kepala } from "./Bagian";
-import { Centang, FormAksi, Jendela, Kolom, TombolAksi } from "./Formulir";
-import { DAFTAR, KOLOM, gayaTombol } from "./gaya";
+import { Centang, FormAksi, Jendela, Kolom } from "./Formulir";
+import { DAFTAR, KOLOM } from "./gaya";
 import { Dihapus } from "./Tema";
+import TombolIkon from "./TombolIkon";
+import TombolTambah from "./TombolTambah";
 import { aturPaket, simpanPaket } from "./aksi";
 
 const ANGKA = [
@@ -109,15 +111,7 @@ export default function Paket({ paket }) {
     <>
       <Kepala
         judul="Paket dan harga"
-        aksi={
-          <button
-            type="button"
-            onClick={() => setDibuka({})}
-            className={gayaTombol("utama")}
-          >
-            Tambah paket
-          </button>
-        }
+        aksi={<TombolTambah apa="paket" onClick={() => setDibuka({})} />}
       >
         Langsung tampil di tabel harga website. Pesanan yang sudah masuk tetap
         memakai harga dan masa tayang lamanya.
@@ -126,7 +120,7 @@ export default function Paket({ paket }) {
         {ada.map((p) => (
           <li
             key={p.id}
-            className={`grid gap-x-10 gap-y-3 border-b border-garis py-6 lg:grid-cols-[1fr_1.5fr_auto] ${p.aktif ? "" : "text-redup"}`}
+            className={`grid grid-cols-[1fr_auto] gap-x-3 gap-y-3 border-b border-garis py-5 lg:gap-x-10 lg:py-6 lg:grid-cols-[1fr_1.5fr_auto] ${p.aktif ? "" : "text-redup"}`}
           >
             <div>
               <h2 className="text-xl font-bold tracking-[-0.02em]">
@@ -140,7 +134,7 @@ export default function Paket({ paket }) {
                 <p className="text-sm font-semibold text-ceri">Paket andalan</p>
               )}
             </div>
-            <dl className="grid gap-x-8 text-sm sm:grid-cols-2">
+            <dl className="grid gap-x-8 text-sm max-lg:order-3 max-lg:col-span-2 sm:grid-cols-2">
               {fiturPaket([p])
                 .filter((f) => f.nilai[0])
                 .map((f) => (
@@ -150,33 +144,16 @@ export default function Paket({ paket }) {
                   </div>
                 ))}
             </dl>
-            <div className="flex flex-wrap items-center gap-x-5 self-start lg:flex-col lg:items-end">
-              <button
-                type="button"
-                onClick={() => setDibuka(p)}
-                aria-label={`Ubah paket ${p.nama}`}
-                className={gayaTombol("teks")}
-              >
-                Ubah
-              </button>
-              <TombolAksi
+            <div className="max-lg:order-2">
+              <TombolIkon
+                nama={p.nama}
+                id={p.id}
+                aktif={p.aktif}
                 aksi={aturPaket}
-                data={{
-                  id: p.id,
-                  tindakan: p.aktif ? "nonaktifkan" : "aktifkan",
-                }}
-                gaya="teks"
-              >
-                {p.aktif ? "Nonaktifkan" : "Aktifkan"}
-              </TombolAksi>
-              <TombolAksi
-                aksi={aturPaket}
-                data={{ id: p.id, tindakan: "hapus" }}
-                gaya="teks"
-                yakin={`Hapus paket ${p.nama} dari daftar? Pesanan lama tidak berubah.`}
-              >
-                Hapus
-              </TombolAksi>
+                onUbah={() => setDibuka(p)}
+                yakinHapus={`Hapus paket ${p.nama} dari daftar? Pesanan lama tidak berubah.`}
+                className="-mr-2.5"
+              />
             </div>
           </li>
         ))}

@@ -4,43 +4,37 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath, updateTag } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { UUID, dbAdmin, tokenAdmin } from "@/lib/admin";
-import { wajibAdmin, wajibPemilik } from "@/lib/akun";
+import { dbAdmin, tokenAdmin } from "@/lib/admin";
+import { wajibAdmin, wajibMasuk, wajibPemilik } from "@/lib/akun";
+import {
+  GAGAL,
+  HASIL_TAYANG,
+  SLUG_DIPAKAI,
+  TANGGAL,
+  UUID,
+  WA_SALAH,
+  angka,
+  bacaUndangan,
+  centang,
+  fotoBuangan,
+  nomorWa,
+  teks,
+} from "@/lib/isian";
+import { dbSaya, tokenSaya } from "@/lib/pengguna";
 import { TANDA_KATALOG } from "@/lib/katalog";
 import { hapusBerkas, izinUnggah, panggil, simpanSesi } from "@/lib/supabase";
-import { HURUF, TEMA } from "@/lib/tema";
+import { BINGKAI, HURUF, TEMA } from "@/lib/tema";
 import { idDariTautan } from "@/lib/youtube";
 
 // Semua aksi mengembalikan { galat } atau { pesan }. Isian diperiksa di sini
 // dan sekali lagi oleh aturan di database.
 
-const teks = (isi, nama, maks = 200) =>
-  String(isi.get(nama) ?? "")
-    .trim()
-    .slice(0, maks);
-const angka = (isi, nama, min, maks) => {
-  const n = Number(teks(isi, nama));
-  return Number.isInteger(n) && n >= min && n <= maks ? n : null;
-};
-const centang = (isi, nama) => isi.get(nama) === "ya";
-
-const GAGAL = { galat: "Belum tersimpan. Coba lagi." };
-
 function selesai(pesan, katalog = false) {
   if (katalog) updateTag(TANDA_KATALOG);
   revalidatePath("/admin", "layout");
+  revalidatePath("/user", "layout");
   return { pesan };
 }
-
-// 0812-3456-7890 menjadi 6281234567890. null berarti nomornya salah.
-function nomorWa(nilai) {
-  const angkaSaja = nilai.replace(/\D/g, "").replace(/^0/, "62");
-  if (!angkaSaja) return "";
-  return /^62\d{8,13}$/.test(angkaSaja) ? angkaSaja : null;
-}
-const WA_SALAH = {
-  galat: "Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.",
-};
 
 const ubah = (tabel, id, isi) =>
   dbAdmin(`${tabel}?id=eq.${encodeURIComponent(id)}`, {
@@ -65,11 +59,13 @@ const JENIS_FILE = {
   },
   undangan: { maks: 3 * 1024 * 1024, tipe: { "image/jpeg": "jpg" } },
   profil: { maks: 1024 * 1024, tipe: { "image/jpeg": "jpg" } },
+  bukti: { maks: 3 * 1024 * 1024, tipe: { "image/jpeg": "jpg" } },
 };
 
 export async function siapkanUnggahan({ wadah, tipe, ukuran }) {
-  const { id } = await wajibAdmin();
-  const token = await tokenAdmin();
+  const { id, peran } = await wajibMasuk("/user");
+  const token = await tokenSaya();
+  if (wadah === "musik" && peran === "pengguna") return GAGAL;
   const aturan = Object.hasOwn(JENIS_FILE, wadah) ? JENIS_FILE[wadah] : null;
   const akhiran =
     aturan && Object.hasOwn(aturan.tipe, tipe) ? aturan.tipe[tipe] : null;
@@ -81,8 +77,9 @@ export async function siapkanUnggahan({ wadah, tipe, ukuran }) {
     return {
       galat: `File terlalu besar. Maksimal ${aturan.maks / 1024 / 1024} MB.`,
     };
-  // Foto profil hanya boleh masuk ke folder milik sendiri
-  const folder = wadah === "profil" ? `${id}/` : "";
+  // Selain foto dan lagu dari admin, semuanya masuk ke folder milik sendiri
+  const umum = peran !== "pengguna" && ["undangan", "musik"].includes(wadah);
+  const folder = umum ? "" : `${id}/`;
   const berkas = `${folder}${randomUUID()}.${akhiran}`;
   const url = await izinUnggah(wadah, berkas, token);
   return url ? { url, berkas } : { galat: "Unggahan belum bisa dimulai." };
@@ -380,9 +377,101 @@ export async function simpanPengaturan(_, isi) {
   return selesai("Pengaturan tersimpan.", true);
 }
 
-/* Pesanan */
+/* Rekening dan bukti bayar */
 
-const TANGGAL = /^\d{4}-\d{2}-\d{2}$/;
+export async function simpanRekening(_, isi) {
+  await wajibPemilik();
+  const id = teks(isi, "id");
+  const qris = teks(isi, "jenis") === "qris";
+  const gambar = teks(isi, "gambar");
+  const baris = {
+    jenis: qris ? "qris" : "bank",
+    nama: teks(isi, "nama", 40) || (qris ? "QRIS" : ""),
+    nomor: qris ? "" : teks(isi, "nomor", 40),
+    atas_nama: teks(isi, "atas_nama", 80),
+    gambar: qris && FOTO.test(gambar) ? gambar : null,
+  };
+  if (qris && !baris.gambar) return { galat: "Unggah gambar QRIS dulu." };
+  if (!qris && (!baris.nama || !baris.nomor || !baris.atas_nama))
+    return { galat: "Isi nama bank, nomor rekening, dan atas nama." };
+  if (id && !UUID.test(id)) return GAGAL;
+  const hasil = id
+    ? await ubah("rekening", id, baris)
+    : await dbAdmin("rekening", { metode: "POST", isi: baris });
+  return berhasil(hasil) ? selesai("Tersimpan.") : GAGAL;
+}
+
+export async function aturRekening(_, isi) {
+  await wajibPemilik();
+  const id = teks(isi, "id");
+  if (!UUID.test(id)) return GAGAL;
+  if (teks(isi, "tindakan") === "hapus") {
+    const hasil = await dbAdmin(`rekening?id=eq.${id}`, { metode: "DELETE" });
+    if (!berhasil(hasil)) return GAGAL;
+    const { gambar } = hasil.data[0];
+    if (gambar) await hapusBerkas("undangan", [gambar], await tokenAdmin());
+    return selesai("Dihapus.");
+  }
+  const aktif = teks(isi, "tindakan") === "aktifkan";
+  if (!berhasil(await ubah("rekening", id, { aktif }))) return GAGAL;
+  return selesai(aktif ? "Diaktifkan." : "Dinonaktifkan.");
+}
+
+export async function prosesBukti(_, isi) {
+  const id = teks(isi, "id");
+  const terima = teks(isi, "tindakan") === "terima";
+  const alasan = teks(isi, "alasan", 300);
+  if (!UUID.test(id)) return GAGAL;
+  if (!terima && !alasan)
+    return { galat: "Tulis alasannya, supaya pelanggan tahu." };
+  const { data } = await dbAdmin("rpc/proses_bukti", {
+    metode: "POST",
+    isi: { p_id: id, p_terima: terima, p_alasan: terima ? "" : alasan },
+  });
+  if (data !== "ok") return { galat: "Bukti ini sudah pernah diproses." };
+  return selesai(
+    terima
+      ? "Pembayaran diterima."
+      : "Bukti ditolak. Pelanggan bisa kirim lagi.",
+    true,
+  );
+}
+
+/* Template RekaBooth */
+
+export async function simpanBingkai(_, isi) {
+  const id = teks(isi, "id");
+  const bawaan = BINGKAI.some((b) => b.id === id);
+  const desain = bawaan ? id : teks(isi, "desain");
+  const gambar = teks(isi, "gambar");
+  const baris = {
+    desain,
+    nama: teks(isi, "nama", 40),
+    latar: teks(isi, "latar"),
+    tinta: teks(isi, "tinta"),
+    huruf: salahSatu(teks(isi, "huruf"), Object.keys(HURUF)),
+    gambar: desain === "gambar" && FOTO.test(gambar) ? gambar : null,
+    urutan: angka(isi, "urutan", 0, 9999) ?? 100,
+  };
+  if (!baris.nama) return { galat: "Nama template belum diisi." };
+  if (!WARNA.test(baris.latar) || !WARNA.test(baris.tinta))
+    return { galat: "Pilih kedua warnanya dulu." };
+  if (
+    desain === "gambar" ? !baris.gambar : !BINGKAI.some((b) => b.id === desain)
+  )
+    return { galat: "Unggah gambar bingkainya dulu." };
+  const hasil = id
+    ? await ubah("bingkai", id, baris)
+    : await dbAdmin("bingkai", {
+        metode: "POST",
+        isi: { ...baris, id: buatId(baris.nama, "bingkai") },
+      });
+  return berhasil(hasil) ? selesai("Template tersimpan.", true) : GAGAL;
+}
+
+export const aturBingkai = async (_, isi) => aturKatalog("bingkai", isi);
+
+/* Pesanan */
 
 export async function buatPesanan(_, isi) {
   const wa = nomorWa(teks(isi, "whatsapp", 30));
@@ -485,13 +574,6 @@ export async function simpanCatatan(_, isi) {
   return berhasil(hasil) ? selesai("Catatan tersimpan.") : GAGAL;
 }
 
-const daftarFoto = (isi) => {
-  const f = isi?.foto ?? {};
-  return [f.utama, f.wanita, f.pria, ...(f.galeri ?? [])]
-    .map((x) => x?.url)
-    .filter(Boolean);
-};
-
 export async function hapusPesanan(_, isi) {
   await wajibPemilik();
   const id = teks(isi, "id");
@@ -502,7 +584,7 @@ export async function hapusPesanan(_, isi) {
   });
   if (!berhasil(hasil))
     return { galat: "Pesanan yang sudah lunas tidak bisa dihapus." };
-  const foto = daftarFoto(data?.[0]?.isi);
+  const foto = fotoBuangan(data?.[0]?.isi, null);
   if (foto.length) await hapusBerkas("undangan", foto, await tokenAdmin());
   revalidatePath("/admin", "layout");
   redirect("/admin/pesanan");
@@ -510,120 +592,25 @@ export async function hapusPesanan(_, isi) {
 
 /* Undangan */
 
-const JAM = /^([01]\d|2[0-3])[.:][0-5]\d$/;
-const pendek = (nilai, maks) =>
-  typeof nilai === "string" ? nilai.trim().slice(0, maks) : "";
-const jam = (nilai) => (JAM.test(nilai) ? nilai.replace(":", ".") : "");
-const larik = (nilai, maks) =>
-  (Array.isArray(nilai) ? nilai : []).slice(0, maks);
-const satuFoto = (f) =>
-  FOTO.test(f?.url)
-    ? {
-        url: f.url,
-        y: Math.min(100, Math.max(0, Math.round(Number(f.y) || 0))),
-      }
-    : null;
-
-function rapikanIsi(m, batasFoto) {
-  const orang = (o) => ({
-    lengkap: pendek(o?.lengkap, 80),
-    keluarga: pendek(o?.keluarga, 160),
-  });
-  return {
-    wanita: orang(m.wanita),
-    pria: orang(m.pria),
-    zona: ["WIB", "WITA", "WIT"].includes(m.zona) ? m.zona : "WIB",
-    acara: larik(m.acara, 4)
-      .map((a) => ({
-        nama: pendek(a?.nama, 40),
-        mulai: jam(a?.mulai),
-        selesai: jam(a?.selesai),
-      }))
-      .filter((a) => a.nama && a.mulai),
-    tempat: {
-      nama: pendek(m.tempat?.nama, 100),
-      alamat: pendek(m.tempat?.alamat, 200),
-    },
-    cerita: larik(m.cerita, 8)
-      .map((c) => ({
-        waktu: pendek(c?.waktu, 20),
-        judul: pendek(c?.judul, 80),
-        isi: pendek(c?.isi, 500),
-      }))
-      .filter((c) => c.judul || c.isi),
-    amplop: {
-      bank: pendek(m.amplop?.bank, 40),
-      nomor: pendek(m.amplop?.nomor, 40),
-      nama: pendek(m.amplop?.nama, 80),
-    },
-    foto: {
-      utama: satuFoto(m.foto?.utama),
-      wanita: satuFoto(m.foto?.wanita),
-      pria: satuFoto(m.foto?.pria),
-      galeri: larik(m.foto?.galeri, batasFoto).map(satuFoto).filter(Boolean),
-    },
-  };
-}
-
 export async function simpanUndangan(_, isi) {
   await wajibAdmin();
   const id = teks(isi, "id");
   if (!UUID.test(id)) return GAGAL;
-  let mentah;
-  try {
-    mentah = JSON.parse(String(isi.get("isi")));
-  } catch {
-    return GAGAL;
-  }
   const lama = await dbAdmin(
     `undangan?select=isi,pesanan(batas_foto)&id=eq.${id}`,
   );
   if (!lama.data?.length) return GAGAL;
-  const lagu = teks(isi, "lagu_id");
-  const baris = {
-    slug: teks(isi, "slug", 60).toLowerCase(),
-    tema_id: teks(isi, "tema_id"),
-    lagu_id: UUID.test(lagu) ? lagu : null,
-    wanita: teks(isi, "wanita", 20),
-    pria: teks(isi, "pria", 20),
-    tanggal_acara: teks(isi, "tanggal"),
-    isi: rapikanIsi(mentah ?? {}, lama.data[0].pesanan.batas_foto),
-  };
-  if (!baris.wanita || !baris.pria)
-    return { galat: "Nama panggilan kedua mempelai wajib diisi." };
-  if (!TANGGAL.test(baris.tanggal_acara))
-    return { galat: "Tanggal acara belum diisi." };
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(baris.slug) || baris.slug.length < 3)
-    return {
-      galat:
-        "Alamat undangan hanya boleh huruf kecil, angka, dan tanda hubung.",
-    };
+  const { baris, galat } = bacaUndangan(isi, lama.data[0].pesanan.batas_foto);
+  if (galat) return { galat };
   const hasil = await ubah("undangan", id, baris);
-  if (hasil.kode === "23505")
-    return { galat: "Alamat undangan itu sudah dipakai. Pilih yang lain." };
+  if (hasil.kode === "23505") return SLUG_DIPAKAI;
   if (!berhasil(hasil)) return GAGAL;
   // Foto yang diganti dibuang supaya penyimpanan tidak penuh
-  const dipakai = daftarFoto(baris.isi);
-  const buangan = daftarFoto(lama.data[0].isi).filter(
-    (f) => !dipakai.includes(f),
-  );
+  const buangan = fotoBuangan(lama.data[0].isi, baris.isi);
   if (buangan.length)
     await hapusBerkas("undangan", buangan, await tokenAdmin());
   return selesai("Undangan tersimpan.");
 }
-
-const HASIL_TAYANG = {
-  aktif: { pesan: "Undangan sudah tayang." },
-  menunggu: { pesan: "Undangan masuk daftar yang menunggu persetujuan." },
-  menunggu_bayar: {
-    pesan: "Undangan siap. Penayangannya menunggu pembayaran.",
-  },
-  belum_lunas: {
-    galat: "Pesanan ini belum lunas. Catat pembayarannya dulu.",
-  },
-  tanpa_foto: { galat: "Unggah foto utama dan simpan dulu sebelum tayang." },
-  batal: { galat: "Pesanan ini sudah dibatalkan." },
-};
 
 export async function aturUndangan(_, isi) {
   const id = teks(isi, "id");
@@ -677,29 +664,29 @@ export async function hapusUcapan(_, isi) {
 /* Profil sendiri */
 
 export async function simpanProfil(_, isi) {
-  const { id } = await wajibAdmin();
+  const { id } = await wajibMasuk("/user");
   const nama = teks(isi, "nama", 60);
   const foto = teks(isi, "foto", 90);
   if (!nama) return { galat: "Nama belum diisi." };
   if (foto && !(foto.startsWith(`${id}/`) && FOTO.test(foto.split("/")[1])))
     return GAGAL;
-  const lama = await dbAdmin(`profiles?select=foto&id=eq.${id}`);
+  const lama = await dbSaya(`profiles?select=foto&id=eq.${id}`);
   // Hanya kolom ini yang boleh dibaca balik, jadi disebut satu per satu
-  const hasil = await dbAdmin(`profiles?id=eq.${id}&select=id,foto`, {
+  const hasil = await dbSaya(`profiles?id=eq.${id}&select=id,foto`, {
     metode: "PATCH",
     isi: { display_name: nama, foto: foto || null },
   });
   if (!berhasil(hasil)) return GAGAL;
   const fotoLama = lama.data?.[0]?.foto;
   if (fotoLama && fotoLama !== foto)
-    await hapusBerkas("profil", [fotoLama], await tokenAdmin());
+    await hapusBerkas("profil", [fotoLama], await tokenSaya());
   return selesai("Profil tersimpan.");
 }
 
 // Kata sandi lama diminta lagi, supaya orang yang menemukan laptop terbuka
 // tidak bisa mengambil alih akunnya. Perangkat lain otomatis keluar.
 export async function ubahSandi(_, isi) {
-  const { email } = await wajibAdmin();
+  const { email } = await wajibMasuk("/user");
   const lama = String(isi.get("lama") ?? "");
   const baru = String(isi.get("baru") ?? "");
   if (baru.length < 8) return { galat: "Kata sandi baru minimal 8 karakter." };
@@ -728,4 +715,87 @@ export async function ubahSandi(_, isi) {
   await panggil("/logout?scope=others", { token });
   simpanSesi(await cookies(), masuk.data);
   return { pesan: "Kata sandi diganti. Perangkat lain sudah dikeluarkan." };
+}
+
+/* Tim admin, khusus pemilik */
+
+const GALAT_TIM = {
+  ditolak: "Hanya admin utama yang bisa mengatur tim.",
+  sandi_pendek: "Kata sandi harus 8 sampai 72 karakter.",
+  weak_password: "Kata sandi terlalu mudah ditebak. Coba yang lebih panjang.",
+  email_address_invalid: "Alamat email tidak bisa dipakai. Periksa lagi.",
+  jaringan: "Server akun tidak menjawab. Coba lagi.",
+  pemilik: "Akun admin utama tidak bisa diubah dari sini.",
+  tidak_ada: "Admin itu tidak ditemukan.",
+  sudah_admin: "Akun itu sudah menjadi admin.",
+  belum_aktif: "Akun itu belum mengonfirmasi emailnya atau dinonaktifkan.",
+};
+const galatTim = (kode) => ({ galat: GALAT_TIM[kode] ?? GAGAL.galat });
+
+export async function tambahAdmin(_, isi) {
+  await wajibPemilik();
+  const nama = teks(isi, "nama", 60);
+  const email = teks(isi, "email", 254).toLowerCase();
+  const sandi = String(isi.get("sandi") ?? "");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return { galat: "Tulis email lengkap, misalnya nama@gmail.com." };
+
+  // Email yang sudah punya akun Reka cukup diangkat, kata sandinya tetap
+  const { data: ada } = await dbAdmin(
+    `profiles?select=id&email=eq.${encodeURIComponent(email)}`,
+  );
+  if (!ada) return GAGAL;
+  if (ada.length) {
+    if (!centang(isi, "angkat"))
+      return {
+        galat:
+          "Email ini sudah punya akun. Centang pilihan di bawah untuk menjadikannya admin.",
+        sudahAda: true,
+      };
+    const { data } = await dbAdmin("rpc/atur_tim", {
+      metode: "POST",
+      isi: { p_user: ada[0].id, p_tindakan: "angkat" },
+    });
+    return data === "ok"
+      ? selesai("Akun itu sekarang menjadi admin.")
+      : galatTim(data);
+  }
+  if (!nama) return { galat: "Nama belum diisi." };
+  const hasil = await fungsi(
+    "kelola-tim",
+    { tindakan: "buat", nama, email, sandi },
+    await tokenAdmin(),
+  );
+  return hasil.ok ? selesai("Akun admin dibuat.") : galatTim(hasil.kode);
+}
+
+export async function sandiAdmin(_, isi) {
+  await wajibPemilik();
+  const id = teks(isi, "id");
+  if (!UUID.test(id)) return GAGAL;
+  const hasil = await fungsi(
+    "kelola-tim",
+    { tindakan: "sandi", id, sandi: String(isi.get("sandi") ?? "") },
+    await tokenAdmin(),
+  );
+  return hasil.ok ? selesai("Kata sandi diganti.") : galatTim(hasil.kode);
+}
+
+const TINDAKAN_TIM = {
+  aktifkan: ["aktifkan", "Admin diaktifkan."],
+  nonaktifkan: ["nonaktifkan", "Admin dinonaktifkan."],
+  hapus: ["cabut", "Akses adminnya dicabut."],
+};
+
+export async function aturTim(_, isi) {
+  await wajibPemilik();
+  const id = teks(isi, "id");
+  const nama = teks(isi, "tindakan");
+  if (!UUID.test(id) || !Object.hasOwn(TINDAKAN_TIM, nama)) return GAGAL;
+  const [tindakan, pesan] = TINDAKAN_TIM[nama];
+  const { data } = await dbAdmin("rpc/atur_tim", {
+    metode: "POST",
+    isi: { p_user: id, p_tindakan: tindakan },
+  });
+  return data === "ok" ? selesai(pesan) : galatTim(data);
 }

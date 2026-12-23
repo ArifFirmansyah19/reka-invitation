@@ -20,6 +20,11 @@ export const STATUS = {
   // Pembayaran, tema, lagu, dan paket
   lunas: { nama: "Lunas", kelas: HIJAU },
   belum: { nama: "Belum lunas", kelas: KUNING },
+  dicek: { nama: "Bukti dicek", kelas: KUNING },
+  diterima: { nama: "Diterima", kelas: HIJAU },
+  ditolak: { nama: "Ditolak", kelas: MERAH },
+  terkirim: { nama: "Sudah dikirim", kelas: HIJAU },
+  belum_kirim: { nama: "Belum dikirim", kelas: KUNING },
 };
 
 export const CARA = { sendiri: "Edit sendiri", admin: "Dibuatkan admin" };
@@ -35,8 +40,8 @@ export function Status({ id }) {
   );
 }
 
-// Di HP judulnya sudah ada di bar atas, dan tombol aksinya melayang di kanan
-// bawah. aksiHp={false} kalau tombol yang sama sudah ada di menu bawah.
+// Di HP judulnya sudah ada di bar atas, dan tombol aksinya ikut di bar itu.
+// aksiHp={false} kalau tombol yang sama sudah ada di menu bawah.
 export function Kepala({ judul, children, aksi, aksiHp = true }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 max-lg:mb-4 md:mb-8">
@@ -45,7 +50,7 @@ export function Kepala({ judul, children, aksi, aksiHp = true }) {
           {judul}
         </h1>
         {children && (
-          <p className="mt-2 max-w-[62ch] text-pretty text-redup max-lg:mt-0">
+          <p className="mt-2 max-w-[62ch] text-pretty text-redup max-lg:mt-0 max-lg:text-[15px]">
             {children}
           </p>
         )}
@@ -54,7 +59,7 @@ export function Kepala({ judul, children, aksi, aksiHp = true }) {
         <div
           className={
             aksiHp
-              ? "max-lg:fixed max-lg:right-4 max-lg:bottom-[calc(5.75rem+env(safe-area-inset-bottom))] max-lg:z-10 max-lg:rounded-xl max-lg:shadow-[0_6px_20px_rgb(31_27_29/0.28)] max-lg:motion-safe:animate-muncul"
+              ? "max-lg:fixed max-lg:top-[calc(0.625rem+env(safe-area-inset-top))] max-lg:right-4 max-lg:z-30"
               : "max-lg:hidden"
           }
         >

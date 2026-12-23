@@ -105,6 +105,14 @@ export default function DetailPesanan({ p, pemilik }) {
         <div className="flex flex-col gap-8">
           {jalan && !lunas && (
             <section className="rounded bg-[#FFF1CC] p-5 max-lg:rounded-2xl">
+              {p.buktiMenunggu && (
+                <Link
+                  href="/admin/pembayaran"
+                  className={`mb-5 ${gayaTombol("utama")}`}
+                >
+                  Cek bukti bayar yang dikirim
+                </Link>
+              )}
               <h2 className="mb-3 text-xl font-bold tracking-[-0.02em]">
                 Catat pembayaran
               </h2>

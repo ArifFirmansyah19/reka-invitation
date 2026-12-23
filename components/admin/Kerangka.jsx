@@ -1,27 +1,19 @@
 "use client";
 
-import {
-  ArrowLeft,
-  ExternalLink,
-  LayoutDashboard,
-  MailOpen,
-  Menu,
-  Plus,
-  ReceiptText,
-} from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, ExternalLink, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Lambang } from "@/components/landing/Logo";
 import { FOKUS } from "@/components/landing/gaya";
 import FotoProfil from "./FotoProfil";
 import TombolKeluar from "./TombolKeluar";
-import { LAINNYA, MENU, aktif, barAtas } from "./menu";
+import { AREA, aktif } from "./menu";
 
 const BARIS = `flex min-h-11 w-full items-center gap-3 rounded px-3 font-semibold hover:bg-kabut ${FOKUS}`;
 
-const Merek = () => (
+const Merek = ({ href }) => (
   <Link
-    href="/admin"
+    href={href}
     className={`inline-flex items-center gap-2.5 rounded text-xl font-bold tracking-[-0.03em] ${FOKUS}`}
   >
     <Lambang className="size-9" />
@@ -30,15 +22,16 @@ const Merek = () => (
 );
 
 // Menu samping di laptop
-function Samping({ jalur, pengguna }) {
+function Samping({ area, jalur, pengguna }) {
   return (
     <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-garis bg-white p-4 lg:flex">
       <div className="px-3 pt-2 pb-6">
-        <Merek />
+        <Merek href={area.beranda} />
       </div>
-      <nav aria-label="Menu admin" className="flex-1 overflow-y-auto">
-        {MENU.filter((k) => !k.pemilik || pengguna.peran === "pemilik").map(
-          (k, i) => (
+      <nav aria-label={area.label} className="flex-1 overflow-y-auto">
+        {area.menu
+          .filter((k) => !k.pemilik || pengguna.peran === "pemilik")
+          .map((k, i) => (
             <div key={i} className="mb-4">
               {k.nama && (
                 <p className="px-3 pb-1.5 text-sm text-redup">{k.nama}</p>
@@ -59,12 +52,11 @@ function Samping({ jalur, pengguna }) {
                 </Link>
               ))}
             </div>
-          ),
-        )}
+          ))}
       </nav>
       <div className="border-t border-garis pt-4">
         <Link
-          href="/admin/profil"
+          href={area.akun}
           className={`mb-1 flex items-center gap-3 rounded px-3 py-2 hover:bg-kabut ${FOKUS}`}
         >
           <FotoProfil pengguna={pengguna} className="size-10" />
@@ -75,6 +67,12 @@ function Samping({ jalur, pengguna }) {
             <span className="block text-sm text-redup">Profil saya</span>
           </span>
         </Link>
+        {pengguna.peran !== "pengguna" && (
+          <Link href={area.lintas.href} className={BARIS}>
+            <ArrowLeftRight aria-hidden="true" size={19} />
+            {area.lintas.nama}
+          </Link>
+        )}
         <Link href="/" className={BARIS}>
           <ExternalLink aria-hidden="true" size={19} />
           Buka website
@@ -85,8 +83,8 @@ function Samping({ jalur, pengguna }) {
   );
 }
 
-function BarAtas({ jalur, pengguna }) {
-  const { judul, kembali } = barAtas(jalur);
+function BarAtas({ area, jalur, pengguna }) {
+  const { judul, kembali } = area.barAtas(jalur);
   return (
     <header className="sticky top-0 z-20 bg-kabut pt-[env(safe-area-inset-top)] lg:hidden">
       <div className="flex h-16 items-center gap-1 px-4">
@@ -99,8 +97,8 @@ function BarAtas({ jalur, pengguna }) {
             <ArrowLeft aria-hidden="true" size={24} />
           </Link>
         )}
-        {jalur === "/admin" ? (
-          <Merek />
+        {jalur === area.beranda ? (
+          <Merek href={area.beranda} />
         ) : (
           <p
             aria-hidden="true"
@@ -111,7 +109,7 @@ function BarAtas({ jalur, pengguna }) {
         )}
         {!kembali && (
           <Link
-            href="/admin/profil"
+            href={area.akun}
             aria-label="Profil saya"
             className={`ml-auto rounded-full ${FOKUS}`}
           >
@@ -144,58 +142,50 @@ function Tab({ href, nama, Ikon, menyala }) {
   );
 }
 
-function MenuBawah({ jalur }) {
-  const { kembali } = barAtas(jalur);
-  const diLainnya = jalur === LAINNYA || kembali === LAINNYA;
+function MenuBawah({ area, jalur }) {
+  const { kembali } = area.barAtas(jalur);
+  const tab = ({ href, nama, pendek, Ikon }) => (
+    <Tab
+      key={href}
+      href={href}
+      nama={pendek ?? nama}
+      Ikon={Ikon}
+      menyala={aktif(jalur, href) || kembali === href}
+    />
+  );
   return (
     <nav
       aria-label="Menu utama"
       className="fixed inset-x-0 bottom-0 z-20 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_12px_rgb(31_27_29/0.08)] lg:hidden"
     >
       <div className="mx-auto grid h-19 max-w-lg grid-cols-5">
-        <Tab
-          href="/admin"
-          nama="Ringkasan"
-          Ikon={LayoutDashboard}
-          menyala={jalur === "/admin"}
-        />
-        <Tab
-          href="/admin/pesanan"
-          nama="Pesanan"
-          Ikon={ReceiptText}
-          menyala={jalur.startsWith("/admin/pesanan")}
-        />
+        {area.tab.slice(0, 2).map(tab)}
         <Link
-          href="/admin/buat"
+          href={area.buat}
           aria-label="Buat undangan"
-          aria-current={jalur === "/admin/buat" ? "page" : undefined}
+          aria-current={jalur === area.buat ? "page" : undefined}
           className={`grid size-14 place-items-center self-center justify-self-center rounded-2xl bg-ceri text-white transition-transform active:scale-95 ${FOKUS}`}
         >
           <Plus aria-hidden="true" size={28} strokeWidth={2.4} />
         </Link>
-        <Tab
-          href="/admin/undangan"
-          nama="Undangan"
-          Ikon={MailOpen}
-          menyala={jalur.startsWith("/admin/undangan")}
-        />
-        <Tab href={LAINNYA} nama="Lainnya" Ikon={Menu} menyala={diLainnya} />
+        {area.tab.slice(2).map(tab)}
       </div>
     </nav>
   );
 }
 
 // Laptop: menu di samping. HP: bar atas dan menu bawah seperti aplikasi.
-export default function Kerangka({ pengguna, children }) {
+export default function Kerangka({ bagian = "admin", pengguna, children }) {
+  const area = AREA[bagian];
   const jalur = usePathname();
   return (
     <div data-aplikasi className="min-h-dvh lg:pl-64">
-      <Samping jalur={jalur} pengguna={pengguna} />
-      <BarAtas jalur={jalur} pengguna={pengguna} />
-      <main className="mx-auto w-full max-w-[1180px] px-4 pt-2 pb-[calc(10rem+env(safe-area-inset-bottom))] md:px-8 lg:pt-10 lg:pb-16">
+      <Samping area={area} jalur={jalur} pengguna={pengguna} />
+      <BarAtas area={area} jalur={jalur} pengguna={pengguna} />
+      <main className="mx-auto w-full overflow-x-clip max-w-[1180px] px-4 pt-2 pb-[calc(10rem+env(safe-area-inset-bottom))] md:px-8 lg:pt-10 lg:pb-16">
         {children}
       </main>
-      <MenuBawah jalur={jalur} />
+      <MenuBawah area={area} jalur={jalur} />
     </div>
   );
 }

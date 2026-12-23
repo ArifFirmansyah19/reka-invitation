@@ -1,167 +1,159 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import Sampul from "@/components/landing/Sampul";
-import { FOKUS } from "@/components/landing/gaya";
+import { FOKUS, pilihan } from "@/components/landing/gaya";
 import { CONTOH } from "@/lib/contoh";
 import { Kepala, Kosong } from "./Bagian";
 import FormTema from "./FormTema";
-import { TombolAksi } from "./Formulir";
+import { FormAksi, Jendela, Kolom, TombolAksi } from "./Formulir";
+import TombolIkon from "./TombolIkon";
+import TombolTambah from "./TombolTambah";
 import { aturTema, ubahJenis } from "./aksi";
 import { DAFTAR, KOLOM, gayaTombol } from "./gaya";
+
+const SEMUA = "Semua";
 
 function Template({ t, statistik, onUbah }) {
   const s = statistik.find((x) => x.tema_id === t.id);
   return (
-    <li>
-      <div className={t.aktif ? "" : "opacity-45 grayscale"}>
-        <Sampul
-          tema={t.tampil}
-          lubang={t.gelap}
-          wanita={CONTOH.wanita.panggilan}
-          pria={CONTOH.pria.panggilan}
-          tanggal={CONTOH.tanggal}
-        />
-      </div>
-      <h3 className="mt-3 text-lg font-bold tracking-[-0.02em]">{t.nama}</h3>
-      <p className="text-sm text-redup">
-        {!t.aktif && "Nonaktif. "}Dipakai {s?.undangan ?? 0} undangan, dilihat{" "}
-        {s?.tamu ?? 0} tamu
-      </p>
-      <div className="mt-1 flex flex-wrap items-center gap-x-4">
-        <button
-          type="button"
-          onClick={onUbah}
-          aria-label={`Ubah template ${t.nama}`}
-          className={gayaTombol("teks")}
-        >
-          Ubah
-        </button>
-        {t.aktif && (
-          <Link
-            href={`/demo/${t.id}`}
-            target="_blank"
-            aria-label={`Lihat demo ${t.nama}`}
-            className={`${gayaTombol("teks")} ${FOKUS}`}
-          >
-            Demo
-          </Link>
+    <li className="flex flex-col max-lg:overflow-hidden max-lg:rounded-2xl max-lg:bg-white">
+      <button
+        type="button"
+        onClick={onUbah}
+        aria-label={`Ubah template ${t.nama}`}
+        className={`relative block w-full cursor-pointer text-left ${FOKUS}`}
+      >
+        <span className={`block ${t.aktif ? "" : "opacity-45 grayscale"}`}>
+          <Sampul
+            tema={t.tampil}
+            lubang={t.gelap}
+            wanita={CONTOH.wanita.panggilan}
+            pria={CONTOH.pria.panggilan}
+            tanggal={CONTOH.tanggal}
+          />
+        </span>
+        {!t.aktif && (
+          <span className="absolute top-2 left-2 rounded bg-tinta px-2 py-1 text-sm font-semibold text-white">
+            Nonaktif
+          </span>
         )}
-        <TombolAksi
+      </button>
+      <div className="flex flex-1 flex-col justify-between max-lg:p-1 max-lg:pt-3 lg:mt-3">
+        <div className="max-lg:px-2.5">
+          <h2 className="text-lg leading-snug font-bold tracking-[-0.02em] max-lg:text-base">
+            {t.nama}
+          </h2>
+          <p className="text-sm text-redup">{t.asal || t.kategori}</p>
+          <p className="text-sm text-redup">{s?.undangan ?? 0} undangan</p>
+        </div>
+        <TombolIkon
+          nama={t.nama}
+          id={t.id}
+          aktif={t.aktif}
           aksi={aturTema}
-          data={{ id: t.id, tindakan: t.aktif ? "nonaktifkan" : "aktifkan" }}
-          gaya="teks"
-        >
-          {t.aktif ? "Nonaktifkan" : "Aktifkan"}
-        </TombolAksi>
-        <TombolAksi
-          aksi={aturTema}
-          data={{ id: t.id, tindakan: "hapus" }}
-          gaya="teks"
-          yakin={`Hapus template ${t.nama} dari daftar? Undangan yang sudah memakainya tetap jalan.`}
-        >
-          Hapus
-        </TombolAksi>
+          onUbah={onUbah}
+          lihat={t.aktif && `/demo/${t.id}`}
+          labelLihat="Lihat demo"
+          yakinHapus={`Hapus template ${t.nama} dari daftar? Undangan yang sudah memakainya tetap jalan.`}
+          className="mt-1.5 justify-between lg:-ml-2.5 lg:justify-start"
+        />
       </div>
     </li>
   );
 }
 
-function Jenis({ nama, daftar, statistik, onUbah, onTambah }) {
-  const [ganti, setGanti] = useState(false);
+function FormJenis({ nama, onTutup, onBerhasil }) {
+  const [baru, setBaru] = useState(nama);
   return (
-    <section className="mb-14">
-      <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-garis pb-3">
-        <h2 className="mr-auto text-2xl font-bold tracking-[-0.03em]">
-          {nama}{" "}
-          <span className="font-normal text-redup">
-            {daftar.length} template
-          </span>
-        </h2>
-        <button
-          type="button"
-          aria-expanded={ganti}
-          onClick={() => setGanti(!ganti)}
-          className={gayaTombol("teks")}
+    <Jendela judul="Ubah nama jenis" onTutup={onTutup}>
+      <FormAksi
+        aksi={ubahJenis}
+        tombol="Simpan nama"
+        onBerhasil={() => onBerhasil(baru.trim())}
+      >
+        <input type="hidden" name="lama" value={nama} />
+        <Kolom
+          label="Nama jenis"
+          ket="Berlaku untuk semua template di jenis ini."
         >
-          Ubah nama jenis
-        </button>
-        <button
-          type="button"
-          onClick={onTambah}
-          aria-label={`Tambah template ${nama}`}
-          className={gayaTombol("teks")}
-        >
-          Tambah template
-        </button>
-      </div>
-      {ganti && (
-        <div className="mb-6 max-w-lg">
-          <TombolAksi
-            aksi={ubahJenis}
-            data={{ lama: nama }}
-            isian={
-              <input
-                name="baru"
-                required
-                maxLength={40}
-                defaultValue={nama}
-                aria-label={`Nama baru untuk ${nama}`}
-                className={`${KOLOM} sm:w-64!`}
-              />
-            }
-          >
-            Simpan nama
-          </TombolAksi>
-        </div>
-      )}
-      <ul className="grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 xl:grid-cols-4">
-        {daftar.map((t) => (
-          <Template
-            key={t.id}
-            t={t}
-            statistik={statistik}
-            onUbah={() => onUbah(t)}
+          <input
+            name="baru"
+            required
+            maxLength={40}
+            value={baru}
+            onChange={(e) => setBaru(e.target.value)}
+            className={KOLOM}
           />
-        ))}
-      </ul>
-    </section>
+        </Kolom>
+      </FormAksi>
+    </Jendela>
   );
 }
 
 export default function Tema({ tema, lagu, statistik, alamatFoto }) {
   const [dibuka, setDibuka] = useState(null);
+  const [saring, setSaring] = useState(SEMUA);
+  const [ubahNama, setUbahNama] = useState(false);
   const ada = tema.filter((t) => !t.dihapus_pada);
   const jenis = [...new Set(ada.map((t) => t.kategori))];
+  // Jenis yang template terakhirnya dihapus kembali ke Semua
+  const terpilih = jenis.includes(saring) ? saring : SEMUA;
+  const tampil =
+    terpilih === SEMUA ? ada : ada.filter((t) => t.kategori === terpilih);
+  const jumlah = (j) =>
+    j === SEMUA ? ada.length : ada.filter((t) => t.kategori === j).length;
+
   return (
     <>
       <Kepala
         judul={`${jenis.length} jenis tema, ${ada.length} template`}
         aksi={
-          <button
-            type="button"
-            onClick={() => setDibuka({})}
-            className={gayaTombol("utama")}
-          >
-            Tambah template
-          </button>
+          <TombolTambah
+            apa="template"
+            onClick={() =>
+              setDibuka(terpilih === SEMUA ? {} : { kategori: terpilih })
+            }
+          />
         }
+      />
+      <div
+        role="group"
+        aria-label="Saring jenis tema"
+        className="-mx-4 mb-5 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0"
       >
-        Perubahan langsung tampil di website. Jenis tema baru dibuat dengan
-        menulis namanya saat menambah template.
-      </Kepala>
+        {[SEMUA, ...jenis].map((j) => (
+          <button
+            key={j}
+            type="button"
+            aria-pressed={terpilih === j}
+            onClick={() => setSaring(j)}
+            className={`min-h-11 shrink-0 max-lg:rounded-full max-lg:border ${pilihan(terpilih === j)} ${FOKUS}`}
+          >
+            {j} ({jumlah(j)})
+          </button>
+        ))}
+      </div>
+      {terpilih !== SEMUA && (
+        <button
+          type="button"
+          onClick={() => setUbahNama(true)}
+          className={`-mt-2 mb-4 ${gayaTombol("teks")}`}
+        >
+          Ubah nama jenis {terpilih}
+        </button>
+      )}
       {ada.length === 0 && <Kosong>Belum ada template.</Kosong>}
-      {jenis.map((j) => (
-        <Jenis
-          key={j}
-          nama={j}
-          daftar={ada.filter((t) => t.kategori === j)}
-          statistik={statistik}
-          onUbah={setDibuka}
-          onTambah={() => setDibuka({ kategori: j })}
-        />
-      ))}
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:gap-x-5 lg:gap-y-9 xl:grid-cols-4">
+        {tampil.map((t) => (
+          <Template
+            key={t.id}
+            t={t}
+            statistik={statistik}
+            onUbah={() => setDibuka(t)}
+          />
+        ))}
+      </ul>
       <Dihapus daftar={tema.filter((t) => t.dihapus_pada)} aksi={aturTema} />
       {dibuka && (
         <FormTema
@@ -170,6 +162,16 @@ export default function Tema({ tema, lagu, statistik, alamatFoto }) {
           jenis={jenis}
           alamatFoto={alamatFoto}
           onTutup={() => setDibuka(null)}
+        />
+      )}
+      {ubahNama && (
+        <FormJenis
+          nama={terpilih}
+          onTutup={() => setUbahNama(false)}
+          onBerhasil={(baru) => {
+            setSaring(baru);
+            setUbahNama(false);
+          }}
         />
       )}
     </>

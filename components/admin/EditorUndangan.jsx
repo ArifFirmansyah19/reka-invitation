@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { FormAksi, Kolom } from "./Formulir";
 import PilihLagu from "./PilihLagu";
-import { simpanUndangan } from "./aksi";
 import { KOLOM, gayaTombol } from "./gaya";
 import { unggahFoto } from "./unggah";
 
@@ -120,6 +119,7 @@ function Orang({ judul, nama, panggilan, isi, onUbah }) {
 }
 
 export default function EditorUndangan({
+  aksi,
   undangan,
   tema,
   lagu,
@@ -163,7 +163,8 @@ export default function EditorUndangan({
     if (url) setTampil((lama) => ({ ...lama, [foto.url]: url }));
     setIsi((lama) => ({ ...lama, foto: { ...lama.foto, [slot]: foto } }));
   };
-  const alamat = (url) => tampil[url] ?? alamatFoto + url;
+  const alamat = (url) =>
+    tampil[url] ?? (url.startsWith("/") ? url : alamatFoto + url);
   const sisaGaleri = batasFoto - isi.foto.galeri.length;
 
   const tambahGaleri = async (e) => {
@@ -191,7 +192,7 @@ export default function EditorUndangan({
 
   return (
     <FormAksi
-      aksi={simpanUndangan}
+      aksi={aksi}
       tombol="Simpan undangan"
       terkunci={mengunggah}
       siapkan={(data) => data.set("isi", JSON.stringify(isi))}

@@ -10,5 +10,6 @@ const TOMBOL = {
   utama: `${TOMBOL_KECIL} max-lg:min-h-13 max-lg:rounded-xl max-lg:px-6 active:scale-[0.98] disabled:opacity-60 ${FOKUS}`,
   garis: `inline-flex min-h-12 cursor-pointer items-center justify-center rounded border-[1.5px] border-tinta px-4 font-bold max-lg:rounded-xl max-lg:border-garis max-lg:bg-white hover:bg-kabut active:scale-[0.98] disabled:opacity-60 ${FOKUS}`,
   teks: `inline-flex min-h-11 cursor-pointer items-center font-bold underline underline-offset-[5px] hover:text-ceri disabled:opacity-60 ${FOKUS}`,
+  ikon: `grid size-10 cursor-pointer place-items-center rounded-full hover:bg-kabut active:bg-tinta/10 disabled:opacity-40 ${FOKUS}`,
 };
 export const gayaTombol = (gaya) => TOMBOL[gaya];

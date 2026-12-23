@@ -10,6 +10,8 @@ import { unggahFoto } from "./unggah";
 
 const JUDUL = "mb-4 text-xl font-bold tracking-[-0.02em]";
 
+const NAMA_PERAN = { pemilik: "Admin utama, ", pengelola: "Admin tambahan, " };
+
 function FormSandi({ email }) {
   // Kunci baru mengosongkan isian setelah kata sandi berhasil diganti
   const [kunci, setKunci] = useState(0);
@@ -96,7 +98,7 @@ export default function Profil({ pengguna, berkas }) {
   return (
     <>
       <Kepala judul="Profil saya">
-        {pengguna.peran === "pemilik" ? "Pemilik utama" : "Admin pengelola"},{" "}
+        {NAMA_PERAN[pengguna.peran]}
         {pengguna.email}
       </Kepala>
       <div className="grid max-w-4xl gap-x-16 gap-y-12 lg:grid-cols-2">

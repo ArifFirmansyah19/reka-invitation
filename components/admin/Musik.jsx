@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { Kepala, Kosong } from "./Bagian";
-import { Centang, FormAksi, Jendela, Kolom, TombolAksi } from "./Formulir";
+import { Centang, FormAksi, Jendela, Kolom } from "./Formulir";
 import { DAFTAR, KOLOM, gayaTombol } from "./gaya";
+import TombolIkon from "./TombolIkon";
+import TombolTambah from "./TombolTambah";
 import { aturLagu, periksaLagu, simpanLagu } from "./aksi";
 import { unggah } from "./unggah";
 
@@ -192,15 +193,7 @@ export default function Musik({ lagu }) {
     <>
       <Kepala
         judul={`${lagu.filter((l) => l.aktif).length} lagu aktif`}
-        aksi={
-          <button
-            type="button"
-            onClick={() => setDibuka({})}
-            className={gayaTombol("utama")}
-          >
-            Tambah lagu
-          </button>
-        }
+        aksi={<TombolTambah apa="lagu" onClick={() => setDibuka({})} />}
       >
         Lagu YouTube bisa dihapus pemiliknya kapan saja. Cek sesekali supaya
         undangan tidak kehilangan musik.
@@ -242,7 +235,7 @@ export default function Musik({ lagu }) {
                 return (
                   <li
                     key={l.id}
-                    className="grid items-center gap-x-5 gap-y-1 border-b border-garis py-3 lg:grid-cols-[1.3fr_1fr_auto]"
+                    className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-b border-garis py-2.5"
                   >
                     <div className={l.aktif ? "" : "text-redup"}>
                       <p className="font-bold">
@@ -254,53 +247,29 @@ export default function Musik({ lagu }) {
                       <p className="text-sm text-redup">{l.keterangan}</p>
                       {h && <p className={`text-sm ${h.kelas}`}>{h.teks}</p>}
                     </div>
-                    {l.jenis === "youtube" ? (
-                      <a
-                        href={`https://www.youtube.com/watch?v=${l.youtube_id}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`Buka ${l.judul} di YouTube`}
-                        className={`${TAUTAN} justify-self-start ${FOKUS}`}
-                      >
-                        Buka di YouTube
-                      </a>
-                    ) : (
+                    {l.jenis === "berkas" && (
                       <audio
                         controls
                         preload="none"
                         src={l.alamat}
                         aria-label={`Putar ${l.judul}`}
-                        className="h-11 w-full max-w-80"
+                        className="order-last col-span-2 h-11 w-full max-w-md"
                       />
                     )}
-                    <div className="flex flex-wrap items-center gap-x-5">
-                      <button
-                        type="button"
-                        onClick={() => setDibuka(l)}
-                        aria-label={`Ubah ${l.judul}`}
-                        className={gayaTombol("teks")}
-                      >
-                        Ubah
-                      </button>
-                      <TombolAksi
-                        aksi={aturLagu}
-                        data={{
-                          id: l.id,
-                          tindakan: l.aktif ? "nonaktifkan" : "aktifkan",
-                        }}
-                        gaya="teks"
-                      >
-                        {l.aktif ? "Nonaktifkan" : "Aktifkan"}
-                      </TombolAksi>
-                      <TombolAksi
-                        aksi={aturLagu}
-                        data={{ id: l.id, tindakan: "hapus" }}
-                        gaya="teks"
-                        yakin={`Hapus “${l.judul}” permanen? Tema dan undangan yang memakainya akan diganti lagu cadangan.`}
-                      >
-                        Hapus
-                      </TombolAksi>
-                    </div>
+                    <TombolIkon
+                      nama={l.judul}
+                      id={l.id}
+                      aktif={l.aktif}
+                      aksi={aturLagu}
+                      onUbah={() => setDibuka(l)}
+                      lihat={
+                        l.jenis === "youtube" &&
+                        `https://www.youtube.com/watch?v=${l.youtube_id}`
+                      }
+                      labelLihat="Buka di YouTube"
+                      yakinHapus={`Hapus “${l.judul}” permanen? Tema dan undangan yang memakainya akan diganti lagu cadangan.`}
+                      className="-mr-2.5 justify-end"
+                    />
                   </li>
                 );
               })}

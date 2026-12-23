@@ -6,3 +6,4 @@ node_modules
 .vscode
 kirim-ke-vercel.cmd
 kirim-vercel.log
+/supabase

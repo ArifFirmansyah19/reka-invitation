@@ -1,17 +1,36 @@
 import { notFound } from "next/navigation";
-import LembarInvoice from "@/components/admin/LembarInvoice";
+import LembarInvoice, {
+  tulisCaraBayar,
+} from "@/components/admin/LembarInvoice";
 import TombolCetak from "@/components/admin/TombolCetak";
-import { ambilPengaturan, ambilSatuPesanan } from "@/lib/admin";
+import { ambilSatuPesanan } from "@/lib/admin";
+import { wajibMasuk } from "@/lib/akun";
+import {
+  ambilRekening,
+  ambilSatuSaya,
+  ambilUndanganSaya,
+  dbSaya,
+  invoiceSaya,
+} from "@/lib/pengguna";
 
 export async function generateMetadata({ params }) {
   return { title: `Invoice ${(await params).no}, Reka Invitation` };
 }
 
+// Pengguna hanya bisa membuka invoice pesanannya sendiri
+async function cari(no, peran) {
+  if (peran !== "pengguna") return ambilSatuPesanan(no);
+  const milik = (await ambilUndanganSaya()).find((u) => String(u.nomor) === no);
+  return milik ? invoiceSaya(await ambilSatuSaya(milik.id)) : null;
+}
+
 export default async function Invoice({ params }) {
   const { no } = await params;
-  const [p, atur] = await Promise.all([
-    ambilSatuPesanan(no),
-    ambilPengaturan(),
+  const { peran } = await wajibMasuk(`/invoice/${encodeURIComponent(no)}`);
+  const [p, rekening, atur] = await Promise.all([
+    cari(no, peran),
+    ambilRekening(),
+    dbSaya("pengaturan?select=cara_bayar"),
   ]);
   if (!p) notFound();
   return (
@@ -19,7 +38,10 @@ export default async function Invoice({ params }) {
       <div className="mb-10 print:hidden">
         <TombolCetak />
       </div>
-      <LembarInvoice p={p} caraBayar={atur.cara_bayar} />
+      <LembarInvoice
+        p={p}
+        caraBayar={tulisCaraBayar(rekening, atur.data?.[0]?.cara_bayar)}
+      />
     </main>
   );
 }

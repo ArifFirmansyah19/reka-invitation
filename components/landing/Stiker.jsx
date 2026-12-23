@@ -95,6 +95,7 @@ const GAMBAR = {
 
 export default function Stiker({ jenis, className }) {
   const Gambar = GAMBAR[jenis];
+  if (!Gambar) return null;
   return (
     <svg aria-hidden="true" viewBox="0 0 64 64" className={className}>
       <Gambar />

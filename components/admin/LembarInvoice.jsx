@@ -3,6 +3,21 @@ import { rupiah } from "@/lib/paket";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { nomorInvoice } from "./Bagian";
 
+// Rekening aktif ditulis berurutan, lalu pesan tambahan dari Pengaturan
+export const tulisCaraBayar = (rekening, tambahan = "") =>
+  [
+    ...rekening
+      .filter((r) => r.aktif)
+      .map((r) =>
+        r.jenis === "qris"
+          ? `${r.nama}, kodenya ada di halaman pembayaran`
+          : `${r.nama} ${r.nomor} atas nama ${r.atas_nama}`,
+      ),
+    tambahan,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
 // Isi invoice, dipakai di halaman Invoice dan di halaman cetak. tandaKosong
 // mengingatkan admin kalau cara bayar belum diisi, tidak dipakai saat dicetak.
 export default function LembarInvoice({ p, caraBayar, tandaKosong = false }) {
@@ -84,7 +99,8 @@ export default function LembarInvoice({ p, caraBayar, tandaKosong = false }) {
         <section className="mt-6 border-t border-garis pt-6">
           <h2 className="font-bold">Cara bayar</h2>
           <p className="mt-1 whitespace-pre-line">
-            {caraBayar || "Belum diisi. Pemilik bisa mengisinya di Pengaturan."}
+            {caraBayar ||
+              "Belum ada rekening. Pemilik bisa menambahkannya di menu Pembayaran."}
           </p>
         </section>
       )}

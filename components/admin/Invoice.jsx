@@ -20,7 +20,7 @@ const contoh = (paket) => ({
   lunas_pada: null,
 });
 
-export default function Invoice({ pesanan, no, paket, atur }) {
+export default function Invoice({ pesanan, no, paket, caraBayar }) {
   const p = pesanan.find((x) => String(x.nomor) === no) ?? pesanan[0];
   return (
     <>
@@ -49,7 +49,7 @@ export default function Invoice({ pesanan, no, paket, atur }) {
           <div className="rounded border border-garis p-5 max-lg:rounded-2xl max-lg:border-0 max-lg:bg-white md:p-8">
             <LembarInvoice
               p={p ?? contoh(paket[0])}
-              caraBayar={atur.cara_bayar}
+              caraBayar={caraBayar}
               tandaKosong
             />
           </div>

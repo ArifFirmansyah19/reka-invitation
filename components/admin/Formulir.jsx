@@ -89,6 +89,7 @@ export function TombolAksi({
   gaya = "garis",
   yakin,
   isian,
+  label,
 }) {
   const [hasil, kirim, menunggu] = useActionState(aksi, null);
   return (
@@ -103,10 +104,19 @@ export function TombolAksi({
       className="flex flex-wrap items-center gap-x-3 gap-y-2"
     >
       {isian}
-      <button type="submit" disabled={menunggu} className={gayaTombol(gaya)}>
+      <button
+        type="submit"
+        disabled={menunggu}
+        aria-label={label}
+        title={label}
+        className={gayaTombol(gaya)}
+      >
         {children}
       </button>
-      <Kabar hasil={hasil} />
+      {/* Tombol gambar: hasilnya sudah terlihat di daftar, cukup dibacakan */}
+      <div className={gaya === "ikon" && !hasil?.galat ? "sr-only" : ""}>
+        <Kabar hasil={hasil} />
+      </div>
     </form>
   );
 }

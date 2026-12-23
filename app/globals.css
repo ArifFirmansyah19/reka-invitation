@@ -21,22 +21,16 @@
 
   --animate-tampil: tampil 0.24s cubic-bezier(0.2, 0, 0, 1);
   --animate-naik: naik 0.32s cubic-bezier(0.2, 0, 0, 1);
-  --animate-muncul: muncul 0.2s 0.24s ease-out backwards;
 
   @keyframes tampil {
     from {
       opacity: 0;
-      transform: translateX(20px);
+      left: 20px;
     }
   }
   @keyframes naik {
     from {
       transform: translateY(100%);
-    }
-  }
-  @keyframes muncul {
-    from {
-      opacity: 0;
     }
   }
   @keyframes jatuh {

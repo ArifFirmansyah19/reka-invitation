@@ -18,7 +18,14 @@ function daftarTugas(pesanan, undangan) {
   const menunggu = undangan.filter(
     (u) => u.keadaan === "menunggu" && u.lunas_pada,
   );
+  const bukti = pesanan.filter((p) => p.buktiMenunggu);
   return [
+    ...bukti.map((p) => ({
+      kunci: `bukti-${p.id}`,
+      judul: `Cek bukti bayar ${p.pasangan}`,
+      href: "/admin/pembayaran",
+      sisa: p.sisa,
+    })),
     ...menunggu.map((u) => ({
       kunci: u.id,
       judul: `Setujui undangan ${u.pasangan}`,
@@ -27,7 +34,10 @@ function daftarTugas(pesanan, undangan) {
     })),
     ...pesanan
       .filter(
-        (p) => TUGAS[p.status] && !menunggu.some((u) => u.pesanan_id === p.id),
+        (p) =>
+          TUGAS[p.status] &&
+          !p.buktiMenunggu &&
+          !menunggu.some((u) => u.pesanan_id === p.id),
       )
       .map((p) => ({
         kunci: p.id,

@@ -93,15 +93,15 @@ export default function Pengaturan({ atur, lagu, google }) {
             />
           </Kolom>
           <Kolom
-            label="Cara bayar di invoice"
-            ket="Tampil di invoice yang belum lunas."
+            label="Pesan tambahan di invoice"
+            ket="Rekening dan QRIS diatur di menu Pembayaran. Ini cuma tambahannya."
           >
             <textarea
               name="cara_bayar"
               rows={3}
               maxLength={500}
               defaultValue={atur.cara_bayar}
-              placeholder="Nama bank, nomor rekening, dan atas nama"
+              placeholder="Misalnya: bayar paling lambat 2 hari setelah pesan"
               className={KOLOM}
             />
           </Kolom>
@@ -115,7 +115,7 @@ export default function Pengaturan({ atur, lagu, google }) {
             {google ? "Aktif" : "Belum aktif"}
           </Baris>
           <Baris nama="Pembayaran otomatis">
-            Belum disambungkan. Pembayaran dicatat admin di halaman pesanan.
+            Belum disambungkan. Bukti bayar dicek admin di halaman Pembayaran.
           </Baris>
         </dl>
       </section>

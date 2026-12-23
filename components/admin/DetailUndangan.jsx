@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
-import { Angka, Status, waktuAcara } from "./Bagian";
+import { Status, waktuAcara } from "./Bagian";
 import BagikanTautan from "./BagikanTautan";
 import EditorUndangan from "./EditorUndangan";
 import { TombolAksi } from "./Formulir";
-import GrafikHarian from "./GrafikHarian";
-import { aturUndangan, hapusUcapan } from "./aksi";
-import { DAFTAR, KOLOM, gayaTombol } from "./gaya";
+import HasilTamu from "./HasilTamu";
+import { aturUndangan, hapusUcapan, simpanUndangan } from "./aksi";
+import { KOLOM, gayaTombol } from "./gaya";
 
 const JUDUL = "mb-4 text-xl font-bold tracking-[-0.02em]";
 
@@ -113,6 +113,12 @@ export default function DetailUndangan({ u, tema, lagu, situs, alamatFoto }) {
           Lihat hasil
         </Link>
         <Link
+          href={`/admin/undangan/${u.id}/kirim`}
+          className={gayaTombol("garis")}
+        >
+          Kirim lewat WhatsApp
+        </Link>
+        <Link
           href={`/admin/pesanan/${pesanan.nomor}`}
           className={gayaTombol("garis")}
         >
@@ -123,6 +129,7 @@ export default function DetailUndangan({ u, tema, lagu, situs, alamatFoto }) {
       <div className="grid gap-x-14 gap-y-10 xl:grid-cols-[1.7fr_1fr]">
         <div className="max-xl:order-last">
           <EditorUndangan
+            aksi={simpanUndangan}
             undangan={u}
             tema={tema}
             lagu={lagu}
@@ -138,49 +145,7 @@ export default function DetailUndangan({ u, tema, lagu, situs, alamatFoto }) {
               <BagikanTautan alamat={`${situs}/u/${u.slug}`} />
             </section>
           )}
-          <section>
-            <h2 className={JUDUL}>Kunjungan</h2>
-            <dl className="mb-6 grid grid-cols-2 gap-x-5 gap-y-4">
-              <Angka nama="kali dibuka">{ringkas.dibuka}</Angka>
-              <Angka nama="tamu berbeda">{ringkas.pengunjung}</Angka>
-              <Angka nama="akan hadir">{ringkas.hadir}</Angka>
-              <Angka nama="belum bisa hadir">
-                {ringkas.jawaban - ringkas.hadir}
-              </Angka>
-            </dl>
-            <GrafikHarian data={u.harian} satuan="kali" />
-          </section>
-          <section>
-            <h2 className={JUDUL}>Jawaban tamu ({ringkas.jawaban})</h2>
-            {u.ucapan.length === 0 ? (
-              <p className="text-redup">Belum ada tamu yang menjawab.</p>
-            ) : (
-              <ul className={`max-h-120 overflow-y-auto ${DAFTAR}`}>
-                {u.ucapan.map((x) => (
-                  <li
-                    key={x.id}
-                    className="border-b border-garis py-3 wrap-anywhere"
-                  >
-                    <p className="font-bold">
-                      {x.nama}
-                      <span className="font-normal text-redup">
-                        , {x.hadir ? "hadir" : "belum bisa"}
-                      </span>
-                    </p>
-                    {x.pesan && <p>{x.pesan}</p>}
-                    <TombolAksi
-                      aksi={hapusUcapan}
-                      data={{ id: x.id }}
-                      gaya="teks"
-                      yakin={`Hapus jawaban dari ${x.nama}? Tidak bisa dikembalikan.`}
-                    >
-                      Hapus
-                    </TombolAksi>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <HasilTamu u={u} aksiHapus={hapusUcapan} />
         </div>
       </div>
     </>

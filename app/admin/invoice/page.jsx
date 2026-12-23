@@ -1,14 +1,28 @@
 import Invoice from "@/components/admin/Invoice";
-import { ambilPaket, ambilPengaturan, ambilPesanan } from "@/lib/admin";
+import { tulisCaraBayar } from "@/components/admin/LembarInvoice";
+import {
+  ambilPaket,
+  ambilPengaturan,
+  ambilPesanan,
+  ambilRekening,
+} from "@/lib/admin";
 
 export const metadata = { title: "Invoice, Admin Reka" };
 
 export default async function Halaman({ searchParams }) {
   const { no } = await searchParams;
-  const [pesanan, paket, atur] = await Promise.all([
+  const [pesanan, paket, atur, rekening] = await Promise.all([
     ambilPesanan(),
     ambilPaket(),
     ambilPengaturan(),
+    ambilRekening(),
   ]);
-  return <Invoice pesanan={pesanan} no={no} paket={paket} atur={atur} />;
+  return (
+    <Invoice
+      pesanan={pesanan}
+      no={no}
+      paket={paket}
+      caraBayar={tulisCaraBayar(rekening, atur.cara_bayar)}
+    />
+  );
 }

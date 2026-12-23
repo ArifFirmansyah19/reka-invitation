@@ -1,10 +1,15 @@
 import {
+  Aperture,
+  Banknote,
+  CircleUser,
   FileText,
   LayoutDashboard,
   MailOpen,
+  Menu,
   Music,
   Palette,
   ReceiptText,
+  Send,
   Settings,
   ShieldCheck,
   SquarePen,
@@ -22,6 +27,7 @@ export const MENU = [
       { href: "/admin/pesanan", nama: "Pesanan", Ikon: ReceiptText },
       { href: "/admin/buat", nama: "Buat undangan", Ikon: SquarePen },
       { href: "/admin/undangan", nama: "Undangan", Ikon: MailOpen },
+      { href: "/admin/pembayaran", nama: "Pembayaran", Ikon: Banknote },
       { href: "/admin/invoice", nama: "Invoice", Ikon: FileText },
       { href: "/admin/pelanggan", nama: "Pelanggan", Ikon: Users },
     ],
@@ -31,6 +37,7 @@ export const MENU = [
     isi: [
       { href: "/admin/tema", nama: "Tema", Ikon: Palette },
       { href: "/admin/musik", nama: "Musik", Ikon: Music },
+      { href: "/admin/rekabooth", nama: "RekaBooth", Ikon: Aperture },
     ],
   },
   {
@@ -45,8 +52,9 @@ export const MENU = [
   },
 ];
 
+const BERANDA = ["/admin", "/user"];
 export const aktif = (jalur, href) =>
-  href === "/admin" ? jalur === href : jalur.startsWith(href);
+  BERANDA.includes(href) ? jalur === href : jalur.startsWith(href);
 
 // Halaman yang punya tempat sendiri di menu bawah HP. Sisanya ada di Lainnya.
 const UTAMA = ["/admin", "/admin/pesanan", "/admin/undangan"];
@@ -59,9 +67,11 @@ export const menuLainnya = (peran) =>
   }));
 
 // Judul dan tujuan tombol kembali di bar atas HP
-export function barAtas(jalur) {
+function barAdmin(jalur) {
   if (jalur.startsWith("/admin/pesanan/"))
     return { judul: "Detail pesanan", kembali: "/admin/pesanan" };
+  if (/^\/admin\/undangan\/[^/]+\/kirim/.test(jalur))
+    return { judul: "Kirim WhatsApp", kembali: jalur.replace("/kirim", "") };
   if (jalur.startsWith("/admin/undangan/"))
     return { judul: "Detail undangan", kembali: "/admin/undangan" };
   if (jalur === LAINNYA) return { judul: "Lainnya" };
@@ -74,3 +84,87 @@ export function barAtas(jalur) {
     kembali: jalur === "/admin/buat" ? "/admin" : LAINNYA,
   };
 }
+
+const MENU_PENGGUNA = [
+  {
+    isi: [
+      {
+        href: "/user",
+        nama: "Undangan saya",
+        pendek: "Undangan",
+        Ikon: MailOpen,
+      },
+      {
+        href: "/user/kirim",
+        nama: "Kirim WhatsApp",
+        pendek: "Kirim WA",
+        Ikon: Send,
+      },
+      { href: "/user/buat", nama: "Buat undangan", Ikon: SquarePen },
+      {
+        href: "/user/bayar",
+        nama: "Pembayaran",
+        pendek: "Bayar",
+        Ikon: Banknote,
+      },
+      {
+        href: "/user/akun",
+        nama: "Akun saya",
+        pendek: "Akun",
+        Ikon: CircleUser,
+      },
+    ],
+  },
+];
+
+function barPengguna(jalur) {
+  const satu = /^\/user\/undangan\/[^/]+/.exec(jalur)?.[0];
+  if (satu) {
+    if (jalur.endsWith("/kirim"))
+      return { judul: "Kirim WhatsApp", kembali: satu };
+    if (jalur.endsWith("/bayar")) return { judul: "Bayar", kembali: satu };
+    return { judul: "Atur undangan", kembali: "/user" };
+  }
+  if (jalur === "/user/buat")
+    return { judul: "Buat undangan", kembali: "/user" };
+  return {
+    judul:
+      MENU_PENGGUNA[0].isi.find((m) => aktif(jalur, m.href))?.nama ?? "Reka",
+  };
+}
+
+const ambilTab = (menu, ...href) =>
+  href.map((h) => menu.flatMap((k) => k.isi).find((m) => m.href === h));
+
+// Dua bagian aplikasi memakai kerangka yang sama, isinya berbeda
+export const AREA = {
+  admin: {
+    label: "Menu admin",
+    lintas: { href: "/user", nama: "Halaman pengguna" },
+    beranda: "/admin",
+    akun: "/admin/profil",
+    buat: "/admin/buat",
+    menu: MENU,
+    barAtas: barAdmin,
+    tab: [
+      ...ambilTab(MENU, "/admin", "/admin/pesanan", "/admin/undangan"),
+      { href: LAINNYA, nama: "Lainnya", Ikon: Menu },
+    ],
+  },
+  pengguna: {
+    label: "Menu",
+    lintas: { href: "/admin", nama: "Halaman admin" },
+    beranda: "/user",
+    akun: "/user/akun",
+    buat: "/user/buat",
+    menu: MENU_PENGGUNA,
+    barAtas: barPengguna,
+    tab: ambilTab(
+      MENU_PENGGUNA,
+      "/user",
+      "/user/kirim",
+      "/user/bayar",
+      "/user/akun",
+    ),
+  },
+};

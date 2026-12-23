@@ -1,0 +1,297 @@
+"use client";
+
+import { Check, Copy, ImageUp } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { Status } from "@/components/admin/Bagian";
+import { FormAksi, Kolom } from "@/components/admin/Formulir";
+import { KOLOM, gayaTombol } from "@/components/admin/gaya";
+import { unggahFoto } from "@/components/admin/unggah";
+import { FOKUS, TAUTAN } from "@/components/landing/gaya";
+import { rupiah } from "@/lib/paket";
+import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
+import { kirimBukti } from "./aksi";
+
+const JUDUL = "text-xl font-bold tracking-[-0.02em]";
+const KARTU = "rounded-2xl bg-white p-5 lg:rounded lg:border lg:border-garis";
+
+function Salin({ nilai, label }) {
+  const [disalin, setDisalin] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(nilai);
+          setDisalin(true);
+          setTimeout(() => setDisalin(false), 2000);
+        } catch {
+          window.prompt("Salin dari sini:", nilai);
+        }
+      }}
+      aria-label={`Salin ${label}`}
+      className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-kabut px-4 text-sm font-bold ${FOKUS}`}
+    >
+      {disalin ? (
+        <Check aria-hidden="true" size={16} />
+      ) : (
+        <Copy aria-hidden="true" size={16} />
+      )}
+      <span aria-live="polite">{disalin ? "Disalin" : "Salin"}</span>
+    </button>
+  );
+}
+
+const Tujuan = ({ r, alamatFoto }) => (
+  <li className={KARTU}>
+    {r.jenis === "qris" ? (
+      <>
+        <p className="font-bold">{r.nama}</p>
+        {r.atas_nama && <p className="text-redup">{r.atas_nama}</p>}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={alamatFoto + r.gambar}
+          alt={`Kode ${r.nama} untuk dipindai`}
+          className="mx-auto mt-3 w-full max-w-72 rounded"
+        />
+        <a
+          href={`${alamatFoto}${r.gambar}?download=qris-reka.jpg`}
+          className={`mx-auto mt-2 flex! w-fit ${TAUTAN} ${FOKUS}`}
+        >
+          Simpan gambar QRIS
+        </a>
+      </>
+    ) : (
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-redup">{r.nama}</p>
+          <p className="text-2xl font-bold tracking-[-0.01em] tabular-nums wrap-anywhere">
+            {r.nomor}
+          </p>
+          <p>atas nama {r.atas_nama}</p>
+        </div>
+        <Salin
+          nilai={r.nomor.replace(/[\s-]/g, "")}
+          label={`nomor rekening ${r.nama}`}
+        />
+      </div>
+    )}
+  </li>
+);
+
+function KirimBukti({ u, rekening }) {
+  const [foto, setFoto] = useState(null);
+  const [proses, setProses] = useState(false);
+  const [kabar, setKabar] = useState("");
+  const pilih = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    setProses(true);
+    setKabar("");
+    try {
+      setFoto(await unggahFoto("bukti", file));
+    } catch (galat) {
+      setKabar(galat.message);
+    }
+    setProses(false);
+  };
+  return (
+    <FormAksi
+      aksi={kirimBukti}
+      tombol="Kirim bukti ke admin"
+      terkunci={proses || !foto}
+      className={KARTU}
+    >
+      <h2 className={JUDUL}>Kirim bukti bayar</h2>
+      <input type="hidden" name="id" value={u.id} />
+      <input type="hidden" name="bukti" value={foto?.berkas ?? ""} />
+      <label
+        className={`mt-4 grid cursor-pointer place-items-center gap-2 rounded-xl border-2 border-dashed border-tepi p-5 text-center font-semibold outline-offset-3 focus-within:outline-3 focus-within:outline-ceri ${foto ? "" : "min-h-40"}`}
+      >
+        {foto ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={foto.tampil}
+            alt="Bukti bayar yang dipilih"
+            className="max-h-72 rounded"
+          />
+        ) : (
+          <ImageUp aria-hidden="true" size={30} className="text-redup" />
+        )}
+        {proses
+          ? "Mengunggah"
+          : foto
+            ? "Ganti foto"
+            : "Pilih tangkapan layar atau foto struk"}
+        <input
+          type="file"
+          accept="image/*"
+          disabled={proses}
+          onChange={pilih}
+          className="sr-only"
+        />
+      </label>
+      <p role="alert" className="mt-2 font-semibold text-ceri empty:hidden">
+        {kabar}
+      </p>
+      <div className="mt-4 grid gap-4">
+        <Kolom label="Bayar ke mana">
+          <select name="tujuan" className={KOLOM}>
+            {rekening.map((r) => (
+              <option key={r.id}>
+                {r.jenis === "qris" ? r.nama : `${r.nama} ${r.nomor}`}
+              </option>
+            ))}
+          </select>
+        </Kolom>
+        <Kolom
+          label="Catatan"
+          ket="Boleh dikosongkan. Misalnya nama pengirimnya beda."
+        >
+          <input name="catatan" maxLength={300} className={KOLOM} />
+        </Kolom>
+      </div>
+    </FormAksi>
+  );
+}
+
+export default function Bayar({ u, rekening, foto, alamatFoto, kontak }) {
+  const { pesanan, pembayaran } = u;
+  const lunas = Boolean(pesanan.lunas_pada);
+  const terakhir = pembayaran[0];
+  const dicek = !lunas && terakhir?.status === "menunggu";
+  const bisaBayar = !lunas && !dicek && pesanan.status !== "batal";
+  return (
+    <>
+      <Link
+        href={`/user/undangan/${u.id}`}
+        className={`max-lg:hidden! ${TAUTAN} mb-3 ${FOKUS}`}
+      >
+        Kembali ke undangan
+      </Link>
+      <section className="rounded-3xl bg-[#8C1D3F] p-5 text-white lg:rounded-lg lg:p-7">
+        <h1 className="text-white/85">
+          Undangan {u.pasangan}, paket {pesanan.paket_nama}
+        </h1>
+        <p className="mt-1 text-4xl font-extrabold tracking-[-0.035em]">
+          {rupiah(pesanan.harga)}
+        </p>
+        <p className="mt-2 text-lg font-semibold">
+          {lunas
+            ? "Sudah lunas. Terima kasih!"
+            : dicek
+              ? "Buktimu sudah sampai. Admin sedang mengeceknya."
+              : pesanan.status === "batal"
+                ? "Pesanan ini dibatalkan."
+                : "Bayar sesuai jumlah ini, lalu kirim buktinya di bawah."}
+        </p>
+      </section>
+
+      {terakhir?.status === "ditolak" && !lunas && (
+        <p
+          role="status"
+          className="mt-4 rounded-2xl bg-[#FFF1CC] px-5 py-4 text-[#6B4700] lg:rounded"
+        >
+          <strong>Bukti sebelumnya ditolak.</strong> {terakhir.alasan}
+        </p>
+      )}
+
+      {bisaBayar && rekening.length === 0 && (
+        <p className={`mt-4 ${KARTU}`}>
+          Rekening pembayaran sedang disiapkan. Coba lagi nanti, atau tanyakan
+          ke admin.
+        </p>
+      )}
+      <div className="mt-4 grid items-start gap-4 lg:mt-8 lg:grid-cols-2 lg:gap-10">
+        {bisaBayar && rekening.length > 0 && (
+          <>
+            <section>
+              <h2 className={`mb-3 ${JUDUL}`}>Bayar ke salah satu</h2>
+              <ul className="grid gap-3">
+                {rekening.map((r) => (
+                  <Tujuan key={r.id} r={r} alamatFoto={alamatFoto} />
+                ))}
+              </ul>
+            </section>
+            <KirimBukti u={u} rekening={rekening} />
+          </>
+        )}
+        {(dicek || !bisaBayar) && (
+          <section className={KARTU}>
+            <h2 className={JUDUL}>
+              {dicek ? "Mau lebih cepat?" : "Bukti pembelian"}
+            </h2>
+            <p className="mt-1 mb-4 text-redup">
+              {dicek
+                ? "Biasanya dicek di hari yang sama. Bisa juga kabari admin langsung."
+                : "Invoicenya bisa dicetak atau disimpan sebagai PDF."}
+            </p>
+            <div className="flex flex-wrap gap-3">
+              {dicek &&
+                kontak.map((k) => (
+                  <a
+                    key={k.href}
+                    href={k.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={gayaTombol("garis")}
+                  >
+                    WhatsApp {k.nama}
+                  </a>
+                ))}
+              <Link
+                href={`/invoice/${pesanan.nomor}`}
+                target="_blank"
+                className={gayaTombol("garis")}
+              >
+                Lihat invoice
+              </Link>
+            </div>
+          </section>
+        )}
+        {pembayaran.length > 0 && (
+          <section className={KARTU}>
+            <h2 className={JUDUL}>Bukti yang pernah dikirim</h2>
+            <ul>
+              {pembayaran.map((b) => (
+                <li
+                  key={b.id}
+                  className="flex items-center gap-4 border-b border-garis py-3 last:border-0"
+                >
+                  {foto[b.bukti] && (
+                    <a
+                      href={foto[b.bukti]}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={`shrink-0 rounded ${FOKUS}`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={foto[b.bukti]}
+                        alt="Buka foto bukti"
+                        className="size-14 rounded object-cover"
+                      />
+                    </a>
+                  )}
+                  <span className="min-w-0">
+                    <span className="block font-semibold wrap-anywhere">
+                      {b.tujuan}
+                    </span>
+                    <span className="block text-sm text-redup">
+                      {uraiTanggal(hariJakarta(b.dibuat_pada)).pendek},{" "}
+                      {rupiah(b.jumlah)}
+                    </span>
+                  </span>
+                  <span className="ml-auto shrink-0">
+                    <Status id={b.status === "menunggu" ? "dicek" : b.status} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </>
+  );
+}
