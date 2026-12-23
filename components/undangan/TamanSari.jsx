@@ -38,7 +38,7 @@ export function BukaTaman({ tema }) {
       transition={{ duration: 0.8, delay: 1.1 }}
       onAnimationComplete={() => setSelesai(true)}
     >
-      <div className="@container relative aspect-9/16 w-[min(100%,calc((100dvh-116px)*9/16))] self-start overflow-hidden">
+      <div className="@container relative aspect-9/16 w-[min(100%,calc((100dvh-128px)*9/16))] self-start overflow-hidden">
         <Taman
           gerak={(id) => ({
             animate: LEWAT[id],

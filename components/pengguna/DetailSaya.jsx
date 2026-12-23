@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Status, waktuAcara } from "@/components/admin/Bagian";
 import BagikanTautan from "@/components/admin/BagikanTautan";
@@ -6,6 +7,7 @@ import { TombolAksi } from "@/components/admin/Formulir";
 import HasilTamu from "@/components/admin/HasilTamu";
 import { gayaTombol } from "@/components/admin/gaya";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
+import { HargaCoret } from "@/components/HargaTema";
 import { rupiah } from "@/lib/paket";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import {
@@ -35,6 +37,7 @@ export default function DetailSaya({ u, tema, lagu, situs, alamatFoto }) {
   return (
     <>
       <Link href="/user" className={`max-lg:hidden! ${TAUTAN} mb-3 ${FOKUS}`}>
+        <ArrowLeft aria-hidden="true" size={18} />
         Kembali ke undangan saya
       </Link>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -59,6 +62,15 @@ export default function DetailSaya({ u, tema, lagu, situs, alamatFoto }) {
         >
           {u.keadaan === "aktif" ? "Buka undangan" : "Lihat pratinjau"}
         </Link>
+        {!batal && (
+          <Link
+            href={`/pratinjau/${u.id}`}
+            target="_blank"
+            className={gayaTombol("garis")}
+          >
+            Coba tema lain
+          </Link>
+        )}
         <Link
           href={`/user/tamu?undangan=${u.id}`}
           className={gayaTombol("garis")}
@@ -78,6 +90,7 @@ export default function DetailSaya({ u, tema, lagu, situs, alamatFoto }) {
           {!batal && (
             <EditorUndangan
               aksi={simpanUndanganSaya}
+              pakaiDraf
               undangan={u}
               tema={tema}
               lagu={lagu}
@@ -103,9 +116,18 @@ export default function DetailSaya({ u, tema, lagu, situs, alamatFoto }) {
             <h2 className={JUDUL}>Penayangan</h2>
             <p className="mt-1 mb-4 text-redup">{ket}</p>
             <dl className="mb-5 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5">
-              <dt className="text-redup">Paket</dt>
+              <dt className="text-redup">Kelas</dt>
               <dd className="font-semibold">
-                {pesanan.paket_nama}, {rupiah(pesanan.harga)}
+                {pesanan.paket_nama},{" "}
+                <HargaCoret
+                  normal={pesanan.harga_normal}
+                  harga={pesanan.harga}
+                />
+                {pesanan.promo_nama && (
+                  <span className="block font-normal text-redup">
+                    Promo {pesanan.promo_nama}
+                  </span>
+                )}
               </dd>
               <dt className="text-redup">Pembayaran</dt>
               <dd>

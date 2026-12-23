@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LabelKelas } from "@/components/HargaTema";
 import Sampul from "@/components/landing/Sampul";
 import { FOKUS, pilihan } from "@/components/landing/gaya";
 import { CONTOH } from "@/lib/contoh";
@@ -14,7 +15,7 @@ import { DAFTAR, KOLOM, gayaTombol } from "./gaya";
 
 const SEMUA = "Semua";
 
-function Template({ t, statistik, onUbah }) {
+function Template({ t, kelas, statistik, onUbah }) {
   const s = statistik.find((x) => x.tema_id === t.id);
   return (
     <li className="flex flex-col max-lg:overflow-hidden max-lg:rounded-2xl max-lg:bg-white">
@@ -38,6 +39,11 @@ function Template({ t, statistik, onUbah }) {
             Nonaktif
           </span>
         )}
+        {t.aktif && !t.siap && (
+          <span className="absolute top-2 left-2 rounded bg-kuning px-2 py-1 text-sm font-semibold">
+            Baru sampul
+          </span>
+        )}
       </button>
       <div className="flex flex-1 flex-col justify-between max-lg:p-1 max-lg:pt-3 lg:mt-3">
         <div className="max-lg:px-2.5">
@@ -45,6 +51,7 @@ function Template({ t, statistik, onUbah }) {
             {t.nama}
           </h2>
           <p className="text-sm text-redup">{t.asal || t.kategori}</p>
+          {kelas && <LabelKelas kelas={kelas} className="my-1" />}
           <p className="text-sm text-redup">{s?.undangan ?? 0} undangan</p>
         </div>
         <TombolIkon
@@ -91,7 +98,7 @@ function FormJenis({ nama, onTutup, onBerhasil }) {
   );
 }
 
-export default function Tema({ tema, lagu, statistik, alamatFoto }) {
+export default function Tema({ tema, kelas, lagu, statistik, alamatFoto }) {
   const [dibuka, setDibuka] = useState(null);
   const [saring, setSaring] = useState(SEMUA);
   const [ubahNama, setUbahNama] = useState(false);
@@ -149,6 +156,7 @@ export default function Tema({ tema, lagu, statistik, alamatFoto }) {
           <Template
             key={t.id}
             t={t}
+            kelas={kelas.find((k) => k.id === t.paket_id)}
             statistik={statistik}
             onUbah={() => setDibuka(t)}
           />
@@ -158,6 +166,9 @@ export default function Tema({ tema, lagu, statistik, alamatFoto }) {
       {dibuka && (
         <FormTema
           tema={dibuka}
+          kelas={kelas.filter(
+            (k) => (k.aktif && !k.dihapus_pada) || k.id === dibuka.paket_id,
+          )}
           lagu={lagu}
           jenis={jenis}
           alamatFoto={alamatFoto}

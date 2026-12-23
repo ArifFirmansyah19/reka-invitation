@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, ImageUp } from "lucide-react";
+import { ArrowLeft, Check, Copy, ImageUp } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Status } from "@/components/admin/Bagian";
@@ -8,9 +8,11 @@ import { FormAksi, Kolom } from "@/components/admin/Formulir";
 import { KOLOM, gayaTombol } from "@/components/admin/gaya";
 import { unggahFoto } from "@/components/admin/unggah";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
+import { HargaCoret } from "@/components/HargaTema";
 import { rupiah } from "@/lib/paket";
 import { TAMBAHAN } from "@/lib/tambahan";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
+import KodePromo from "./KodePromo";
 import { kirimBukti } from "./aksi";
 
 const JUDUL = "text-xl font-bold tracking-[-0.02em]";
@@ -107,6 +109,7 @@ function KirimBukti({ u, rekening, untuk }) {
       <h2 className={JUDUL}>Kirim bukti bayar</h2>
       <input type="hidden" name="id" value={u.id} />
       <input type="hidden" name="untuk" value={untuk} />
+      <input type="hidden" name="jumlah" value={u.pesanan.harga} />
       <input type="hidden" name="bukti" value={foto?.berkas ?? ""} />
       <label
         className={`mt-4 grid cursor-pointer place-items-center gap-2 rounded-xl border-2 border-dashed border-tepi p-5 text-center font-semibold outline-offset-3 focus-within:outline-3 focus-within:outline-ceri ${foto ? "" : "min-h-40"}`}
@@ -180,17 +183,27 @@ export default function Bayar({
         href={`/user/undangan/${u.id}${tambahan ? `/${untuk}` : ""}`}
         className={`max-lg:hidden! ${TAUTAN} mb-3 ${FOKUS}`}
       >
+        <ArrowLeft aria-hidden="true" size={18} />
         {tambahan ? `Kembali ke ${tambahan}` : "Kembali ke undangan"}
       </Link>
-      <section className="rounded-3xl bg-[#8C1D3F] p-5 text-white lg:rounded-lg lg:p-7">
+      <section className="rounded-3xl bg-ceri-tua p-5 text-white lg:rounded-lg lg:p-7">
         <h1 className="text-white/85">
           {tambahan
             ? `${tambahan} untuk undangan ${u.pasangan}`
-            : `Undangan ${u.pasangan}, paket ${pesanan.paket_nama}`}
+            : `Undangan ${u.pasangan}, kelas ${pesanan.paket_nama}`}
         </h1>
         <p className="mt-1 text-4xl font-extrabold tracking-[-0.035em]">
-          {rupiah(pesanan.harga)}
+          <HargaCoret
+            normal={pesanan.harga_normal ?? pesanan.harga}
+            harga={pesanan.harga}
+            redup="text-white/80"
+            susun
+          />
         </p>
+        {pesanan.promo_nama && (
+          <p className="mt-1">Promo {pesanan.promo_nama}</p>
+        )}
+        {pesanan.ket && <p className="mt-1">{pesanan.ket}</p>}
         <p className="mt-2 text-lg font-semibold">
           {lunas
             ? "Sudah lunas. Terima kasih!"
@@ -205,12 +218,18 @@ export default function Bayar({
       {terakhir?.status === "ditolak" && !lunas && (
         <p
           role="status"
-          className="mt-4 rounded-2xl bg-[#FFF1CC] px-5 py-4 text-[#6B4700] lg:rounded"
+          className="mt-4 rounded-2xl bg-kuning-muda px-5 py-4 text-kuning-tua lg:rounded"
         >
           <strong>Bukti sebelumnya ditolak.</strong> {terakhir.alasan}
         </p>
       )}
 
+      {bisaBayar && !tambahan && !pesanan.khusus && (
+        <KodePromo
+          id={u.id}
+          terpasang={pesanan.promo_nama && pesanan.kode_promo}
+        />
+      )}
       {bisaBayar && rekening.length === 0 && (
         <p className={`mt-4 ${KARTU}`}>
           Rekening pembayaran sedang disiapkan. Coba lagi nanti, atau tanyakan

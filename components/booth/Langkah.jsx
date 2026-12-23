@@ -19,7 +19,7 @@ export const KabarDrive = ({ kabar }) =>
   kabar ? (
     <p
       role={kabar === "ok" ? "status" : "alert"}
-      className={`mb-5 rounded-2xl px-5 py-4 font-semibold lg:rounded ${kabar === "ok" ? "bg-[#E1EEE5] text-[#17301F]" : "bg-[#FFF1CC] text-[#6B4700]"}`}
+      className={`mb-5 rounded-2xl px-5 py-4 font-semibold lg:rounded ${kabar === "ok" ? "bg-hijau-muda text-hijau-gelap" : "bg-kuning-muda text-kuning-tua"}`}
     >
       {KABAR_DRIVE[kabar] ?? "Google Drive belum tersambung. Coba lagi."}
     </p>
@@ -31,7 +31,7 @@ export function Langkah({ nomor, judul, beres, terkunci, children }) {
       className={`grid grid-cols-[auto_1fr] gap-x-4 rounded-2xl bg-white p-4 lg:rounded lg:border lg:border-garis lg:p-6 ${terkunci ? "opacity-55" : ""}`}
     >
       <span
-        className={`grid size-9 place-items-center rounded-full font-bold ${beres ? "bg-[#1F7A43] text-white" : "bg-ceri-muda text-ceri"}`}
+        className={`grid size-9 place-items-center rounded-full font-bold ${beres ? "bg-hijau text-white" : "bg-ceri-muda text-ceri"}`}
       >
         {beres ? <Check aria-label="Beres" size={20} strokeWidth={3} /> : nomor}
       </span>
@@ -111,8 +111,8 @@ export function LangkahBayar({ nomor, untuk, d, s, dasar, admin }) {
       {d.termasuk ? (
         <p className="text-redup">
           {d.lunas
-            ? "Sudah termasuk paket undanganmu."
-            : `Termasuk paket undanganmu. ${TAMBAHAN[untuk].nama} menyala setelah undangannya dibayar.`}
+            ? "Sudah termasuk di undanganmu."
+            : `Sudah termasuk. ${TAMBAHAN[untuk].nama} menyala setelah undangannya dibayar.`}
         </p>
       ) : d.lunas ? (
         <p className="text-redup">Lunas, {rupiah(d.harga)}.</p>

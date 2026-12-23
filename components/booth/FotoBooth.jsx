@@ -310,7 +310,7 @@ export default function FotoBooth({
             {kabar && (
               <p
                 role={kabar.galat ? "alert" : "status"}
-                className={`rounded-2xl bg-white px-4 py-3 font-semibold lg:rounded ${kabar.galat ? "text-ceri" : "text-[#1F5B34]"}`}
+                className={`rounded-2xl bg-white px-4 py-3 font-semibold lg:rounded ${kabar.galat ? "text-ceri" : "text-hijau-tua"}`}
               >
                 {kabar.galat ?? kabar.pesan}
               </p>

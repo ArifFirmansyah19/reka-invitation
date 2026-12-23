@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { FOTO_MAKS, posisiFoto, siapkanFoto } from "@/lib/foto";
 import { FOKUS, TAUTAN } from "./gaya";
+import Ringkas from "./Ringkas";
 
 export default function UnggahFoto({ foto, geser, onFoto, onGeser }) {
   const [pesan, setPesan] = useState("");
@@ -28,9 +29,9 @@ export default function UnggahFoto({ foto, geser, onFoto, onGeser }) {
     onFoto([foto[i], ...foto.filter((_, urutan) => urutan !== i)]);
 
   return (
-    <div className="flex flex-col gap-3 rounded border-[1.5px] border-dashed border-tepi p-4 sm:col-span-2">
+    <div className="flex flex-col gap-3 rounded max-lg:rounded-xl border-[1.5px] border-dashed border-tepi p-4 sm:col-span-2">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <label className="inline-flex min-h-12 cursor-pointer items-center gap-2.5 rounded border-[1.5px] border-tinta px-4 font-bold outline-offset-3 transition-colors hover:bg-tinta hover:text-white has-focus-visible:outline-3 has-focus-visible:outline-ceri">
+        <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded max-lg:rounded-xl border-[1.5px] border-tinta px-5 font-bold outline-offset-3 transition-colors hover:bg-tinta hover:text-white has-focus-visible:outline-3 has-focus-visible:outline-ceri">
           <svg
             aria-hidden="true"
             width="20"
@@ -96,9 +97,11 @@ export default function UnggahFoto({ foto, geser, onFoto, onGeser }) {
           />
         </label>
       )}
-      <p className="text-[15px] text-redup">
-        Sampai {FOTO_MAKS} foto. Fotonya tetap di perangkatmu, tidak dikirim ke
-        mana pun.
+      <p className="text-sm text-redup">
+        <Ringkas hp={`Sampai ${FOTO_MAKS} foto, tetap di HP kamu.`}>
+          Sampai {FOTO_MAKS} foto. Fotonya tetap di perangkatmu, tidak dikirim
+          ke mana pun.
+        </Ringkas>
       </p>
       <p role="alert" className="font-semibold text-ceri empty:hidden">
         {pesan}

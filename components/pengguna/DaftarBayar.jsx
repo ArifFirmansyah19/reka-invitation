@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Kepala, Kosong, Status } from "@/components/admin/Bagian";
 import { DAFTAR } from "@/components/admin/gaya";
 import { FOKUS } from "@/components/landing/gaya";
-import { rupiah } from "@/lib/paket";
+import { HargaCoret } from "@/components/HargaTema";
 
 const keadaan = (u) =>
   u.status_pesanan === "batal"
@@ -35,7 +35,8 @@ export default function DaftarBayar({ undangan }) {
                   {u.pasangan}
                 </span>
                 <span className="block text-redup">
-                  {u.paket_nama}, {rupiah(u.harga)}
+                  {u.paket_nama},{" "}
+                  <HargaCoret normal={u.harga_normal} harga={u.harga} />
                 </span>
               </span>
               <span className="ml-auto shrink-0">

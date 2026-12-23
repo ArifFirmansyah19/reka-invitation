@@ -1,7 +1,25 @@
 import { jakarta } from "@/lib/font";
+import { SITUS_TAMU } from "@/lib/supabase";
 import "./globals.css";
 
+// Gambar pratinjau dipakai saat link dibagikan, misalnya di WhatsApp. Judulnya
+// mengikuti judul tiap halaman.
 export const metadata = {
+  metadataBase: new URL(SITUS_TAMU),
+  openGraph: {
+    type: "website",
+    siteName: "Reka Invitation",
+    locale: "id_ID",
+    images: [
+      {
+        url: "/pratinjau.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Reka Invitation, undangan digital sesuai seleramu",
+      },
+    ],
+  },
+  twitter: { card: "summary_large_image" },
   title: "Reka Invitation, undangan digital sesuai seleramu",
   description:
     "Undangan pernikahan digital bertema floral, adat, minimalis, sampai komik. Coba semua temanya dengan nama dan fotomu, gratis.",

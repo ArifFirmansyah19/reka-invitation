@@ -10,7 +10,7 @@ export default async function Halaman({ params }) {
   const [u, tema, lagu] = await Promise.all([
     ambilSatuSaya(id),
     dbSaya(
-      "tema?select=id,nama&aktif=is.true&dihapus_pada=is.null&order=urutan",
+      "tema?select=id,nama,paket(nama)&aktif=is.true&siap=is.true&dihapus_pada=is.null&order=urutan",
     ),
     dbSaya("lagu?select=*&aktif=is.true&order=urutan,judul"),
   ]);
@@ -21,7 +21,10 @@ export default async function Halaman({ params }) {
   return (
     <DetailSaya
       u={u}
-      tema={dengan(tema.data ?? [], u.tema)}
+      tema={dengan(tema.data ?? [], u.tema).map((t) => ({
+        id: t.id,
+        nama: t.paket ? `${t.nama} (${t.paket.nama})` : t.nama,
+      }))}
       lagu={dengan(lagu.data ?? [], u.lagu)}
       situs={SITUS_TAMU}
       alamatFoto={alamatBerkas("undangan", "")}

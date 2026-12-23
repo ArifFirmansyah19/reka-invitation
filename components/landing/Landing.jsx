@@ -1,8 +1,12 @@
 "use client";
 
+import { LifeBuoy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
+import Link from "next/link";
+import { Tanya } from "@/components/Bantuan";
 import { useKatalog } from "@/components/Katalog";
+import { isiBantuan } from "@/lib/bantuan";
 import { posisiFoto } from "@/lib/foto";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { cariLagu } from "@/lib/lagu";
@@ -11,22 +15,27 @@ import { AWALAN_YOUTUBE, idDariTautan } from "@/lib/youtube";
 import ChatAdmin from "./ChatAdmin";
 import CobaDulu from "./CobaDulu";
 import Demo from "./Demo";
+import PitaPromo from "@/components/PitaPromo";
 import DuaCara from "./DuaCara";
 import Footer from "./Footer";
 import Harga from "./Harga";
 import Hero from "./Hero";
 import Katalog from "./Katalog";
+import Kepala from "./Kepala";
 import PemutarYouTube from "./PemutarYouTube";
 import RekaBooth from "./RekaBooth";
+import UntukPengantin from "./UntukPengantin";
 import {
   FOKUS,
   FOKUS_TERANG,
   JUDUL,
+  TAUTAN,
   TOMBOL_GARIS,
   TOMBOL_TERANG,
   WADAH,
 } from "./gaya";
 import useMusik from "./useMusik";
+import Ringkas from "./Ringkas";
 
 const CONTOH = {
   wanita: "Naya",
@@ -38,6 +47,9 @@ const KOSONG = {
   foto: [],
   geser: 40,
 };
+
+// Pertanyaan yang paling menentukan jadi tidaknya memesan
+const TANYA = ["cara-bayar", "coba-tema", "dibuatkan", "masa-aktif", "wa"];
 
 // Isian dan foto disimpan terpisah untuk tiap tema, jadi mencoba satu tema tidak
 // mengubah tema lainnya.
@@ -60,9 +72,31 @@ function useCobaan(idTema) {
   return [semua[idTema] ?? KOSONG, ubah];
 }
 
-export default function Landing({ situs }) {
+// Menu dan bagian paling atas berganti warna pada saat yang sama. Dipisah
+// supaya bagian lain di halaman ini tidak ikut digambar ulang tiap 4 detik.
+function Atas({ tema, onPilih, children }) {
+  const [warna, setWarna] = useState(tema.gelap);
+  return (
+    <>
+      <Kepala warna={warna} />
+      <main className="leading-[1.55]">
+        <Hero
+          tema={tema}
+          pasangan={CONTOH}
+          onPilih={onPilih}
+          onWarna={setWarna}
+        />
+        {children}
+      </main>
+    </>
+  );
+}
+
+export default function Landing({ situs, kontak }) {
   const katalog = useKatalog();
-  const [idTema, setIdTema] = useState(katalog.tema[0].id);
+  const [idTema, setIdTema] = useState(
+    () => (katalog.tema.find((t) => t.siap) ?? katalog.tema[0]).id,
+  );
   const [lagu, setLagu] = useState(katalog.laguBawaan);
   const [tautanLagu, setTautanLagu] = useState("");
   const [chatTerbuka, setChatTerbuka] = useState(false);
@@ -94,18 +128,22 @@ export default function Landing({ situs }) {
     idVideo && !musik.pakaiVideo
       ? cariLagu(tema.lagu).judul
       : (judulPilihan ?? "Lagu pilihanmu");
+  const semuaTanya = isiBantuan(katalog).flatMap((k) => k.isi);
+  const tanya = TANYA.map((id) => semuaTanya.find((t) => t.id === id)).filter(
+    Boolean,
+  );
   const whatsapp = tautanWhatsApp(katalog.admin[0].whatsapp);
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="leading-[1.55]">
-        <Hero tema={tema} pasangan={CONTOH} onPilih={setIdTema} />
+      <PitaPromo {...katalog} />
+      <Atas tema={tema} onPilih={setIdTema}>
         <CobaDulu
           pasangan={CONTOH}
           situs={situs}
           onPindah={musik.berhentiDulu}
         />
-        <Katalog pasangan={CONTOH} onPilih={setIdTema} />
+        <Katalog pasangan={CONTOH} />
         <Demo
           tema={tema}
           isian={isian}
@@ -139,16 +177,44 @@ export default function Landing({ situs }) {
           onTutup={() => setTemaTerbuka(null)}
         />
         <DuaCara onChat={() => setChatTerbuka(true)} />
+        <UntukPengantin />
         <RekaBooth pasangan={CONTOH} situs={situs} />
         <Harga />
+        <section
+          aria-labelledby="judul-tanya"
+          className={`${WADAH} grid gap-x-16 gap-y-8 pb-18 lg:grid-cols-[1fr_1.6fr] lg:pb-28`}
+        >
+          <div>
+            <h2 id="judul-tanya" className={JUDUL}>
+              Masih ada yang bikin penasaran?
+            </h2>
+            <Link href="/bantuan" className={`mt-4 ${TAUTAN} ${FOKUS}`}>
+              <LifeBuoy aria-hidden="true" size={18} />
+              Lihat semua bantuan
+            </Link>
+          </div>
+          <div className="border-t-2 border-tinta">
+            {tanya.map((t) => (
+              <Tanya key={t.id} t={t} />
+            ))}
+          </div>
+        </section>
 
         <section className="bg-ceri text-white">
           <div
-            className={`${WADAH} flex flex-wrap items-center justify-between gap-x-12 gap-y-7 pt-14 pb-6 lg:pt-22 lg:pb-8`}
+            className={`${WADAH} flex flex-wrap items-center justify-between gap-x-12 gap-y-8 py-14 lg:py-18`}
           >
-            <h2 className={`${JUDUL} max-w-[18ch]`}>
-              Masih ragu? Tanya admin dulu.
-            </h2>
+            <div>
+              <h2 className={`${JUDUL} max-w-[18ch]`}>
+                Masih ragu? Ngobrol dulu saja.
+              </h2>
+              <p className="mt-4 max-w-[44ch] text-lg text-white/90">
+                <Ringkas hp="Tidak harus jadi pesan.">
+                  Tanya soal tema, harga, atau tanggalnya. Tidak harus jadi
+                  pesan.
+                </Ringkas>
+              </p>
+            </div>
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
@@ -170,9 +236,9 @@ export default function Landing({ situs }) {
             </div>
           </div>
         </section>
-      </main>
+      </Atas>
 
-      <Footer whatsapp={whatsapp} onChat={() => setChatTerbuka(true)} />
+      <Footer kontak={kontak} />
 
       {/* Di luar undangan, video lagunya tampil kecil di atas tombol musik */}
       {musik.nyala && musik.pakaiVideo && !terbuka && (
@@ -197,7 +263,7 @@ export default function Landing({ situs }) {
         aria-pressed={musik.nyala}
         title={judulLagu}
         onClick={musik.nyala ? musik.matikan : musik.cobaLagi}
-        className={`fixed bottom-4 left-4 z-30 inline-flex min-h-14 min-w-14 cursor-pointer items-center justify-center gap-2.5 rounded-full border-[1.5px] border-tinta bg-white font-bold sm:px-5 ${FOKUS}`}
+        className={`fixed bottom-4 left-4 z-30 inline-flex min-h-13 min-w-13 cursor-pointer items-center justify-center gap-2.5 rounded-full border-[1.5px] border-tinta bg-white font-bold 2xl:px-5 ${FOKUS}`}
       >
         <svg
           aria-hidden="true"
@@ -212,7 +278,7 @@ export default function Landing({ situs }) {
           <circle cx="4.5" cy="15" r="2.5" />
           <circle cx="14.5" cy="13" r="2.5" />
         </svg>
-        <span className="max-sm:sr-only">
+        <span className="max-2xl:sr-only">
           {musik.nyala ? "Matikan musik" : "Putar musik"}
         </span>
       </button>

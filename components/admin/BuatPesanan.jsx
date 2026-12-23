@@ -9,15 +9,13 @@ import { buatPesanan } from "./aksi";
 
 const JUDUL = "text-xl font-bold tracking-[-0.02em]";
 
-export default function BuatPesanan({ paket, tema }) {
-  const awal = paket.find((p) => p.dibuatkan_admin) ?? paket[0];
-  const [idPaket, setIdPaket] = useState(awal.id);
-  const [harga, setHarga] = useState(awal.harga);
+export default function BuatPesanan({ tema }) {
   const [idTema, setIdTema] = useState("");
   const [wanita, setWanita] = useState("");
   const [pria, setPria] = useState("");
   const [tanggal, setTanggal] = useState("");
   const [lunas, setLunas] = useState(false);
+  const terpilih = tema.find((t) => t.id === idTema);
   return (
     <PilihTemplate
       tema={tema}
@@ -87,33 +85,20 @@ export default function BuatPesanan({ paket, tema }) {
           </Kolom>
         </section>
         <section className="mt-9 grid gap-x-5 gap-y-4 sm:grid-cols-2">
-          <h2 className={`${JUDUL} sm:col-span-2`}>Paket dan pembayaran</h2>
-          <Kolom label="Paket">
-            <select
-              name="paket_id"
-              value={idPaket}
-              onChange={(e) => {
-                setIdPaket(e.target.value);
-                setHarga(paket.find((p) => p.id === e.target.value).harga);
-              }}
-              className={KOLOM}
-            >
-              {paket.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nama}, {rupiah(p.harga)}
-                </option>
-              ))}
-            </select>
-          </Kolom>
-          <Kolom label="Harga yang ditagih" ket="Ubah kalau ada potongan.">
+          <h2 className={`${JUDUL} sm:col-span-2`}>Harga dan pembayaran</h2>
+          <Kolom
+            label="Harga khusus"
+            ket={
+              terpilih &&
+              `Kosongkan untuk memakai harga ${terpilih.tarif.kelas.nama}, ${rupiah(terpilih.tarif.harga)}.`
+            }
+            className="sm:col-span-2"
+          >
             <input
               name="harga"
               type="number"
               min={0}
               step={1}
-              required
-              value={harga}
-              onChange={(e) => setHarga(e.target.value)}
               className={KOLOM}
             />
           </Kolom>

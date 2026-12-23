@@ -2,6 +2,7 @@
 
 import { Eye } from "lucide-react";
 import { useState } from "react";
+import HargaTema from "@/components/HargaTema";
 import Sampul from "@/components/landing/Sampul";
 import { FOKUS, pilihan } from "@/components/landing/gaya";
 import { gayaTombol } from "./gaya";
@@ -27,7 +28,7 @@ function Daftar({ tema, idTema, data, onPilih }) {
     <section>
       <h2 className={JUDUL}>Pilih template dulu</h2>
       <p className="mt-1 mb-4 text-redup">
-        Setelah ini tinggal isi datanya. Template bisa diganti kapan saja.
+        Setelah ini tinggal isi datanya. Harga undangan mengikuti templatenya.
       </p>
       <div
         role="group"
@@ -65,7 +66,7 @@ function Daftar({ tema, idTema, data, onPilih }) {
             <div className="flex items-center justify-between gap-1 pt-1 pl-1.5">
               <div className="min-w-0">
                 <h3 className="leading-snug font-bold">{t.nama}</h3>
-                <p className="text-sm text-redup">{t.kategori}</p>
+                <HargaTema tarif={t.tarif} className="mt-1 text-[15px]" />
               </div>
               <a
                 href={`/demo/${t.id}`}
@@ -120,6 +121,7 @@ export default function PilihTemplate({
           <div>
             <p className="text-sm text-redup">Template</p>
             <p className={JUDUL}>{terpilih.nama}</p>
+            <HargaTema tarif={terpilih.tarif} lengkap className="mt-1.5" />
             <button
               type="button"
               onClick={() => pindah(true)}

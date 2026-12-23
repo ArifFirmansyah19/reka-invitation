@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, Download, Printer, QrCode } from "lucide-react";
+import { ArrowLeft, Download, House, Printer, QrCode } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Kolom } from "@/components/admin/Formulir";
 import { KOLOM, gayaTombol } from "@/components/admin/gaya";
@@ -87,10 +88,19 @@ export default function PosterQr({
         <span data-isi>a</span>
       </div>
       <div className="print:hidden">
-        <a href={kembali} className={`${TAUTAN} mb-4 gap-2 ${FOKUS}`}>
-          <ArrowLeft aria-hidden="true" size={20} />
-          Kembali
-        </a>
+        <div className="mb-4 flex flex-wrap gap-2">
+          {/* Poster contoh dibuka dari halaman depan */}
+          {kembali.startsWith("/#") && (
+            <Link href="/" className={`${TAUTAN} ${FOKUS}`}>
+              <House aria-hidden="true" size={18} />
+              Home
+            </Link>
+          )}
+          <a href={kembali} className={`${TAUTAN} ${FOKUS}`}>
+            <ArrowLeft aria-hidden="true" size={20} />
+            Kembali
+          </a>
+        </div>
         <h1 className="text-[32px] leading-tight font-bold tracking-[-0.03em] md:text-4xl">
           Kode QR untuk hari H
         </h1>
@@ -99,7 +109,7 @@ export default function PosterQr({
           pakai kamera HP, lalu RekaBooth {nama} langsung terbuka.
         </p>
         {!siap && (
-          <p className="mt-4 rounded-2xl bg-[#FFF1CC] px-4 py-3 text-[#6B4700]">
+          <p className="mt-4 rounded-2xl bg-kuning-muda px-4 py-3 text-kuning-tua">
             RekaBooth-nya belum menyala. Kodenya sudah boleh dicetak, tapi baru
             bisa dipakai setelah semua langkahnya beres.
           </p>

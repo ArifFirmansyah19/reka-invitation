@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
@@ -92,6 +93,7 @@ export default function DetailUndangan({ u, tema, lagu, situs, alamatFoto }) {
         href="/admin/undangan"
         className={`max-lg:hidden! ${TAUTAN} mb-3 ${FOKUS}`}
       >
+        <ArrowLeft aria-hidden="true" size={18} />
         Kembali ke undangan
       </Link>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

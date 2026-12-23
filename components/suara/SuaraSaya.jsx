@@ -1,4 +1,4 @@
-import { Mic } from "lucide-react";
+import { ArrowLeft, Mic } from "lucide-react";
 import Link from "next/link";
 import { TombolAksi } from "@/components/admin/Formulir";
 import { gayaTombol } from "@/components/admin/gaya";
@@ -27,9 +27,10 @@ export default function SuaraSaya({
   return (
     <>
       <Link href={dasar} className={`max-lg:hidden! ${TAUTAN} mb-3 ${FOKUS}`}>
+        <ArrowLeft aria-hidden="true" size={18} />
         Kembali ke undangan
       </Link>
-      <section className="mb-5 rounded-3xl bg-[#8C1D3F] p-5 text-white lg:rounded-lg lg:p-8">
+      <section className="mb-5 rounded-3xl bg-ceri-tua p-5 text-white lg:rounded-lg lg:p-8">
         <h1 className="text-[32px] leading-none font-extrabold tracking-[-0.045em] md:text-5xl">
           Pesan suara
         </h1>
@@ -47,7 +48,7 @@ export default function SuaraSaya({
           <a
             href="/demo/ronce"
             target="_blank"
-            className="inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-[5px] outline-offset-3 focus-visible:outline-3 focus-visible:outline-white"
+            className="inline-flex min-h-11 items-center gap-2 rounded bg-white/15 px-4 font-bold transition-colors hover:bg-white hover:text-tinta outline-offset-3 focus-visible:outline-3 focus-visible:outline-white"
           >
             <Mic aria-hidden="true" size={20} />
             Coba di undangan contoh

@@ -1,11 +1,13 @@
 "use client";
 
+import { Camera, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { FOKUS } from "@/components/landing/gaya";
 import { Kepala } from "./Bagian";
 import { FormAksi, Kolom } from "./Formulir";
 import FotoProfil from "./FotoProfil";
 import { simpanProfil, ubahSandi } from "./aksi";
-import { KOLOM, gayaTombol } from "./gaya";
+import { KOLOM } from "./gaya";
 import { unggahFoto } from "./unggah";
 
 const JUDUL = "mb-4 text-xl font-bold tracking-[-0.02em]";
@@ -112,32 +114,43 @@ export default function Profil({ pengguna, berkas }) {
           >
             <input type="hidden" name="foto" value={foto.berkas ?? ""} />
             <div className="mb-5 flex items-center gap-5">
-              <FotoProfil
-                pengguna={{ ...pengguna, foto: foto.tampil }}
-                className="size-24 text-4xl"
-              />
-              <div className="flex flex-col items-start">
-                <label
-                  className={`${gayaTombol("teks")} focus-within:outline-3`}
-                >
-                  {foto.berkas ? "Ganti foto" : "Unggah foto"}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    disabled={proses}
-                    onChange={pilih}
-                    className="sr-only"
-                  />
-                </label>
+              <label
+                className={`relative shrink-0 cursor-pointer rounded-full outline-offset-3 transition-transform focus-within:outline-3 focus-within:outline-ceri active:scale-[0.97] ${proses ? "opacity-60" : ""}`}
+              >
+                <FotoProfil
+                  pengguna={{ ...pengguna, foto: foto.tampil }}
+                  className="size-26 text-4xl"
+                />
+                <span className="absolute right-0 bottom-0 grid size-10 place-items-center rounded-full bg-ceri text-white ring-3 ring-kabut lg:ring-white">
+                  <Camera aria-hidden="true" size={20} />
+                </span>
+                <span className="sr-only">
+                  {foto.berkas ? "Ganti foto profil" : "Unggah foto profil"}
+                </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={proses}
+                  onChange={pilih}
+                  className="sr-only"
+                />
+              </label>
+              <div className="flex flex-col items-start gap-2">
+                <p className="text-redup">
+                  Tekan fotonya untuk {foto.berkas ? "mengganti" : "mengunggah"}
+                  .
+                </p>
                 {foto.berkas && (
                   <button
                     type="button"
+                    disabled={proses}
                     onClick={() => {
                       setFoto({});
                       setKabar("Tekan Simpan profil untuk menghapus foto.");
                     }}
-                    className={gayaTombol("teks")}
+                    className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white px-4 font-semibold active:bg-ceri-muda disabled:opacity-60 lg:bg-kabut ${FOKUS}`}
                   >
+                    <Trash2 aria-hidden="true" size={18} />
                     Hapus foto
                   </button>
                 )}

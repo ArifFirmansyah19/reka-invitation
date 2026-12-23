@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import FotoBooth from "@/components/booth/FotoBooth";
 import PilihKelompok from "@/components/booth/PilihKelompok";
 import UbahTulisan from "@/components/booth/UbahTulisan";
-import { FOKUS, TAUTAN, pilihan } from "@/components/landing/gaya";
+import { TAUTAN_TEKS, FOKUS, TAUTAN, pilihan } from "@/components/landing/gaya";
 import { CONTOH } from "@/lib/contoh";
 import { pasangTulisan } from "@/lib/susunan";
 import { rapikanNama, siapkanGoogle, simpanKeDrive } from "@/lib/drive";
@@ -19,16 +19,13 @@ const KARTU =
 
 function PetunjukDrive({ pemilik }) {
   return (
-    <div className="rounded bg-[#FFF1CC] p-4 text-[#6B4700] max-lg:rounded-2xl">
+    <div className="rounded bg-kuning-muda p-4 text-kuning-tua max-lg:rounded-2xl">
       <p className="font-bold">Google Drive belum disambungkan</p>
       <p className="mt-1">
         {pemilik ? (
           <>
             Isi kode Google di{" "}
-            <Link
-              href="/admin/pengaturan#google"
-              className="font-bold underline underline-offset-4"
-            >
+            <Link href="/admin/pengaturan#google" className={TAUTAN_TEKS}>
               Pengaturan
             </Link>
             . Sementara itu, fotonya bisa diunduh.

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
@@ -15,7 +16,7 @@ import {
   masukPenyedia,
 } from "./aksi";
 
-const KOLOM = `min-h-13 max-lg:min-h-12 pendek:min-h-11 w-full rounded border-[1.5px] border-tepi bg-white px-3.5 text-[17px] autofill:shadow-[inset_0_0_0_100px_white] text-tinta ${FOKUS}`;
+const KOLOM = `min-h-13 max-lg:min-h-12 pendek:min-h-11 w-full rounded max-lg:rounded-xl border-[1.5px] border-tepi bg-white px-4 text-base autofill:shadow-[inset_0_0_0_100px_white] text-tinta ${FOKUS}`;
 
 const PESAN = {
   "google-belum": "Masuk dengan Google belum aktif. Pakai email dulu, ya.",
@@ -42,7 +43,7 @@ function Kotak({ children, galat = false }) {
   return (
     <p
       role={galat ? "alert" : "status"}
-      className={`rounded px-4 py-3 font-semibold ${galat ? "bg-ceri-muda text-ceri" : "bg-kabut"}`}
+      className={`rounded max-lg:rounded-xl px-4 py-3 font-semibold ${galat ? "bg-ceri-muda text-ceri" : "bg-kabut"}`}
     >
       {children}
     </p>
@@ -122,7 +123,7 @@ function TombolGoogle() {
       name="penyedia"
       value="google"
       disabled={pending}
-      className={`inline-flex min-h-14 pendek:min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded border-[1.5px] border-tinta bg-white px-4 text-lg font-bold transition-colors hover:bg-kabut disabled:cursor-wait disabled:opacity-60 ${FOKUS}`}
+      className={`inline-flex min-h-14 pendek:min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded max-lg:rounded-xl border-[1.5px] border-tinta bg-white px-4 text-lg font-bold transition-colors hover:bg-kabut disabled:cursor-wait disabled:opacity-60 ${FOKUS}`}
     >
       <IkonGoogle />
       {pending ? "Membuka Google" : "Lanjut dengan Google"}
@@ -301,6 +302,7 @@ export function FormLupa({ pesan }) {
         </form>
       )}
       <Link href="/login" className={`mt-5 ${TAUTAN} ${FOKUS}`}>
+        <ArrowLeft aria-hidden="true" size={18} />
         Kembali ke halaman masuk
       </Link>
     </Halaman>

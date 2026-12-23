@@ -34,7 +34,7 @@ function Kabar({ hasil }) {
   return (
     <p
       role="status"
-      className={`font-semibold empty:hidden ${hasil?.galat ? "text-ceri" : "text-[#1F5B34]"}`}
+      className={`font-semibold empty:hidden ${hasil?.galat ? "text-ceri" : "text-hijau-tua"}`}
     >
       {hasil?.galat ?? hasil?.pesan}
     </p>

@@ -1,0 +1,49 @@
+import { Eye, PencilLine } from "lucide-react";
+import Link from "next/link";
+import HargaTema from "@/components/HargaTema";
+import Sampul from "./Sampul";
+import { FOKUS } from "./gaya";
+
+const TOMBOL =
+  "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded max-lg:rounded-xl border-[1.5px] px-3.5 py-2 font-bold whitespace-nowrap transition-colors duration-300";
+
+// Satu tema di daftar. Saat didekati kursor, sampulnya terangkat dan tombol
+// cobanya berubah warna. Di HP tombolnya langsung terlihat.
+export default function KartuTema({ tema, pasangan, ket = tema.asal }) {
+  return (
+    <li className="group flex flex-col items-start">
+      <Link href={`/tema/${tema.id}`} className={`block w-full ${FOKUS}`}>
+        <div className="overflow-hidden transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:-translate-y-2 group-hover:shadow-[0_18px_34px_-10px_rgb(31_27_29/0.45)] motion-reduce:transition-none">
+          <div className="transition-[scale] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.035] motion-reduce:transition-none">
+            <Sampul tema={tema} {...pasangan} />
+          </div>
+        </div>
+        <h3 className="mt-3 text-xl font-bold tracking-[-0.02em] transition-colors duration-300 group-hover:text-ceri">
+          {tema.nama}
+        </h3>
+        {ket && <p className="text-redup">{ket}</p>}
+        <HargaTema tarif={tema.tarif} segera={!tema.siap} className="mt-1.5" />
+      </Link>
+      <div className="mt-3 flex w-full flex-wrap gap-2">
+        <Link
+          href={`/demo/${tema.id}`}
+          aria-label={`${tema.siap ? "Lihat demo" : "Lihat sampul"} ${tema.nama}`}
+          className={`${TOMBOL} border-tinta hover:bg-tinta hover:text-white ${FOKUS}`}
+        >
+          <Eye aria-hidden="true" size={18} />
+          {tema.siap ? "Lihat demo" : "Lihat sampul"}
+        </Link>
+        {tema.siap && (
+          <Link
+            href={`/coba?tema=${tema.id}`}
+            aria-label={`Coba isi sendiri tema ${tema.nama}`}
+            className={`${TOMBOL} border-tinta bg-tinta text-white group-hover:border-ceri group-hover:bg-ceri ${FOKUS}`}
+          >
+            <PencilLine aria-hidden="true" size={18} />
+            Coba isi
+          </Link>
+        )}
+      </div>
+    </li>
+  );
+}

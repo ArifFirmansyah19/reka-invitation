@@ -1,22 +1,47 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { ambilUntukPesanan, hapusDraf, saring, tulisDraf } from "@/lib/draf";
 import EditorAmplop from "./EditorAmplop";
 import { FormAksi, Kolom } from "./Formulir";
 import PilihLagu from "./PilihLagu";
 import { KOLOM, gayaTombol } from "./gaya";
-import { unggahFoto } from "./unggah";
+import { Pengunggah } from "./unggah";
 
 const JUDUL = "text-xl font-bold tracking-[-0.02em]";
 const BAGIAN = "mt-10 grid gap-x-5 gap-y-4 sm:grid-cols-2";
 const keTitikDua = (jam = "") => jam.replace(".", ":");
 
-async function unggahFotoUndangan(file) {
-  const { berkas, tampil } = await unggahFoto("undangan", file);
-  return { foto: { url: berkas, y: 30 }, tampil };
+function useUnggahFoto() {
+  const unggah = useContext(Pengunggah);
+  return async (file) => {
+    const { berkas, tampil } = await unggah("undangan", file);
+    return { foto: { url: berkas, y: 30 }, tampil };
+  };
+}
+
+// Halaman coba: tidak ada yang disimpan, perubahannya langsung ke pratinjau
+function FormCoba({ onCoba, className, children }) {
+  return (
+    <form
+      onSubmit={(e) => e.preventDefault()}
+      onInput={(e) => {
+        const isi = new FormData(e.currentTarget);
+        onCoba({
+          wanita: isi.get("wanita"),
+          pria: isi.get("pria"),
+          tanggal_acara: isi.get("tanggal"),
+        });
+      }}
+      className={className}
+    >
+      {children}
+    </form>
+  );
 }
 
 export function KotakFoto({ label, foto, alamat, onGanti, onKabar }) {
+  const unggahFotoUndangan = useUnggahFoto();
   const [proses, setProses] = useState(false);
   return (
     <div>
@@ -46,7 +71,7 @@ export function KotakFoto({ label, foto, alamat, onGanti, onKabar }) {
           />
         </label>
       )}
-      <div className="flex flex-wrap gap-x-4">
+      <div className="mt-2.5 flex flex-wrap gap-2">
         <label className={`${gayaTombol("teks")} focus-within:outline-3`}>
           {proses ? "Mengunggah" : foto ? "Ganti" : "Unggah"}
           <input
@@ -133,6 +158,8 @@ function Orang({ judul, nama, panggilan, isi, onUbah }) {
   );
 }
 
+// pakaiDraf: undangan yang masih kosong diisi dari draf halaman coba.
+// onCoba diisi halaman coba. Bagian tema dan alamat undangan tidak ditampilkan.
 export default function EditorUndangan({
   aksi,
   undangan,
@@ -140,7 +167,10 @@ export default function EditorUndangan({
   lagu,
   batasFoto,
   alamatFoto,
+  onCoba,
+  pakaiDraf,
 }) {
+  const unggahFotoUndangan = useUnggahFoto();
   const awal = undangan.isi;
   const [isi, setIsi] = useState(() => ({
     wanita: awal.wanita ?? {},
@@ -171,6 +201,77 @@ export default function EditorUndangan({
   const [kabar, setKabar] = useState("");
   const [mengunggah, setMengunggah] = useState(false);
 
+  useEffect(() => onCoba?.({ isi }), [onCoba, isi]);
+
+  const [dariDraf, setDariDraf] = useState("");
+  const [laguDraf, setLaguDraf] = useState(null);
+  const sudahDraf = useRef(false);
+  useEffect(() => {
+    if (!pakaiDraf || sudahDraf.current) return;
+    if (awal.acara?.length || awal.foto?.utama || awal.tempat?.nama) return;
+    sudahDraf.current = true;
+    ambilUntukPesanan().then(async (d) => {
+      if (!d) return;
+      const { isi: isian, foto } = saring(d.baris);
+      setLaguDraf(lagu.find((l) => l.id === d.idLagu)?.id ?? null);
+      // Gambar QRIS dan foto diunggah dulu, yang lain langsung masuk
+      const { amplop = [], ...langsung } = isian;
+      setIsi((lama) => ({ ...lama, ...langsung }));
+      setMengunggah(true);
+      setDariDraf("Memasukkan isian dan fotomu dari halaman Coba isi.");
+      let gagal = 0;
+      const naikkan = async (x) => {
+        if (!x) return null;
+        // Sudah terunggah sebelumnya, halamannya dimuat ulang sebelum disimpan
+        if (!x.berkas) return x.url ? { url: x.url, y: x.y } : null;
+        try {
+          const file = new File([x.berkas], "foto.jpg", {
+            type: x.berkas.type,
+          });
+          const { foto: f, tampil: url } = await unggahFotoUndangan(file);
+          setTampil((lama) => ({ ...lama, [f.url]: url }));
+          return { url: f.url, y: x.y ?? 30 };
+        } catch {
+          gagal++;
+          return null;
+        }
+      };
+      const jadi = { galeri: [] };
+      for (const slot of ["utama", "wanita", "pria"])
+        jadi[slot] = await naikkan(foto[slot]);
+      for (const x of foto.galeri.slice(0, batasFoto)) {
+        const f = await naikkan(x);
+        if (f) jadi.galeri.push(f);
+      }
+      const hadiah = [];
+      for (const { berkas, ...a } of amplop)
+        hadiah.push(
+          berkas ? { ...a, gambar: (await naikkan({ berkas }))?.url ?? "" } : a,
+        );
+      setIsi((lama) => ({
+        ...lama,
+        foto: jadi,
+        ...(hadiah.length && { amplop: hadiah }),
+      }));
+      if (!gagal)
+        await tulisDraf({
+          ...d,
+          baris: {
+            ...d.baris,
+            isi: { ...d.baris.isi, foto: jadi },
+          },
+        });
+      setMengunggah(false);
+      setDariDraf(
+        gagal
+          ? `Isian dari Coba isi sudah masuk, tapi ${gagal} foto belum terunggah. Tambahkan lagi di bagian Foto, lalu tekan Simpan undangan.`
+          : "Isian dari Coba isi sudah masuk. Periksa dulu, lalu tekan Simpan undangan di bawah.",
+      );
+    });
+    // Cukup sekali saat halaman dibuka
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const ubah = (bagian, nilai) =>
     setIsi((lama) => ({ ...lama, [bagian]: nilai }));
   const ubahBaris = (bagian, i, baru) =>
@@ -196,8 +297,10 @@ export default function EditorUndangan({
     e.target.value = "";
     if (!file.length) return;
     setMengunggah(true);
-    setKabar("Mengunggah foto galeri.");
-    let pesan = "Foto siap. Jangan lupa tekan Simpan undangan.";
+    setKabar("Menyiapkan foto galeri.");
+    let pesan = onCoba
+      ? "Foto siap."
+      : "Foto siap. Jangan lupa tekan Simpan undangan.";
     for (const f of file) {
       try {
         const { foto, tampil: url } = await unggahFotoUndangan(f);
@@ -214,53 +317,74 @@ export default function EditorUndangan({
     setMengunggah(false);
   };
 
+  const Bungkus = onCoba ? FormCoba : FormAksi;
   return (
-    <FormAksi
-      aksi={aksi}
-      tombol="Simpan undangan"
-      terkunci={mengunggah}
-      siapkan={(data) => data.set("isi", JSON.stringify(isi))}
+    <Bungkus
+      {...(onCoba
+        ? { onCoba }
+        : {
+            aksi,
+            tombol: "Simpan undangan",
+            terkunci: mengunggah,
+            onBerhasil: () => {
+              if (!dariDraf) return;
+              hapusDraf();
+              setDariDraf("");
+            },
+            siapkan: (data) => data.set("isi", JSON.stringify(isi)),
+          })}
       className="max-w-3xl"
     >
-      <input type="hidden" name="id" value={undangan.id} />
-      <section className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
-        <h2 className={`${JUDUL} sm:col-span-2`}>Tampilan</h2>
-        <Kolom label="Tema">
-          <select
-            name="tema_id"
-            defaultValue={undangan.tema_id}
-            className={KOLOM}
+      {!onCoba && (
+        <>
+          <input type="hidden" name="id" value={undangan.id} />
+          <p
+            role="status"
+            className="mb-7 rounded-xl bg-hijau-muda p-4 font-semibold text-hijau-tua empty:hidden"
           >
-            {tema.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.nama}
-              </option>
-            ))}
-          </select>
-        </Kolom>
-        <Kolom label="Lagu">
-          <PilihLagu
-            lagu={lagu}
-            name="lagu_id"
-            defaultValue={undangan.lagu_id ?? ""}
-          />
-        </Kolom>
-        <Kolom
-          label="Alamat undangan"
-          ket="Huruf kecil, angka, dan tanda hubung. Jangan diubah setelah dibagikan."
-          className="sm:col-span-2"
-        >
-          <input
-            name="slug"
-            required
-            minLength={3}
-            maxLength={60}
-            pattern="[a-z0-9]+(-[a-z0-9]+)*"
-            defaultValue={undangan.slug}
-            className={KOLOM}
-          />
-        </Kolom>
-      </section>
+            {dariDraf}
+          </p>
+          <section className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+            <h2 className={`${JUDUL} sm:col-span-2`}>Tampilan</h2>
+            <Kolom label="Tema">
+              <select
+                name="tema_id"
+                defaultValue={undangan.tema_id}
+                className={KOLOM}
+              >
+                {tema.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.nama}
+                  </option>
+                ))}
+              </select>
+            </Kolom>
+            <Kolom label="Lagu">
+              <PilihLagu
+                lagu={lagu}
+                name="lagu_id"
+                key={laguDraf}
+                defaultValue={laguDraf ?? undangan.lagu_id ?? ""}
+              />
+            </Kolom>
+            <Kolom
+              label="Alamat undangan"
+              ket="Huruf kecil, angka, dan tanda hubung. Jangan diubah setelah dibagikan."
+              className="sm:col-span-2"
+            >
+              <input
+                name="slug"
+                required
+                minLength={3}
+                maxLength={60}
+                pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                defaultValue={undangan.slug}
+                className={KOLOM}
+              />
+            </Kolom>
+          </section>
+        </>
+      )}
 
       <Orang
         judul="Mempelai wanita"
@@ -342,6 +466,51 @@ export default function EditorUndangan({
             >
               Hapus
             </button>
+            {i > 0 && (
+              <details
+                open={Boolean(a.tanggal || a.tempat) || undefined}
+                className="col-span-full"
+              >
+                <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">
+                  Hari atau tempatnya berbeda
+                </summary>
+                <div className="grid gap-x-3 gap-y-3 pb-3 sm:grid-cols-2">
+                  <Kolom label="Tanggal" ket="Kosongkan kalau harinya sama.">
+                    <input
+                      type="date"
+                      value={a.tanggal ?? ""}
+                      onChange={(e) =>
+                        ubahBaris("acara", i, { tanggal: e.target.value })
+                      }
+                      className={KOLOM}
+                    />
+                  </Kolom>
+                  <Kolom
+                    label="Nama tempat"
+                    ket="Kosongkan kalau tempatnya sama."
+                  >
+                    <input
+                      maxLength={100}
+                      value={a.tempat ?? ""}
+                      onChange={(e) =>
+                        ubahBaris("acara", i, { tempat: e.target.value })
+                      }
+                      className={KOLOM}
+                    />
+                  </Kolom>
+                  <Kolom label="Alamat" className="sm:col-span-2">
+                    <input
+                      maxLength={200}
+                      value={a.alamat ?? ""}
+                      onChange={(e) =>
+                        ubahBaris("acara", i, { alamat: e.target.value })
+                      }
+                      className={KOLOM}
+                    />
+                  </Kolom>
+                </div>
+              </details>
+            )}
           </div>
         ))}
         {isi.acara.length < 4 && (
@@ -429,7 +598,7 @@ export default function EditorUndangan({
                     })
                   }
                   aria-label={`Hapus foto galeri ${i + 1}`}
-                  className={gayaTombol("teks")}
+                  className={`mt-2 ${gayaTombol("teks")}`}
                 >
                   Hapus
                 </button>
@@ -604,7 +773,7 @@ export default function EditorUndangan({
                       warna: isi.busana.warna.filter((_, n) => n !== i),
                     })
                   }
-                  className={`text-sm ${gayaTombol("teks")}`}
+                  className={`mt-2 text-sm ${gayaTombol("teks")}`}
                 >
                   Hapus
                 </button>
@@ -653,6 +822,6 @@ export default function EditorUndangan({
           setTampil((lama) => ({ ...lama, [berkas]: url }))
         }
       />
-    </FormAksi>
+    </Bungkus>
   );
 }

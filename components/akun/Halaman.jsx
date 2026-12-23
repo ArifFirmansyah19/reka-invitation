@@ -1,5 +1,6 @@
 "use client";
 
+import { House } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -14,8 +15,8 @@ const JEDA = 6000;
 
 // Di HP formulirnya putih. Judul, tombol, dan bagian bawah foto memakai hijau
 // atau hitam, dipilih yang paling cocok dengan fotonya.
-const HIJAU = "#17301F";
-const HITAM = "#2B2927";
+const HIJAU = "var(--color-hijau-gelap)";
+const HITAM = "var(--color-tinta)";
 const WARNA = {
   bali: HIJAU,
   bunga: HITAM,
@@ -95,7 +96,7 @@ export default function Halaman({
             </div>
           </div>
 
-          <header className="relative z-4 px-5 py-4 text-white md:px-10 lg:p-0 lg:text-tinta">
+          <header className="relative z-4 flex items-center justify-between px-5 py-4 text-white md:px-10 lg:p-0 lg:text-tinta">
             <Link
               href="/"
               aria-label="Reka Invitation, beranda"
@@ -103,6 +104,13 @@ export default function Halaman({
             >
               <Lambang className="size-10 rounded-[11px] ring-[1.5px] ring-white/70 lg:ring-0" />
               Reka
+            </Link>
+            <Link
+              href="/"
+              className={`inline-flex min-h-11 items-center gap-2 rounded max-lg:rounded-xl bg-white px-4 font-bold text-tinta transition-colors hover:bg-kabut lg:bg-tinta/8 lg:hover:bg-tinta lg:hover:text-white ${FOKUS}`}
+            >
+              <House aria-hidden="true" size={18} />
+              Home
             </Link>
           </header>
 

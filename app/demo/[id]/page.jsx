@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
+import SedangDibuat from "@/components/undangan/SedangDibuat";
 import Undangan from "@/components/undangan/Undangan";
-import { CONTOH } from "@/lib/contoh";
+import { CONTOH, CONTOH_SEULANGA } from "@/lib/contoh";
 import { fontTema } from "@/lib/font";
-import { ambilKatalog } from "@/lib/katalog";
+import { ambilKatalog, ambilKontak } from "@/lib/katalog";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -21,12 +22,29 @@ export default async function HalamanDemo({ params, searchParams }) {
   if (!tema) notFound();
   const tamu = typeof untuk === "string" ? untuk.trim().slice(0, 60) : "";
 
+  if (!tema.siap)
+    return (
+      <div className={fontTema}>
+        <SedangDibuat
+          tema={tema}
+          pasangan={{
+            wanita: CONTOH.wanita.panggilan,
+            pria: CONTOH.pria.panggilan,
+            tanggal: CONTOH.tanggal,
+          }}
+          tamu={tamu || "Bapak Hendra & Keluarga"}
+          dalamBingkai={bingkai === "1"}
+        />
+      </div>
+    );
+
   return (
     <div className={fontTema}>
       <Undangan
         tema={tema}
-        data={CONTOH}
-        tamu={tamu || "Tamu undangan"}
+        data={tema.susunan === "seulanga" ? CONTOH_SEULANGA : CONTOH}
+        kontak={await ambilKontak()}
+        tamu={tamu || "Bapak Hendra & Keluarga"}
         dalamBingkai={bingkai === "1"}
       />
     </div>

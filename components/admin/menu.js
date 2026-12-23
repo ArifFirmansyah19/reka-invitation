@@ -1,6 +1,8 @@
 import {
   Aperture,
+  BadgePercent,
   Banknote,
+  CircleHelp,
   CircleUser,
   FileText,
   LayoutDashboard,
@@ -37,13 +39,15 @@ export const MENU = [
       { href: "/admin/tema", nama: "Tema", Ikon: Palette },
       { href: "/admin/musik", nama: "Musik", Ikon: Music },
       { href: "/admin/rekabooth", nama: "RekaBooth", Ikon: Aperture },
+      { href: "/admin/bantuan", nama: "Bantuan", Ikon: CircleHelp },
     ],
   },
   {
     nama: "Khusus pemilik",
     pemilik: true,
     isi: [
-      { href: "/admin/paket", nama: "Paket", Ikon: Tag },
+      { href: "/admin/paket", nama: "Kelas dan harga", Ikon: Tag },
+      { href: "/admin/promo", nama: "Promo", Ikon: BadgePercent },
       { href: "/admin/keuangan", nama: "Keuangan", Ikon: Wallet },
       { href: "/admin/tim", nama: "Tim admin", Ikon: ShieldCheck },
       { href: "/admin/pengaturan", nama: "Pengaturan", Ikon: Settings },
@@ -118,6 +122,7 @@ const MENU_PENGGUNA = [
         pendek: "Akun",
         Ikon: CircleUser,
       },
+      { href: "/bantuan", nama: "Bantuan", Ikon: CircleHelp },
     ],
   },
 ];

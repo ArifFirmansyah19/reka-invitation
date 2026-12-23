@@ -1,30 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { BANK } from "@/lib/bank";
 import { Kolom } from "./Formulir";
 import { KOLOM, gayaTombol } from "./gaya";
-import { unggahFoto } from "./unggah";
+import { Pengunggah } from "./unggah";
 
-const PILIHAN = [
-  "BCA",
-  "BRI",
-  "BNI",
-  "Mandiri",
-  "BSI",
-  "BTN",
-  "CIMB Niaga",
-  "Permata",
-  "SeaBank",
-  "Bank Jago",
-  "DANA",
-  "OVO",
-  "GoPay",
-  "ShopeePay",
-  "LinkAja",
-];
+const PILIHAN = BANK.map((b) => b.nama);
 const MAKS = 8;
 
 function UnggahQris({ a, alamat, onGanti }) {
+  const unggahFoto = useContext(Pengunggah);
   const [proses, setProses] = useState(false);
   const [kabar, setKabar] = useState("");
   return (

@@ -57,7 +57,7 @@ export default function TombolIkon({
         <Power
           {...UKURAN}
           strokeWidth={2.4}
-          className={aktif ? "text-[#1F7A43]" : "text-tepi"}
+          className={aktif ? "text-hijau" : "text-tepi"}
         />
       </TombolAksi>
       <TombolAksi

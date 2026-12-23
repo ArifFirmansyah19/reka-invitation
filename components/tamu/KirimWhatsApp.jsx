@@ -34,7 +34,7 @@ function HasilBaca({ hasil, onSimpan, onTutup, proses, galat }) {
         </p>
       )}
       {salah.length > 0 && (
-        <div className="mb-5 rounded bg-[#FFF1CC] p-4 text-[#6B4700] max-lg:rounded-2xl">
+        <div className="mb-5 rounded bg-kuning-muda p-4 text-kuning-tua max-lg:rounded-2xl">
           <p className="font-bold">
             {salah.length} baris perlu dibetulkan di Excel
           </p>
@@ -194,12 +194,12 @@ export default function KirimWhatsApp({ undangan: u, tamu, alamat, batas }) {
     <div className="grid gap-x-14 gap-y-6 xl:grid-cols-[1.5fr_1fr]">
       <div className="flex min-w-0 flex-col gap-6">
         {!tayang && (
-          <p className="rounded bg-[#FFF1CC] px-4 py-3 text-[#6B4700] max-lg:rounded-2xl">
+          <p className="rounded bg-kuning-muda px-4 py-3 text-kuning-tua max-lg:rounded-2xl">
             Undangannya belum tayang, jadi linknya belum bisa dibuka tamu.
             Daftar tamu boleh disiapkan dari sekarang.
           </p>
         )}
-        <section className="rounded-lg bg-[#1F5B34] p-5 text-white max-lg:rounded-3xl md:p-7">
+        <section className="rounded-lg bg-hijau-tua p-5 text-white max-lg:rounded-3xl md:p-7">
           <h2 className="text-2xl font-bold tracking-[-0.03em]">
             {daftar.length === 0
               ? "Mulai dari daftar tamu"
@@ -237,7 +237,7 @@ export default function KirimWhatsApp({ undangan: u, tamu, alamat, batas }) {
             <a
               href="/template-tamu-reka.xlsx"
               download
-              className="inline-flex min-h-13 items-center gap-2 rounded px-3 font-bold underline underline-offset-[5px] outline-offset-3 focus-visible:outline-3 focus-visible:outline-white"
+              className="inline-flex min-h-13 items-center gap-2 rounded bg-white/15 px-5 font-bold transition-colors hover:bg-white hover:text-tinta outline-offset-3 focus-visible:outline-3 focus-visible:outline-white"
             >
               <Download aria-hidden="true" size={19} />
               Unduh template
@@ -337,7 +337,7 @@ export default function KirimWhatsApp({ undangan: u, tamu, alamat, batas }) {
                         aria-hidden="true"
                         size={21}
                         strokeWidth={3}
-                        className={t.terkirim ? "text-[#1F7A43]" : "text-tepi"}
+                        className={t.terkirim ? "text-hijau" : "text-tepi"}
                       />
                     </button>
                     <button
@@ -365,7 +365,7 @@ export default function KirimWhatsApp({ undangan: u, tamu, alamat, batas }) {
                       onClick={() => kirim(t)}
                       aria-label={`Kirim ke ${t.nama} lewat WhatsApp`}
                       title="Kirim lewat WhatsApp"
-                      className={`grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-[#1F7A43] text-white active:scale-95 disabled:opacity-40 ${FOKUS}`}
+                      className={`grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-hijau text-white active:scale-95 disabled:opacity-40 ${FOKUS}`}
                     >
                       <Send aria-hidden="true" size={18} />
                     </button>
@@ -420,7 +420,7 @@ export default function KirimWhatsApp({ undangan: u, tamu, alamat, batas }) {
           </button>
         </FormAksi>
         <h3 className="mt-7 mb-2 font-semibold">Yang diterima tamu</h3>
-        <p className="rounded-xl rounded-tl-none bg-[#E1F3DA] p-4 text-[15px] whitespace-pre-line wrap-anywhere">
+        <p className="rounded-xl rounded-tl-none bg-hijau-muda p-4 text-[15px] whitespace-pre-line wrap-anywhere">
           {isiPesan(pesan, contoh, alamat)}
         </p>
       </section>

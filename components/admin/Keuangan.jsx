@@ -37,7 +37,7 @@ export default function Keuangan({ pesanan }) {
       <div className="mt-12 grid gap-x-14 gap-y-10 lg:grid-cols-[1fr_1.4fr]">
         <section>
           <h2 className="mb-3 text-xl font-bold tracking-[-0.02em]">
-            Paket yang terjual
+            Yang terjual
           </h2>
           {paket.length === 0 && <Kosong>Belum ada yang terjual.</Kosong>}
           <dl className={`${DAFTAR} empty:hidden`}>

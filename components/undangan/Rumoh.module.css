@@ -1,0 +1,808 @@
+/* Adegan tema Seulanga. Semua ukuran memakai lebar dan tinggi layarnya sendiri
+   (cqw dan cqh), jadi sama di katalog, di HP demo, maupun di layar penuh.
+   data-tahap: diam (katalog), tunggu (gambar dimuat), masuk, lalu buka. */
+.layar {
+  --rumah: min(82cqw, 43cqh);
+  --pintu: calc(51.5cqh - min(37.75cqw, 19.8cqh));
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: #1a0f0b;
+}
+.layar img {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+.dunia {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50cqw var(--pintu);
+}
+.latar {
+  position: absolute;
+  inset: -14%;
+  background: url("/tema/seulanga/latar.webp") center / cover;
+}
+.pagar {
+  position: absolute;
+  bottom: 48%;
+  left: -9%;
+  width: 118%;
+}
+.rumah {
+  position: absolute;
+  bottom: 48.5%;
+  left: 50%;
+  width: var(--rumah);
+  translate: -50% 0;
+}
+.cahaya {
+  position: absolute;
+  top: var(--pintu);
+  left: 50%;
+  width: 64cqw;
+  height: 64cqw;
+  margin: -32cqw;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(226 160 86 / 0.3), transparent);
+  animation: nyala 2.2s ease-in-out infinite alternate;
+}
+.gelap {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    120% 78% at 50% 46%,
+    transparent 42%,
+    rgb(8 3 2 / 0.72)
+  );
+}
+
+/* Tiap sudut: daun di belakang, bunga di depan, iramanya berbeda */
+.sudut {
+  --x: -1;
+  --y: -1;
+  position: absolute;
+  top: -1%;
+  left: -1%;
+  width: 58%;
+}
+.kanan {
+  --x: 1;
+  right: -1%;
+  left: auto;
+}
+.bawah {
+  --y: 1;
+  top: auto;
+  bottom: -3%;
+}
+.depan .bawah {
+  width: 50%;
+}
+.sudut > div {
+  position: relative;
+}
+.kanan > div {
+  scale: -1 1;
+}
+.sudut img {
+  transform-origin: 0 0;
+  animation: daun 2.3s ease-in-out infinite alternate;
+}
+.bawah img {
+  transform-origin: 0 100%;
+  animation-delay: -0.6s;
+}
+.sudut img + img {
+  position: absolute;
+  inset: 0;
+  animation-name: bunga;
+  animation-duration: 3s;
+}
+.kanan img {
+  animation-delay: -1.1s;
+}
+.kanan.bawah img {
+  animation-delay: -1.8s;
+}
+
+/* Daun dan kelopak yang jatuh */
+.jatuh {
+  position: absolute;
+  top: -9%;
+  perspective: 260px;
+  opacity: 0.92;
+  animation: jatuh linear infinite;
+}
+.jatuh img {
+  animation: guling var(--guling) ease-in-out infinite alternate;
+}
+
+.judul {
+  margin-bottom: 2cqh;
+  font:
+    600 min(5.1cqw, 2.9cqh) / 1 var(--font-garamond),
+    Georgia,
+    serif;
+  letter-spacing: 0.09em;
+  color: #f0dcae;
+  text-shadow: 0 1px 8px rgb(8 3 1 / 0.8);
+}
+/* Nama ditulis cahaya dari pangkal ke ujung, letaknya serong */
+.nama {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-family: var(--font-meaculpa), cursive;
+  font-weight: 400;
+  line-height: 0.92;
+  text-align: left;
+  white-space: nowrap;
+}
+.baris {
+  --tulis: 122%;
+  position: relative;
+  display: block;
+  width: max-content;
+  margin: -0.44em -0.5em -0.4em -0.55em;
+}
+.baris + .baris {
+  align-self: flex-end;
+  margin-top: -0.52em;
+  margin-left: 0.32em;
+}
+.baris small {
+  margin-right: 0.1em;
+  font-size: 0.74em;
+}
+.huruf,
+.terang {
+  display: block;
+  padding: 0.5em 0.55em 0.5em 0.6em;
+}
+.huruf {
+  color: #f6e3b4;
+  text-shadow: 0 2px 9px rgb(8 3 1 / 0.75);
+  mask: linear-gradient(
+    100deg,
+    #000 calc(var(--tulis) - 9%),
+    transparent var(--tulis)
+  );
+}
+.terang {
+  position: absolute;
+  inset: 0;
+  color: #fffdf4;
+  text-shadow:
+    0 0 10px #ffe2a4,
+    0 0 26px #f5b256;
+  mask: linear-gradient(
+    100deg,
+    transparent calc(var(--tulis) - 20%),
+    #000 calc(var(--tulis) - 5%),
+    transparent var(--tulis)
+  );
+}
+.titik {
+  position: absolute;
+  top: 52%;
+  left: calc(var(--tulis) - 4%);
+  width: 0.9em;
+  height: 0.9em;
+  margin: -0.45em;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 244 214 / 0.95),
+    rgb(255 196 110 / 0.42) 26%,
+    transparent
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+.ditulis .baris {
+  animation: tulis var(--lama) cubic-bezier(0.35, 0, 0.4, 1) var(--awal) both;
+}
+.ditulis .terang {
+  animation: sapu 6.4s ease-in-out calc(var(--awal) + var(--lama) + 1.2s)
+    infinite;
+}
+.ditulis .titik {
+  animation: titik var(--lama) linear var(--awal) both;
+}
+
+.teks {
+  position: absolute;
+  inset: auto 0 0;
+  isolation: isolate;
+  padding: 9cqh 0 2.8cqh;
+  text-align: center;
+  background: linear-gradient(
+    transparent,
+    rgb(16 8 5 / 0.72) 24%,
+    rgb(16 8 5 / 0.5) 70%,
+    transparent
+  );
+}
+/* Ukiran Pinto Aceh yang sangat samar di belakang nama: mengembang pelan dari
+   tengah, lalu sesekali dilewati cahaya */
+.teks::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5cqh 0 9cqh;
+  background: linear-gradient(
+      108deg,
+      rgb(240 217 166 / 0.055) 42%,
+      rgb(255 236 196 / 0.2) 50%,
+      rgb(240 217 166 / 0.055) 58%
+    )
+    100% 0 / 320% 100%;
+  mask: url("/tema/seulanga/samar.webp") center / contain no-repeat;
+  pointer-events: none;
+  animation:
+    samar 4s ease-out 0.8s backwards,
+    kilausamar 11s ease-in-out 5s infinite;
+}
+/* Layar pendek, misalnya laptop: namanya sedikit lebih kecil */
+@container (max-height: 740px) {
+  .teks {
+    --tinggi-nama: 9.4cqh;
+    padding-bottom: 2cqh;
+  }
+}
+.angka.tanggal {
+  margin-top: 1.6cqh;
+  font:
+    600 min(4.1cqw, 2.3cqh) / 1.2 var(--font-garamond),
+    Georgia,
+    serif;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.12em;
+}
+.tanggal {
+  margin-top: 1cqh;
+  font-weight: 600;
+  color: #f3e6cb;
+  text-shadow: 0 1px 8px rgb(8 3 1 / 0.8);
+}
+
+.bingkai {
+  position: absolute;
+  top: 9.5%;
+  left: 50%;
+  width: min(62cqw, 33cqh);
+  translate: -50% 0;
+}
+.bingkai img {
+  position: relative;
+}
+.foto {
+  position: absolute;
+  inset: 7.5% 12.6% 8.6%;
+  background-size: cover;
+  clip-path: polygon(
+    0 100%,
+    0 27%,
+    3% 20%,
+    12% 14.5%,
+    28% 9.5%,
+    39% 6%,
+    50% 0,
+    61% 6%,
+    72% 9.5%,
+    88% 14.5%,
+    97% 20%,
+    100% 27%,
+    100% 100%
+  );
+}
+.silau {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50cqw var(--pintu),
+    #f3dcae,
+    #b97a38 42%,
+    #3d1d0d
+  );
+}
+
+/* Sampul muncul */
+.layar[data-tahap="tunggu"] > * {
+  opacity: 0;
+}
+.layar[data-tahap="masuk"] .dunia {
+  animation: mendekat 2.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.layar[data-tahap="masuk"] .sudut {
+  animation: datang 1.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s both;
+}
+.muncul {
+  animation: muncul 1s cubic-bezier(0.2, 0.8, 0.2, 1) var(--awal, 0s) both;
+}
+
+/* Tamu masuk lewat pintu rumah */
+.layar[data-tahap="buka"] {
+  pointer-events: none;
+  animation: hilang 1.3s ease-out 3.08s both;
+}
+.layar[data-tahap="buka"] .dunia {
+  animation: masukrumah 3s cubic-bezier(0.55, 0, 0.6, 1) 0.1s both;
+}
+.layar[data-tahap="buka"] .sudut {
+  animation: menyibak 1.7s cubic-bezier(0.45, 0, 0.7, 0.7) 0.15s both;
+}
+.layar[data-tahap="buka"] .teks {
+  animation: hilang 0.5s ease-out both;
+}
+.layar[data-tahap="buka"] .silau {
+  animation: silau 0.9s ease-in 2.15s both;
+}
+
+/* Halaman pertama: nama ditulis di tengah, lalu turun memberi tempat foto */
+.dalam {
+  mask: linear-gradient(#000 88%, transparent);
+}
+.dalam .sudut {
+  animation: datang 1.9s cubic-bezier(0.2, 0.8, 0.2, 1) 3.2s both;
+}
+.tengah {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.tengah > div {
+  transform: translateY(22.2cqh) scale(0.82);
+  animation: turun 1.5s cubic-bezier(0.45, 0, 0.15, 1) 7.4s both;
+}
+.dalam .bingkai {
+  animation: berbingkai 1.7s cubic-bezier(0.2, 0.8, 0.2, 1) 7.6s both;
+}
+.arab {
+  font-family: var(--font-arab), "Traditional Arabic", serif;
+  color: #f6e3b4;
+}
+/* Tulisan seperti diketik, menunggu sampai bagiannya terlihat */
+.kataarab {
+  display: inline-block;
+}
+.ketik .kataarab {
+  animation: ketikarab var(--lama) steps(var(--langkah), end) var(--awal)
+    backwards;
+}
+.ketik .huruflatin {
+  animation: ketik 0.01s linear var(--awal) both;
+}
+.ketik .bilah {
+  animation: ketik 0.5s ease-out var(--awal) both;
+}
+.jeda * {
+  animation-play-state: paused !important;
+}
+.bawahnama {
+  position: absolute;
+  inset: auto 0 12%;
+  text-align: center;
+}
+
+/* Gerakan halus di pembatas, bagian mempelai, dan hitung mundur */
+.pendar {
+  position: absolute;
+  left: 50%;
+  width: 420px;
+  height: 420px;
+  margin: -210px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(196 134 66 / 0.24),
+    transparent
+  );
+  animation: pendar 4.5s ease-in-out infinite alternate;
+}
+.taman {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  mask: linear-gradient(
+    transparent,
+    #000 110px,
+    #000 calc(100% - 100px),
+    transparent
+  );
+}
+.taman .latar {
+  opacity: 0.7;
+}
+.taman .sudut {
+  width: 50%;
+}
+/* Lengkung pintu Aceh untuk foto galeri */
+.lubangpintu {
+  clip-path: polygon(
+    0 100%,
+    0 26%,
+    2% 20%,
+    7% 15.5%,
+    16% 11.5%,
+    30% 8.8%,
+    41% 6.2%,
+    47% 3.4%,
+    50% 0,
+    53% 3.4%,
+    59% 6.2%,
+    70% 8.8%,
+    84% 11.5%,
+    93% 15.5%,
+    98% 20%,
+    100% 26%,
+    100% 100%
+  );
+}
+/* Lipatan kain pada contoh warna busana */
+.kain {
+  background-image: linear-gradient(
+    94deg,
+    rgb(0 0 0 / 0.26),
+    rgb(255 255 255 / 0.16) 16%,
+    rgb(0 0 0 / 0.14) 32%,
+    rgb(255 255 255 / 0.12) 50%,
+    rgb(0 0 0 / 0.2) 68%,
+    rgb(255 255 255 / 0.14) 84%,
+    rgb(0 0 0 / 0.24)
+  );
+}
+/* Kartu rekening */
+.kartu {
+  position: relative;
+  background: linear-gradient(140deg, var(--terang), var(--gelap) 82%);
+  box-shadow:
+    0 10px 26px rgb(0 0 0 / 0.38),
+    inset 0 0 0 1px rgb(227 201 143 / 0.38);
+}
+/* Ukiran yang sama dengan sampulnya, tipis di sudut kartu */
+.kartu::before {
+  content: "";
+  position: absolute;
+  top: -46px;
+  right: -118px;
+  width: 330px;
+  aspect-ratio: 1;
+  background: url("/tema/seulanga/samar.webp") center / contain no-repeat;
+  opacity: 0.17;
+  pointer-events: none;
+}
+.kartu > * {
+  position: relative;
+}
+.hirup {
+  animation: hirup 9s ease-in-out infinite alternate;
+}
+.awan {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 150px;
+  overflow: hidden;
+  mask: linear-gradient(#000 35%, transparent 96%);
+}
+.awan svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 960px;
+  height: 150px;
+  animation: awan 46s linear infinite;
+}
+.awan svg + svg {
+  bottom: -34px;
+  animation-duration: 30s;
+  animation-direction: reverse;
+}
+
+.panggung {
+  background: linear-gradient(#1a0f0b, #241010 14%, #241010 82%, #1a0f0b);
+}
+.tirai {
+  position: absolute;
+  top: 0;
+  height: min(100%, 860px);
+  left: 0;
+  width: 31%;
+  max-width: 150px;
+  pointer-events: none;
+  transform-origin: 0 0;
+  transform: scaleX(5);
+  background: url("/tema/seulanga/tirai.webp") 0 0 / 100% 100%;
+  mask: linear-gradient(#000 86%, transparent);
+  transition: transform 2.8s cubic-bezier(0.5, 0, 0.15, 1) 0.2s;
+}
+.tiraikanan {
+  right: 0;
+  left: auto;
+  transform-origin: 100% 0;
+  transform: scaleX(5);
+}
+.tiraikanan::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  transform: scaleX(-1);
+}
+.tiraikanan {
+  background-size: 0 0;
+}
+.tiraikanan::before {
+  background-size: 100% 100%;
+}
+.terbuka .tirai {
+  transform: none;
+}
+.lambai {
+  position: absolute;
+  top: 0;
+  left: -3%;
+  width: 106%;
+  max-width: none;
+  pointer-events: none;
+}
+.isiacara {
+  z-index: 1;
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 1.2s ease-out 1.5s,
+    transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 1.5s;
+}
+.terbuka .isiacara {
+  opacity: 1;
+  transform: none;
+}
+/* Lingkaran di gambarnya berjari-jari 130 dari lebar 360 */
+.karangan {
+  position: absolute;
+  inset: -13.7%;
+}
+.karangan img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  animation: goyang 4.2s ease-in-out infinite alternate;
+}
+.karangan img + img {
+  animation-duration: 5.4s;
+  animation-delay: -2s;
+}
+.tangkai {
+  position: absolute;
+  bottom: -14%;
+  left: 14%;
+  width: 72%;
+}
+.putar {
+  animation: putar 80s linear infinite;
+}
+.putarbalik {
+  animation: putar 60s linear infinite reverse;
+}
+.busur {
+  transition:
+    stroke-dasharray 0.9s cubic-bezier(0.3, 0, 0.2, 1),
+    rotate 0.9s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+@keyframes hirup {
+  to {
+    transform: scale(1.08);
+  }
+}
+@keyframes awan {
+  to {
+    transform: translateX(-240px);
+  }
+}
+@keyframes goyang {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg) scale(1.012);
+  }
+}
+@keyframes pendar {
+  from {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+}
+@keyframes putar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes samar {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@keyframes kilausamar {
+  60%,
+  to {
+    background-position: 0 0;
+  }
+}
+@keyframes nyala {
+  from {
+    opacity: 0.5;
+  }
+}
+@keyframes daun {
+  from {
+    transform: rotate(-2.6deg);
+  }
+  to {
+    transform: rotate(2.4deg);
+  }
+}
+@keyframes bunga {
+  from {
+    transform: rotate(-1.1deg);
+  }
+  to {
+    transform: rotate(1.2deg) scale(1.015);
+  }
+}
+@keyframes jatuh {
+  0% {
+    transform: translate(calc(var(--ayun) * -1), 0);
+    animation-timing-function: ease-in-out;
+  }
+  17% {
+    transform: translate(var(--ayun), 20cqh);
+    animation-timing-function: ease-in-out;
+  }
+  33% {
+    transform: translate(calc(var(--ayun) * -1), 40cqh);
+    animation-timing-function: ease-in-out;
+  }
+  50% {
+    transform: translate(var(--ayun), 60cqh);
+    animation-timing-function: ease-in-out;
+  }
+  67% {
+    transform: translate(calc(var(--ayun) * -1), 80cqh);
+    animation-timing-function: ease-in-out;
+  }
+  83% {
+    transform: translate(var(--ayun), 100cqh);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translate(calc(var(--ayun) * -1), 120cqh);
+  }
+}
+@keyframes guling {
+  from {
+    transform: rotateZ(var(--putar)) rotateX(-35deg) rotateY(-40deg);
+  }
+  50% {
+    transform: rotateZ(calc(var(--putar) + 90deg)) rotateX(40deg) rotateY(25deg);
+  }
+  to {
+    transform: rotateZ(calc(var(--putar) + 160deg)) rotateX(-20deg)
+      rotateY(50deg);
+  }
+}
+@keyframes ketikarab {
+  from {
+    clip-path: inset(-50% -15% -50% 100%);
+  }
+  to {
+    clip-path: inset(-50% -15% -50% -15%);
+  }
+}
+@keyframes ketik {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tulis {
+  from {
+    --tulis: 0%;
+  }
+  to {
+    --tulis: 122%;
+  }
+}
+@keyframes sapu {
+  from {
+    --tulis: 0%;
+  }
+  50%,
+  to {
+    --tulis: 125%;
+  }
+}
+@keyframes titik {
+  8%,
+  85% {
+    opacity: 1;
+  }
+}
+@keyframes mendekat {
+  from {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes masukrumah {
+  to {
+    transform: scale(9);
+  }
+}
+@keyframes datang {
+  from {
+    transform: translate(calc(var(--x) * 70%), calc(var(--y) * 60%))
+      rotate(calc(var(--x) * var(--y) * 14deg));
+  }
+}
+@keyframes menyibak {
+  to {
+    transform: translate(calc(var(--x) * 95%), calc(var(--y) * 45%)) scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes muncul {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes hilang {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes silau {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes turun {
+  from {
+    transform: scale(1.02);
+  }
+}
+@keyframes berbingkai {
+  from {
+    opacity: 0;
+    transform: translateY(6%) scale(0.86);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layar,
+  .layar *,
+  .teks::before,
+  .ketik *,
+  .hidup * {
+    animation: none !important;
+  }
+  .jatuh {
+    display: none;
+  }
+}

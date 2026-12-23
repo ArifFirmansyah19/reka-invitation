@@ -7,7 +7,7 @@ export default function TombolTambah({ apa, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`gap-1.5 max-lg:min-h-11! max-lg:rounded-full! max-lg:px-4! ${gayaTombol("utama")}`}
+      className={`max-lg:min-h-11! max-lg:rounded-full! max-lg:px-4! ${gayaTombol("utama")}`}
     >
       <Plus aria-hidden="true" size={20} className="lg:hidden" />
       <span>

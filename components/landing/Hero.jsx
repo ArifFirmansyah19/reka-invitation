@@ -1,19 +1,46 @@
 "use client";
 
-import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
+import { Pause, Play } from "lucide-react";
+import {
+  AnimatePresence,
+  motion,
+  useInView,
+  useReducedMotion,
+} from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import HargaTema from "@/components/HargaTema";
 import { useKatalog } from "@/components/Katalog";
-import { Lambang } from "./Logo";
 import Sampul from "./Sampul";
 import { FOKUS_TERANG, TOMBOL_GARIS, TOMBOL_TERANG, WADAH } from "./gaya";
+import { useSalam } from "./sapaan";
+import Ringkas from "./Ringkas";
 
-const MENU = [
-  { href: "#tema", label: "Tema" },
-  { href: "#coba", label: "Coba demo" },
-  { href: "#cara", label: "Cara pesan" },
-  { href: "#booth", label: "RekaBooth" },
-  { href: "#harga", label: "Harga" },
-];
+// Jeda sebelum temanya berganti sendiri
+const JEDA = 4000;
+
+// Tiga sampul seperti kipas. Sampul baru muncul pelan sambil bergeser ke
+// tempatnya, sampul lama tetap di bawahnya sampai tertutup, jadi tidak berkedip.
+const HALUS = { duration: 1.3, ease: [0.3, 0, 0.15, 1] };
+const letak = (sisi, geser = 0) => ({
+  x: `${sisi * 19 + geser * 9}%`,
+  rotate: sisi * 9 + geser * 4,
+});
+const gerak = (sisi) => ({
+  masuk: (arah) => ({ ...letak(sisi, arah), opacity: 0 }),
+  diam: {
+    ...letak(sisi),
+    opacity: 1,
+    transition: { ...HALUS, opacity: { duration: 0.9, ease: "easeInOut" } },
+  },
+  keluar: (arah) => ({
+    ...letak(sisi, -arah),
+    opacity: 0,
+    transition: {
+      ...HALUS,
+      opacity: { duration: 0.6, delay: 0.6, ease: "easeInOut" },
+    },
+  }),
+});
 
 function TombolPanah({ arah, onClick }) {
   return (
@@ -38,59 +65,66 @@ function TombolPanah({ arah, onClick }) {
   );
 }
 
-export default function Hero({ tema, pasangan, onPilih }) {
+// Pergantian otomatis hanya mengubah bagian ini. Tema di bagian demo baru ikut
+// berganti kalau panahnya ditekan, supaya isian pengunjung tidak terganggu.
+export default function Hero({ tema: awal, pasangan, onPilih, onWarna }) {
   const { tema: TEMA } = useKatalog();
-  const posisi = TEMA.findIndex((t) => t.id === tema.id);
+  const salam = useSalam();
+  const [id, setId] = useState(awal.id);
+  const [arah, setArah] = useState(1);
+  const [putar, setPutar] = useState(true);
+  const [ditahan, setDitahan] = useState(false);
+  const ref = useRef(null);
+  const terlihat = useInView(ref, { amount: 0.4 });
+  const diam = useReducedMotion();
+  const posisi = Math.max(
+    0,
+    TEMA.findIndex((t) => t.id === id),
+  );
+  const tema = TEMA[posisi];
   const ambil = (geser) => TEMA[(posisi + geser + TEMA.length) % TEMA.length];
-  const pindah = (geser) => onPilih(ambil(geser).id);
+  const pindah = (geser) => {
+    setArah(geser);
+    setId(ambil(geser).id);
+    onWarna(ambil(geser).gelap);
+    if (ambil(geser).siap) onPilih(ambil(geser).id);
+  };
+  const { id: berikut, gelap: warnaBerikut } = ambil(1);
+  const jalan = putar && terlihat && !ditahan && !diam;
+
+  useEffect(() => {
+    if (!jalan) return;
+    const jam = setInterval(() => {
+      if (document.hidden) return;
+      setArah(1);
+      setId(berikut);
+      onWarna(warnaBerikut);
+    }, JEDA);
+    return () => clearInterval(jam);
+  }, [jalan, berikut, warnaBerikut, onWarna]);
 
   return (
     <section
-      className="overflow-hidden text-white transition-colors duration-500"
+      data-hero
+      className="overflow-hidden text-white transition-colors duration-1000 ease-in-out"
       style={{ backgroundColor: tema.gelap }}
     >
-      <header className={`${WADAH} flex items-center gap-8 py-4`}>
-        <Link
-          href="/"
-          aria-label="Reka Invitation, beranda"
-          className={`mr-auto inline-flex items-center gap-2.5 text-[26px] font-extrabold tracking-[-0.04em] ${FOKUS_TERANG}`}
-        >
-          <Lambang className="size-10 rounded-[11px] ring-[1.5px] ring-white/70" />
-          Reka
-        </Link>
-        <nav aria-label="Menu utama" className="hidden gap-8 md:flex">
-          {MENU.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className={`font-medium underline-offset-[5px] hover:underline ${FOKUS_TERANG}`}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-        <Link
-          href="/login"
-          className={`inline-flex min-h-11 items-center font-semibold underline underline-offset-[5px] ${FOKUS_TERANG}`}
-        >
-          Masuk
-        </Link>
-      </header>
-
       <div
-        className={`${WADAH} grid items-center gap-11 pt-5 pb-12 md:pt-8 lg:grid-cols-[1.15fr_1fr] lg:pb-20`}
+        className={`${WADAH} grid items-center gap-11 pt-8 pb-14 md:pt-10 lg:grid-cols-[1.15fr_1fr] lg:pb-20`}
       >
         <div className="flex flex-col gap-6">
           <h1 className="max-w-[12ch] text-[clamp(44px,6.6vw,96px)] leading-none font-bold tracking-[-0.045em] text-balance [word-spacing:0.05em]">
             Undangan digital sesuai seleramu.
           </h1>
-          <p className="max-w-[40ch] text-[19px] leading-normal">
-            Floral, adat, minimalis, sampai komik. Edit sendiri, bayar, langsung
-            jadi. Atau titip ke admin, terima beres.
+          <p className="max-w-[40ch] text-xl leading-normal">
+            <Ringkas hp={`${salam} Edit sendiri, atau titip ke admin.`}>
+              {salam} Mau yang floral, adat, minimalis, atau komik? Edit
+              sendiri, bayar, langsung jadi. Atau titip ke admin, terima beres.
+            </Ringkas>
           </p>
           <div className="flex flex-wrap gap-3">
             <a href="#coba" className={`${TOMBOL_TERANG} ${FOKUS_TERANG}`}>
-              Coba demo
+              Coba gratis
             </a>
             <a href="#tema" className={`${TOMBOL_GARIS} ${FOKUS_TERANG}`}>
               Lihat semua tema
@@ -98,41 +132,64 @@ export default function Hero({ tema, pasangan, onPilih }) {
           </div>
         </div>
 
-        <div className="flex flex-col items-center gap-7">
+        <div
+          ref={ref}
+          onPointerEnter={(e) => e.pointerType === "mouse" && setDitahan(true)}
+          onPointerLeave={() => setDitahan(false)}
+          className="flex flex-col items-center gap-7"
+        >
           <div className="relative aspect-9/16 w-[min(74vw,330px)]">
-            <AnimatePresence initial={false}>
-              {[-1, 1, 0].map((geser) => {
-                const kartu = ambil(geser);
-                return (
-                  <motion.div
-                    key={kartu.id}
-                    aria-hidden={geser !== 0}
-                    className="absolute inset-0 origin-bottom"
-                    style={{ zIndex: geser === 0 ? 2 : 1 }}
-                    initial={{ opacity: 0, x: "0%", rotate: 0, scale: 0.9 }}
-                    animate={{
-                      opacity: 1,
-                      x: `${geser * 19}%`,
-                      rotate: geser * 9,
-                      scale: 1,
-                    }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ type: "spring", stiffness: 210, damping: 24 }}
-                  >
-                    <Sampul tema={kartu} lubang={tema.gelap} {...pasangan} />
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
+            {[-1, 1, 0].map((sisi) => (
+              <AnimatePresence key={sisi} initial={false} custom={arah}>
+                <motion.div
+                  key={ambil(sisi).id}
+                  aria-hidden={sisi !== 0}
+                  className="absolute inset-0 origin-bottom"
+                  custom={arah}
+                  variants={gerak(sisi)}
+                  initial="masuk"
+                  animate="diam"
+                  exit="keluar"
+                >
+                  <Sampul
+                    tema={ambil(sisi)}
+                    lubang={ambil(sisi).gelap}
+                    {...pasangan}
+                  />
+                </motion.div>
+              </AnimatePresence>
+            ))}
           </div>
           <div className="relative z-10 flex items-center gap-3">
             <TombolPanah arah="kiri" onClick={() => pindah(-1)} />
-            <p
-              aria-live="polite"
-              className="min-w-40 text-center text-lg font-bold"
-            >
-              {tema.nama}
-            </p>
+            <div className="flex min-w-40 flex-col items-center">
+              <p
+                aria-live={jalan ? "off" : "polite"}
+                className="text-center text-lg font-bold"
+              >
+                {tema.nama}
+              </p>
+              <HargaTema
+                tarif={tema.tarif}
+                segera={!tema.siap}
+                redup="text-white/80"
+                className="mt-1"
+              />
+              {!diam && (
+                <button
+                  type="button"
+                  onClick={() => setPutar(!putar)}
+                  className={`-mb-2 inline-flex min-h-11 cursor-pointer items-center gap-2 px-4 text-sm ${FOKUS_TERANG}`}
+                >
+                  {putar ? (
+                    <Pause aria-hidden="true" size={14} />
+                  ) : (
+                    <Play aria-hidden="true" size={14} />
+                  )}
+                  {putar ? "Berhenti dulu" : "Putar lagi"}
+                </button>
+              )}
+            </div>
             <TombolPanah arah="kanan" onClick={() => pindah(1)} />
           </div>
         </div>

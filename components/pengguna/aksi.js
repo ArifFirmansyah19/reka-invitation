@@ -35,7 +35,6 @@ export async function pesanUndangan(_, isi) {
     pria: teks(isi, "pria", 20),
     tanggal: teks(isi, "tanggal"),
     tema_id: teks(isi, "tema_id"),
-    paket_id: teks(isi, "paket_id"),
     cara: teks(isi, "cara"),
     permintaan: teks(isi, "permintaan", 1500),
     whatsapp: wa,
@@ -58,9 +57,78 @@ export async function pesanUndangan(_, isi) {
 const GALAT_SIMPAN = {
   dipakai: SLUG_DIPAKAI,
   tema: { galat: "Tema itu sudah tidak tersedia. Pilih yang lain." },
-  foto: { galat: "Jumlah foto melewati batas paketmu." },
+  foto: { galat: "Jumlah foto melewati batas kelas undanganmu." },
+  kelas_naik: {
+    galat:
+      "Kelas tema itu lebih tinggi. Tekan Coba tema lain untuk naik kelas dan membayar selisihnya.",
+  },
+  kelas_dicek: {
+    galat:
+      "Pembayaranmu sedang dicek, jadi belum bisa pindah ke tema beda kelas.",
+  },
+  kelas_admin: {
+    galat:
+      "Undangan ini dibuatkan admin, dan kelas tema itu belum termasuk jasa admin.",
+  },
+  kelas_foto: {
+    galat: "Galerimu melebihi batas foto kelas tema itu. Kurangi fotonya dulu.",
+  },
   batal: { galat: "Pesanan undangan ini sudah dibatalkan." },
 };
+
+// Hanya temanya yang diganti, isinya tetap
+export async function pakaiTema(_, isi) {
+  const u = await ambilSatuSaya(teks(isi, "id"));
+  if (!u) return GAGAL;
+  const { data, pesan } = await rpcSaya("simpan_undangan_saya", {
+    p_id: u.id,
+    p: {
+      slug: u.slug,
+      tema_id: teks(isi, "tema"),
+      lagu_id: u.lagu_id,
+      wanita: u.wanita,
+      pria: u.pria,
+      tanggal_acara: u.tanggal_acara,
+      isi: u.isi,
+    },
+  });
+  if (data !== "ok") return GALAT_SIMPAN[data ?? pesan] ?? GAGAL;
+  revalidatePath("/user", "layout");
+  redirect(`/pratinjau/${u.id}`);
+}
+
+// Undangan yang sudah lunas pindah ke kelas lebih tinggi: bayar selisihnya
+export async function naikKelas(_, isi) {
+  const id = teks(isi, "id");
+  if (!UUID.test(id)) return GAGAL;
+  const { data } = await rpcSaya("ajukan_naik", {
+    p_undangan: id,
+    p_tema: teks(isi, "tema"),
+  });
+  if (data === "dicek")
+    return { galat: "Pembayaran naik kelas sebelumnya masih dicek admin." };
+  if (data !== "ok") return GAGAL;
+  revalidatePath("/user", "layout");
+  redirect(`/user/undangan/${id}/naik/bayar`);
+}
+
+const HASIL_KODE = {
+  salah: "Kode ini salah, sudah habis, atau tidak berlaku untuk temamu.",
+  kurang: "Harga promo yang sekarang sudah lebih murah daripada kode ini.",
+  dicek: "Pembayaranmu sedang dicek, jadi kodenya belum bisa diubah.",
+};
+
+export async function pakaiKode(_, isi) {
+  const id = teks(isi, "id");
+  if (!UUID.test(id)) return GAGAL;
+  const { data } = await rpcSaya("pakai_kode", {
+    p_undangan: id,
+    p_kode: teks(isi, "kode", 30),
+  });
+  if (data !== "ok")
+    return HASIL_KODE[data] ? { galat: HASIL_KODE[data] } : GAGAL;
+  return selesai("Kode terpasang.");
+}
 
 export async function simpanUndanganSaya(_, isi) {
   const id = teks(isi, "id");
@@ -68,11 +136,11 @@ export async function simpanUndanganSaya(_, isi) {
   if (!lama) return GAGAL;
   const { baris, galat } = bacaUndangan(isi, lama.pesanan.batas_foto);
   if (galat) return { galat };
-  const { data } = await rpcSaya("simpan_undangan_saya", {
+  const { data, pesan } = await rpcSaya("simpan_undangan_saya", {
     p_id: id,
     p: baris,
   });
-  if (data !== "ok") return GALAT_SIMPAN[data] ?? GAGAL;
+  if (data !== "ok") return GALAT_SIMPAN[data ?? pesan] ?? GAGAL;
   const buangan = fotoBuangan(lama.isi, baris.isi);
   if (buangan.length) await hapusBerkas("undangan", buangan, await tokenSaya());
   return selesai("Undangan tersimpan.");
@@ -113,6 +181,10 @@ export async function hapusUcapanSaya(_, isi) {
 const HASIL_BUKTI = {
   ok: { pesan: "Bukti terkirim. Admin akan mengeceknya." },
   sudah_ada: { galat: "Bukti sebelumnya masih dicek admin." },
+  berubah: {
+    galat:
+      "Harganya baru saja berubah karena promo. Muat ulang halaman ini, lalu cek jumlahnya.",
+  },
   lunas: { galat: "Ini sudah lunas." },
   batal: { galat: "Pesanan ini sudah dibatalkan." },
   drive: { galat: "Sambungkan Google Drive dulu sebelum membayar." },
@@ -134,6 +206,9 @@ export async function kirimBukti(_, isi) {
     p_tujuan: tujuan,
     p_bukti: bukti,
     p_catatan: teks(isi, "catatan", 300),
+    ...(fungsiBukti === "kirim_bukti" && {
+      p_jumlah: angka(isi, "jumlah", 0, 100000000),
+    }),
   });
   const hasil = HASIL_BUKTI[data] ?? GAGAL;
   if (!hasil.pesan) return hasil;

@@ -95,7 +95,7 @@ export default function JawabanTamu({ ucapan, ringkas }) {
                 <div className="mr-auto min-w-0 wrap-anywhere">
                   <p>
                     <strong>{x.nama}</strong>
-                    <span className={x.hadir ? "text-[#1F7A43]" : "text-redup"}>
+                    <span className={x.hadir ? "text-hijau" : "text-redup"}>
                       {" "}
                       {x.hadir ? "hadir" : "belum bisa"}
                     </span>

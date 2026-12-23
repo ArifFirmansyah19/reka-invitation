@@ -14,7 +14,7 @@ import { aturLagu, periksaLagu, simpanLagu } from "./aksi";
 import { unggah } from "./unggah";
 
 const HASIL = {
-  aman: { teks: "Bisa diputar", kelas: "text-[#1F5B34]" },
+  aman: { teks: "Bisa diputar", kelas: "text-hijau-tua" },
   hilang: { teks: "Tidak bisa diputar", kelas: "font-bold text-ceri" },
   ragu: { teks: "Belum bisa dicek", kelas: "text-redup" },
 };

@@ -67,7 +67,7 @@ const Sambung = () => (
     >
       <FolderDrive>
         <motion.span
-          className="grid size-13 place-items-center rounded-full bg-[#1F7A43] text-white"
+          className="grid size-13 place-items-center rounded-full bg-hijau text-white"
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ ...PEGAS, delay: 1 }}

@@ -15,6 +15,8 @@ const contoh = (paket) => ({
   pasangan: "Naya & Raka",
   paket_nama: paket.nama,
   harga: paket.harga,
+  harga_normal: paket.harga,
+  promo_nama: "",
   masa_aktif_bulan: paket.masa_aktif_bulan,
   status: "menunggu_bayar",
   lunas_pada: null,

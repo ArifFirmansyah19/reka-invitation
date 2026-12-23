@@ -3,6 +3,13 @@
 /* Layar pendek, misalnya laptop 14 inci: jarak dan tinggi kolom dirapatkan */
 @custom-variant pendek (@media (max-height: 860px));
 
+/* Sejauh mana nama sudah ditulis cahaya, dipakai tema Seulanga */
+@property --tulis {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 122%;
+}
+
 @theme inline {
   --font-sans:
     var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -12,16 +19,42 @@
   --color-tinta: #1f1b1d;
   --color-redup: #655f62;
   --color-ceri: #b80f3a;
-  --color-ceri-muda: #fbe9ee;
+  --color-ceri-muda: #feeaec;
   --color-garis: #d5d0d2;
   --color-tepi: #8a8387;
   --color-kabut: #f1eff0;
+
+  /* Warna pendamping dihitung dengan rumus OKLCH, bukan dipilih satu per satu.
+     Sudut warnanya: ceri 10, kuning 86, hijau 152, biru 247, jadi selalu
+     berjarak minimal 65 derajat dan tidak bertabrakan. Tingkatnya sama untuk
+     semua: muda L 0.95, lembut L 0.87, tua L 0.42, gelap L 0.29.
+     Pasangan latar dan tulisannya: muda dengan tua, lembut dengan gelap, tua
+     dan gelap dengan putih. Kontrasnya minimal 5 banding 1. */
+  --color-ceri-tua: #84253d;
+  --color-ceri-lembut: #fec2ca;
+  --color-ceri-gelap: #4e1221;
+  --color-kuning: #ffc83f;
+  --color-kuning-muda: #f7efdd;
+  --color-kuning-lembut: #ecd197;
+  --color-kuning-tua: #624900;
+  --color-kuning-gelap: #382901;
+  --color-hijau: #05773b;
+  --color-hijau-muda: #e4f5e7;
+  --color-hijau-lembut: #ade4bb;
+  --color-hijau-tua: #015d2d;
+  --color-hijau-gelap: #16321f;
+  --color-biru-muda: #e4f1ff;
+  --color-biru-lembut: #b2d9fe;
+  --color-biru-tua: #015085;
+  --color-biru-gelap: #002d4f;
 
   --animate-jatuh: jatuh 10s linear infinite;
 
   --animate-ayun: ayun 6s ease-in-out infinite alternate;
   --animate-nyala: nyala 5s ease-in-out infinite alternate;
   --animate-tampil: tampil 0.24s cubic-bezier(0.2, 0, 0, 1);
+  --animate-jalan: jalan 40s linear infinite;
+  --animate-muncul: muncul 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-naik: naik 0.32s cubic-bezier(0.2, 0, 0, 1);
 
   @keyframes ayun {
@@ -41,6 +74,17 @@
     from {
       opacity: 0;
       left: 20px;
+    }
+  }
+  @keyframes jalan {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes muncul {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
     }
   }
   @keyframes naik {
@@ -72,4 +116,9 @@
   [data-aplikasi] :is(nav, header, button) {
     user-select: none;
   }
+}
+
+/* Menu atas menempel di halaman umum, jadi tujuan #bagian diberi jarak */
+html:has([data-kepala]) {
+  scroll-padding-top: 4rem;
 }

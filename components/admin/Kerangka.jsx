@@ -109,8 +109,8 @@ function BarAtas({ area, jalur, pengguna }) {
             {judul}
           </p>
         )}
-        {/* Halaman Lainnya sudah punya kartu profil sendiri */}
-        {!kembali && jalur !== LAINNYA && (
+        {/* Halaman Akun dan Lainnya sudah menampilkan fotonya sendiri */}
+        {!kembali && ![LAINNYA, area.akun].includes(jalur) && (
           <Link
             href={area.akun}
             aria-label="Profil saya"
@@ -135,7 +135,7 @@ function Tab({ href, nama, Ikon, menyala }) {
     >
       <span
         className={`grid h-8 w-15 place-items-center rounded-full group-active:bg-tinta/10 ${
-          menyala ? "bg-[#FFD3DC] text-ceri" : ""
+          menyala ? "bg-ceri-lembut text-ceri" : ""
         }`}
       >
         <Ikon aria-hidden="true" size={22} strokeWidth={menyala ? 2.4 : 2} />

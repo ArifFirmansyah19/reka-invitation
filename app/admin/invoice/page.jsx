@@ -21,7 +21,7 @@ export default async function Halaman({ searchParams }) {
     <Invoice
       pesanan={pesanan}
       no={no}
-      paket={paket}
+      paket={paket.filter((k) => k.aktif)}
       caraBayar={tulisCaraBayar(rekening, atur.cara_bayar)}
     />
   );

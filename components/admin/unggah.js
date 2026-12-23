@@ -1,4 +1,5 @@
-import { siapkanFoto } from "@/lib/foto";
+import { createContext } from "react";
+import { siapkanFoto, siapkanLogo } from "@/lib/foto";
 import { siapkanUnggahan } from "./aksi";
 
 // File dikirim langsung dari browser ke Supabase, tidak lewat server website.
@@ -26,3 +27,11 @@ export async function unggahFoto(wadah, file) {
   const kecil = await fetch(url).then((res) => res.blob());
   return { berkas: await unggah(wadah, kecil), tampil: url };
 }
+
+// Cara menyimpan foto di formulir undangan. Halaman coba menggantinya dengan
+// foto yang hanya ada di memori browser.
+export const Pengunggah = createContext(unggahFoto);
+
+// Hasilnya nama file yang tersimpan
+export const unggahLogo = async (file) =>
+  unggah("undangan", await siapkanLogo(file));

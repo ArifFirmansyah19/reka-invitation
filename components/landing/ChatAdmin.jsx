@@ -1,5 +1,7 @@
 "use client";
 
+import { MessageCircle, LifeBuoy } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useKatalog } from "@/components/Katalog";
@@ -19,10 +21,10 @@ function jawab(pertanyaan, adaWhatsApp, paket) {
   if (/booth|foto|drive/.test(teks))
     return "RekaBooth itu photobooth di HP tamu. Fotonya langsung memakai bingkai pilihanmu dan masuk ke Google Drive kamu.";
   if (/harga|paket|bayar|biaya/.test(teks))
-    return `${paket.map((p) => `${p.nama} ${rupiah(p.harga)}`).join(", ")}. Semuanya sekali bayar.`;
+    return `Harganya mengikuti kelas temanya: ${paket.map((p) => `${p.nama} ${rupiah(p.tarif.harga)}`).join(", ")}. Semuanya sekali bayar.`;
   const dibuatkan = paket.filter((p) => p.dibuatkan_admin).map((p) => p.nama);
   if (/buat|admin|titip|beres/.test(teks) && dibuatkan.length)
-    return `Bisa, di paket ${dibuatkan.join(" dan ")}. Siapkan nama, tanggal, tempat, dan fotonya, sisanya admin yang kerjakan. Kalau mau edit sendiri, semua paket bisa.`;
+    return `Bisa, di kelas ${dibuatkan.join(" dan ")}. Siapkan nama, tanggal, tempat, dan fotonya, sisanya admin yang kerjakan. Kalau mau edit sendiri, semua kelas bisa.`;
   return adaWhatsApp
     ? "Pertanyaan ini perlu dijawab admin. Lanjut di WhatsApp, ya."
     : "Saya baru bisa menjawab soal harga, pembuatan undangan, dan RekaBooth.";
@@ -125,7 +127,7 @@ export default function ChatAdmin({ terbuka, onGanti }) {
                   key={tanya}
                   type="button"
                   onClick={() => kirim(tanya)}
-                  className={`min-h-11 cursor-pointer rounded border-[1.5px] border-tepi px-3 text-[15px] font-semibold hover:border-tinta ${FOKUS}`}
+                  className={`min-h-11 cursor-pointer rounded max-lg:rounded-xl border-[1.5px] border-tepi px-4 py-2 text-sm font-semibold hover:border-tinta ${FOKUS}`}
                 >
                   {tanya}
                 </button>
@@ -146,25 +148,32 @@ export default function ChatAdmin({ terbuka, onGanti }) {
                 maxLength={300}
                 value={pesan}
                 onChange={(e) => setPesan(e.target.value)}
-                className={`min-h-11.5 min-w-0 flex-1 rounded border-[1.5px] border-tepi px-3 placeholder:text-redup ${FOKUS}`}
+                className={`min-h-12 min-w-0 flex-1 rounded max-lg:rounded-xl border-[1.5px] border-tepi px-4 placeholder:text-redup ${FOKUS}`}
               />
               <button
                 type="submit"
-                className={`min-h-11.5 cursor-pointer rounded bg-ceri px-4 font-bold text-white hover:bg-[#96092c] ${FOKUS}`}
+                className={`min-h-12 cursor-pointer rounded max-lg:rounded-xl bg-ceri px-5 font-bold text-white hover:bg-ceri-tua ${FOKUS}`}
               >
                 Kirim
               </button>
             </form>
-            {whatsapp && (
-              <a
-                href={whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`mx-3.5 mb-2 ${TAUTAN} ${FOKUS}`}
-              >
-                Lanjut di WhatsApp
-              </a>
-            )}
+            <div className="mx-3.5 mb-3.5 flex flex-wrap gap-2">
+              {whatsapp && (
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${TAUTAN} ${FOKUS}`}
+                >
+                  <MessageCircle aria-hidden="true" size={18} />
+                  WhatsApp
+                </a>
+              )}
+              <Link href="/bantuan" className={`${TAUTAN} ${FOKUS}`}>
+                <LifeBuoy aria-hidden="true" size={18} />
+                Bantuan
+              </Link>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -173,8 +182,9 @@ export default function ChatAdmin({ terbuka, onGanti }) {
         ref={tombolRef}
         type="button"
         aria-expanded={terbuka}
+        title="Chat admin"
         onClick={() => onGanti(!terbuka)}
-        className={`inline-flex min-h-14 cursor-pointer items-center gap-2.5 rounded-full border-[1.5px] border-white bg-tinta px-5.5 text-[17px] font-bold text-white ${FOKUS}`}
+        className={`inline-flex min-h-13 min-w-13 cursor-pointer items-center justify-center gap-2.5 rounded-full border-[1.5px] border-white bg-tinta text-base font-bold 2xl:px-5 text-white ${FOKUS}`}
       >
         <svg
           aria-hidden="true"
@@ -188,7 +198,10 @@ export default function ChatAdmin({ terbuka, onGanti }) {
         >
           <path d="M3 4h16v11H10l-4 4v-4H3z" />
         </svg>
-        {terbuka ? "Tutup" : "Chat admin"}
+        {/* Tulisannya hanya di layar lebar, supaya tidak menutupi isi halaman */}
+        <span className="max-2xl:sr-only">
+          {terbuka ? "Tutup" : "Chat admin"}
+        </span>
       </button>
     </div>
   );

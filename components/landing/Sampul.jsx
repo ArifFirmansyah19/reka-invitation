@@ -1,25 +1,14 @@
 "use client";
 
 import Gerbang, { putarPintu } from "@/components/undangan/Gerbang";
+import Rumoh, { NamaCahaya } from "@/components/undangan/Rumoh";
+import gayaRumoh from "@/components/undangan/Rumoh.module.css";
 import Taman from "@/components/undangan/Taman";
 import { uraiTanggal } from "@/lib/tanggal";
+import { SAMPUL_ADAT } from "./SampulAdat";
+import { SAMPUL_BARU } from "./SampulBaru";
+import { gambar, pas } from "./alatSampul";
 import { LATAR } from "./latar";
-
-// Sampul memakai satuan cqi (lebar kotaknya sendiri), jadi ukurannya selalu pas
-// di hero, katalog, maupun di dalam HP demo.
-const pas = (maks, ruang, huruf) => ({
-  fontSize: `${Math.min(maks, ruang / huruf).toFixed(1)}cqi`,
-});
-
-// Foto unggahan pengunjung menggantikan foto contoh dan selalu memenuhi kotaknya
-const gambar = (nama, foto) =>
-  foto
-    ? {
-        backgroundImage: `url("${foto.url}")`,
-        backgroundSize: "cover",
-        backgroundPosition: foto.posisi,
-      }
-    : { backgroundImage: `url("/foto/${nama}.webp")` };
 
 const KUNTUM = [
   "M0-9c4 3 5 8 0 12c-5-4-4-9 0-12z",
@@ -177,6 +166,18 @@ function TamanSari({ a, b, panjang, tanggal, foto }) {
         <p className="mt-[2cqi] text-[4.4cqi] font-bold">{tanggal.pendek}</p>
       </div>
     </>
+  );
+}
+
+function Seulanga({ a, b, tanggal, foto }) {
+  return (
+    <Rumoh foto={foto} luruh={4}>
+      <p className={gayaRumoh.judul}>THE WEDDING OF</p>
+      <NamaCahaya a={a} b={b} />
+      <p className={`mb-[7cqh] ${gayaRumoh.tanggal} ${gayaRumoh.angka}`}>
+        {tanggal.titik}
+      </p>
+    </Rumoh>
   );
 }
 
@@ -495,9 +496,12 @@ function Loket({ a, b, panjang, tanggal, lubang }) {
 }
 
 const ISI = {
+  ...SAMPUL_BARU,
+  ...SAMPUL_ADAT,
   kayon: Kayon,
   regol: Regol,
   tamansari: TamanSari,
+  seulanga: Seulanga,
   ronce: Ronce,
   siger: Siger,
   bali: Bali,

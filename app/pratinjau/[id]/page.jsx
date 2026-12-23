@@ -1,34 +1,73 @@
 import { notFound } from "next/navigation";
+import CobaTema from "@/components/pengguna/CobaTema";
 import Undangan from "@/components/undangan/Undangan";
 import { ambilUndangan } from "@/lib/admin";
 import { wajibMasuk } from "@/lib/akun";
 import { fontTema } from "@/lib/font";
+import { ambilBarisTema, ambilKatalog, ambilKontak } from "@/lib/katalog";
 import { ambilSatuSaya } from "@/lib/pengguna";
 import { susunUndangan } from "@/lib/undangan";
 
+const CONTOH_FOTO = "Fotonya masih contoh. Unggah foto utama dulu.";
+
 export const metadata = { title: "Hasil undangan, Reka" };
 
-// Hanya untuk admin dan pemilik undangannya, termasuk undangan yang belum tayang. Tidak ikut dihitung
-// sebagai kunjungan.
-export default async function Pratinjau({ params }) {
+// Hanya untuk admin dan pemilik undangannya, termasuk undangan yang belum
+// tayang. Tidak ikut dihitung sebagai kunjungan. Pemiliknya bisa mencoba tema
+// lain dengan isi yang sama lewat ?tema=.
+export default async function Pratinjau({ params, searchParams }) {
   const { id } = await params;
   const { peran } = await wajibMasuk(`/pratinjau/${id}`);
   const u = await (peran === "pengguna" ? ambilSatuSaya : ambilUndangan)(id);
-  const undangan =
-    u &&
-    susunUndangan({ ...u, ucapan: u.ucapan.filter((x) => x.pesan !== "") });
+  if (!u) notFound();
+  const milik =
+    peran === "pengguna" || Boolean(await ambilSatuSaya(id).catch(() => null));
+  const { tema: pilihan } = await searchParams;
+  const lain =
+    milik && typeof pilihan === "string" && pilihan !== u.tema_id
+      ? await ambilBarisTema(pilihan)
+      : null;
+  const undangan = susunUndangan({
+    ...u,
+    ...(lain && { tema: lain }),
+    ucapan: u.ucapan.filter((x) => x.pesan !== ""),
+  });
   if (!undangan) notFound();
   return (
     <div className={fontTema}>
-      {undangan.contohFoto && (
-        <p className="bg-[#FFF1CC] px-4 py-3 text-center text-[#6B4700]">
-          Fotonya masih contoh tema, karena foto utama belum diunggah.
-        </p>
+      {milik ? (
+        <CobaTema
+          id={id}
+          daftar={(await ambilKatalog()).tema
+            .filter((t) => t.siap)
+            .map(({ id, nama, tarif }) => ({
+              id,
+              nama,
+              tarif,
+            }))}
+          kini={u.tema_id}
+          pesanan={{
+            lunas_pada: u.pesanan.lunas_pada,
+            harga_normal: u.pesanan.harga_normal,
+            khusus: Boolean(u.pesanan.khusus ?? u.pesanan.harga_khusus),
+          }}
+          dicoba={lain?.id}
+          tayang={u.keadaan === "aktif"}
+          catatan={undangan.contohFoto ? CONTOH_FOTO : ""}
+        />
+      ) : (
+        undangan.contohFoto && (
+          <p className="bg-kuning-muda px-4 py-3 text-center text-kuning-tua">
+            {CONTOH_FOTO}
+          </p>
+        )
       )}
       <Undangan
+        key={undangan.tema.id}
         tema={undangan.tema}
         data={undangan.data}
         tamu="Tamu undangan"
+        kontak={await ambilKontak()}
         pratinjau
       />
     </div>

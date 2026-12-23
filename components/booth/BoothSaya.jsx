@@ -1,11 +1,17 @@
 "use client";
 
-import { CirclePlay, ExternalLink, PencilLine, QrCode } from "lucide-react";
+import {
+  ArrowLeft,
+  CirclePlay,
+  ExternalLink,
+  PencilLine,
+  QrCode,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Jendela, TombolAksi } from "@/components/admin/Formulir";
 import { gayaTombol } from "@/components/admin/gaya";
-import { FOKUS, TAUTAN } from "@/components/landing/gaya";
+import { TAUTAN_TEKS, FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { rupiah } from "@/lib/paket";
 import { pasangTulisan } from "@/lib/susunan";
 import CaraKerja from "./CaraKerja";
@@ -16,9 +22,12 @@ import SalinLink from "./SalinLink";
 import UbahTulisan from "./UbahTulisan";
 import { aturTambahan, pilihTemplate, simpanTulisan } from "./aksi";
 
-const TEMPLATE_MAKS = 10;
+// Setelah lunas, jumlah template mengikuti yang sudah dibayar
+const sudahDibayar = (d) => !d.termasuk && Boolean(d.booth?.lunas_pada);
 
-function PilihBingkai({ d, bingkai, pasangan, onBeres }) {
+function PilihBingkai({ d, bingkai, pasangan, kontak, onBeres }) {
+  const maks = d.jatah;
+  const terkunci = sudahDibayar(d);
   // Urutannya mengikuti urutan dipilih, dan begitu juga yang dilihat tamu
   const [pilih, setPilih] = useState(() => {
     const lama = (d.booth?.pilihan ?? []).filter((id) =>
@@ -27,14 +36,14 @@ function PilihBingkai({ d, bingkai, pasangan, onBeres }) {
     return lama.length ? lama : [bingkai[0].id];
   });
   const [kelompok, setKelompok] = useState("");
-  const penuh = pilih.length >= TEMPLATE_MAKS;
+  const penuh = pilih.length >= maks;
   const tekan = (id) =>
     setPilih((lama) =>
       lama.includes(id)
         ? lama.length > 1
           ? lama.filter((x) => x !== id)
           : lama
-        : lama.length < TEMPLATE_MAKS
+        : lama.length < maks
           ? [...lama, id]
           : lama,
     );
@@ -42,7 +51,9 @@ function PilihBingkai({ d, bingkai, pasangan, onBeres }) {
     <section>
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-xl font-bold tracking-[-0.02em]">
-          Pilih sampai {TEMPLATE_MAKS} template
+          {terkunci
+            ? `Pilih ${maks} template`
+            : `Pilih sampai ${maks} template`}
         </h2>
         {d.booth && (
           <button
@@ -56,8 +67,31 @@ function PilihBingkai({ d, bingkai, pasangan, onBeres }) {
       </div>
       <p className="mt-1 mb-4 max-w-[60ch] text-redup">
         Tamu bebas memilih salah satunya sebelum jepret. Nomor 1 tampil lebih
-        dulu. Bisa diganti kapan saja, juga setelah dibayar.
+        dulu.{" "}
+        {terkunci
+          ? "Boleh ditukar kapan saja."
+          : d.termasuk
+            ? "Bisa diganti kapan saja."
+            : `Harganya ${rupiah(d.satuan)} per template. Setelah dibayar masih bisa ditukar.`}
       </p>
+      {terkunci && maks < 10 && (
+        <p className="-mt-2 mb-4 max-w-[60ch] text-redup">
+          Mau tambah template? {rupiah(d.satuan)} per template, lewat admin.
+          {kontak && (
+            <>
+              {" "}
+              <a
+                href={kontak}
+                target="_blank"
+                rel="noreferrer"
+                className={`${TAUTAN_TEKS} ${FOKUS}`}
+              >
+                Chat admin
+              </a>
+            </>
+          )}
+        </p>
+      )}
       <PilihKelompok
         semua={bingkai}
         dipilih={kelompok}
@@ -96,9 +130,20 @@ function PilihBingkai({ d, bingkai, pasangan, onBeres }) {
             );
           })}
       </div>
-      <div className="sticky bottom-0 -mx-4 mt-6 flex items-center justify-between gap-x-5 bg-[#F1EFF0]/95 px-4 py-3 max-lg:bottom-[calc(4.6rem+env(safe-area-inset-bottom))] lg:mx-0 lg:justify-start lg:bg-white/95 lg:px-0">
-        <p role="status" className="font-semibold">
-          {pilih.length} dari {TEMPLATE_MAKS} dipilih
+      <div className="sticky bottom-0 -mx-4 mt-6 flex items-center justify-between gap-x-5 bg-kabut/95 px-4 py-3 max-lg:bottom-[calc(4.6rem+env(safe-area-inset-bottom))] lg:mx-0 lg:justify-start lg:bg-white/95 lg:px-0">
+        <p role="status" className="leading-tight font-semibold">
+          {d.termasuk || terkunci ? (
+            `${pilih.length} dari ${maks} dipilih`
+          ) : (
+            <>
+              <span className="block text-sm font-normal text-redup">
+                {pilih.length} x {rupiah(d.satuan)}
+              </span>
+              <span className="block text-xl font-extrabold tracking-[-0.03em]">
+                {rupiah(pilih.length * d.satuan)}
+              </span>
+            </>
+          )}
         </p>
         <TombolAksi
           aksi={async (lama, isi) => {
@@ -158,6 +203,7 @@ export default function BoothSaya({
   alamat,
   dasar,
   kabar,
+  kontak,
   admin = false,
 }) {
   const b = d.booth;
@@ -180,9 +226,10 @@ export default function BoothSaya({
   return (
     <>
       <Link href={dasar} className={`max-lg:hidden! ${TAUTAN} mb-3 ${FOKUS}`}>
+        <ArrowLeft aria-hidden="true" size={18} />
         Kembali ke undangan
       </Link>
-      <section className="mb-5 rounded-3xl bg-[#8C1D3F] p-5 text-white lg:rounded-lg lg:p-8">
+      <section className="mb-5 rounded-3xl bg-ceri-tua p-5 text-white lg:rounded-lg lg:p-8">
         <h1 className="text-[32px] leading-none font-extrabold tracking-[-0.045em] md:text-5xl">
           RekaBooth
         </h1>
@@ -194,13 +241,15 @@ export default function BoothSaya({
         <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
           {!b && (
             <p className="text-2xl font-extrabold tracking-[-0.03em]">
-              {d.termasuk ? "Sudah termasuk paketmu" : rupiah(d.harga)}
+              {d.termasuk
+                ? "Sudah termasuk di undanganmu"
+                : `${rupiah(d.satuan)} per template`}
             </p>
           )}
           <button
             type="button"
             onClick={() => setCara(true)}
-            className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-bold underline underline-offset-[5px] outline-offset-3 focus-visible:outline-3 focus-visible:outline-white"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded bg-white/15 px-4 font-bold transition-colors hover:bg-white hover:text-tinta outline-offset-3 focus-visible:outline-3 focus-visible:outline-white"
           >
             <CirclePlay aria-hidden="true" size={20} />
             Lihat cara kerjanya
@@ -219,6 +268,7 @@ export default function BoothSaya({
           d={d}
           bingkai={bingkai}
           pasangan={pasangan}
+          kontak={kontak}
           onBeres={() => setGanti(false)}
         />
       ) : (
@@ -248,7 +298,9 @@ export default function BoothSaya({
                 onClick={() => setGanti(true)}
                 className={gayaTombol("teks")}
               >
-                Ganti atau tambah template
+                {sudahDibayar(d)
+                  ? "Ganti template"
+                  : "Ganti atau tambah template"}
               </button>
             </div>
           </Langkah>
@@ -310,7 +362,16 @@ export default function BoothSaya({
               </Link>
             )}
             {admin && (
-              <div className="mt-4 border-t border-garis pt-4">
+              <div className="mt-4 flex flex-wrap gap-3 border-t border-garis pt-4">
+                {sudahDibayar(d) && d.jatah < 10 && (
+                  <TombolAksi
+                    aksi={aturTambahan}
+                    data={{ id: d.id, untuk: "booth", tindakan: "tambah" }}
+                    yakin={`Pastikan ${rupiah(d.satuan)} sudah masuk. Tambah jatah jadi ${d.jatah + 1} template?`}
+                  >
+                    Tambah 1 template
+                  </TombolAksi>
+                )}
                 <TombolAksi
                   aksi={aturTambahan}
                   data={{

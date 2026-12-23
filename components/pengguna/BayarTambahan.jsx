@@ -19,6 +19,9 @@ export default async function BayarTambahan({ untuk, id }) {
     pesanan: {
       nomor: d.nomor,
       harga: d.harga,
+      ket: d.naik
+        ? `Selisih ke kelas ${d.naik.kelas}. Setelah lunas, temanya berganti ke ${d.naik.tema_nama}.`
+        : "",
       lunas_pada: d[untuk].lunas_pada,
       status: d.batal ? "batal" : "",
     },

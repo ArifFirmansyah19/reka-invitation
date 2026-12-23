@@ -19,17 +19,17 @@ const ANGKA = [
 const PILIHAN = [
   ["musik_amplop", "Musik dan amplop digital"],
   ["dibuatkan_admin", "Bisa dibuatkan admin"],
-  ["rekabooth", "RekaBooth"],
-  ["utama", "Tandai sebagai paket andalan"],
+  ["rekabooth", "RekaBooth sudah termasuk"],
+  ["utama", "Tandai sebagai kelas andalan"],
 ];
 
 function FormPaket({ paket, onTutup }) {
   return (
     <Jendela
-      judul={paket.id ? `Ubah paket ${paket.nama}` : "Tambah paket"}
+      judul={paket.id ? `Ubah kelas ${paket.nama}` : "Tambah kelas"}
       onTutup={onTutup}
     >
-      <FormAksi aksi={simpanPaket} tombol="Simpan paket" onBerhasil={onTutup}>
+      <FormAksi aksi={simpanPaket} tombol="Simpan kelas" onBerhasil={onTutup}>
         <input type="hidden" name="id" value={paket.id ?? ""} />
         <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
           <Kolom label="Nama">
@@ -49,13 +49,13 @@ function FormPaket({ paket, onTutup }) {
               step={1}
               required
               defaultValue={paket.harga}
-              placeholder="99000"
+              placeholder="99999"
               className={KOLOM}
             />
           </Kolom>
           <Kolom
             label="Ringkasan"
-            ket="Tampil di kartu harga versi HP. Sesuaikan kalau isi paketnya berubah."
+            ket="Tampil di kartu harga versi HP. Sesuaikan kalau isi kelasnya berubah."
             className="sm:col-span-2"
           >
             <textarea
@@ -104,17 +104,17 @@ function FormPaket({ paket, onTutup }) {
   );
 }
 
-export default function Paket({ paket }) {
+export default function Paket({ paket, jumlah }) {
   const [dibuka, setDibuka] = useState(null);
   const ada = paket.filter((p) => !p.dihapus_pada);
   return (
     <>
       <Kepala
-        judul="Paket dan harga"
-        aksi={<TombolTambah apa="paket" onClick={() => setDibuka({})} />}
+        judul="Kelas dan harga"
+        aksi={<TombolTambah apa="kelas" onClick={() => setDibuka({})} />}
       >
-        Langsung tampil di tabel harga website. Pesanan yang sudah masuk tetap
-        memakai harga dan masa tayang lamanya.
+        Harga undangan mengikuti kelas temanya. Kelas tiap tema dipilih di menu
+        Tema. Pesanan yang sudah masuk tetap memakai harga lamanya.
       </Kepala>
       <ul className={DAFTAR}>
         {ada.map((p) => (
@@ -130,8 +130,9 @@ export default function Paket({ paket }) {
               <p className="text-2xl font-extrabold tracking-[-0.03em]">
                 {rupiah(p.harga)}
               </p>
+              <p className="text-sm text-redup">{jumlah[p.id] ?? 0} tema</p>
               {p.utama && (
-                <p className="text-sm font-semibold text-ceri">Paket andalan</p>
+                <p className="text-sm font-semibold text-ceri">Kelas andalan</p>
               )}
             </div>
             <dl className="grid gap-x-8 text-sm max-lg:order-3 max-lg:col-span-2 sm:grid-cols-2">
@@ -151,7 +152,7 @@ export default function Paket({ paket }) {
                 aktif={p.aktif}
                 aksi={aturPaket}
                 onUbah={() => setDibuka(p)}
-                yakinHapus={`Hapus paket ${p.nama} dari daftar? Pesanan lama tidak berubah.`}
+                yakinHapus={`Hapus kelas ${p.nama} dari daftar? Pesanan lama tidak berubah.`}
                 className="-mr-2.5"
               />
             </div>

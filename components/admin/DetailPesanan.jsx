@@ -1,6 +1,8 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { tautanWhatsApp } from "@/lib/kontak";
+import { HargaCoret } from "@/components/HargaTema";
 import { rupiah } from "@/lib/paket";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { Baris, CARA, Status, waktuAcara } from "./Bagian";
@@ -22,6 +24,7 @@ export default function DetailPesanan({ p, pemilik }) {
         href="/admin/pesanan"
         className={`max-lg:hidden! ${TAUTAN} mb-3 ${FOKUS}`}
       >
+        <ArrowLeft aria-hidden="true" size={18} />
         Kembali ke pesanan
       </Link>
       <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -72,8 +75,16 @@ export default function DetailPesanan({ p, pemilik }) {
             )}
           </Baris>
           <Baris nama="Tanggal pesan">{uraiTanggal(p.masuk).panjang}</Baris>
-          <Baris nama="Paket">
-            {p.paket_nama}, {rupiah(p.harga)}
+          <Baris nama="Kelas dan harga">
+            {p.paket_nama},{" "}
+            <HargaCoret normal={p.harga_normal} harga={p.harga} />
+            {(p.promo_nama || p.harga_khusus !== null) && (
+              <span className="block font-normal text-redup">
+                {p.harga_khusus !== null
+                  ? `Harga khusus${p.alasan_khusus && `: ${p.alasan_khusus}`}`
+                  : `Promo ${p.promo_nama}`}
+              </span>
+            )}
           </Baris>
           <Baris nama="Cara membuat">{CARA[p.cara]}</Baris>
           {u && (
@@ -88,7 +99,7 @@ export default function DetailPesanan({ p, pemilik }) {
             {p.revisi_terpakai} dari {p.jatah_revisi} kali
             {p.revisi_terpakai > p.jatah_revisi && (
               <span className="block font-normal text-ceri">
-                Sudah melewati jatah paketnya.
+                Sudah melewati jatah kelasnya.
               </span>
             )}
           </Baris>
@@ -104,7 +115,7 @@ export default function DetailPesanan({ p, pemilik }) {
 
         <div className="flex flex-col gap-8">
           {jalan && !lunas && (
-            <section className="rounded bg-[#FFF1CC] p-5 max-lg:rounded-2xl">
+            <section className="rounded bg-kuning-muda p-5 max-lg:rounded-2xl">
               {p.buktiMenunggu && (
                 <Link
                   href="/admin/pembayaran"
@@ -134,25 +145,39 @@ export default function DetailPesanan({ p, pemilik }) {
               >
                 Tandai sudah bayar
               </TombolAksi>
-              <div className="mt-5 border-t border-[#6B4700]/25 pt-4">
+              <div className="mt-5 border-t border-kuning-tua/25 pt-4">
                 <TombolAksi
                   aksi={ubahHarga}
                   data={{ id: p.id }}
                   isian={
-                    <Kolom label="Harga undangan ini" className="w-full">
-                      <input
-                        name="harga"
-                        type="number"
-                        min={0}
-                        step={1}
-                        required
-                        defaultValue={p.harga}
-                        className={KOLOM}
-                      />
-                    </Kolom>
+                    <>
+                      <Kolom
+                        label="Harga khusus"
+                        ket={`Hanya untuk pesanan ini. Kosongkan untuk kembali ke harga normal ${rupiah(p.harga_normal)}.`}
+                        className="w-full"
+                      >
+                        <input
+                          name="harga"
+                          type="number"
+                          min={0}
+                          step={1}
+                          defaultValue={p.harga_khusus ?? ""}
+                          className={KOLOM}
+                        />
+                      </Kolom>
+                      <Kolom label="Alasan" className="w-full">
+                        <input
+                          name="alasan"
+                          maxLength={200}
+                          defaultValue={p.alasan_khusus}
+                          placeholder="Misalnya saudara. Hanya terlihat admin."
+                          className={KOLOM}
+                        />
+                      </Kolom>
+                    </>
                   }
                 >
-                  Ubah harga
+                  Simpan harga khusus
                 </TombolAksi>
               </div>
             </section>

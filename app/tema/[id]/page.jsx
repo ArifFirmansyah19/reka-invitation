@@ -1,21 +1,23 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import HargaTema from "@/components/HargaTema";
+import PitaPromo from "@/components/PitaPromo";
 import Footer from "@/components/landing/Footer";
-import { Lambang } from "@/components/landing/Logo";
+import KartuTema from "@/components/landing/KartuTema";
+import Kepala from "@/components/landing/Kepala";
 import Sampul from "@/components/landing/Sampul";
 import { LATAR } from "@/components/landing/latar";
 import {
   FOKUS,
   FOKUS_TERANG,
   JUDUL,
-  TAUTAN,
   TOMBOL_GARIS,
   TOMBOL_UTAMA,
   WADAH,
 } from "@/components/landing/gaya";
 import { CONTOH } from "@/lib/contoh";
 import { fontTema } from "@/lib/font";
-import { ambilKatalog } from "@/lib/katalog";
+import { ambilKatalog, ambilKontak } from "@/lib/katalog";
 import { ambilStatistik, angka } from "@/lib/statistik";
 import { TEMA } from "@/lib/tema";
 
@@ -48,7 +50,8 @@ function Angka({ nilai, ada, kosong }) {
 
 export default async function DetailTema({ params }) {
   const { id } = await params;
-  const { tema: semua } = await ambilKatalog();
+  const katalog = await ambilKatalog();
+  const semua = katalog.tema;
   const posisi = semua.findIndex((t) => t.id === id);
   if (posisi === -1) notFound();
 
@@ -66,19 +69,8 @@ export default async function DetailTema({ params }) {
 
   return (
     <div className={fontTema}>
-      <header className={`${WADAH} flex items-center justify-between py-4`}>
-        <Link
-          href="/"
-          aria-label="Reka Invitation, beranda"
-          className={`inline-flex items-center gap-2.5 text-[26px] font-extrabold tracking-[-0.04em] ${FOKUS}`}
-        >
-          <Lambang className="size-10" />
-          Reka
-        </Link>
-        <Link href="/#tema" className={`${TAUTAN} ${FOKUS}`}>
-          Semua tema
-        </Link>
-      </header>
+      <PitaPromo {...katalog} />
+      <Kepala />
 
       <main className="leading-[1.55]">
         <section
@@ -92,21 +84,29 @@ export default async function DetailTema({ params }) {
               <h1 className="mt-1 text-[clamp(46px,6.4vw,92px)] leading-none font-extrabold tracking-[-0.05em]">
                 {tema.nama}
               </h1>
+              <HargaTema
+                tarif={tema.tarif}
+                segera={!tema.siap}
+                lengkap
+                className="mt-4 text-2xl"
+              />
               <p className="mt-5 max-w-[52ch] text-lg">{tema.cerita}</p>
             </div>
 
-            <dl className="grid grid-cols-2 gap-x-6">
-              <Angka
-                nilai={statistik.undangan}
-                ada="undangan memakai tema ini"
-                kosong="undangan. Jadi yang pertama memakai tema ini."
-              />
-              <Angka
-                nilai={statistik.tamu}
-                ada="tamu sudah membuka undangannya"
-                kosong="tamu yang membuka undangannya."
-              />
-            </dl>
+            {tema.siap && (
+              <dl className="grid grid-cols-2 gap-x-6">
+                <Angka
+                  nilai={statistik.undangan}
+                  ada="undangan memakai tema ini"
+                  kosong="undangan. Jadi yang pertama memakai tema ini."
+                />
+                <Angka
+                  nilai={statistik.tamu}
+                  ada="tamu sudah membuka undangannya"
+                  kosong="tamu yang membuka undangannya."
+                />
+              </dl>
+            )}
 
             <div>
               <h2 className="font-bold">Warna</h2>
@@ -120,7 +120,7 @@ export default async function DetailTema({ params }) {
                     />
                     <span className="leading-tight">
                       <span className="block font-semibold">{w.nama}</span>
-                      <span className="text-[15px] text-redup">{w.kode}</span>
+                      <span className="text-sm text-redup">{w.kode}</span>
                     </span>
                   </li>
                 ))}
@@ -137,11 +137,24 @@ export default async function DetailTema({ params }) {
                 href={`/demo/${tema.id}`}
                 className={`${TOMBOL_UTAMA} ${FOKUS}`}
               >
-                Lihat demo
+                {tema.siap ? "Lihat demo" : "Lihat sampul"}
               </Link>
-              <Link href="/register" className={`${TOMBOL_GARIS} ${FOKUS}`}>
-                Pakai tema ini
-              </Link>
+              {tema.siap && (
+                <Link
+                  href={`/coba?tema=${tema.id}`}
+                  className={`${TOMBOL_GARIS} ${FOKUS}`}
+                >
+                  Coba isi sendiri
+                </Link>
+              )}
+              {tema.siap && (
+                <Link
+                  href={`/register?lanjut=${encodeURIComponent(`/user/buat?tema=${tema.id}`)}`}
+                  className={`${TOMBOL_GARIS} ${FOKUS}`}
+                >
+                  Pakai tema ini
+                </Link>
+              )}
             </div>
           </div>
 
@@ -172,20 +185,17 @@ export default async function DetailTema({ params }) {
           {lainnya.length > 0 && <h2 className={JUDUL}>Tema lainnya</h2>}
           <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 lg:gap-x-7">
             {lainnya.map((t) => (
-              <li key={t.id}>
-                <Link href={`/tema/${t.id}`} className={`group block ${FOKUS}`}>
-                  <Sampul tema={t} {...PASANGAN} />
-                  <h3 className="mt-3 text-[19px] font-bold tracking-[-0.02em] group-hover:underline">
-                    {t.nama}
-                  </h3>
-                  <p className="text-redup">{t.asal ?? t.kategori}</p>
-                </Link>
-              </li>
+              <KartuTema
+                key={t.id}
+                tema={t}
+                pasangan={PASANGAN}
+                ket={t.asal ?? t.kategori}
+              />
             ))}
           </ul>
         </section>
       </main>
-      <Footer />
+      <Footer kontak={await ambilKontak()} />
     </div>
   );
 }

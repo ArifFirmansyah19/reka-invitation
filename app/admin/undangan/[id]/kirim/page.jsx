@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
@@ -20,6 +21,7 @@ export default async function Halaman({ params }) {
         href={`/admin/undangan/${id}`}
         className={`max-lg:hidden! ${TAUTAN} mb-3 ${FOKUS}`}
       >
+        <ArrowLeft aria-hidden="true" size={18} />
         Kembali ke undangan
       </Link>
       <Kepala judul="Kirim lewat WhatsApp">

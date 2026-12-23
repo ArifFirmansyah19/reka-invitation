@@ -83,7 +83,7 @@ export default function DaftarSaya({ undangan }) {
         }
       />
       {undangan.length === 0 ? (
-        <section className="rounded-3xl bg-[#8C1D3F] p-6 text-white lg:rounded-lg lg:p-8">
+        <section className="rounded-3xl bg-ceri-tua p-6 text-white lg:rounded-lg lg:p-8">
           <h2 className="text-[28px] leading-tight font-bold tracking-[-0.03em] text-balance">
             Buat undangan pertamamu
           </h2>
@@ -127,7 +127,7 @@ export default function DaftarSaya({ undangan }) {
           </ul>
           <Link
             href="/user/booth"
-            className={`mt-4 flex items-center justify-between gap-4 rounded-2xl bg-[#FFC2CC] p-5 lg:mt-6 ${FOKUS}`}
+            className={`mt-4 flex items-center justify-between gap-4 rounded-2xl bg-ceri-lembut p-5 lg:mt-6 ${FOKUS}`}
           >
             <span>
               <span className="block text-2xl font-extrabold tracking-[-0.045em]">
@@ -137,7 +137,7 @@ export default function DaftarSaya({ undangan }) {
                 Photobooth di HP tiap tamu, fotonya masuk ke Google Drive kamu.
               </span>
             </span>
-            <span className="shrink-0 font-bold underline underline-offset-[5px]">
+            <span className="shrink-0 rounded bg-white px-4 py-2 font-bold">
               Lihat
             </span>
           </Link>

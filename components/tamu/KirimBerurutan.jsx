@@ -32,7 +32,7 @@ export default function KirimBerurutan({
         className="mb-5 h-2 overflow-hidden rounded-full bg-kabut"
       >
         <div
-          className="h-full rounded-full bg-[#1F7A43] transition-[width]"
+          className="h-full rounded-full bg-hijau transition-[width]"
           style={{ width: `${(ke / daftar.length) * 100}%` }}
         />
       </div>
@@ -42,7 +42,7 @@ export default function KirimBerurutan({
             {t.nama}
           </p>
           <p className="mt-1 text-redup tabular-nums">{t.nomor}</p>
-          <p className="my-5 max-h-44 overflow-y-auto rounded-xl rounded-tl-none bg-[#E1F3DA] p-4 text-[15px] whitespace-pre-line wrap-anywhere">
+          <p className="my-5 max-h-44 overflow-y-auto rounded-xl rounded-tl-none bg-hijau-muda p-4 text-[15px] whitespace-pre-line wrap-anywhere">
             {pesanUntuk(t)}
           </p>
           <div className="flex flex-wrap items-center gap-3">
@@ -53,7 +53,7 @@ export default function KirimBerurutan({
                 setKe(ke + 1);
                 setTerkirim((n) => n + 1);
               }}
-              className={`gap-2 max-sm:w-full bg-[#1F7A43]! hover:bg-[#175C32]! ${gayaTombol("utama")}`}
+              className={`gap-2 max-sm:w-full bg-hijau! hover:bg-hijau-tua! ${gayaTombol("utama")}`}
             >
               <Send aria-hidden="true" size={19} />
               Buka WhatsApp

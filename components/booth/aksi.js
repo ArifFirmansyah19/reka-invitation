@@ -22,6 +22,13 @@ export async function pilihTemplate(_, isi) {
     p_pilihan: teks(isi, "pilihan", 450).split(",").filter(Boolean),
   });
   if (data === "banyak") return { galat: "Paling banyak 10 template." };
+  if (data === "jatah")
+    return { galat: "Jumlahnya melebihi template yang sudah dibayar." };
+  if (data === "menunggu")
+    return {
+      galat:
+        "Pembayaranmu sedang dicek, jadi jumlah template belum bisa diubah.",
+    };
   if (data === "bingkai")
     return {
       galat: "Ada template yang sudah tidak tersedia. Pilih yang lain.",
@@ -70,6 +77,7 @@ export async function pesanSuara(_, isi) {
 
 const KABAR = {
   lunas: "Pembayaran dicatat.",
+  tambah: "Jatah template ditambah.",
   aktifkan: "Sudah dinyalakan.",
   nonaktifkan: "Sudah dimatikan.",
 };

@@ -1,7 +1,7 @@
 // Potongan tampilan yang dipakai di semua halaman admin
-const KUNING = "bg-[#FFF1CC] text-[#6B4700]";
+const KUNING = "bg-kuning-muda text-kuning-tua";
 const MERAH = "bg-ceri-muda text-ceri";
-const HIJAU = "bg-[#E1EEE5] text-[#17301F]";
+const HIJAU = "bg-hijau-muda text-hijau-gelap";
 const ABU = "bg-kabut text-redup";
 
 export const STATUS = {

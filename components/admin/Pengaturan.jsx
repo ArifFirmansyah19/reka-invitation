@@ -81,6 +81,27 @@ export default function Pengaturan({ atur, lagu, google }) {
           <p className="text-sm text-redup sm:col-span-2">
             Tombol WhatsApp di website muncul setelah nomornya diisi.
           </p>
+          {[
+            ["instagram", "Instagram Reka"],
+            ["tiktok", "TikTok Reka"],
+          ].map(([nama, label]) => (
+            <Kolom key={nama} label={label}>
+              <input
+                name={nama}
+                maxLength={80}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                defaultValue={atur[nama] && `@${atur[nama]}`}
+                placeholder="@namaakun"
+                className={KOLOM}
+              />
+            </Kolom>
+          ))}
+          <p className="text-sm text-redup sm:col-span-2">
+            Tampil di bagian paling bawah undangan tema Seulanga. Kosongkan
+            kalau belum punya.
+          </p>
         </section>
 
         <section className="mt-10 grid gap-y-4">
@@ -124,8 +145,8 @@ export default function Pengaturan({ atur, lagu, google }) {
             />
           </Kolom>
           <Kolom
-            label="Harga RekaBooth tambahan"
-            ket="Untuk undangan yang paketnya belum termasuk RekaBooth. Pesanan lama tetap memakai harga lama."
+            label="Harga RekaBooth per template"
+            ket="Dikali jumlah template yang dipilih. Untuk undangan yang kelasnya belum termasuk RekaBooth. Pesanan lama tetap memakai harga lama."
           >
             <input
               name="harga_booth"

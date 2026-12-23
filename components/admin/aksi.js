@@ -23,6 +23,8 @@ import {
 import { dbSaya, tokenSaya } from "@/lib/pengguna";
 import { TANDA_KATALOG } from "@/lib/katalog";
 import { hapusBerkas, izinUnggah, panggil, simpanSesi } from "@/lib/supabase";
+import { BANK } from "@/lib/bank";
+import { TOPIK } from "@/lib/bantuan";
 import { BINGKAI, KELOMPOK } from "@/lib/bingkai";
 import { HURUF, TEMA } from "@/lib/tema";
 import { PAKAI_YOUTUBE, idDariTautan } from "@/lib/youtube";
@@ -84,6 +86,66 @@ export async function siapkanUnggahan({ wadah, tipe, ukuran }) {
   const berkas = `${folder}${randomUUID()}.${akhiran}`;
   const url = await izinUnggah(wadah, berkas, token);
   return url ? { url, berkas } : { galat: "Unggahan belum bisa dimulai." };
+}
+
+/* Bantuan */
+
+const KUNCI_BAWAAN = /^[a-z-]{2,40}$/;
+
+// Pertanyaan bawaan baru punya baris di database setelah diubah admin
+async function barisBantuan(isi) {
+  const id = teks(isi, "id");
+  const bawaan = teks(isi, "bawaan");
+  const topik = teks(isi, "topik");
+  if (id && !UUID.test(id)) return null;
+  if (bawaan && !KUNCI_BAWAAN.test(bawaan)) return null;
+  if (!TOPIK.includes(topik)) return null;
+  if (id || !bawaan) return { id, bawaan, topik };
+  const { data } = await dbAdmin(`bantuan?select=id&bawaan=eq.${bawaan}`);
+  return data && { id: data[0]?.id, bawaan, topik };
+}
+
+export async function simpanBantuan(_, isi) {
+  await wajibAdmin();
+  const b = await barisBantuan(isi);
+  if (!b) return GAGAL;
+  const baris = {
+    topik: b.topik,
+    tanya: teks(isi, "tanya", 160),
+    jawab: teks(isi, "jawab", 4000).replace(/\r/g, ""),
+    aktif: centang(isi, "aktif"),
+  };
+  if (!baris.tanya || !baris.jawab)
+    return { galat: "Isi pertanyaan dan jawabannya." };
+  const hasil = b.id
+    ? await ubah("bantuan", b.id, baris)
+    : await dbAdmin("bantuan", {
+        metode: "POST",
+        isi: { ...baris, bawaan: b.bawaan || null },
+      });
+  if (!berhasil(hasil)) return GAGAL;
+  return selesai("Pertanyaan tersimpan.", true);
+}
+
+export async function aturBantuan(_, isi) {
+  await wajibAdmin();
+  const b = await barisBantuan(isi);
+  const tindakan = teks(isi, "tindakan");
+  if (!b || (!b.id && !b.bawaan)) return GAGAL;
+  if (tindakan === "hapus") {
+    if (!b.id) return GAGAL;
+    const hasil = await dbAdmin(`bantuan?id=eq.${b.id}`, { metode: "DELETE" });
+    return berhasil(hasil) ? selesai("Beres.", true) : GAGAL;
+  }
+  const aktif = tindakan === "aktifkan";
+  const hasil = b.id
+    ? await ubah("bantuan", b.id, { aktif })
+    : await dbAdmin("bantuan", {
+        metode: "POST",
+        isi: { bawaan: b.bawaan, topik: b.topik, aktif },
+      });
+  if (!berhasil(hasil)) return GAGAL;
+  return selesai(aktif ? "Ditampilkan." : "Disembunyikan.", true);
 }
 
 /* Musik */
@@ -237,10 +299,12 @@ export async function simpanTema(_, isi) {
     foto: FOTO.test(foto) ? foto : null,
     foto_y: angka(isi, "foto_y", 0, 100) ?? 30,
     foto_demo: bacaFotoDemo(isi),
+    paket_id: teks(isi, "paket_id", 40),
     sampul: null,
   };
   if (!baris.nama || !baris.kategori)
     return { galat: "Nama dan jenis tema wajib diisi." };
+  if (!baris.paket_id) return { galat: "Pilih kelas temanya dulu." };
   if (!WARNA.test(baris.gelap) || !WARNA.test(baris.aksen))
     return { galat: "Pilih kedua warnanya dulu." };
   if (desain === "gambar") {
@@ -320,7 +384,7 @@ const TINDAKAN_KATALOG = {
   },
 };
 
-// Dipakai tema dan paket. Paling tidak satu harus tetap tampil di website.
+// Dipakai tema dan kelas. Paling tidak satu harus tetap tampil di website.
 async function aturKatalog(tabel, isi) {
   const id = teks(isi, "id");
   const nama = teks(isi, "tindakan");
@@ -332,17 +396,23 @@ async function aturKatalog(tabel, isi) {
     if (!data) return GAGAL;
     if (data.length === 1 && data[0].id === id)
       return {
-        galat: `Ini satu-satunya ${tabel} yang aktif, jadi harus tetap ada.`,
+        galat: `Ini satu-satunya ${tabel === "paket" ? "kelas" : tabel} yang aktif, jadi harus tetap ada.`,
       };
   }
   const tindakan = TINDAKAN_KATALOG[nama];
-  if (!berhasil(await ubah(tabel, id, tindakan.isi()))) return GAGAL;
+  const hasil = await ubah(tabel, id, tindakan.isi());
+  if (hasil.pesan === "kelas_dipakai")
+    return {
+      galat:
+        "Masih ada tema di kelas ini. Pindahkan temanya ke kelas lain dulu.",
+    };
+  if (!berhasil(hasil)) return GAGAL;
   return selesai(tindakan.pesan, true);
 }
 
 export const aturTema = async (_, isi) => aturKatalog("tema", isi);
 
-/* Paket dan pengaturan, khusus pemilik */
+/* Kelas, promo, dan pengaturan, khusus pemilik */
 
 export async function aturPaket(_, isi) {
   await wajibPemilik();
@@ -367,7 +437,7 @@ export async function simpanPaket(_, isi) {
     rekabooth: centang(isi, "rekabooth"),
     utama: centang(isi, "utama"),
   };
-  if (!baris.nama) return { galat: "Nama paket belum diisi." };
+  if (!baris.nama) return { galat: "Nama kelas belum diisi." };
   if (baris.harga === null)
     return { galat: "Harga ditulis angka saja, misalnya 99000." };
   if (tamu && !baris.batas_tamu)
@@ -391,9 +461,67 @@ export async function simpanPaket(_, isi) {
       isi: { utama: false },
     });
   return selesai(
-    "Paket tersimpan. Pesanan lama tetap memakai harga lama.",
+    "Kelas tersimpan. Pesanan lama tetap memakai harga lama.",
     true,
   );
+}
+
+export async function simpanPromo(_, isi) {
+  await wajibPemilik();
+  const id = teks(isi, "id");
+  if (id && !UUID.test(id)) return GAGAL;
+  const jenis = salahSatu(teks(isi, "jenis"), ["persen", "potongan", "harga"]);
+  const lingkup = salahSatu(teks(isi, "lingkup"), ["semua", "kelas", "tema"]);
+  const batas = teks(isi, "kuota");
+  const kode = teks(isi, "kode", 30).toUpperCase().replace(/\s/g, "");
+  const baris = {
+    nama: teks(isi, "nama", 40).replace(/^promo\s+/i, ""),
+    jenis,
+    nilai: angka(isi, "nilai", 1, 100000000),
+    lingkup,
+    sasaran: lingkup === "semua" ? [] : isi.getAll("sasaran").map(String),
+    mulai: teks(isi, "mulai"),
+    selesai: teks(isi, "selesai"),
+    kode: kode || null,
+    kuota: batas ? angka(isi, "kuota", 1, 1000000) : null,
+    aktif: centang(isi, "aktif"),
+  };
+  if (!baris.nama) return { galat: "Nama promo belum diisi." };
+  if (!baris.nilai) return { galat: "Besar promo ditulis angka saja." };
+  if (jenis === "persen" && baris.nilai > 90)
+    return { galat: "Potongan paling besar 90 persen." };
+  if (jenis === "harga" && baris.nilai < 1000)
+    return { galat: "Harga jadi paling kecil Rp1.000." };
+  if (lingkup !== "semua" && !baris.sasaran.length)
+    return { galat: `Pilih dulu ${lingkup} yang ikut promo.` };
+  if (!TANGGAL.test(baris.mulai) || !TANGGAL.test(baris.selesai))
+    return { galat: "Tanggal mulai dan selesai wajib diisi." };
+  if (baris.selesai < baris.mulai)
+    return { galat: "Tanggal selesai lebih awal daripada tanggal mulai." };
+  if (kode && !/^[A-Z0-9]{3,20}$/.test(kode))
+    return { galat: "Kode berisi 3 sampai 20 huruf atau angka." };
+  if (batas && !baris.kuota)
+    return { galat: "Batas pemakaian ditulis angka saja." };
+  const hasil = id
+    ? await ubah("promo", id, baris)
+    : await dbAdmin("promo", { metode: "POST", isi: baris });
+  if (hasil.kode === "23505")
+    return { galat: "Kode itu sudah dipakai promo lain." };
+  if (!berhasil(hasil)) return GAGAL;
+  return selesai("Promo tersimpan.", true);
+}
+
+export async function aturPromo(_, isi) {
+  await wajibPemilik();
+  const id = teks(isi, "id");
+  const tindakan = teks(isi, "tindakan");
+  if (!UUID.test(id)) return GAGAL;
+  const hasil =
+    tindakan === "hapus"
+      ? await dbAdmin(`promo?id=eq.${id}`, { metode: "DELETE" })
+      : await ubah("promo", id, { aktif: tindakan === "aktifkan" });
+  if (!berhasil(hasil)) return GAGAL;
+  return selesai("Beres.", true);
 }
 
 export async function simpanPengaturan(_, isi) {
@@ -401,6 +529,15 @@ export async function simpanPengaturan(_, isi) {
   const lagu = teks(isi, "lagu_bawaan_id");
   const wa = [1, 2].map((n) => nomorWa(teks(isi, `admin${n}_whatsapp`, 30)));
   if (wa.includes(null)) return WA_SALAH;
+  // Terima "@nama" maupun link profilnya
+  const [instagram, tiktok] = ["instagram", "tiktok"].map((k) =>
+    teks(isi, k, 80)
+      .replace(/^https?:\/\/(www\.)?[a-z.]+\//i, "")
+      .replace(/^@/, "")
+      .replace(/[/?].*$/, ""),
+  );
+  if (![instagram, tiktok].every((x) => /^[A-Za-z0-9._]{0,30}$/.test(x)))
+    return { galat: "Nama akun Instagram atau TikTok belum benar." };
   const booth = angka(isi, "harga_booth", 0, 100000000);
   const suara = angka(isi, "harga_suara", 0, 100000000);
   if (booth === null || suara === null)
@@ -423,9 +560,27 @@ export async function simpanPengaturan(_, isi) {
     google_client_id: google,
     harga_booth: booth,
     harga_suara: suara,
+    instagram,
+    tiktok,
   });
   if (!berhasil(hasil)) return GAGAL;
   return selesai("Pengaturan tersimpan.", true);
+}
+
+// berkas null berarti logonya dihapus
+export async function simpanLogoBank(bank, berkas) {
+  await wajibPemilik();
+  const dikenal = bank === "qris" || BANK.some((b) => b.id === bank);
+  if (!dikenal || (berkas !== null && !FOTO.test(berkas))) return GAGAL;
+  const { data } = await dbAdmin("pengaturan?select=logo_bank&id=eq.1");
+  if (!data?.[0]) return GAGAL;
+  const { [bank]: lama, ...lainnya } = data[0].logo_bank;
+  const hasil = await ubah("pengaturan", "1", {
+    logo_bank: berkas ? { ...lainnya, [bank]: berkas } : lainnya,
+  });
+  if (!berhasil(hasil)) return GAGAL;
+  if (lama) await hapusBerkas("undangan", [lama], await tokenAdmin());
+  return selesai("Logo tersimpan.", true);
 }
 
 /* Rekening dan bukti bayar */
@@ -533,8 +688,8 @@ export async function buatPesanan(_, isi) {
     nama: teks(isi, "nama", 80),
     email,
     whatsapp: wa,
-    paket_id: teks(isi, "paket_id"),
-    harga: angka(isi, "harga", 0, 100000000),
+    // Kosong berarti harga kelasnya, dipotong promo kalau ada
+    harga: teks(isi, "harga") && angka(isi, "harga", 0, 100000000),
     tema_id: teks(isi, "tema_id"),
     wanita: teks(isi, "wanita", 20),
     pria: teks(isi, "pria", 20),
@@ -604,15 +759,23 @@ export async function aturPesanan(_, isi) {
 
 export async function ubahHarga(_, isi) {
   const id = teks(isi, "id");
+  // Dikosongkan berarti kembali ke harga normal
+  const tulis = teks(isi, "harga");
   const harga = angka(isi, "harga", 0, 100000000);
   if (!UUID.test(id)) return GAGAL;
-  if (harga === null)
-    return { galat: "Harga ditulis angka saja, misalnya 99000." };
-  const hasil = await dbAdmin(`pesanan?id=eq.${id}&lunas_pada=is.null`, {
-    metode: "PATCH",
-    isi: { harga },
+  if (tulis && harga === null)
+    return { galat: "Harga ditulis angka saja, misalnya 75000." };
+  const { data } = await dbAdmin("rpc/atur_harga_khusus", {
+    metode: "POST",
+    isi: {
+      p_pesanan: id,
+      p_harga: tulis ? harga : null,
+      p_alasan: teks(isi, "alasan"),
+    },
   });
-  if (!berhasil(hasil))
+  if (data === "dicek")
+    return { galat: "Bukti bayarnya masih perlu dicek. Selesaikan itu dulu." };
+  if (data !== "ok")
     return { galat: "Harga pesanan yang sudah lunas tidak bisa diubah." };
   return selesai("Harga diubah. Invoice ikut berubah.");
 }

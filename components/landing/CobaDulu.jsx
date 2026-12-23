@@ -4,24 +4,19 @@ import { useEffect } from "react";
 import KodeQr from "@/components/booth/KodeQr";
 import MiniStrip from "@/components/booth/MiniStrip";
 import { useKatalog } from "@/components/Katalog";
+import TombolBuka from "@/components/undangan/TombolBuka";
 import Sampul from "./Sampul";
-import {
-  FOKUS,
-  FOKUS_TERANG,
-  JUDUL,
-  TOMBOL_TERANG,
-  TOMBOL_UTAMA,
-  WADAH,
-} from "./gaya";
+import { FOKUS, FOKUS_TERANG, JUDUL, TOMBOL_UTAMA, WADAH } from "./gaya";
+import Ringkas from "./Ringkas";
 
 // Di laptop ada kode QR untuk pindah ke HP. Di HP cukup ditekan.
 function Pintu({ judul, ket, alamat, situs, tombol, kelas }) {
   return (
     <div className="flex flex-col items-start">
-      <h3 className="text-[34px] leading-none font-bold tracking-[-0.035em] lg:text-[42px]">
+      <h3 className="text-2xl leading-none font-bold tracking-[-0.035em] wrap-anywhere sm:text-4xl">
         {judul}
       </h3>
-      <p className="mt-3 max-w-[30ch] text-lg leading-snug">{ket}</p>
+      <p className="mt-3 max-w-[30ch] leading-snug sm:text-lg">{ket}</p>
       <div className="mt-6 max-lg:hidden">
         <KodeQr
           tautan={situs + alamat}
@@ -30,9 +25,20 @@ function Pintu({ judul, ket, alamat, situs, tombol, kelas }) {
         />
         <p className="mt-2 font-semibold">Scan pakai kamera HP</p>
       </div>
-      <a href={alamat} className={`mt-5 ${kelas}`}>
-        {tombol}
-      </a>
+      {tombol ? (
+        <a
+          href={alamat}
+          className={`mt-5 max-sm:w-full max-sm:px-2 max-sm:text-base ${kelas}`}
+        >
+          {tombol}
+        </a>
+      ) : (
+        <TombolBuka
+          sebagai="a"
+          href={alamat}
+          className={`mt-5 whitespace-nowrap max-sm:w-full max-sm:gap-2 max-sm:px-2 max-sm:text-sm ${kelas}`}
+        />
+      )}
     </div>
   );
 }
@@ -41,7 +47,7 @@ function Pintu({ judul, ket, alamat, situs, tombol, kelas }) {
 // Undangannya memakai tema paling atas di menu Tema.
 export default function CobaDulu({ pasangan, situs, onPindah }) {
   const { tema: daftar, bingkai } = useKatalog();
-  const tema = daftar[0];
+  const tema = daftar.find((t) => t.siap) ?? daftar[0];
 
   // Undangan contoh punya musik sendiri, jadi musik halaman ini mengalah
   useEffect(() => {
@@ -53,19 +59,19 @@ export default function CobaDulu({ pasangan, situs, onPindah }) {
   }, [onPindah]);
 
   return (
-    <section id="coba" className="scroll-mt-4 pt-18 lg:pt-28">
+    <section id="coba" className="pt-18 lg:pt-28">
       <div className={WADAH}>
-        <h2 className={JUDUL}>Coba dulu, seperti jadi tamunya.</h2>
+        <h2 className={JUDUL}>Penasaran apa yang dilihat tamumu?</h2>
       </div>
-      <div className="mt-9 grid lg:mt-12 xl:grid-cols-2">
+      <div className="mt-10 grid xl:grid-cols-2">
         <div
-          className="grid items-center gap-x-10 gap-y-8 px-5 py-12 text-white max-md:justify-items-start md:grid-cols-[auto_1fr] md:px-10 lg:py-16"
+          className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 px-5 py-10 text-white sm:grid-cols-[auto_minmax(0,22rem)] sm:justify-center sm:gap-x-10 sm:py-12 md:px-10 lg:py-16"
           style={{ backgroundColor: tema.gelap }}
         >
           <a
             href={`/demo/${tema.id}`}
             aria-label={`Buka undangan contoh ${tema.nama}`}
-            className={`w-52 lg:hidden ${FOKUS_TERANG}`}
+            className={`w-38 sm:w-64 lg:hidden ${FOKUS_TERANG}`}
           >
             <Sampul tema={tema} lubang={tema.gelap} {...pasangan} />
           </a>
@@ -80,23 +86,46 @@ export default function CobaDulu({ pasangan, situs, onPindah }) {
           />
           <Pintu
             judul={`Undangan ${tema.nama}`}
-            ket="Buka sampulnya, gulir isinya, kirim ucapan, sampai titip suara."
+            ket={
+              <Ringkas hp="Buka, gulir, kirim ucapan.">
+                Buka sampulnya, gulir isinya, kirim ucapan, sampai titip suara.
+              </Ringkas>
+            }
             alamat={`/demo/${tema.id}`}
             situs={situs}
-            tombol="Buka undangan"
-            kelas={`${TOMBOL_TERANG} ${FOKUS_TERANG}`}
+            kelas={FOKUS_TERANG}
           />
         </div>
+        {/* Di HP cukup di bagian RekaBooth, supaya tidak tampil dua kali */}
         <div
-          className="grid items-center gap-x-10 gap-y-8 px-5 py-12 max-md:justify-items-start md:grid-cols-[auto_1fr] md:px-10 lg:py-16"
+          className="max-sm:hidden grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 px-5 py-10 sm:grid-cols-[auto_minmax(0,22rem)] sm:justify-center sm:gap-x-10 sm:py-12 md:px-10 lg:py-16"
           style={{ backgroundColor: bingkai[0].latar }}
         >
-          <div className="-m-5 w-60 lg:w-68">
-            <MiniStrip bingkai={bingkai[0]} pasangan={pasangan} />
+          <div className="flex">
+            <div className="-m-5 w-48 sm:w-58 lg:w-68">
+              <MiniStrip bingkai={bingkai[0]} pasangan={pasangan} />
+            </div>
+            {/* Di tablet ruangnya lebar, jadi ada contoh bingkai kedua */}
+            {bingkai[1] && (
+              <div
+                aria-hidden="true"
+                className="-m-5 ml-0 hidden w-58 sm:block lg:w-68 xl:hidden"
+              >
+                <MiniStrip
+                  bingkai={{ ...bingkai[1], latar: "transparent" }}
+                  pasangan={pasangan}
+                />
+              </div>
+            )}
           </div>
           <Pintu
             judul="RekaBooth"
-            ket="Tulis nama, bergaya tiga kali, lalu unduh stripnya. Bingkainya bisa diganti."
+            ket={
+              <Ringkas hp="Bergaya, lalu unduh fotonya.">
+                Tulis nama, bergaya tiga kali, lalu unduh stripnya. Bingkainya
+                bisa diganti.
+              </Ringkas>
+            }
             alamat="/demo/booth"
             situs={situs}
             tombol="Buka RekaBooth"

@@ -1,10 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FormAksi, Kolom } from "@/components/admin/Formulir";
 import PilihTemplate from "@/components/admin/PilihTemplate";
-import { KOLOM } from "@/components/admin/gaya";
-import { rupiah } from "@/lib/paket";
+import { KOLOM, gayaTombol } from "@/components/admin/gaya";
+import {
+  adaIsinya,
+  ambilDraf,
+  hapusDraf,
+  saring,
+  tandaiDraf,
+} from "@/lib/draf";
 import { pesanUndangan } from "./aksi";
 
 const JUDUL = "text-xl font-bold tracking-[-0.02em]";
@@ -19,20 +25,45 @@ const Bulat = (props) => (
   />
 );
 
-export default function BuatUndangan({ tema, paket, awalTema, awalPaket }) {
+export default function BuatUndangan({ tema, paket, awalTema }) {
   const ada = (daftar, id) => daftar.some((x) => x.id === id);
   const [wanita, setWanita] = useState("");
   const [pria, setPria] = useState("");
   const [tanggal, setTanggal] = useState("");
   const [idTema, setIdTema] = useState(ada(tema, awalTema) ? awalTema : "");
-  const [idPaket, setIdPaket] = useState(
-    ada(paket, awalPaket)
-      ? awalPaket
-      : (paket.find((p) => p.utama) ?? paket[0]).id,
-  );
   const [cara, setCara] = useState("sendiri");
-  const terpilih = paket.find((p) => p.id === idPaket);
-  const bisaAdmin = terpilih.dibuatkan_admin;
+  // Isian dari halaman coba, kalau ada
+  const [draf, setDraf] = useState(null);
+  useEffect(() => {
+    let batal = false;
+    ambilDraf().then((d) => {
+      const s = d && saring(d.baris);
+      if (batal || !s || !adaIsinya(s)) return;
+      setDraf(s);
+      setWanita((x) => x || s.wanita);
+      setPria((x) => x || s.pria);
+      setTanggal((x) => x || s.tanggal);
+      setIdTema((x) => x || (tema.some((t) => t.id === d.idTema) && d.idTema));
+    });
+    return () => {
+      batal = true;
+    };
+  }, [tema]);
+  const buangDraf = () => {
+    hapusDraf();
+    setDraf(null);
+    setWanita("");
+    setPria("");
+    setTanggal("");
+  };
+  const idKelas = tema.find((t) => t.id === idTema)?.tarif.kelas.id;
+  const bisaAdmin = Boolean(
+    paket.find((p) => p.id === idKelas)?.dibuatkan_admin,
+  );
+  const kelasAdmin = paket
+    .filter((p) => p.dibuatkan_admin)
+    .map((p) => p.nama)
+    .join(" atau ");
   const caraJadi = bisaAdmin ? cara : "sendiri";
   return (
     <PilihTemplate
@@ -44,9 +75,25 @@ export default function BuatUndangan({ tema, paket, awalTema, awalPaket }) {
       <FormAksi
         aksi={pesanUndangan}
         tombol="Buat undangan"
+        siapkan={() => draf && tandaiDraf()}
         className="max-w-4xl"
       >
         <input type="hidden" name="tema_id" value={idTema} />
+        {draf && (
+          <div className="mb-7 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-hijau-muda p-4 text-hijau-tua">
+            <p className="min-w-0 flex-1 basis-60 font-semibold">
+              Isianmu dari halaman Coba isi ikut dipakai. Foto dan isi lainnya
+              menyusul setelah undangannya dibuat.
+            </p>
+            <button
+              type="button"
+              onClick={buangDraf}
+              className={gayaTombol("teks")}
+            >
+              Tidak usah
+            </button>
+          </div>
+        )}
         <section className="grid grid-cols-2 gap-x-4 gap-y-4">
           <h2 className={`col-span-2 ${JUDUL}`}>Mempelai dan tanggal</h2>
           <Kolom label="Panggilan wanita">
@@ -84,34 +131,6 @@ export default function BuatUndangan({ tema, paket, awalTema, awalPaket }) {
         </section>
 
         <fieldset className="mt-9">
-          <legend className={JUDUL}>Paket</legend>
-          <p className="mt-1 mb-3 text-redup">
-            Bayarnya nanti, saat undangan mau ditayangkan.
-          </p>
-          <div className="grid gap-3 md:grid-cols-3">
-            {paket.map((p) => (
-              <label key={p.id} className={KARTU_PILIH}>
-                <Bulat
-                  name="paket_id"
-                  value={p.id}
-                  checked={p.id === idPaket}
-                  onChange={() => setIdPaket(p.id)}
-                />
-                <span>
-                  <span className="block font-bold">{p.nama}</span>
-                  <span className="block text-xl font-extrabold tracking-[-0.03em]">
-                    {rupiah(p.harga)}
-                  </span>
-                  <span className="mt-1 block text-sm text-redup">
-                    {p.ringkas}
-                  </span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="mt-9">
           <legend className={`mb-3 ${JUDUL}`}>
             Siapa yang mengisi undangannya?
           </legend>
@@ -145,7 +164,7 @@ export default function BuatUndangan({ tema, paket, awalTema, awalPaket }) {
                 <span className="text-redup">
                   {bisaAdmin
                     ? "Admin menghubungimu lewat WhatsApp untuk minta datanya."
-                    : `Belum termasuk di paket ${terpilih.nama}.`}
+                    : `Pilih tema kelas ${kelasAdmin} untuk ini.`}
                 </span>
               </span>
             </label>
@@ -173,6 +192,9 @@ export default function BuatUndangan({ tema, paket, awalTema, awalPaket }) {
             </div>
           )}
         </fieldset>
+        <p className="mt-7 text-redup">
+          Bayarnya nanti, saat undangan mau ditayangkan.
+        </p>
       </FormAksi>
     </PilihTemplate>
   );

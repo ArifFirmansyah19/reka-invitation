@@ -48,7 +48,7 @@ function TombolLink({ u, situs }) {
               aria-hidden="true"
               size={21}
               strokeWidth={3}
-              className="text-[#1F7A43]"
+              className="text-hijau"
             />
           ) : (
             <Copy aria-hidden="true" size={19} />

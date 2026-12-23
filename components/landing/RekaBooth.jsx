@@ -1,15 +1,25 @@
 "use client";
 
+import { Printer } from "lucide-react";
 import { useState } from "react";
 import { motion } from "motion/react";
+import { rupiah } from "@/lib/paket";
 import KodeQr from "@/components/booth/KodeQr";
 import PilihKelompok from "@/components/booth/PilihKelompok";
 import { useKatalog } from "@/components/Katalog";
 import StripBooth from "./StripBooth";
-import { FOKUS, TAUTAN, WADAH, pilihan } from "./gaya";
+import {
+  TOMBOL_GARIS,
+  TOMBOL_UTAMA,
+  FOKUS,
+  TAUTAN,
+  WADAH,
+  pilihan,
+} from "./gaya";
+import Ringkas from "./Ringkas";
 
 export default function RekaBooth({ pasangan, situs }) {
-  const { bingkai: daftar } = useKatalog();
+  const { bingkai: daftar, hargaBooth } = useKatalog();
   const [idBingkai, setIdBingkai] = useState(daftar[0].id);
   const [jepretan, setJepretan] = useState(0);
   const bingkai = daftar.find((b) => b.id === idBingkai) ?? daftar[0];
@@ -28,15 +38,21 @@ export default function RekaBooth({ pasangan, situs }) {
       style={{ backgroundColor: bingkai.latar }}
     >
       <div
-        className={`${WADAH} grid items-center gap-13 py-16 lg:grid-cols-[1.1fr_1fr] lg:py-26`}
+        className={`${WADAH} grid items-center gap-13 py-18 lg:grid-cols-[1.1fr_1fr] lg:py-28`}
       >
         <div className="flex min-w-0 flex-col gap-6">
           <h2 className="text-[clamp(54px,9vw,132px)] leading-[0.92] font-extrabold tracking-[-0.06em]">
             RekaBooth
           </h2>
           <p className="max-w-[38ch] text-[clamp(20px,1.8vw,25px)] leading-[1.4] font-medium">
-            Photobooth di HP tiap tamu. Mereka bergaya, bingkainya terpasang,
-            fotonya masuk ke Google Drive kamu.
+            <Ringkas hp="Photobooth di HP tamumu, fotonya masuk ke Drive kamu.">
+              Tamumu siap bergaya? Photobooth-nya ada di HP mereka, bingkainya
+              terpasang, fotonya masuk ke Google Drive kamu.
+            </Ringkas>
+          </p>
+          <p className="text-xl font-bold">
+            {rupiah(hargaBooth)} per template
+            <span className="max-sm:hidden">, sekali bayar</span>.
           </p>
           <PilihKelompok
             semua={daftar}
@@ -59,7 +75,7 @@ export default function RekaBooth({ pasangan, situs }) {
                   type="button"
                   aria-pressed={b.id === idBingkai}
                   onClick={() => gantiBingkai(b.id)}
-                  className={`min-h-12 text-[17px] ${pilihan(b.id === idBingkai)} ${FOKUS}`}
+                  className={`${pilihan(b.id === idBingkai)} ${FOKUS}`}
                 >
                   {b.nama}
                 </button>
@@ -69,7 +85,7 @@ export default function RekaBooth({ pasangan, situs }) {
             type="button"
             whileTap={{ scale: 0.94 }}
             onClick={() => setJepretan((n) => n + 1)}
-            className={`min-h-16 cursor-pointer self-start rounded bg-ceri px-8 text-xl font-extrabold text-white transition-colors hover:bg-[#96092c] ${FOKUS}`}
+            className={`self-start ${TOMBOL_UTAMA} ${FOKUS}`}
           >
             Jepret lagi
           </motion.button>
@@ -88,13 +104,14 @@ export default function RekaBooth({ pasangan, situs }) {
                 href={`/demo/booth/qr?template=${encodeURIComponent(bingkai.id)}`}
                 className={`mt-1 ${TAUTAN} ${FOKUS}`}
               >
+                <Printer aria-hidden="true" size={18} />
                 Lihat poster untuk meja tamu
               </a>
             </div>
           </div>
           <a
             href={coba}
-            className={`inline-flex min-h-14 items-center self-start rounded border-[1.5px] border-tinta px-6 text-lg font-bold lg:hidden ${FOKUS}`}
+            className={`self-start lg:hidden ${TOMBOL_GARIS} ${FOKUS}`}
           >
             Coba pakai kameramu
           </a>

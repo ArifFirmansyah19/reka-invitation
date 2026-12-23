@@ -1,92 +1,126 @@
+import {
+  CircleQuestionMark,
+  Camera,
+  Download,
+  LayoutGrid,
+  ListChecks,
+  LogIn,
+  PencilLine,
+  Tag,
+} from "lucide-react";
 import Link from "next/link";
+import { IKON } from "@/lib/ikon";
+import { tautanWhatsApp } from "@/lib/kontak";
 import { Lambang } from "./Logo";
-import { FOKUS, WADAH } from "./gaya";
+import { FOKUS_TERANG, WADAH } from "./gaya";
+import Ringkas from "./Ringkas";
 
-const HALAMAN = [
-  { href: "/#tema", label: "Semua tema" },
-  { href: "/#demo", label: "Coba demo" },
-  { href: "/#cara", label: "Cara pesan" },
-  { href: "/#booth", label: "RekaBooth" },
-  { href: "/#harga", label: "Harga" },
+const MENU = [
+  { href: "/tema", label: "Semua tema", Ikon: LayoutGrid },
+  { href: "/coba", label: "Coba isi", Ikon: PencilLine },
+  { href: "/#cara", label: "Cara pesan", Ikon: ListChecks },
+  { href: "/#booth", label: "RekaBooth", Ikon: Camera },
+  { href: "/#harga", label: "Harga", Ikon: Tag },
+  { href: "/bantuan", label: "Bantuan", Ikon: CircleQuestionMark },
+  { href: "/login", label: "Masuk", Ikon: LogIn },
+  { href: "/aplikasi", label: "Pasang aplikasi", Ikon: Download },
 ];
 
-const TAUTAN_FOOTER = `inline-flex min-h-11 cursor-pointer items-center text-lg font-semibold decoration-2 underline-offset-[5px] hover:underline ${FOKUS}`;
+const BARIS = `inline-flex min-h-11 items-center gap-3 font-semibold transition-colors hover:text-ceri-lembut ${FOKUS_TERANG}`;
+const BULAT = `grid size-11 cursor-pointer place-items-center rounded-full bg-white/12 transition-colors hover:bg-white hover:text-ceri-gelap ${FOKUS_TERANG}`;
 
-// Bentuknya amplop: bagian merah di atasnya jadi tutup, logo Reka jadi segelnya
-export default function Footer({ whatsapp, onChat }) {
+// Ikon yang akunnya belum diisi di Pengaturan tetap terlihat, tapi redup dan
+// belum bisa ditekan.
+export default function Footer({ kontak = {} }) {
+  const { whatsapp, instagram, tiktok } = kontak;
+  const akun = [
+    ["whatsapp", "WhatsApp Reka", tautanWhatsApp(whatsapp)],
+    [
+      "instagram",
+      "Instagram Reka",
+      instagram && `https://www.instagram.com/${instagram}/`,
+    ],
+    ["tiktok", "TikTok Reka", tiktok && `https://www.tiktok.com/@${tiktok}`],
+  ];
+
   return (
-    <footer className="relative overflow-hidden bg-[#FFC2CC] text-[#5C0A22]">
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        className="-mt-px block h-[clamp(84px,13vw,190px)] w-full"
-      >
-        <path d="M0 0h100L50 100z" fill="#B80F3A" />
-      </svg>
-      <Lambang
-        latar="#8A0A2B"
-        sudut={32}
-        className="absolute top-[calc(clamp(84px,13vw,190px)-clamp(56px,6.5vw,88px))] left-1/2 size-[clamp(80px,9vw,124px)] -translate-x-1/2 -rotate-6"
-      />
-
+    <footer className="bg-ceri-gelap text-white">
       <div
-        className={`${WADAH} grid gap-x-16 gap-y-10 pt-16 md:grid-cols-[1.4fr_1fr] lg:pt-20`}
+        className={`${WADAH} grid gap-x-16 gap-y-10 pt-12 pb-8 lg:pb-10 lg:grid-cols-[1fr_auto] lg:pt-14`}
       >
-        <p className="max-w-[16ch] text-[clamp(32px,4vw,56px)] leading-[1.05] font-bold tracking-[-0.035em]">
-          Sampai ketemu di hari bahagiamu.
-        </p>
-        <nav aria-label="Menu bawah" className="grid grid-cols-2 gap-x-6">
-          <ul>
-            {HALAMAN.map((item) => (
-              <li key={item.href}>
-                <a href={item.href} className={TAUTAN_FOOTER}>
-                  {item.label}
-                </a>
+        <div>
+          <p className="flex items-center gap-3 text-2xl font-extrabold tracking-[-0.03em]">
+            <Lambang className="size-11 shrink-0" />
+            Reka Invitation
+          </p>
+          <p className="mt-4 max-w-[34ch] text-white/85">
+            <Ringkas hp="Sampai ketemu di hari bahagiamu.">
+              Undangan digital sesuai seleramu. Sampai ketemu di hari bahagiamu.
+            </Ringkas>
+          </p>
+          <ul className="mt-6 flex flex-wrap gap-2.5">
+            {akun.map(([ikon, nama, tautan]) => {
+              const Wadah = tautan ? "a" : "span";
+              return (
+                <li key={ikon}>
+                  <Wadah
+                    {...(tautan
+                      ? {
+                          href: tautan,
+                          target: "_blank",
+                          rel: "noopener noreferrer",
+                          "aria-label": nama,
+                          title: nama,
+                          className: BULAT,
+                        }
+                      : {
+                          "aria-hidden": true,
+                          className:
+                            "grid size-11 place-items-center rounded-full bg-white/12 text-white/60",
+                        })}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      className="size-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d={IKON[ikon]} />
+                    </svg>
+                  </Wadah>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <nav aria-label="Menu bawah">
+          <ul className="grid grid-cols-2 gap-x-8 gap-y-1 sm:grid-cols-4 lg:gap-x-12">
+            {MENU.map(({ href, label, Ikon }) => (
+              <li key={href}>
+                <Link href={href} className={BARIS}>
+                  <Ikon
+                    aria-hidden="true"
+                    size={19}
+                    className="shrink-0 text-ceri-lembut"
+                  />
+                  {label}
+                </Link>
               </li>
             ))}
           </ul>
-          <ul>
-            {onChat && (
-              <li>
-                <button
-                  type="button"
-                  onClick={onChat}
-                  className={TAUTAN_FOOTER}
-                >
-                  Chat admin
-                </button>
-              </li>
-            )}
-            {whatsapp && (
-              <li>
-                <a
-                  href={whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={TAUTAN_FOOTER}
-                >
-                  WhatsApp
-                </a>
-              </li>
-            )}
-            <li>
-              <Link href="/login" className={TAUTAN_FOOTER}>
-                Masuk
-              </Link>
-            </li>
-            <li>
-              <Link href="/aplikasi" className={TAUTAN_FOOTER}>
-                Pasang aplikasi
-              </Link>
-            </li>
-          </ul>
         </nav>
       </div>
-
-      <p className="mt-12 px-[3vw] pb-28 text-center text-[13.2vw] leading-none font-extrabold tracking-[-0.06em] whitespace-nowrap text-ceri">
-        Reka Invitation
-      </p>
+      {/* Di HP dua baris kecil, pas di antara tombol musik dan chat */}
+      <div className={`${WADAH} pb-6 lg:pb-8`}>
+        <p className="border-t border-white/15 pt-5 text-center text-xs leading-normal text-white/80 sm:text-sm lg:pt-6">
+          © {new Date().getFullYear()} Reka Invitation.{" "}
+          <span className="max-sm:block">All rights reserved.</span>
+        </p>
+      </div>
     </footer>
   );
 }

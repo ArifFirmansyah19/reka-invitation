@@ -7,7 +7,15 @@ export default function robots() {
       ? {
           userAgent: "*",
           allow: "/",
-          disallow: ["/admin", "/user", "/demo", "/booth", "/b/", "/qr"],
+          disallow: [
+            "/admin",
+            "/user",
+            "/demo",
+            "/coba/layar",
+            "/booth",
+            "/b/",
+            "/qr",
+          ],
         }
       : { userAgent: "*", disallow: "/" },
   };

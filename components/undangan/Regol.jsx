@@ -12,7 +12,7 @@ import Rangkai from "./Rangkai";
 
 // Sama dengan letak sampul di Undangan.jsx, supaya sambungannya tidak terlihat
 const KOTAK =
-  "@container relative aspect-9/16 w-[min(100%,calc((100dvh-116px)*9/16))]";
+  "@container relative aspect-9/16 w-[min(100%,calc((100dvh-128px)*9/16))]";
 
 // Pintu terbuka lebar, lalu tamu seperti berjalan masuk
 export function BukaRegol({ tema }) {

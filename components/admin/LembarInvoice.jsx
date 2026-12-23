@@ -23,6 +23,7 @@ export const tulisCaraBayar = (rekening, tambahan = "") =>
 export default function LembarInvoice({ p, caraBayar, tandaKosong = false }) {
   const lunas = Boolean(p.lunas_pada);
   const batal = p.status === "batal";
+  const potongan = Math.max(0, p.harga_normal - p.harga);
   return (
     <article className="@container">
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b-2 border-tinta pb-6">
@@ -48,7 +49,7 @@ export default function LembarInvoice({ p, caraBayar, tandaKosong = false }) {
           <p className="font-semibold">{uraiTanggal(p.masuk).pendek}</p>
           <p className="mt-3 text-redup">Status</p>
           <p
-            className={`text-lg font-bold ${lunas ? "text-[#1F5B34]" : "text-ceri"}`}
+            className={`text-lg font-bold ${lunas ? "text-hijau-tua" : "text-ceri"}`}
           >
             {lunas ? "Lunas" : batal ? "Dibatalkan" : "Belum dibayar"}
           </p>
@@ -75,13 +76,23 @@ export default function LembarInvoice({ p, caraBayar, tandaKosong = false }) {
         <tbody>
           <tr className="border-b border-garis align-top">
             <td className="py-4 pr-4">
-              <span className="block font-bold">Paket {p.paket_nama}</span>
+              <span className="block font-bold">Undangan {p.paket_nama}</span>
               Undangan online {p.pasangan}, tayang {p.masa_aktif_bulan} bulan
             </td>
             <td className="py-4 text-right whitespace-nowrap">
-              {rupiah(p.harga)}
+              {rupiah(p.harga + potongan)}
             </td>
           </tr>
+          {potongan > 0 && (
+            <tr className="border-b border-garis">
+              <td className="py-3 pr-4">
+                {p.promo_nama ? `Promo ${p.promo_nama}` : "Potongan khusus"}
+              </td>
+              <td className="py-3 text-right whitespace-nowrap">
+                -{rupiah(potongan)}
+              </td>
+            </tr>
+          )}
         </tbody>
         <tfoot>
           <tr className="text-xl font-bold">

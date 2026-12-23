@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Sampul from "@/components/landing/Sampul";
 import { CONTOH } from "@/lib/contoh";
+import { rupiah } from "@/lib/paket";
 import { HURUF, TEMA } from "@/lib/tema";
 import { KotakFoto } from "./EditorUndangan";
 import { FormAksi, Jendela, Kolom } from "./Formulir";
@@ -62,7 +63,14 @@ function PilihFoto({ ada, label, onPilih, onKabar }) {
 }
 
 // Dipakai untuk menambah template baru dan mengubah yang sudah ada
-export default function FormTema({ tema, lagu, jenis, alamatFoto, onTutup }) {
+export default function FormTema({
+  tema,
+  kelas,
+  lagu,
+  jenis,
+  alamatFoto,
+  onTutup,
+}) {
   const bawaan = TEMA.some((t) => t.id === tema.id);
   const [desain, setDesain] = useState(tema.desain ?? "gambar");
   const [gelap, setGelap] = useState(tema.gelap ?? "#8C1D3F");
@@ -146,6 +154,20 @@ export default function FormTema({ tema, lagu, jenis, alamatFoto, onTutup }) {
                 className={KOLOM}
               />
             </Kolom>
+            <Kolom label="Kelas" ket="Menentukan harga undangannya.">
+              <select
+                name="paket_id"
+                required
+                defaultValue={tema.paket_id ?? kelas[0]?.id}
+                className={KOLOM}
+              >
+                {kelas.map((k) => (
+                  <option key={k.id} value={k.id}>
+                    {k.nama}, {rupiah(k.harga)}
+                  </option>
+                ))}
+              </select>
+            </Kolom>
             <Kolom
               label="Jenis tema"
               ket="Pilih yang ada, atau tulis jenis baru."
@@ -184,11 +206,13 @@ export default function FormTema({ tema, lagu, jenis, alamatFoto, onTutup }) {
               >
                 <option value="gambar">Gambar buatan sendiri</option>
                 <optgroup label="Ikuti template bawaan">
-                  {TEMA.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.nama}
-                    </option>
-                  ))}
+                  {TEMA.filter((t) => t.siap !== false || t.id === desain).map(
+                    (t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.nama}
+                      </option>
+                    ),
+                  )}
                 </optgroup>
               </select>
             </Kolom>

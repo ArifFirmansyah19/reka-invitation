@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { PencilLine } from "lucide-react";
+import { House, PencilLine } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { gayaTombol } from "@/components/admin/gaya";
-import { FOKUS } from "@/components/landing/gaya";
+import { TAUTAN, TAUTAN_TEKS, FOKUS } from "@/components/landing/gaya";
 import { Lambang } from "@/components/landing/Logo";
 import FotoBooth from "./FotoBooth";
 import { pasangTulisan } from "@/lib/susunan";
@@ -83,6 +83,12 @@ export default function BoothTamu({
         <FotoBooth
           kepala={
             <>
+              {demo && (
+                <Link href="/" className={`mb-5 ${TAUTAN} ${FOKUS}`}>
+                  <House aria-hidden="true" size={18} />
+                  Home
+                </Link>
+              )}
               <h1 className="text-[52px] leading-none lg:text-7xl font-extrabold tracking-[-0.055em]">
                 RekaBooth
               </h1>
@@ -93,10 +99,7 @@ export default function BoothTamu({
                 <p className="mb-5 text-[15px]">
                   Ini contoh. Fotomu tetap di HP kamu dan tidak dikirim ke mana
                   pun.{" "}
-                  <Link
-                    href="/#booth"
-                    className={`font-bold underline underline-offset-4 ${FOKUS}`}
-                  >
+                  <Link href="/#booth" className={`${TAUTAN_TEKS} ${FOKUS}`}>
                     Tentang RekaBooth
                   </Link>
                 </p>

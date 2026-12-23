@@ -18,7 +18,7 @@ export default async function Halaman({ params }) {
     <DetailUndangan
       u={{ ...u, ringkas: { ...u.ringkas, sisa: sisaHari(u.tanggal_acara) } }}
       tema={tema.filter(
-        (t) => (t.aktif && !t.dihapus_pada) || t.id === u.tema_id,
+        (t) => (t.aktif && t.siap && !t.dihapus_pada) || t.id === u.tema_id,
       )}
       lagu={lagu.filter((l) => l.aktif || l.id === u.lagu_id)}
       situs={SITUS_TAMU}

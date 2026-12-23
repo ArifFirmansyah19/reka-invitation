@@ -1,4 +1,9 @@
-import { ExternalLink, LayoutDashboard, Smartphone } from "lucide-react";
+import {
+  CircleHelp,
+  ExternalLink,
+  LayoutDashboard,
+  Smartphone,
+} from "lucide-react";
 import Link from "next/link";
 import Profil from "@/components/admin/Profil";
 import TombolKeluar from "@/components/admin/TombolKeluar";
@@ -21,6 +26,10 @@ export default async function Halaman() {
             Buka halaman admin
           </Link>
         )}
+        <Link href="/bantuan" className={BARIS}>
+          <CircleHelp aria-hidden="true" size={20} />
+          Bantuan
+        </Link>
         <Link href="/" className={BARIS}>
           <ExternalLink aria-hidden="true" size={20} />
           Buka website

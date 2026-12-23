@@ -37,7 +37,7 @@ export async function tambahTamu(undangan, daftar) {
   if (hasil.pesan === "batas_tamu")
     return {
       galat:
-        "Jumlah tamu melewati batas paketmu. Kurangi daftarnya atau ganti paket.",
+        "Jumlah tamu melewati batas kelas undanganmu. Kurangi daftarnya, atau pindah ke tema yang kelasnya lebih tinggi.",
     };
   if (!hasil.data?.length) return GAGAL;
   segarkan();

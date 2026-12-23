@@ -70,7 +70,7 @@ export default function Ringkasan({ pengguna, pesanan, undangan, kunjungan }) {
 
   return (
     <>
-      <section className="rounded-lg bg-[#8C1D3F] p-5 text-white max-lg:rounded-3xl md:p-8">
+      <section className="rounded-lg bg-ceri-tua p-5 text-white max-lg:rounded-3xl md:p-8">
         <h1 className="text-[28px] leading-tight font-bold tracking-[-0.03em] text-balance md:text-4xl">
           {tugas.length
             ? `${tugas.length} pekerjaan menunggu kamu`
@@ -89,7 +89,7 @@ export default function Ringkasan({ pengguna, pesanan, undangan, kunjungan }) {
               <li key={t.kunci}>
                 <Link
                   href={t.href}
-                  className="flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-0.5 py-3 outline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-white"
+                  className="flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-0.5 py-3 outline-offset-2 transition-opacity hover:opacity-80 focus-visible:outline-3 focus-visible:outline-white"
                 >
                   <span className="text-lg font-bold">{t.judul}</span>
                   <span className="text-white/85">
@@ -125,7 +125,7 @@ export default function Ringkasan({ pengguna, pesanan, undangan, kunjungan }) {
       </dl>
 
       {segeraHabis.length > 0 && (
-        <p className="mt-6 rounded bg-[#FFF1CC] max-lg:mt-4 max-lg:rounded-2xl px-4 py-3 text-[#6B4700]">
+        <p className="mt-6 rounded bg-kuning-muda max-lg:mt-4 max-lg:rounded-2xl px-4 py-3 text-kuning-tua">
           Masa tayang hampir habis:{" "}
           {segeraHabis.map((u) => u.pasangan).join(", ")}.
         </p>

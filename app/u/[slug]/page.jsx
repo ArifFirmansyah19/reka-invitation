@@ -6,7 +6,9 @@ import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import Penghitung from "@/components/undangan/Penghitung";
 import Undangan from "@/components/undangan/Undangan";
 import { fontTema } from "@/lib/font";
-import { ALAMAT_DRIVE, db } from "@/lib/supabase";
+import { ambilKontak } from "@/lib/katalog";
+import { FOTO_ISI } from "@/lib/isian";
+import { ALAMAT_DRIVE, alamatBerkas, db } from "@/lib/supabase";
 import { uraiTanggal } from "@/lib/tanggal";
 import { susunUndangan } from "@/lib/undangan";
 
@@ -24,12 +26,22 @@ const buka = cache(async (slug) => {
 export async function generateMetadata({ params }) {
   const u = await buka((await params).slug);
   if (!u) return { title: "Undangan tidak ditemukan" };
+  // Foto pasangan jadi gambar pratinjau link di WhatsApp
+  const foto = u.isi?.foto?.utama?.url;
   return {
     title: `Undangan ${u.wanita} & ${u.pria}`,
     description: u.tanggal_acara
       ? `Kami mengundangmu ke pernikahan kami, ${uraiTanggal(u.tanggal_acara).panjang}.`
       : undefined,
     robots: { index: false },
+    ...(FOTO_ISI.test(foto) && {
+      openGraph: {
+        type: "website",
+        siteName: "Undangan pernikahan",
+        locale: "id_ID",
+        images: [alamatBerkas("undangan", foto)],
+      },
+    }),
   };
 }
 
@@ -71,6 +83,7 @@ export default async function HalamanUndangan({ params, searchParams }) {
         data={undangan.data}
         tamu={tamu || "Tamu undangan"}
         slug={slug}
+        kontak={await ambilKontak()}
         booth={
           tambahan?.booth &&
           `/booth/${slug}${tamu ? `?${new URLSearchParams({ untuk: tamu })}` : ""}`

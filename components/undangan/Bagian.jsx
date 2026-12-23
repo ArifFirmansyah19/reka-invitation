@@ -28,22 +28,50 @@ function waktuUtc({ tanggal, zona = "WIB" }, jam) {
   return uraiTanggal(tanggal).utc + ((j - SELISIH[zona]) * 60 + menit) * 60000;
 }
 
-export function tautanKalender(data) {
-  const { tempat, acara } = data;
+// Acara dikelompokkan menurut hari dan tempatnya. Kalau semuanya sama, hasilnya
+// satu kelompok saja.
+export function kelompokAcara(data) {
+  const hasil = [];
+  for (const a of data.acara) {
+    const tanggal = a.tanggal || data.tanggal;
+    const tempat = a.tempat
+      ? { nama: a.tempat, alamat: a.alamat ?? "" }
+      : data.tempat;
+    const kunci = [tanggal, tempat.nama, tempat.alamat].join("|");
+    const ada = hasil.find((k) => k.kunci === kunci);
+    if (ada) ada.acara.push(a);
+    else hasil.push({ kunci, tanggal, tempat, acara: [a] });
+  }
+  return hasil;
+}
+
+const lokasi = ({ nama, alamat }) => [nama, alamat].filter(Boolean).join(", ");
+
+export const tautanPeta = (tempat) =>
+  `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: lokasi(tempat) })}`;
+
+export function tautanKalender(data, kelompok = kelompokAcara(data)[0]) {
+  const { tanggal, tempat, acara } = kelompok;
   const cap = (jam) =>
-    new Date(waktuUtc(data, jam)).toISOString().replace(/[-:]|\.\d{3}/g, "");
+    new Date(waktuUtc({ tanggal, zona: data.zona }, jam))
+      .toISOString()
+      .replace(/[-:]|\.\d{3}/g, "");
   const isian = new URLSearchParams({
     action: "TEMPLATE",
     text: `Pernikahan ${data.wanita.panggilan} dan ${data.pria.panggilan}`,
     dates: `${cap(acara[0].mulai)}/${cap(acara.at(-1).selesai || "23.00")}`,
-    location: [tempat.nama, tempat.alamat].filter(Boolean).join(", "),
+    location: lokasi(tempat),
   });
   return `https://calendar.google.com/calendar/render?${isian}`;
 }
 
 // Sisa waktu menuju acara pertama, diperbarui tiap detik
 export function useSisaWaktu(data) {
-  const target = waktuUtc(data, data.acara[0].mulai);
+  const [pertama] = data.acara;
+  const target = waktuUtc(
+    { tanggal: pertama.tanggal || data.tanggal, zona: data.zona },
+    pertama.mulai,
+  );
   const [sekarang, setSekarang] = useState(() => Date.now());
   useEffect(() => {
     const jeda = setInterval(() => setSekarang(Date.now()), 1000);
@@ -190,57 +218,54 @@ export function Mempelai({ tema, data }) {
 }
 
 export function Acara({ tema, data }) {
-  const { tempat, acara } = data;
-  const lokasi = [tempat.nama, tempat.alamat].filter(Boolean).join(", ");
-  const tanggal = uraiTanggal(data.tanggal);
-  const peta = new URLSearchParams({
-    api: "1",
-    query: lokasi,
-  });
   return (
     <section
-      className={JARAK}
+      className={`${JARAK} flex flex-col gap-14`}
       style={{ backgroundColor: tema.aksen, color: tema.gelap }}
     >
-      <Judul tema={tema} gelap>
-        {tanggal.panjang}
-      </Judul>
-      <dl className="mt-6">
-        {acara.map((a) => (
-          <div
-            key={a.nama}
-            className="flex justify-between border-t-[1.5px] border-current/40 py-3.5 text-lg"
-          >
-            <dt className="font-bold">{a.nama}</dt>
-            <dd>
-              {a.mulai} {a.selesai ? `sampai ${a.selesai}` : ""}{" "}
-              {data.zona ?? "WIB"}
-            </dd>
+      {kelompokAcara(data).map((k) => (
+        <div key={k.kunci}>
+          <Judul tema={tema} gelap>
+            {uraiTanggal(k.tanggal).panjang}
+          </Judul>
+          <dl className="mt-6">
+            {k.acara.map((a) => (
+              <div
+                key={a.nama}
+                className="flex justify-between border-t-[1.5px] border-current/40 py-3.5 text-lg"
+              >
+                <dt className="font-bold">{a.nama}</dt>
+                <dd>
+                  {a.mulai} {a.selesai ? `sampai ${a.selesai}` : ""}{" "}
+                  {data.zona ?? "WIB"}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="border-t-[1.5px] border-current/40 pt-3.5">
+            <strong className="block text-lg">{k.tempat.nama}</strong>
+            {k.tempat.alamat}
+          </p>
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            <a
+              href={tautanPeta(k.tempat)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={TOMBOL}
+            >
+              Buka peta
+            </a>
+            <a
+              href={tautanKalender(data, k)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={TOMBOL}
+            >
+              Simpan ke kalender
+            </a>
           </div>
-        ))}
-      </dl>
-      <p className="border-t-[1.5px] border-current/40 pt-3.5">
-        <strong className="block text-lg">{tempat.nama}</strong>
-        {tempat.alamat}
-      </p>
-      <div className="mt-6 flex flex-wrap gap-2.5">
-        <a
-          href={`https://www.google.com/maps/search/?${peta}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={TOMBOL}
-        >
-          Buka peta
-        </a>
-        <a
-          href={tautanKalender(data)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={TOMBOL}
-        >
-          Simpan ke kalender
-        </a>
-      </div>
+        </div>
+      ))}
     </section>
   );
 }
@@ -311,7 +336,8 @@ export function AjakBooth({ tema, href }) {
 export const ISIAN =
   "min-h-12 w-full rounded border-[1.5px] border-tepi bg-white px-3.5 py-2.5 text-tinta";
 
-export function Ucapan({ tema, data, slug }) {
+// Daftar ucapan dan pengirimannya, dipakai semua tampilan formulir kehadiran
+export function useUcapan(data, slug) {
   const [daftar, setDaftar] = useState(data.ucapan);
   const [status, setStatus] = useState("");
   const [mengirim, setMengirim] = useState(false);
@@ -341,6 +367,11 @@ export function Ucapan({ tema, data, slug }) {
     );
     formulir.reset();
   };
+  return { daftar, status, mengirim, kirim };
+}
+
+export function Ucapan({ tema, data, slug }) {
+  const { daftar, status, mengirim, kirim } = useUcapan(data, slug);
   return (
     <section className={JARAK}>
       <Judul tema={tema}>Bisa hadir?</Judul>
@@ -407,9 +438,8 @@ export function Ucapan({ tema, data, slug }) {
   );
 }
 
-export function Amplop({ tema, data }) {
+export function useSalin() {
   const [status, setStatus] = useState("");
-  if (!data.amplop?.length) return null;
   const salin = async (a) => {
     try {
       await navigator.clipboard.writeText(a.nomor.replace(/[\s-]/g, ""));
@@ -418,6 +448,12 @@ export function Amplop({ tema, data }) {
       setStatus("Belum tersalin. Tekan lama nomornya untuk menyalin.");
     }
   };
+  return { status, salin };
+}
+
+export function Amplop({ tema, data }) {
+  const { status, salin } = useSalin();
+  if (!data.amplop?.length) return null;
   return (
     <section
       className={JARAK}
