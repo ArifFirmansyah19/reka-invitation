@@ -9,6 +9,7 @@ import { cariLagu } from "@/lib/lagu";
 import { TANGGAL_CONTOH } from "@/lib/tanggal";
 import { AWALAN_YOUTUBE, idDariTautan } from "@/lib/youtube";
 import ChatAdmin from "./ChatAdmin";
+import CobaDulu from "./CobaDulu";
 import Demo from "./Demo";
 import DuaCara from "./DuaCara";
 import Footer from "./Footer";
@@ -99,6 +100,11 @@ export default function Landing({ situs }) {
     <MotionConfig reducedMotion="user">
       <main className="leading-[1.55]">
         <Hero tema={tema} pasangan={CONTOH} onPilih={setIdTema} />
+        <CobaDulu
+          pasangan={CONTOH}
+          situs={situs}
+          onPindah={musik.berhentiDulu}
+        />
         <Katalog pasangan={CONTOH} onPilih={setIdTema} />
         <Demo
           tema={tema}

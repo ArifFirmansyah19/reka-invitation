@@ -9,7 +9,7 @@ import { FOKUS_TERANG, TOMBOL_GARIS, TOMBOL_TERANG, WADAH } from "./gaya";
 
 const MENU = [
   { href: "#tema", label: "Tema" },
-  { href: "#demo", label: "Coba demo" },
+  { href: "#coba", label: "Coba demo" },
   { href: "#cara", label: "Cara pesan" },
   { href: "#booth", label: "RekaBooth" },
   { href: "#harga", label: "Harga" },
@@ -89,7 +89,7 @@ export default function Hero({ tema, pasangan, onPilih }) {
             jadi. Atau titip ke admin, terima beres.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="#demo" className={`${TOMBOL_TERANG} ${FOKUS_TERANG}`}>
+            <a href="#coba" className={`${TOMBOL_TERANG} ${FOKUS_TERANG}`}>
               Coba demo
             </a>
             <a href="#tema" className={`${TOMBOL_GARIS} ${FOKUS_TERANG}`}>

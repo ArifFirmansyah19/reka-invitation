@@ -89,6 +89,9 @@ export default function FotoBooth({
   const [mundur, setMundur] = useState(0);
   const [foto, setFoto] = useState([]);
   const [strip, setStrip] = useState(null);
+  // Bertambah tiap kali diminta menyusun lagi tanpa menjepret ulang
+  const [susun, setSusun] = useState(0);
+  const [gagalSusun, setGagalSusun] = useState(false);
   const [proses, setProses] = useState(false);
   const [tersimpan, setTersimpan] = useState(false);
   const [kabar, setKabar] = useState(null);
@@ -126,15 +129,21 @@ export default function FotoBooth({
         url = URL.createObjectURL(blob);
         setStrip({ blob, url });
       } catch (galat) {
-        if (!batal) setKabar({ galat: galat.message });
+        if (batal) return;
+        console.error(galat);
+        setGagalSusun(true);
+        setKabar({
+          galat: "Fotonya belum tersusun. Cek internet, lalu coba lagi.",
+        });
       }
     })();
     return () => {
       batal = true;
       if (url) URL.revokeObjectURL(url);
       setStrip(null);
+      setGagalSusun(false);
     };
-  }, [lengkap, foto, desain, judul, tanggal]);
+  }, [lengkap, foto, desain, judul, tanggal, susun]);
 
   const jepret = async () => {
     setKabar(null);
@@ -233,7 +242,7 @@ export default function FotoBooth({
               role="status"
               className="grid min-h-80 place-items-center font-semibold"
             >
-              Menyusun foto
+              {gagalSusun ? "Foto belum tersusun" : "Menyusun foto"}
             </p>
           )
         ) : (
@@ -301,7 +310,19 @@ export default function FotoBooth({
       )}
       {lengkap && (
         <div className="flex flex-wrap gap-3">
-          {onSimpan && !tersimpan && (
+          {gagalSusun && (
+            <button
+              type="button"
+              onClick={() => {
+                setKabar(null);
+                setSusun((n) => n + 1);
+              }}
+              className={`max-sm:w-full ${gayaTombol("utama")}`}
+            >
+              Coba susun lagi
+            </button>
+          )}
+          {onSimpan && !tersimpan && !gagalSusun && (
             <button
               type="button"
               disabled={!strip || !namaFoto || proses}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { berkasLagu } from "@/lib/lagu";
 import { AWALAN_YOUTUBE } from "@/lib/youtube";
 
@@ -32,6 +32,8 @@ export default function useMusik({ lagu, idVideo, laguCadangan }) {
   const [jeda, setJeda] = useState(false);
   // Pesan untuk tiap video yang gagal, disimpan per id
   const [videoGagal, setVideoGagal] = useState({});
+
+  const berhentiDulu = useCallback(() => setJeda(true), []);
 
   const pesanVideo = videoGagal[idVideo] ?? "";
   const pakaiVideo = Boolean(idVideo) && !pesanVideo;
@@ -100,11 +102,13 @@ export default function useMusik({ lagu, idVideo, laguCadangan }) {
   return {
     nyala: nyala && !jeda,
     jeda: setJeda,
+    berhentiDulu,
     pakaiVideo,
     pesanVideo,
     daftarGagal: Object.keys(videoGagal).filter((id) => videoGagal[id]),
     nyalakan: () => {
       simpanPilihan("hidup");
+      setJeda(false);
       setNyala(true);
     },
     // Dari tombol musik: video yang tadi gagal dicoba sekali lagi

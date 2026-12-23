@@ -11,7 +11,14 @@ import Kelopak from "./Kelopak";
 import PemutarYouTube from "./PemutarYouTube";
 import Sampul from "./Sampul";
 import UnggahFoto from "./UnggahFoto";
-import { FOKUS, FOKUS_TERANG, JUDUL, TOMBOL_UTAMA, WADAH } from "./gaya";
+import {
+  FOKUS,
+  FOKUS_TERANG,
+  JUDUL,
+  TAUTAN,
+  TOMBOL_UTAMA,
+  WADAH,
+} from "./gaya";
 
 const KOLOM = `min-h-13 w-full rounded border-[1.5px] border-tepi bg-white px-3.5 text-[17px] text-tinta ${FOKUS}`;
 
@@ -334,6 +341,9 @@ export default function Demo({
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <Link href="/register" className={`${TOMBOL_UTAMA} ${FOKUS}`}>
             Pakai tema ini
+          </Link>
+          <Link href={`/demo/${tema.id}`} className={`${TAUTAN} ${FOKUS}`}>
+            Buka demo penuh
           </Link>
           <p className="text-redup">Bayar nanti, saat siap disebar.</p>
         </div>
