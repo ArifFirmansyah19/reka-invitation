@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Footer from "@/components/landing/Footer";
 import { Lambang } from "@/components/landing/Logo";
-import Sampul, { LATAR } from "@/components/landing/Sampul";
+import Sampul from "@/components/landing/Sampul";
+import { LATAR } from "@/components/landing/latar";
 import {
   FOKUS,
   FOKUS_TERANG,

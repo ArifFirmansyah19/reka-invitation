@@ -138,7 +138,7 @@ function GaleriGeser({ foto }) {
 }
 
 // Kalau fotonya cuma satu, tiap bagian memakai potongan yang berbeda
-const potongan = (foto, x, y, besar) =>
+export const potongan = (foto, x, y, besar) =>
   foto.replace(/\S+ \S+ \/ cover$/, `${x}% ${y}% / auto ${besar}%`);
 
 // Dipakai tema dengan susunan "penuh". pemutar berisi video YouTube kalau

@@ -25,8 +25,21 @@ import {
   Turut,
   Ucapan,
 } from "./Bagian";
+import Kayon, { BukaKayon } from "./Kayon";
 import Penuh from "./Penuh";
+import Regol, { BukaRegol } from "./Regol";
+import TamanSari, { BukaTaman } from "./TamanSari";
 import TitipSuara from "./TitipSuara";
+
+// Susunan isi khusus. Tema lain memakai susunan biasa di bawah.
+const SUSUNAN = {
+  penuh: Penuh,
+  kayon: Kayon,
+  regol: Regol,
+  tamansari: TamanSari,
+};
+// Adegan yang main di atas sampul saat undangan dibuka
+const PEMBUKA = { kayon: BukaKayon, regol: BukaRegol, tamansari: BukaTaman };
 
 // booth berisi link RekaBooth kalau pasangannya memakainya.
 // suara berisi alamat kirim pesan suara, juga kalau dipakai.
@@ -50,6 +63,8 @@ export default function Undangan({
     idVideo,
     laguCadangan: tema.lagu,
   });
+  const Isi = SUSUNAN[tema.susunan];
+  const Pembuka = PEMBUKA[tema.susunan];
   const demo = !slug && !pratinjau;
   const { wanita, pria } = data;
   const tanggal = uraiTanggal(data.tanggal);
@@ -106,8 +121,8 @@ export default function Undangan({
         </aside>
 
         <main className="relative mx-auto min-h-dvh w-full max-w-120 lg:mx-0">
-          {terbuka && tema.susunan === "penuh" && (
-            <Penuh
+          {terbuka && Isi && (
+            <Isi
               tema={tema}
               data={data}
               tamu={tamu}
@@ -117,7 +132,7 @@ export default function Undangan({
               titipSuara={titipSuara}
             />
           )}
-          {terbuka && tema.susunan !== "penuh" && (
+          {terbuka && !Isi && (
             <>
               <div
                 role="img"
@@ -154,12 +169,17 @@ export default function Undangan({
             </>
           )}
 
+          {terbuka && Pembuka && <Pembuka tema={tema} />}
           <AnimatePresence initial={false}>
             {!terbuka && (
               <motion.div
                 key="sampul"
-                exit={{ y: "-100%" }}
-                transition={{ duration: 0.8, ease: [0.6, 0, 0.2, 1] }}
+                exit={Pembuka ? { opacity: 0 } : { y: "-100%" }}
+                transition={
+                  Pembuka
+                    ? { duration: 0.7, delay: 0.35 }
+                    : { duration: 0.8, ease: [0.6, 0, 0.2, 1] }
+                }
                 className="absolute inset-x-0 top-0 z-20 flex h-dvh flex-col items-center"
                 style={{ backgroundColor: tema.gelap }}
               >

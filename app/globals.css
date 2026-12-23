@@ -19,9 +19,24 @@
 
   --animate-jatuh: jatuh 10s linear infinite;
 
+  --animate-ayun: ayun 6s ease-in-out infinite alternate;
+  --animate-nyala: nyala 5s ease-in-out infinite alternate;
   --animate-tampil: tampil 0.24s cubic-bezier(0.2, 0, 0, 1);
   --animate-naik: naik 0.32s cubic-bezier(0.2, 0, 0, 1);
 
+  @keyframes ayun {
+    from {
+      rotate: -0.9deg;
+    }
+    to {
+      rotate: 0.9deg;
+    }
+  }
+  @keyframes nyala {
+    from {
+      opacity: 0.72;
+    }
+  }
   @keyframes tampil {
     from {
       opacity: 0;

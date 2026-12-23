@@ -16,8 +16,8 @@ export default async function Halaman({ params, searchParams }) {
     ? await db("rpc/buka_booth", { metode: "POST", isi: { p_slug: slug } })
     : {};
   if (kode) throw new Error("RekaBooth belum bisa dibuka");
-  const desain = data && gabungBingkai(data.bingkai);
-  if (!desain)
+  const semua = (data?.semua ?? []).map(gabungBingkai).filter(Boolean);
+  if (!semua.length)
     return (
       <main className="mx-auto flex min-h-dvh max-w-lg flex-col items-center justify-center gap-4 px-6 text-center">
         <Lambang className="size-14" />
@@ -35,7 +35,8 @@ export default async function Halaman({ params, searchParams }) {
   return (
     <div className={fontTema}>
       <BoothTamu
-        desain={desain}
+        semua={semua}
+        tulisan={data.tulisan}
         wanita={data.wanita}
         pria={data.pria}
         tanggal={data.tanggal_acara}

@@ -1,4 +1,4 @@
-import BoothDemo from "@/components/booth/BoothDemo";
+import BoothTamu from "@/components/booth/BoothTamu";
 import { CONTOH } from "@/lib/contoh";
 import { fontTema } from "@/lib/font";
 import { ambilKatalog } from "@/lib/katalog";
@@ -16,8 +16,9 @@ export default async function Halaman({ searchParams }) {
   ]);
   return (
     <div className={fontTema}>
-      <BoothDemo
-        bingkai={bingkai}
+      <BoothTamu
+        demo
+        semua={bingkai}
         awal={String(template)}
         wanita={CONTOH.wanita.panggilan}
         pria={CONTOH.pria.panggilan}

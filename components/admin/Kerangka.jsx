@@ -9,7 +9,7 @@ import { FOKUS } from "@/components/landing/gaya";
 import { jagaTautan } from "@/lib/browser";
 import FotoProfil from "./FotoProfil";
 import TombolKeluar from "./TombolKeluar";
-import { AREA, aktif } from "./menu";
+import { AREA, LAINNYA, aktif } from "./menu";
 
 const BARIS = `flex min-h-11 w-full items-center gap-3 rounded px-3 font-semibold hover:bg-kabut ${FOKUS}`;
 
@@ -109,7 +109,8 @@ function BarAtas({ area, jalur, pengguna }) {
             {judul}
           </p>
         )}
-        {!kembali && (
+        {/* Halaman Lainnya sudah punya kartu profil sendiri */}
+        {!kembali && jalur !== LAINNYA && (
           <Link
             href={area.akun}
             aria-label="Profil saya"

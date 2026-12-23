@@ -19,12 +19,34 @@ export async function pilihTemplate(_, isi) {
   if (!UUID.test(id)) return GAGAL;
   const { data } = await rpcSaya("pesan_booth", {
     p_undangan: id,
-    p_bingkai: teks(isi, "bingkai", 40),
+    p_pilihan: teks(isi, "pilihan", 450).split(",").filter(Boolean),
   });
+  if (data === "banyak") return { galat: "Paling banyak 10 template." };
   if (data === "bingkai")
-    return { galat: "Template itu sudah tidak tersedia. Pilih yang lain." };
+    return {
+      galat: "Ada template yang sudah tidak tersedia. Pilih yang lain.",
+    };
   if (data === "batal") return { galat: "Pesanan undangan ini dibatalkan." };
-  return data === "ok" ? selesai("Template dipasang.") : GAGAL;
+  return data === "ok" ? selesai("Template tersimpan.") : GAGAL;
+}
+
+// Isinya diperiksa lagi di database: panjang, jumlah baris, dan kepemilikan
+export async function simpanTulisan(_, isi) {
+  const id = teks(isi, "id");
+  if (!UUID.test(id)) return GAGAL;
+  let tulisan;
+  try {
+    tulisan = JSON.parse(teks(isi, "tulisan", 20000));
+  } catch {
+    return GAGAL;
+  }
+  const { data } = await rpcSaya("atur_tulisan_booth", {
+    p_undangan: id,
+    p_tulisan: tulisan,
+  });
+  if (data === "isi")
+    return { galat: "Ada tulisan yang terlalu panjang. Pendekkan dulu." };
+  return data === "ok" ? selesai("Tulisan tersimpan.") : GAGAL;
 }
 
 export async function putusDrive(_, isi) {

@@ -23,7 +23,8 @@ import {
 import { dbSaya, tokenSaya } from "@/lib/pengguna";
 import { TANDA_KATALOG } from "@/lib/katalog";
 import { hapusBerkas, izinUnggah, panggil, simpanSesi } from "@/lib/supabase";
-import { BINGKAI, HURUF, TEMA } from "@/lib/tema";
+import { BINGKAI, KELOMPOK } from "@/lib/bingkai";
+import { HURUF, TEMA } from "@/lib/tema";
 import { PAKAI_YOUTUBE, idDariTautan } from "@/lib/youtube";
 
 // Semua aksi mengembalikan { galat } atau { pesan }. Isian diperiksa di sini
@@ -497,6 +498,7 @@ export async function simpanBingkai(_, isi) {
   const baris = {
     desain,
     nama: teks(isi, "nama", 40),
+    kelompok: salahSatu(teks(isi, "kelompok"), Object.keys(KELOMPOK)),
     latar: teks(isi, "latar"),
     tinta: teks(isi, "tinta"),
     huruf: salahSatu(teks(isi, "huruf"), Object.keys(HURUF)),

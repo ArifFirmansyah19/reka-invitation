@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { LEBAR, isiTulisan, letakFoto } from "@/lib/susunan";
 import { FOTO_TAMU } from "@/lib/tema";
 import { uraiTanggal } from "@/lib/tanggal";
 import Stiker from "./Stiker";
@@ -5,9 +9,148 @@ import Stiker from "./Stiker";
 const LUBANG_FILM =
   "absolute inset-y-0 w-3.5 bg-[repeating-linear-gradient(180deg,transparent_0_9px,#fff_9px_21px,transparent_21px_28px)]";
 
+// Ukurannya mengikuti lebar kotaknya, jadi sebanding di HP maupun laptop
+const cq = (n) => `${(n / LEBAR) * 100}cqi`;
+
+// Foto contoh yang bertumpuk. Yang aktif muncul pelan di atas yang sebelumnya.
+function FotoHidup({ awal, urut, jeda }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const detak = setInterval(() => setN((x) => x + 1), 3600);
+    return () => clearInterval(detak);
+  }, []);
+  const total = FOTO_TAMU.length;
+  const aktif = (awal + n) % total;
+  const tadi = (aktif + total - 1) % total;
+  return FOTO_TAMU.map((f, i) => (
+    <span
+      key={i}
+      className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
+      style={{
+        background: f.gambar,
+        opacity: i === aktif || i === tadi ? 1 : 0,
+        zIndex: i === aktif ? 2 : i === tadi ? 1 : 0,
+        transitionDuration: i === aktif ? "1000ms" : "0ms",
+        transitionDelay: `${urut * jeda}ms`,
+      }}
+    />
+  ));
+}
+
+const GESER = { left: "", right: "-translate-x-full" };
+
+// Bingkai bergambar: kertas, foto, hiasan di atas foto, lalu tulisan
+function StripTetap({ bingkai, pasangan, jepretan, kecil, hidup }) {
+  const { tetap } = bingkai;
+  const alamat = (nilai) =>
+    kecil ? nilai.replace("/bingkai/", "/bingkai/kecil/") : nilai;
+  const tulisan = isiTulisan(bingkai, {
+    judul: `${pasangan.wanita} & ${pasangan.pria}`,
+    tanggal: uraiTanggal(pasangan.tanggal).pendek,
+  });
+  return (
+    <div className="@container">
+      <div
+        className="relative overflow-hidden"
+        style={{
+          aspectRatio: `${LEBAR} / ${tetap.tinggi}`,
+          background: alamat(bingkai.kertas),
+          color: bingkai.tinta,
+        }}
+      >
+        {letakFoto(tetap).map(({ x, y, l, t, putar, dari }, i) => {
+          // Foto contohnya 4:3, dibesarkan sampai menutup kotak yang bentuknya lain
+          const lebar = Math.max(l, (t * 4) / 3);
+          const foto = FOTO_TAMU[((dari ?? i) + jepretan) % FOTO_TAMU.length];
+          return (
+            <div
+              key={i}
+              role="img"
+              aria-label={foto.alt}
+              className="absolute overflow-hidden"
+              style={{
+                left: cq(x),
+                top: cq(y),
+                width: cq(l),
+                height: cq(t),
+                rotate: putar && `${putar}deg`,
+                filter: tetap.abu && "grayscale(1) contrast(1.1)",
+                borderRadius: cq(tetap.sudut),
+                boxShadow:
+                  tetap.garis &&
+                  `0 0 0 ${cq(tetap.garis.tebal)} ${tetap.garis.warna}`,
+              }}
+            >
+              <div
+                className="absolute top-1/2 left-1/2 aspect-4/3 -translate-1/2"
+                style={{ width: cq(lebar), background: foto.gambar }}
+              >
+                {hidup && (
+                  <FotoHidup
+                    awal={(dari ?? i) + jepretan}
+                    urut={i}
+                    jeda={160}
+                  />
+                )}
+              </div>
+            </div>
+          );
+        })}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={alamat(bingkai.hiasan)}
+          alt=""
+          loading={kecil ? "lazy" : undefined}
+          className="absolute inset-0 size-full max-w-none"
+        />
+        {tulisan.map((t, i) => (
+          <p
+            key={i}
+            className={`absolute -translate-y-1/2 leading-none whitespace-nowrap ${GESER[t.rata] ?? "-translate-x-1/2"}`}
+            style={{
+              left: cq(t.x),
+              top: cq(t.y),
+              fontFamily: t.keluarga,
+              fontSize: cq(t.ukuran),
+              fontWeight: t.tebal,
+              rotate: t.putar && `${t.putar}deg`,
+              fontStyle: t.huruf === "bodoni" ? "italic" : undefined,
+              color: t.warna,
+            }}
+          >
+            {t.isi}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // Strip foto RekaBooth, dipakai di halaman depan dan di halaman admin
-export default function StripBooth({ bingkai, pasangan, jepretan }) {
-  const hurufNama = pasangan.wanita.length + pasangan.pria.length + 3;
+// kecil: pakai gambar ringan, untuk contoh yang tampil banyak sekaligus
+// hidup: fotonya berganti sendiri dengan halus
+export default function StripBooth({
+  bingkai,
+  pasangan,
+  jepretan,
+  kecil,
+  hidup,
+}) {
+  if (bingkai.tetap)
+    return (
+      <StripTetap
+        bingkai={bingkai}
+        pasangan={pasangan}
+        jepretan={jepretan}
+        kecil={kecil}
+        hidup={hidup}
+      />
+    );
+  const [nama, tanggal] = isiTulisan(bingkai, {
+    judul: `${pasangan.wanita} & ${pasangan.pria}`,
+    tanggal: uraiTanggal(pasangan.tanggal).pendek,
+  }).map((t) => t.isi);
   const alas = { background: bingkai.alasNama };
   return (
     <div
@@ -28,13 +171,15 @@ export default function StripBooth({ bingkai, pasangan, jepretan }) {
               <div
                 role="img"
                 aria-label={foto.alt}
-                className="aspect-4/3"
+                className="relative isolate aspect-4/3 overflow-hidden"
                 style={{
                   background: foto.gambar,
                   borderRadius: bingkai.sudut,
                   filter: bingkai.filter,
                 }}
-              />
+              >
+                {hidup && <FotoHidup awal={i + jepretan} urut={i} jeda={160} />}
+              </div>
               <Stiker
                 jenis={bingkai.desain}
                 className={`absolute -bottom-4 size-16.5 ${
@@ -51,16 +196,16 @@ export default function StripBooth({ bingkai, pasangan, jepretan }) {
           style={{
             ...alas,
             fontFamily: bingkai.font,
-            fontSize: Math.min(bingkai.ukuran, 480 / hurufNama),
+            fontSize: Math.min(bingkai.ukuran, 480 / (nama.length || 1)),
           }}
         >
-          {pasangan.wanita} &amp; {pasangan.pria}
+          {nama}
         </p>
         <p
           className="mx-auto mt-1 w-fit px-2.5 text-[15px] font-bold"
           style={alas}
         >
-          {uraiTanggal(pasangan.tanggal).pendek}
+          {tanggal}
         </p>
       </div>
     </div>

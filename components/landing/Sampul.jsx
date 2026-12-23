@@ -1,4 +1,9 @@
+"use client";
+
+import Gerbang, { putarPintu } from "@/components/undangan/Gerbang";
+import Taman from "@/components/undangan/Taman";
 import { uraiTanggal } from "@/lib/tanggal";
+import { LATAR } from "./latar";
 
 // Sampul memakai satuan cqi (lebar kotaknya sendiri), jadi ukurannya selalu pas
 // di hero, katalog, maupun di dalam HP demo.
@@ -15,18 +20,6 @@ const gambar = (nama, foto) =>
         backgroundPosition: foto.posisi,
       }
     : { backgroundImage: `url("/foto/${nama}.webp")` };
-
-export const LATAR = {
-  ronce: "#23281F",
-  siger: "#D9DADA",
-  bali: "#6B1546",
-  bunga: "#FBE3E6",
-  rimba: "#17301F",
-  sunyi: "#E9E6E2",
-  komik: "#FFFFFF",
-  rilis: "#FF8A3D",
-  loket: "#FFC93C",
-};
 
 const KUNTUM = [
   "M0-9c4 3 5 8 0 12c-5-4-4-9 0-12z",
@@ -75,6 +68,113 @@ function Ronce({ a, b, panjang, tanggal, foto }) {
         <p className="mt-[4cqi] text-[4.6cqi] font-semibold text-white">
           {tanggal.panjang}
         </p>
+      </div>
+    </>
+  );
+}
+
+// Kelir yang menyala dari belakang, dengan gunungan di tengahnya. Kalau ada foto
+// sendiri, fotonya mengisi kelir dan gunungannya mengapit nama.
+function Kayon({ a, b, panjang, tanggal, foto }) {
+  const gunungan = "/tema/kayon/gunungan.webp";
+  return (
+    <>
+      <div className="absolute inset-0 bg-[radial-gradient(95cqi_105cqi_at_50%_36%,#FFE9B0,#EFA94F_38%,#8C3F18_72%,#2F1B12)]" />
+      {foto && (
+        <div
+          className="absolute inset-x-0 top-0 h-[76%] bg-cover [mask-image:linear-gradient(#000_62%,transparent)]"
+          style={gambar("", foto)}
+        />
+      )}
+      <div className="absolute inset-x-0 bottom-0 h-[46%] bg-linear-to-t from-[#2F1B12] from-46% to-transparent" />
+      {(foto ? [-1, 1] : [0]).map((sisi) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={sisi}
+          src={gunungan}
+          alt=""
+          className="absolute max-w-none -translate-x-1/2"
+          style={
+            foto
+              ? {
+                  height: "72cqi",
+                  left: `${50 + sisi * 50}%`,
+                  bottom: "-8cqi",
+                  rotate: `${sisi * -4}deg`,
+                }
+              : { height: "118cqi", left: "50%", top: "9cqi" }
+          }
+        />
+      ))}
+      <div className="absolute inset-x-[6cqi] bottom-[7cqi] text-center text-[#F6E3B8]">
+        <p
+          className="font-[family-name:var(--font-cormorant)] leading-[0.95] font-semibold"
+          style={
+            foto
+              ? pas(14, 88, panjang + 2)
+              : pas(15.5, 172, a.length + b.length + 3)
+          }
+        >
+          {foto ? (
+            <>
+              {a}
+              <br />
+              &amp; {b}
+            </>
+          ) : (
+            <span className="whitespace-nowrap">
+              {a} &amp; {b}
+            </span>
+          )}
+        </p>
+        <p className="mt-[2.5cqi] text-[4.6cqi] font-semibold text-white">
+          {tanggal.pendek}
+        </p>
+      </div>
+    </>
+  );
+}
+
+// Pintu regol terbuka sedikit. Kalau ada foto sendiri, pintunya terbuka lebar
+// dan fotonya terlihat di dalam.
+function Regol({ a, b, tanggal, foto }) {
+  return (
+    <>
+      <Gerbang
+        foto={foto}
+        gerak={(sisi) => ({
+          style: { rotateY: putarPintu(sisi, foto ? 74 : 20) },
+        })}
+      />
+      <div className="absolute inset-x-[5cqi] bottom-[4cqi] text-center text-[#F2D592]">
+        <p
+          className="font-[family-name:var(--font-gilda)] leading-none whitespace-nowrap"
+          style={pas(12, 158, a.length + b.length + 3)}
+        >
+          {a} &amp; {b}
+        </p>
+        <p className="mt-[2.4cqi] text-[4.6cqi] font-semibold text-white">
+          {tanggal.pendek}
+        </p>
+      </div>
+    </>
+  );
+}
+
+function TamanSari({ a, b, panjang, tanggal, foto }) {
+  return (
+    <>
+      <Taman foto={foto} />
+      <div className="absolute inset-x-[9cqi] top-[69.5%] text-center text-[#4F1714]">
+        <p
+          className="font-[family-name:var(--font-pinyon)] leading-[0.95]"
+          style={pas(15, 150, panjang + 2)}
+        >
+          {a}
+          <br />
+          &amp; {b}
+        </p>
+        <p className="mt-[2cqi] text-[4.4cqi] font-bold">{tanggal.pendek}</p>
       </div>
     </>
   );
@@ -395,6 +495,9 @@ function Loket({ a, b, panjang, tanggal, lubang }) {
 }
 
 const ISI = {
+  kayon: Kayon,
+  regol: Regol,
+  tamansari: TamanSari,
   ronce: Ronce,
   siger: Siger,
   bali: Bali,

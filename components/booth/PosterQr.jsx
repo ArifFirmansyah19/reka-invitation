@@ -15,6 +15,9 @@ const KERTAS = {
   A6: "A6, untuk tiap meja makan",
 };
 
+const terang = (warna) =>
+  [1, 3, 5].reduce((n, i) => n + parseInt(warna.slice(i, i + 2), 16), 0) > 380;
+
 function unduh(blob, nama) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -49,9 +52,7 @@ export default function PosterQr({
       tautan,
       latar: desain.latar,
       // Tinta putih atau emas dipakai di bingkai gelap, tidak terbaca di poster
-      tinta: ["film", "melati"].includes(desain.desain)
-        ? "#1F1B1D"
-        : desain.tinta,
+      tinta: terang(desain.tinta) ? "#1F1B1D" : desain.tinta,
       nama,
       tanggal: uraiTanggal(tanggal).pendek,
       huruf: { nama: huruf("[data-judul]"), isi: huruf("[data-isi]") },

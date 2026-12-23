@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import KodeQr from "@/components/booth/KodeQr";
+import PilihKelompok from "@/components/booth/PilihKelompok";
 import { useKatalog } from "@/components/Katalog";
 import StripBooth from "./StripBooth";
 import { FOKUS, TAUTAN, WADAH, pilihan } from "./gaya";
@@ -29,7 +30,7 @@ export default function RekaBooth({ pasangan, situs }) {
       <div
         className={`${WADAH} grid items-center gap-13 py-16 lg:grid-cols-[1.1fr_1fr] lg:py-26`}
       >
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           <h2 className="text-[clamp(54px,9vw,132px)] leading-[0.92] font-extrabold tracking-[-0.06em]">
             RekaBooth
           </h2>
@@ -37,22 +38,32 @@ export default function RekaBooth({ pasangan, situs }) {
             Photobooth di HP tiap tamu. Mereka bergaya, bingkainya terpasang,
             fotonya masuk ke Google Drive kamu.
           </p>
+          <PilihKelompok
+            semua={daftar}
+            dipilih={bingkai.kelompok}
+            onPilih={(k) =>
+              gantiBingkai(daftar.find((b) => b.kelompok === k).id)
+            }
+            className="min-w-0 max-md:-mx-5 max-md:px-5 md:flex-wrap"
+          />
           <div
             role="group"
             aria-label="Pilih bingkai"
             className="flex flex-wrap gap-2.5"
           >
-            {daftar.map((b) => (
-              <button
-                key={b.id}
-                type="button"
-                aria-pressed={b.id === idBingkai}
-                onClick={() => gantiBingkai(b.id)}
-                className={`min-h-12 text-[17px] ${pilihan(b.id === idBingkai)} ${FOKUS}`}
-              >
-                {b.nama}
-              </button>
-            ))}
+            {daftar
+              .filter((b) => b.kelompok === bingkai.kelompok)
+              .map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  aria-pressed={b.id === idBingkai}
+                  onClick={() => gantiBingkai(b.id)}
+                  className={`min-h-12 text-[17px] ${pilihan(b.id === idBingkai)} ${FOKUS}`}
+                >
+                  {b.nama}
+                </button>
+              ))}
           </div>
           <motion.button
             type="button"

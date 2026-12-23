@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import MiniStrip from "@/components/booth/MiniStrip";
+import PilihKelompok from "@/components/booth/PilihKelompok";
 import { FOKUS } from "@/components/landing/gaya";
-import { BINGKAI, HURUF } from "@/lib/tema";
+import { BINGKAI, KELOMPOK } from "@/lib/bingkai";
+import { HURUF } from "@/lib/tema";
 import { Kepala, Kosong } from "./Bagian";
 import { FormAksi, Jendela, Kolom, TombolAksi } from "./Formulir";
 import TombolIkon from "./TombolIkon";
@@ -68,6 +70,19 @@ function FormBingkai({ b, alamatFoto, onTutup }) {
                 defaultValue={b.nama}
                 className={KOLOM}
               />
+            </Kolom>
+            <Kolom label="Kelompok">
+              <select
+                name="kelompok"
+                defaultValue={b.kelompok ?? "ceria"}
+                className={KOLOM}
+              >
+                {Object.entries(KELOMPOK).map(([id, nama]) => (
+                  <option key={id} value={id}>
+                    {nama}
+                  </option>
+                ))}
+              </select>
             </Kolom>
             <Kolom
               label="Bentuk bingkai"
@@ -191,6 +206,7 @@ function FormBingkai({ b, alamatFoto, onTutup }) {
 
 export default function RekaBooth({ bingkai, alamatFoto }) {
   const [dibuka, setDibuka] = useState(null);
+  const [kelompok, setKelompok] = useState("");
   const ada = bingkai.filter((b) => !b.dihapus_pada);
   const terhapus = bingkai.filter((b) => b.dihapus_pada);
   return (
@@ -219,39 +235,48 @@ export default function RekaBooth({ bingkai, alamatFoto }) {
         </div>
       )}
       {ada.length === 0 && <Kosong>Belum ada template.</Kosong>}
+      <PilihKelompok
+        semua={ada}
+        dipilih={kelompok}
+        denganSemua
+        onPilih={setKelompok}
+        className="mb-6 max-lg:-mx-4 max-lg:px-4"
+      />
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-9 xl:grid-cols-5">
-        {ada.map((b) => (
-          <li
-            key={b.id}
-            className="max-lg:rounded-2xl max-lg:bg-white max-lg:p-1.5"
-          >
-            <button
-              type="button"
-              onClick={() => setDibuka(b)}
-              aria-label={`Ubah template ${b.nama}`}
-              className={`block w-full cursor-pointer rounded-xl lg:rounded ${b.aktif ? "" : "opacity-45 grayscale"} ${FOKUS}`}
+        {ada
+          .filter((b) => !kelompok || b.kelompok === kelompok)
+          .map((b) => (
+            <li
+              key={b.id}
+              className="max-lg:rounded-2xl max-lg:bg-white max-lg:p-1.5"
             >
-              <MiniStrip bingkai={b.tampil} />
-            </button>
-            <h2 className="mt-2.5 px-1.5 font-bold lg:px-0 lg:text-lg">
-              {b.nama}
-              {!b.aktif && (
-                <span className="font-normal text-redup"> (nonaktif)</span>
-              )}
-            </h2>
-            <TombolIkon
-              nama={b.nama}
-              id={b.id}
-              aktif={b.aktif}
-              aksi={aturBingkai}
-              onUbah={() => setDibuka(b)}
-              lihat={`/admin/rekabooth/coba?template=${b.id}`}
-              labelLihat="Coba"
-              yakinHapus={`Hapus template ${b.nama} dari daftar?`}
-              className="justify-between lg:-ml-2.5 lg:justify-start"
-            />
-          </li>
-        ))}
+              <button
+                type="button"
+                onClick={() => setDibuka(b)}
+                aria-label={`Ubah template ${b.nama}`}
+                className={`block w-full cursor-pointer rounded-xl lg:rounded ${b.aktif ? "" : "opacity-45 grayscale"} ${FOKUS}`}
+              >
+                <MiniStrip bingkai={b.tampil} />
+              </button>
+              <h2 className="mt-2.5 px-1.5 font-bold lg:px-0 lg:text-lg">
+                {b.nama}
+                {!b.aktif && (
+                  <span className="font-normal text-redup"> (nonaktif)</span>
+                )}
+              </h2>
+              <TombolIkon
+                nama={b.nama}
+                id={b.id}
+                aktif={b.aktif}
+                aksi={aturBingkai}
+                onUbah={() => setDibuka(b)}
+                lihat={`/admin/rekabooth/coba?template=${b.id}`}
+                labelLihat="Coba"
+                yakinHapus={`Hapus template ${b.nama} dari daftar?`}
+                className="justify-between lg:-ml-2.5 lg:justify-start"
+              />
+            </li>
+          ))}
       </ul>
       {terhapus.length > 0 && (
         <section className="mt-12">
