@@ -142,10 +142,10 @@ export default function Halaman({
           >
             <div className="relative w-[min(58%,calc(76dvh*9/16))]">
               <div className="absolute inset-0 origin-bottom translate-x-[24%] rotate-10">
-                <Sampul tema={belakang.id} lubang={tema.gelap} {...pasangan} />
+                <Sampul tema={belakang} lubang={tema.gelap} {...pasangan} />
               </div>
               <div className="relative origin-bottom -translate-x-[10%] -rotate-4">
-                <Sampul tema={tema.id} lubang={tema.gelap} {...pasangan} />
+                <Sampul tema={tema} lubang={tema.gelap} {...pasangan} />
               </div>
             </div>
           </motion.div>

@@ -1,10 +1,14 @@
+import { PenyediaKatalog } from "@/components/Katalog";
 import Landing from "@/components/landing/Landing";
 import { fontTema } from "@/lib/font";
+import { ambilKatalog } from "@/lib/katalog";
 
-export default function HomePage() {
+export default async function HomePage() {
   return (
     <div className={fontTema}>
-      <Landing />
+      <PenyediaKatalog nilai={await ambilKatalog()}>
+        <Landing />
+      </PenyediaKatalog>
     </div>
   );
 }

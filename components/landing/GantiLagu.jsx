@@ -1,15 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { LAGU_YOUTUBE, saranPengganti } from "@/lib/youtube";
+import { useKatalog } from "@/components/Katalog";
+import { AWALAN_YOUTUBE, saranPengganti } from "@/lib/youtube";
 import { FOKUS, TOMBOL_KECIL } from "./gaya";
 
 // Pemberitahuan saat lagu tidak bisa diputar lagi, lengkap dengan pilihan
 // penggantinya. Nanti dipakai juga di akun pengguna.
 export default function GantiLagu({ idVideo, pesan, daftarGagal, onGanti }) {
-  const saran = saranPengganti(idVideo, daftarGagal);
-  const [pilihan, setPilihan] = useState(saran[0]?.id);
-  const judul = LAGU_YOUTUBE.find((l) => l.id === idVideo)?.judul;
+  const { lagu } = useKatalog();
+  const nilai = AWALAN_YOUTUBE + idVideo;
+  const saran = saranPengganti(
+    lagu,
+    nilai,
+    daftarGagal.map((id) => AWALAN_YOUTUBE + id),
+  );
+  const [pilihan, setPilihan] = useState(saran[0]?.nilai);
+  const judul = lagu.find((l) => l.nilai === nilai)?.judul;
 
   return (
     <div
@@ -32,13 +39,14 @@ export default function GantiLagu({ idVideo, pesan, daftarGagal, onGanti }) {
             <input
               type="radio"
               name="lagu-pengganti"
-              value={l.id}
-              checked={pilihan === l.id}
-              onChange={() => setPilihan(l.id)}
+              value={l.nilai}
+              checked={pilihan === l.nilai}
+              onChange={() => setPilihan(l.nilai)}
               className="size-5 shrink-0 accent-ceri"
             />
             <span>
-              {l.judul} ({l.penyanyi})
+              {l.judul}
+              {l.keterangan && ` (${l.keterangan})`}
             </span>
           </label>
         ))}

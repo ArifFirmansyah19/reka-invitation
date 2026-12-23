@@ -2,11 +2,11 @@ import { notFound } from "next/navigation";
 import Undangan from "@/components/undangan/Undangan";
 import { CONTOH } from "@/lib/contoh";
 import { fontTema } from "@/lib/font";
-import { TEMA } from "@/lib/tema";
+import { ambilKatalog } from "@/lib/katalog";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const tema = TEMA.find((t) => t.id === id);
+  const tema = (await ambilKatalog()).tema.find((t) => t.id === id);
   return {
     title: tema ? `Demo ${tema.nama}, Reka Invitation` : "Demo undangan",
     robots: { index: false },
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }) {
 export default async function HalamanDemo({ params, searchParams }) {
   const { id } = await params;
   const { untuk, bingkai } = await searchParams;
-  const tema = TEMA.find((t) => t.id === id);
+  const tema = (await ambilKatalog()).tema.find((t) => t.id === id);
   if (!tema) notFound();
   const tamu = typeof untuk === "string" ? untuk.trim().slice(0, 60) : "";
 

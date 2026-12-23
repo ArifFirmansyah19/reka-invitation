@@ -3,16 +3,18 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { KATEGORI, TEMA } from "@/lib/tema";
+import { useKatalog } from "@/components/Katalog";
 import Sampul from "./Sampul";
 import { FOKUS, JUDUL, TAUTAN, WADAH, pilihan } from "./gaya";
 
 export default function Katalog({ pasangan, onPilih }) {
+  const { tema: semua } = useKatalog();
   const [kategori, setKategori] = useState("Semua");
+  const daftarKategori = ["Semua", ...new Set(semua.map((t) => t.kategori))];
   const daftar =
     kategori === "Semua"
-      ? TEMA
-      : TEMA.filter((tema) => tema.kategori === kategori);
+      ? semua
+      : semua.filter((tema) => tema.kategori === kategori);
 
   return (
     <section id="tema" className={`${WADAH} scroll-mt-4 pt-18 lg:pt-28`}>
@@ -23,7 +25,7 @@ export default function Katalog({ pasangan, onPilih }) {
         aria-label="Saring tema"
         className="mt-7 mb-8 flex flex-wrap gap-2.5"
       >
-        {KATEGORI.map((nama) => (
+        {daftarKategori.map((nama) => (
           <button
             key={nama}
             type="button"
@@ -49,7 +51,7 @@ export default function Katalog({ pasangan, onPilih }) {
               className="flex flex-col gap-3"
             >
               <Link href={`/tema/${tema.id}`} className={`group ${FOKUS}`}>
-                <Sampul tema={tema.id} {...pasangan} />
+                <Sampul tema={tema} {...pasangan} />
                 <h3 className="mt-3 text-[19px] font-bold tracking-[-0.02em] group-hover:underline">
                   {tema.nama}
                 </h3>

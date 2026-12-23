@@ -1,7 +1,9 @@
-import KerangkaAdmin from "@/components/akun/KerangkaAdmin";
-import { wajibAdmin } from "@/lib/akun";
+import Kerangka from "@/components/admin/Kerangka";
+import { ambilProfil } from "@/lib/admin";
 
 export default async function LayoutAdmin({ children }) {
-  await wajibAdmin();
-  return <KerangkaAdmin>{children}</KerangkaAdmin>;
+  const { nama, email, peran, foto } = await ambilProfil();
+  return (
+    <Kerangka pengguna={{ nama, email, peran, foto }}>{children}</Kerangka>
+  );
 }

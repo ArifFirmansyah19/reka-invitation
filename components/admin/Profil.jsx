@@ -1,0 +1,166 @@
+"use client";
+
+import { useState } from "react";
+import { Kepala } from "./Bagian";
+import { FormAksi, Kolom } from "./Formulir";
+import FotoProfil from "./FotoProfil";
+import { simpanProfil, ubahSandi } from "./aksi";
+import { KOLOM, gayaTombol } from "./gaya";
+import { unggahFoto } from "./unggah";
+
+const JUDUL = "mb-4 text-xl font-bold tracking-[-0.02em]";
+
+function FormSandi({ email }) {
+  // Kunci baru mengosongkan isian setelah kata sandi berhasil diganti
+  const [kunci, setKunci] = useState(0);
+  const [terlihat, setTerlihat] = useState(false);
+  const jenis = terlihat ? "text" : "password";
+  return (
+    <FormAksi
+      aksi={ubahSandi}
+      tombol="Ganti kata sandi"
+      onBerhasil={() => setKunci((n) => n + 1)}
+    >
+      <input
+        type="text"
+        name="email"
+        autoComplete="username"
+        defaultValue={email}
+        readOnly
+        hidden
+      />
+      <div key={kunci} className="grid gap-4">
+        <Kolom label="Kata sandi lama">
+          <input
+            name="lama"
+            type={jenis}
+            required
+            autoComplete="current-password"
+            className={KOLOM}
+          />
+        </Kolom>
+        <Kolom label="Kata sandi baru" ket="Minimal 8 karakter.">
+          <input
+            name="baru"
+            type={jenis}
+            required
+            minLength={8}
+            autoComplete="new-password"
+            className={KOLOM}
+          />
+        </Kolom>
+        <Kolom label="Ulangi kata sandi baru">
+          <input
+            name="ulang"
+            type={jenis}
+            required
+            minLength={8}
+            autoComplete="new-password"
+            className={KOLOM}
+          />
+        </Kolom>
+      </div>
+      <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3">
+        <input
+          type="checkbox"
+          checked={terlihat}
+          onChange={(e) => setTerlihat(e.target.checked)}
+          className="size-5 accent-ceri"
+        />
+        Tampilkan kata sandi
+      </label>
+    </FormAksi>
+  );
+}
+
+export default function Profil({ pengguna, berkas }) {
+  const [foto, setFoto] = useState({ berkas, tampil: pengguna.foto });
+  const [kabar, setKabar] = useState("");
+  const [proses, setProses] = useState(false);
+
+  const pilih = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    setProses(true);
+    setKabar("Mengunggah foto.");
+    try {
+      setFoto(await unggahFoto("profil", file));
+      setKabar("Foto siap. Tekan Simpan profil.");
+    } catch (galat) {
+      setKabar(galat.message);
+    }
+    setProses(false);
+  };
+
+  return (
+    <>
+      <Kepala judul="Profil saya">
+        {pengguna.peran === "pemilik" ? "Pemilik utama" : "Admin pengelola"},{" "}
+        {pengguna.email}
+      </Kepala>
+      <div className="grid max-w-4xl gap-x-16 gap-y-12 lg:grid-cols-2">
+        <section>
+          <h2 className={JUDUL}>Nama dan foto</h2>
+          <FormAksi
+            aksi={simpanProfil}
+            tombol="Simpan profil"
+            terkunci={proses}
+            onBerhasil={() => setKabar("")}
+          >
+            <input type="hidden" name="foto" value={foto.berkas ?? ""} />
+            <div className="mb-5 flex items-center gap-5">
+              <FotoProfil
+                pengguna={{ ...pengguna, foto: foto.tampil }}
+                className="size-24 text-4xl"
+              />
+              <div className="flex flex-col items-start">
+                <label
+                  className={`${gayaTombol("teks")} focus-within:outline-3`}
+                >
+                  {foto.berkas ? "Ganti foto" : "Unggah foto"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={proses}
+                    onChange={pilih}
+                    className="sr-only"
+                  />
+                </label>
+                {foto.berkas && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFoto({});
+                      setKabar("Tekan Simpan profil untuk menghapus foto.");
+                    }}
+                    className={gayaTombol("teks")}
+                  >
+                    Hapus foto
+                  </button>
+                )}
+              </div>
+            </div>
+            <p role="status" className="mb-3 empty:hidden">
+              {kabar}
+            </p>
+            <Kolom label="Nama">
+              <input
+                name="nama"
+                required
+                maxLength={60}
+                autoComplete="name"
+                defaultValue={pengguna.nama}
+                className={KOLOM}
+              />
+            </Kolom>
+          </FormAksi>
+        </section>
+        <section>
+          <h2 className={JUDUL}>Kata sandi</h2>
+          <FormSandi email={pengguna.email} />
+        </section>
+      </div>
+    </>
+  );
+}

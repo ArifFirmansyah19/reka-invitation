@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { TEMA } from "@/lib/tema";
+import { useKatalog } from "@/components/Katalog";
 import { Lambang } from "./Logo";
 import Sampul from "./Sampul";
 import { FOKUS_TERANG, TOMBOL_GARIS, TOMBOL_TERANG, WADAH } from "./gaya";
@@ -39,6 +39,7 @@ function TombolPanah({ arah, onClick }) {
 }
 
 export default function Hero({ tema, pasangan, onPilih }) {
+  const { tema: TEMA } = useKatalog();
   const posisi = TEMA.findIndex((t) => t.id === tema.id);
   const ambil = (geser) => TEMA[(posisi + geser + TEMA.length) % TEMA.length];
   const pindah = (geser) => onPilih(ambil(geser).id);
@@ -118,7 +119,7 @@ export default function Hero({ tema, pasangan, onPilih }) {
                     exit={{ opacity: 0, scale: 0.9 }}
                     transition={{ type: "spring", stiffness: 210, damping: 24 }}
                   >
-                    <Sampul tema={kartu.id} lubang={tema.gelap} {...pasangan} />
+                    <Sampul tema={kartu} lubang={tema.gelap} {...pasangan} />
                   </motion.div>
                 );
               })}

@@ -1,0 +1,526 @@
+"use client";
+
+import { useState } from "react";
+import { FormAksi, Kolom } from "./Formulir";
+import PilihLagu from "./PilihLagu";
+import { simpanUndangan } from "./aksi";
+import { KOLOM, gayaTombol } from "./gaya";
+import { unggahFoto } from "./unggah";
+
+const JUDUL = "text-xl font-bold tracking-[-0.02em]";
+const BAGIAN = "mt-10 grid gap-x-5 gap-y-4 sm:grid-cols-2";
+const keTitikDua = (jam = "") => jam.replace(".", ":");
+
+async function unggahFotoUndangan(file) {
+  const { berkas, tampil } = await unggahFoto("undangan", file);
+  return { foto: { url: berkas, y: 30 }, tampil };
+}
+
+function KotakFoto({ label, foto, alamat, onGanti, onKabar }) {
+  const [proses, setProses] = useState(false);
+  return (
+    <div>
+      <p className="mb-1.5 font-semibold">{label}</p>
+      <div
+        role="img"
+        aria-label={foto ? label : `${label} belum ada`}
+        className="grid aspect-3/4 place-items-center rounded border border-garis bg-kabut p-3 text-center text-sm text-redup"
+        style={
+          foto && {
+            background: `url("${alamat(foto.url)}") 50% ${foto.y}% / cover`,
+          }
+        }
+      >
+        {!foto && (proses ? "Mengunggah" : "Belum ada foto")}
+      </div>
+      {foto && (
+        <label className="mt-1 block text-sm">
+          Geser naik turun
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={foto.y}
+            onChange={(e) => onGanti({ ...foto, y: Number(e.target.value) })}
+            className="h-9 w-full accent-ceri"
+          />
+        </label>
+      )}
+      <div className="flex flex-wrap gap-x-4">
+        <label className={`${gayaTombol("teks")} focus-within:outline-3`}>
+          {proses ? "Mengunggah" : foto ? "Ganti" : "Unggah"}
+          <input
+            type="file"
+            accept="image/*"
+            disabled={proses}
+            className="sr-only"
+            onChange={async (e) => {
+              const file = e.target.files[0];
+              e.target.value = "";
+              if (!file) return;
+              setProses(true);
+              onKabar("");
+              try {
+                const hasil = await unggahFotoUndangan(file);
+                onGanti(hasil.foto, hasil.tampil);
+              } catch (galat) {
+                onKabar(galat.message);
+              }
+              setProses(false);
+            }}
+          />
+        </label>
+        {foto && (
+          <button
+            type="button"
+            onClick={() => onGanti(null)}
+            aria-label={`Hapus ${label}`}
+            className={gayaTombol("teks")}
+          >
+            Hapus
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Orang({ judul, nama, panggilan, isi, onUbah }) {
+  return (
+    <section className={BAGIAN}>
+      <h2 className={`${JUDUL} sm:col-span-2`}>{judul}</h2>
+      <Kolom label="Nama panggilan">
+        <input
+          name={nama}
+          required
+          maxLength={20}
+          defaultValue={panggilan}
+          className={KOLOM}
+        />
+      </Kolom>
+      <Kolom label="Nama lengkap">
+        <input
+          maxLength={80}
+          value={isi.lengkap ?? ""}
+          onChange={(e) => onUbah({ ...isi, lengkap: e.target.value })}
+          className={KOLOM}
+        />
+      </Kolom>
+      <Kolom label="Keluarga" className="sm:col-span-2">
+        <input
+          maxLength={160}
+          value={isi.keluarga ?? ""}
+          onChange={(e) => onUbah({ ...isi, keluarga: e.target.value })}
+          placeholder="Putri kedua dari Bapak … dan Ibu …"
+          className={KOLOM}
+        />
+      </Kolom>
+    </section>
+  );
+}
+
+export default function EditorUndangan({
+  undangan,
+  tema,
+  lagu,
+  batasFoto,
+  alamatFoto,
+}) {
+  const awal = undangan.isi;
+  const [isi, setIsi] = useState(() => ({
+    wanita: awal.wanita ?? {},
+    pria: awal.pria ?? {},
+    zona: awal.zona ?? "WIB",
+    acara: awal.acara?.length
+      ? awal.acara
+      : [
+          { nama: "Akad", mulai: "", selesai: "" },
+          { nama: "Resepsi", mulai: "", selesai: "" },
+        ],
+    tempat: awal.tempat ?? {},
+    cerita: awal.cerita ?? [],
+    amplop: awal.amplop ?? {},
+    foto: { galeri: [], ...awal.foto },
+  }));
+  // Foto yang baru diunggah ditampilkan dari memori browser
+  const [tampil, setTampil] = useState({});
+  const [kabar, setKabar] = useState("");
+  const [mengunggah, setMengunggah] = useState(false);
+
+  const ubah = (bagian, nilai) =>
+    setIsi((lama) => ({ ...lama, [bagian]: nilai }));
+  const ubahBaris = (bagian, i, baru) =>
+    setIsi((lama) => ({
+      ...lama,
+      [bagian]: lama[bagian].map((x, n) => (n === i ? { ...x, ...baru } : x)),
+    }));
+  const buang = (bagian, i) =>
+    setIsi((lama) => ({
+      ...lama,
+      [bagian]: lama[bagian].filter((_, n) => n !== i),
+    }));
+  const ubahFoto = (slot) => (foto, url) => {
+    if (url) setTampil((lama) => ({ ...lama, [foto.url]: url }));
+    setIsi((lama) => ({ ...lama, foto: { ...lama.foto, [slot]: foto } }));
+  };
+  const alamat = (url) => tampil[url] ?? alamatFoto + url;
+  const sisaGaleri = batasFoto - isi.foto.galeri.length;
+
+  const tambahGaleri = async (e) => {
+    const file = [...e.target.files].slice(0, sisaGaleri);
+    e.target.value = "";
+    if (!file.length) return;
+    setMengunggah(true);
+    setKabar("Mengunggah foto galeri.");
+    let pesan = "Foto siap. Jangan lupa tekan Simpan undangan.";
+    for (const f of file) {
+      try {
+        const { foto, tampil: url } = await unggahFotoUndangan(f);
+        setTampil((lama) => ({ ...lama, [foto.url]: url }));
+        setIsi((lama) => ({
+          ...lama,
+          foto: { ...lama.foto, galeri: [...lama.foto.galeri, foto] },
+        }));
+      } catch (galat) {
+        pesan = galat.message;
+      }
+    }
+    setKabar(pesan);
+    setMengunggah(false);
+  };
+
+  return (
+    <FormAksi
+      aksi={simpanUndangan}
+      tombol="Simpan undangan"
+      terkunci={mengunggah}
+      siapkan={(data) => data.set("isi", JSON.stringify(isi))}
+      className="max-w-3xl"
+    >
+      <input type="hidden" name="id" value={undangan.id} />
+      <section className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+        <h2 className={`${JUDUL} sm:col-span-2`}>Tampilan</h2>
+        <Kolom label="Tema">
+          <select
+            name="tema_id"
+            defaultValue={undangan.tema_id}
+            className={KOLOM}
+          >
+            {tema.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.nama}
+              </option>
+            ))}
+          </select>
+        </Kolom>
+        <Kolom label="Lagu">
+          <PilihLagu
+            lagu={lagu}
+            name="lagu_id"
+            defaultValue={undangan.lagu_id ?? ""}
+          />
+        </Kolom>
+        <Kolom
+          label="Alamat undangan"
+          ket="Huruf kecil, angka, dan tanda hubung. Jangan diubah setelah dibagikan."
+          className="sm:col-span-2"
+        >
+          <input
+            name="slug"
+            required
+            minLength={3}
+            maxLength={60}
+            pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            defaultValue={undangan.slug}
+            className={KOLOM}
+          />
+        </Kolom>
+      </section>
+
+      <Orang
+        judul="Mempelai wanita"
+        nama="wanita"
+        panggilan={undangan.wanita}
+        isi={isi.wanita}
+        onUbah={(o) => ubah("wanita", o)}
+      />
+      <Orang
+        judul="Mempelai pria"
+        nama="pria"
+        panggilan={undangan.pria}
+        isi={isi.pria}
+        onUbah={(o) => ubah("pria", o)}
+      />
+
+      <section className={BAGIAN}>
+        <h2 className={`${JUDUL} sm:col-span-2`}>Acara</h2>
+        <Kolom label="Tanggal">
+          <input
+            name="tanggal"
+            type="date"
+            required
+            defaultValue={undangan.tanggal_acara}
+            className={KOLOM}
+          />
+        </Kolom>
+        <Kolom label="Zona waktu">
+          <select
+            value={isi.zona}
+            onChange={(e) => ubah("zona", e.target.value)}
+            className={KOLOM}
+          >
+            {["WIB", "WITA", "WIT"].map((z) => (
+              <option key={z}>{z}</option>
+            ))}
+          </select>
+        </Kolom>
+        {isi.acara.map((a, i) => (
+          <div
+            key={i}
+            className="grid grid-cols-2 items-end gap-x-3 gap-y-2 sm:col-span-2 sm:grid-cols-[1.4fr_1fr_1fr_auto]"
+          >
+            <Kolom label="Nama acara" className="max-sm:col-span-2">
+              <input
+                maxLength={40}
+                value={a.nama}
+                onChange={(e) =>
+                  ubahBaris("acara", i, { nama: e.target.value })
+                }
+                className={KOLOM}
+              />
+            </Kolom>
+            <Kolom label="Mulai">
+              <input
+                type="time"
+                value={keTitikDua(a.mulai)}
+                onChange={(e) =>
+                  ubahBaris("acara", i, { mulai: e.target.value })
+                }
+                className={KOLOM}
+              />
+            </Kolom>
+            <Kolom label="Selesai">
+              <input
+                type="time"
+                value={keTitikDua(a.selesai)}
+                onChange={(e) =>
+                  ubahBaris("acara", i, { selesai: e.target.value })
+                }
+                className={KOLOM}
+              />
+            </Kolom>
+            <button
+              type="button"
+              onClick={() => buang("acara", i)}
+              aria-label={`Hapus acara ${a.nama}`}
+              className={`${gayaTombol("teks")} justify-self-start`}
+            >
+              Hapus
+            </button>
+          </div>
+        ))}
+        {isi.acara.length < 4 && (
+          <button
+            type="button"
+            onClick={() =>
+              ubah("acara", [
+                ...isi.acara,
+                { nama: "", mulai: "", selesai: "" },
+              ])
+            }
+            className={`${gayaTombol("garis")} justify-self-start`}
+          >
+            Tambah acara
+          </button>
+        )}
+        <Kolom label="Nama tempat" className="sm:col-span-2">
+          <input
+            maxLength={100}
+            value={isi.tempat.nama ?? ""}
+            onChange={(e) =>
+              ubah("tempat", { ...isi.tempat, nama: e.target.value })
+            }
+            className={KOLOM}
+          />
+        </Kolom>
+        <Kolom
+          label="Alamat"
+          ket="Dipakai untuk tombol peta, jadi tulis selengkap mungkin."
+          className="sm:col-span-2"
+        >
+          <input
+            maxLength={200}
+            value={isi.tempat.alamat ?? ""}
+            onChange={(e) =>
+              ubah("tempat", { ...isi.tempat, alamat: e.target.value })
+            }
+            className={KOLOM}
+          />
+        </Kolom>
+      </section>
+
+      <section className="mt-10">
+        <h2 className={JUDUL}>Foto</h2>
+        <p className="mt-1 mb-4 text-redup">
+          Foto utama wajib ada sebelum undangan tayang.
+        </p>
+        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
+          {[
+            ["utama", "Foto utama"],
+            ["wanita", "Mempelai wanita"],
+            ["pria", "Mempelai pria"],
+          ].map(([slot, label]) => (
+            <KotakFoto
+              key={slot}
+              label={label}
+              foto={isi.foto[slot]}
+              alamat={alamat}
+              onGanti={ubahFoto(slot)}
+              onKabar={setKabar}
+            />
+          ))}
+        </div>
+        <h3 className="mt-7 mb-2 font-semibold">
+          Galeri ({isi.foto.galeri.length} dari {batasFoto})
+        </h3>
+        {isi.foto.galeri.length > 0 && (
+          <ul className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
+            {isi.foto.galeri.map((f, i) => (
+              <li key={f.url}>
+                <div
+                  role="img"
+                  aria-label={`Foto galeri ${i + 1}`}
+                  className="aspect-3/4 rounded"
+                  style={{
+                    background: `url("${alamat(f.url)}") 50% ${f.y}% / cover`,
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    ubah("foto", {
+                      ...isi.foto,
+                      galeri: isi.foto.galeri.filter((_, n) => n !== i),
+                    })
+                  }
+                  aria-label={`Hapus foto galeri ${i + 1}`}
+                  className={gayaTombol("teks")}
+                >
+                  Hapus
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {sisaGaleri > 0 && (
+          <label
+            className={`${gayaTombol("garis")} focus-within:outline-3 ${mengunggah ? "opacity-60" : ""}`}
+          >
+            Tambah foto galeri
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              disabled={mengunggah}
+              onChange={tambahGaleri}
+              className="sr-only"
+            />
+          </label>
+        )}
+        <p role="status" className="mt-3 font-semibold empty:hidden">
+          {kabar}
+        </p>
+      </section>
+
+      <section className="mt-10">
+        <h2 className={JUDUL}>Cerita</h2>
+        <p className="mt-1 mb-4 text-redup">
+          Boleh dikosongkan. Bagian ini tidak tampil kalau kosong.
+        </p>
+        {isi.cerita.map((c, i) => (
+          <div
+            key={i}
+            className="mb-5 grid gap-x-4 gap-y-3 border-b border-garis pb-5 sm:grid-cols-[150px_1fr]"
+          >
+            <Kolom label="Waktu">
+              <input
+                maxLength={20}
+                value={c.waktu}
+                placeholder="2022"
+                onChange={(e) =>
+                  ubahBaris("cerita", i, { waktu: e.target.value })
+                }
+                className={KOLOM}
+              />
+            </Kolom>
+            <Kolom label="Judul">
+              <input
+                maxLength={80}
+                value={c.judul}
+                onChange={(e) =>
+                  ubahBaris("cerita", i, { judul: e.target.value })
+                }
+                className={KOLOM}
+              />
+            </Kolom>
+            <Kolom label="Isi" className="sm:col-span-2">
+              <textarea
+                rows={3}
+                maxLength={500}
+                value={c.isi}
+                onChange={(e) =>
+                  ubahBaris("cerita", i, { isi: e.target.value })
+                }
+                className={KOLOM}
+              />
+            </Kolom>
+            <button
+              type="button"
+              onClick={() => buang("cerita", i)}
+              className={`${gayaTombol("teks")} justify-self-start`}
+            >
+              Hapus cerita ini
+            </button>
+          </div>
+        ))}
+        {isi.cerita.length < 8 && (
+          <button
+            type="button"
+            onClick={() =>
+              ubah("cerita", [...isi.cerita, { waktu: "", judul: "", isi: "" }])
+            }
+            className={gayaTombol("garis")}
+          >
+            Tambah cerita
+          </button>
+        )}
+      </section>
+
+      <section className={BAGIAN}>
+        <div className="sm:col-span-2">
+          <h2 className={JUDUL}>Amplop digital</h2>
+          <p className="mt-1 text-redup">
+            Kosongkan nomor rekening kalau tidak dipakai.
+          </p>
+        </div>
+        {[
+          ["bank", "Bank atau dompet digital", 40],
+          ["nomor", "Nomor", 40],
+          ["nama", "Atas nama", 80],
+        ].map(([nama, label, maks]) => (
+          <Kolom key={nama} label={label}>
+            <input
+              maxLength={maks}
+              autoComplete="off"
+              value={isi.amplop[nama] ?? ""}
+              onChange={(e) =>
+                ubah("amplop", { ...isi.amplop, [nama]: e.target.value })
+              }
+              className={KOLOM}
+            />
+          </Kolom>
+        ))}
+      </section>
+    </FormAksi>
+  );
+}

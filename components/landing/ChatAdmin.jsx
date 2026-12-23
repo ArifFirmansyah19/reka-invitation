@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ADMIN, tautanWhatsApp } from "@/lib/kontak";
-import { PAKET, rupiah } from "@/lib/paket";
+import { useKatalog } from "@/components/Katalog";
+import { tautanWhatsApp } from "@/lib/kontak";
+import { rupiah } from "@/lib/paket";
 import { FOKUS, TAUTAN, pilihan } from "./gaya";
 
 const TANYA_CEPAT = [
@@ -12,16 +13,16 @@ const TANYA_CEPAT = [
   "Apa itu RekaBooth?",
 ];
 
-// Jawaban otomatis untuk pertanyaan umum. Chat langsung dengan admin
-// disambungkan setelah database siap.
-function jawab(pertanyaan, adaWhatsApp) {
+// Jawaban otomatis untuk pertanyaan umum. Selebihnya diteruskan ke WhatsApp.
+function jawab(pertanyaan, adaWhatsApp, paket) {
   const teks = pertanyaan.toLowerCase();
   if (/booth|foto|drive/.test(teks))
     return "RekaBooth itu photobooth di HP tamu. Fotonya langsung memakai bingkai pilihanmu dan masuk ke Google Drive kamu.";
   if (/harga|paket|bayar|biaya/.test(teks))
-    return `${PAKET.map((p) => `${p.nama} ${rupiah(p.harga)}`).join(", ")}. Semuanya sekali bayar.`;
-  if (/buat|admin|titip|beres/.test(teks))
-    return "Bisa, di paket Lengkap dan Lengkap + RekaBooth. Siapkan nama, tanggal, tempat, dan fotonya, sisanya admin yang kerjakan. Kalau mau edit sendiri, semua paket bisa.";
+    return `${paket.map((p) => `${p.nama} ${rupiah(p.harga)}`).join(", ")}. Semuanya sekali bayar.`;
+  const dibuatkan = paket.filter((p) => p.dibuatkan_admin).map((p) => p.nama);
+  if (/buat|admin|titip|beres/.test(teks) && dibuatkan.length)
+    return `Bisa, di paket ${dibuatkan.join(" dan ")}. Siapkan nama, tanggal, tempat, dan fotonya, sisanya admin yang kerjakan. Kalau mau edit sendiri, semua paket bisa.`;
   return adaWhatsApp
     ? "Pertanyaan ini perlu dijawab admin. Lanjut di WhatsApp, ya."
     : "Saya baru bisa menjawab soal harga, pembuatan undangan, dan RekaBooth.";
@@ -35,6 +36,7 @@ const sapaan = (nama) => [
 ];
 
 export default function ChatAdmin({ terbuka, onGanti }) {
+  const { admin: ADMIN, paket } = useKatalog();
   const [nomorAdmin, setNomorAdmin] = useState(0);
   const [pesan, setPesan] = useState("");
   const [obrolan, setObrolan] = useState(() => sapaan(ADMIN[0].nama));
@@ -53,7 +55,7 @@ export default function ChatAdmin({ terbuka, onGanti }) {
     setObrolan((lama) => [
       ...lama,
       { dariSaya: true, teks: bersih },
-      { dariSaya: false, teks: jawab(bersih, Boolean(whatsapp)) },
+      { dariSaya: false, teks: jawab(bersih, Boolean(whatsapp), paket) },
     ]);
     setPesan("");
   };

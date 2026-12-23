@@ -2,17 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
+import { useKatalog } from "@/components/Katalog";
 import { posisiFoto } from "@/lib/foto";
-import { ADMIN, tautanWhatsApp } from "@/lib/kontak";
+import { tautanWhatsApp } from "@/lib/kontak";
 import { cariLagu } from "@/lib/lagu";
 import { TANGGAL_CONTOH } from "@/lib/tanggal";
-import { TEMA, cariTema } from "@/lib/tema";
-import {
-  AWALAN_YOUTUBE,
-  LAGU_BAWAAN,
-  LAGU_YOUTUBE,
-  idDariTautan,
-} from "@/lib/youtube";
+import { AWALAN_YOUTUBE, idDariTautan } from "@/lib/youtube";
 import ChatAdmin from "./ChatAdmin";
 import Demo from "./Demo";
 import DuaCara from "./DuaCara";
@@ -32,44 +27,53 @@ import {
 } from "./gaya";
 import useMusik from "./useMusik";
 
-// Foto lama dibuang dari memori begitu diganti atau halaman ditutup
-function useFotoSementara(foto, setFoto, setGeser) {
+const CONTOH = {
+  wanita: "Naya",
+  pria: "Raka",
+  tanggal: TANGGAL_CONTOH,
+};
+const KOSONG = {
+  isian: { ...CONTOH, tamu: "Om Hendra" },
+  foto: [],
+  geser: 40,
+};
+
+// Isian dan foto disimpan terpisah untuk tiap tema, jadi mencoba satu tema tidak
+// mengubah tema lainnya.
+function useCobaan(idTema) {
+  const [semua, setSemua] = useState({});
   const dipakai = useRef([]);
+  // Foto lama dibuang dari memori begitu tidak dipakai tema mana pun
   useEffect(() => {
+    const kini = Object.values(semua).flatMap((c) => c.foto.map((f) => f.url));
     dipakai.current
-      .filter((lama) => !foto.some((f) => f.url === lama.url))
-      .forEach((lama) => URL.revokeObjectURL(lama.url));
-    dipakai.current = foto;
-  }, [foto]);
-  return (baru) => {
-    setFoto(baru);
-    setGeser(40);
-  };
+      .filter((url) => !kini.includes(url))
+      .forEach((url) => URL.revokeObjectURL(url));
+    dipakai.current = kini;
+  }, [semua]);
+  const ubah = (buat) =>
+    setSemua((lama) => {
+      const awal = lama[idTema] ?? KOSONG;
+      return { ...lama, [idTema]: { ...awal, ...buat(awal) } };
+    });
+  return [semua[idTema] ?? KOSONG, ubah];
 }
 
 export default function Landing() {
-  const [idTema, setIdTema] = useState(TEMA[0].id);
-  const [isian, setIsian] = useState({
-    wanita: "Naya",
-    pria: "Raka",
-    tanggal: TANGGAL_CONTOH,
-    tamu: "Om Hendra",
-  });
-  const [foto, setFoto] = useState([]);
-  const [geser, setGeser] = useState(40);
-  const [lagu, setLagu] = useState(LAGU_BAWAAN);
+  const katalog = useKatalog();
+  const [idTema, setIdTema] = useState(katalog.tema[0].id);
+  const [lagu, setLagu] = useState(katalog.laguBawaan);
   const [tautanLagu, setTautanLagu] = useState("");
   const [chatTerbuka, setChatTerbuka] = useState(false);
   // Menyimpan id tema yang sedang dibuka, jadi ganti tema otomatis kembali ke sampul
   const [temaTerbuka, setTemaTerbuka] = useState(null);
 
-  const gantiFoto = useFotoSementara(foto, setFoto, setGeser);
-
-  const tema = cariTema(idTema);
+  const tema = katalog.tema.find((t) => t.id === idTema) ?? katalog.tema[0];
+  const [{ isian, foto, geser }, ubahCobaan] = useCobaan(tema.id);
   // Kolom yang dikosongkan tetap menampilkan contoh, supaya undangan tidak rusak
   const pasangan = {
-    wanita: isian.wanita.trim() || "Naya",
-    pria: isian.pria.trim() || "Raka",
+    wanita: isian.wanita.trim() || CONTOH.wanita,
+    pria: isian.pria.trim() || CONTOH.pria,
     tanggal: isian.tanggal || TANGGAL_CONTOH,
     foto: foto.map((f) => ({ url: f.url, posisi: posisiFoto(f, geser) })),
   };
@@ -84,28 +88,32 @@ export default function Landing() {
     onMulai: musik.nyalakan,
     onGagal: musik.saatVideoGagal,
   };
-  const judulLagu = musik.pakaiVideo
-    ? (LAGU_YOUTUBE.find((l) => l.id === idVideo)?.judul ?? "Lagu YouTube")
-    : cariLagu(idVideo ? tema.lagu : lagu).judul;
-  const whatsapp = tautanWhatsApp(ADMIN[0].whatsapp);
+  const judulPilihan = katalog.lagu.find((l) => l.nilai === lagu)?.judul;
+  const judulLagu =
+    idVideo && !musik.pakaiVideo
+      ? cariLagu(tema.lagu).judul
+      : (judulPilihan ?? "Lagu pilihanmu");
+  const whatsapp = tautanWhatsApp(katalog.admin[0].whatsapp);
 
   return (
     <MotionConfig reducedMotion="user">
       <main className="leading-[1.55]">
-        <Hero tema={tema} pasangan={pasangan} onPilih={setIdTema} />
-        <Katalog pasangan={pasangan} onPilih={setIdTema} />
+        <Hero tema={tema} pasangan={CONTOH} onPilih={setIdTema} />
+        <Katalog pasangan={CONTOH} onPilih={setIdTema} />
         <Demo
           tema={tema}
           isian={isian}
           pasangan={pasangan}
           onUbah={(nama, nilai) =>
-            setIsian((lama) => ({ ...lama, [nama]: nilai }))
+            ubahCobaan((lama) => ({
+              isian: { ...lama.isian, [nama]: nilai },
+            }))
           }
           onPilih={setIdTema}
           foto={foto}
           geser={geser}
-          onFoto={gantiFoto}
-          onGeser={setGeser}
+          onFoto={(baru) => ubahCobaan(() => ({ foto: baru, geser: 40 }))}
+          onGeser={(nilai) => ubahCobaan(() => ({ geser: nilai }))}
           lagu={lagu}
           onLagu={(id) => {
             setLagu(id);
@@ -125,7 +133,7 @@ export default function Landing() {
           onTutup={() => setTemaTerbuka(null)}
         />
         <DuaCara onChat={() => setChatTerbuka(true)} />
-        <RekaBooth pasangan={pasangan} />
+        <RekaBooth pasangan={CONTOH} />
         <Harga />
 
         <section className="bg-ceri text-white">

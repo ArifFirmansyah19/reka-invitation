@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import { MUSIK_SENDIRI } from "@/lib/lagu";
-import { TEMA } from "@/lib/tema";
-import { AWALAN_YOUTUBE, KELOMPOK_YOUTUBE } from "@/lib/youtube";
+import { useKatalog } from "@/components/Katalog";
+import { AWALAN_YOUTUBE } from "@/lib/youtube";
 import { hitungMundur, uraiTanggal } from "@/lib/tanggal";
 import GantiLagu from "./GantiLagu";
 import Kelopak from "./Kelopak";
@@ -179,7 +178,10 @@ export default function Demo({
   const peringatan = tautanSalah
     ? "Link itu bukan video YouTube. Salin dari tombol Bagikan di YouTube."
     : "";
-  const kredit = MUSIK_SENDIRI.find((l) => l.id === lagu)?.kredit;
+  const katalog = useKatalog();
+  const kelompokLagu = [...new Set(katalog.lagu.map((l) => l.kelompok))].map(
+    (nama) => [nama, katalog.lagu.filter((l) => l.kelompok === nama)],
+  );
   const ubah = (nama) => (e) => onUbah(nama, e.target.value);
 
   return (
@@ -246,7 +248,7 @@ export default function Demo({
               onChange={(e) => onPilih(e.target.value)}
               className={KOLOM}
             >
-              {TEMA.map((t) => (
+              {katalog.tema.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.nama}, {(t.asal ?? t.kategori).toLowerCase()}
                 </option>
@@ -260,23 +262,12 @@ export default function Demo({
               onChange={(e) => onLagu(e.target.value)}
               className={KOLOM}
             >
-              {MUSIK_SENDIRI.length > 0 && (
-                <optgroup label="Musik tanpa video">
-                  {MUSIK_SENDIRI.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.judul} ({l.gaya})
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-              {KELOMPOK_YOUTUBE.map((kelompok) => (
-                <optgroup
-                  key={kelompok.nama}
-                  label={`${kelompok.nama} (YouTube)`}
-                >
-                  {kelompok.lagu.map((l) => (
-                    <option key={l.id} value={AWALAN_YOUTUBE + l.id}>
-                      {l.judul} ({l.penyanyi})
+              {kelompokLagu.map(([nama, daftar]) => (
+                <optgroup key={nama} label={nama}>
+                  {daftar.map((l) => (
+                    <option key={l.id} value={l.nilai}>
+                      {l.judul}
+                      {l.keterangan && ` (${l.keterangan})`}
                     </option>
                   ))}
                 </optgroup>
@@ -286,11 +277,6 @@ export default function Demo({
               </optgroup>
             </select>
           </Kolom>
-          {kredit && (
-            <p className="text-[15px] text-redup sm:col-span-2">
-              Musik: {kredit}
-            </p>
-          )}
           {pakaiYouTube && (
             <div className="flex flex-col gap-1.5 sm:col-span-2">
               {tempelSendiri && (
@@ -332,7 +318,7 @@ export default function Demo({
               idVideo={idVideo}
               pesan={pesanVideo}
               daftarGagal={daftarGagal}
-              onGanti={(id) => onLagu(AWALAN_YOUTUBE + id)}
+              onGanti={onLagu}
             />
           )}
           <UnggahFoto
@@ -361,7 +347,7 @@ export default function Demo({
         >
           <div className="flex h-full flex-col" inert={terbuka}>
             <div className="min-h-0 flex-1 overflow-hidden">
-              <Sampul tema={tema.id} lubang={tema.gelap} {...pasangan} />
+              <Sampul tema={tema} lubang={tema.gelap} {...pasangan} />
             </div>
             <button
               type="button"

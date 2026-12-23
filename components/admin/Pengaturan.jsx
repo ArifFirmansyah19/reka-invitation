@@ -1,0 +1,124 @@
+import { FormAksi, Kolom } from "./Formulir";
+import { Baris, Kepala } from "./Bagian";
+import PilihLagu from "./PilihLagu";
+import { simpanPengaturan } from "./aksi";
+import { KOLOM } from "./gaya";
+
+const JUDUL = "text-xl font-bold tracking-[-0.02em]";
+
+const CARA_SETUJU = [
+  [
+    "manual",
+    "Manual",
+    "Undangan yang sudah dibayar menunggu admin menekan Setujui.",
+  ],
+  [
+    "otomatis",
+    "Otomatis",
+    "Undangan yang sudah siap langsung tayang begitu dibayar.",
+  ],
+];
+
+export default function Pengaturan({ atur, lagu, google }) {
+  return (
+    <>
+      <Kepala judul="Pengaturan" />
+      <FormAksi
+        aksi={simpanPengaturan}
+        tombol="Simpan pengaturan"
+        className="max-w-3xl"
+      >
+        <fieldset>
+          <legend className={JUDUL}>Persetujuan undangan</legend>
+          <div className="mt-3 border-t border-garis">
+            {CARA_SETUJU.map(([nilai, nama, ket]) => (
+              <label
+                key={nilai}
+                className="flex cursor-pointer gap-3.5 border-b border-garis py-3.5"
+              >
+                <input
+                  type="radio"
+                  name="persetujuan"
+                  value={nilai}
+                  defaultChecked={atur.persetujuan === nilai}
+                  className="mt-0.5 size-5 shrink-0 accent-ceri"
+                />
+                <span>
+                  <span className="block font-bold">{nama}</span>
+                  <span className="text-redup">{ket}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <section className="mt-10 grid gap-x-5 gap-y-4 sm:grid-cols-2">
+          <h2 className={`${JUDUL} sm:col-span-2`}>
+            Admin yang bisa dihubungi
+          </h2>
+          {[1, 2].flatMap((n) => [
+            <Kolom key={`nama${n}`} label={`Nama admin ${n}`}>
+              <input
+                name={`admin${n}_nama`}
+                required
+                maxLength={30}
+                defaultValue={atur[`admin${n}_nama`]}
+                className={KOLOM}
+              />
+            </Kolom>,
+            <Kolom key={`wa${n}`} label={`WhatsApp admin ${n}`}>
+              <input
+                name={`admin${n}_whatsapp`}
+                type="tel"
+                defaultValue={
+                  atur[`admin${n}_whatsapp`] && `+${atur[`admin${n}_whatsapp`]}`
+                }
+                placeholder="0812 3456 7890"
+                className={KOLOM}
+              />
+            </Kolom>,
+          ])}
+          <p className="text-sm text-redup sm:col-span-2">
+            Tombol WhatsApp di website muncul setelah nomornya diisi.
+          </p>
+        </section>
+
+        <section className="mt-10 grid gap-y-4">
+          <h2 className={JUDUL}>Musik dan invoice</h2>
+          <Kolom label="Lagu saat website dibuka">
+            <PilihLagu
+              lagu={lagu.filter((l) => l.aktif)}
+              name="lagu_bawaan_id"
+              defaultValue={atur.lagu_bawaan_id ?? ""}
+            />
+          </Kolom>
+          <Kolom
+            label="Cara bayar di invoice"
+            ket="Tampil di invoice yang belum lunas."
+          >
+            <textarea
+              name="cara_bayar"
+              rows={3}
+              maxLength={500}
+              defaultValue={atur.cara_bayar}
+              placeholder="Nama bank, nomor rekening, dan atas nama"
+              className={KOLOM}
+            />
+          </Kolom>
+        </section>
+      </FormAksi>
+
+      <section className="mt-12 max-w-3xl">
+        <h2 className={`${JUDUL} mb-3`}>Sambungan</h2>
+        <dl className="border-t border-garis">
+          <Baris nama="Masuk dengan Google">
+            {google ? "Aktif" : "Belum aktif"}
+          </Baris>
+          <Baris nama="Pembayaran otomatis">
+            Belum disambungkan. Pembayaran dicatat admin di halaman pesanan.
+          </Baris>
+        </dl>
+      </section>
+    </>
+  );
+}

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { FITUR_PAKET, PAKET, rupiah } from "@/lib/paket";
+import { useKatalog } from "@/components/Katalog";
+import { fiturPaket, rupiah } from "@/lib/paket";
 import {
   FOKUS,
   JUDUL,
@@ -12,6 +13,7 @@ import {
 const latarKolom = (paket) => (paket.utama ? "bg-ceri-muda" : "");
 
 export default function Harga() {
+  const { paket: PAKET } = useKatalog();
   return (
     <section
       id="harga"
@@ -52,7 +54,7 @@ export default function Harga() {
           </tr>
         </thead>
         <tbody>
-          {FITUR_PAKET.map((fitur) => (
+          {fiturPaket(PAKET).map((fitur) => (
             <tr key={fitur.nama}>
               <th
                 scope="row"

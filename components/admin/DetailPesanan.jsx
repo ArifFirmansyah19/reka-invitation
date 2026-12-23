@@ -1,0 +1,217 @@
+import Link from "next/link";
+import { FOKUS, TAUTAN } from "@/components/landing/gaya";
+import { tautanWhatsApp } from "@/lib/kontak";
+import { rupiah } from "@/lib/paket";
+import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
+import { Baris, CARA, Status, waktuAcara } from "./Bagian";
+import { FormAksi, Kolom, TombolAksi } from "./Formulir";
+import { KOLOM, gayaTombol } from "./gaya";
+import { aturPesanan, hapusPesanan, simpanCatatan, ubahHarga } from "./aksi";
+
+export default function DetailPesanan({ p, pemilik }) {
+  const u = p.undangan;
+  const wa = tautanWhatsApp(
+    p.whatsapp,
+    `Halo ${p.nama}, saya admin Reka. Soal pesanan nomor ${p.nomor}:`,
+  );
+  const lunas = Boolean(p.lunas_pada);
+  const jalan = p.status !== "batal";
+  return (
+    <>
+      <Link href="/admin/pesanan" className={`${TAUTAN} mb-3 ${FOKUS}`}>
+        Kembali ke pesanan
+      </Link>
+      <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 className="text-[28px] leading-tight font-bold tracking-[-0.03em] md:text-4xl">
+          {p.pasangan}
+        </h1>
+        <Status id={p.status} />
+        <Status id={lunas ? "lunas" : "belum"} />
+      </div>
+
+      <div className="mb-8 flex flex-wrap items-start gap-3">
+        {u && (
+          <Link
+            href={`/admin/undangan/${u.id}`}
+            className={gayaTombol("utama")}
+          >
+            Buka undangannya
+          </Link>
+        )}
+        <Link
+          href={`/admin/invoice?no=${p.nomor}#lembar`}
+          className={gayaTombol("garis")}
+        >
+          Lihat invoice
+        </Link>
+        {wa && (
+          <a
+            href={wa}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={gayaTombol("garis")}
+          >
+            Chat WhatsApp
+          </a>
+        )}
+      </div>
+
+      <div className="grid gap-x-14 gap-y-10 xl:grid-cols-[1.3fr_1fr]">
+        <dl className="self-start border-t border-garis">
+          <Baris nama="Nomor pesanan">{p.nomor}</Baris>
+          <Baris nama="Pemesan">
+            {p.nama}
+            {p.email && (
+              <span className="block font-normal break-all">{p.email}</span>
+            )}
+            {p.whatsapp && (
+              <span className="block font-normal">+{p.whatsapp}</span>
+            )}
+          </Baris>
+          <Baris nama="Tanggal pesan">{uraiTanggal(p.masuk).panjang}</Baris>
+          <Baris nama="Paket">
+            {p.paket_nama}, {rupiah(p.harga)}
+          </Baris>
+          <Baris nama="Cara membuat">{CARA[p.cara]}</Baris>
+          {u && (
+            <Baris nama="Tanggal acara">
+              {uraiTanggal(u.tanggal_acara).panjang}{" "}
+              <span className="font-normal text-redup">
+                ({waktuAcara(p.sisa).toLowerCase()})
+              </span>
+            </Baris>
+          )}
+          <Baris nama="Revisi">
+            {p.revisi_terpakai} dari {p.jatah_revisi} kali
+            {p.revisi_terpakai > p.jatah_revisi && (
+              <span className="block font-normal text-ceri">
+                Sudah melewati jatah paketnya.
+              </span>
+            )}
+          </Baris>
+          {lunas && (
+            <Baris nama="Dibayar">
+              {uraiTanggal(hariJakarta(p.lunas_pada)).panjang}
+              {p.metode_bayar && (
+                <span className="block font-normal">{p.metode_bayar}</span>
+              )}
+            </Baris>
+          )}
+        </dl>
+
+        <div className="flex flex-col gap-8">
+          {jalan && !lunas && (
+            <section className="rounded bg-[#FFF1CC] p-5">
+              <h2 className="mb-3 text-xl font-bold tracking-[-0.02em]">
+                Catat pembayaran
+              </h2>
+              <TombolAksi
+                aksi={aturPesanan}
+                data={{ id: p.id, tindakan: "lunas" }}
+                gaya="utama"
+                yakin={`Pastikan ${rupiah(p.harga)} dari ${p.nama} sudah masuk. Lanjutkan?`}
+                isian={
+                  <Kolom label="Dibayar lewat" className="w-full">
+                    <input
+                      name="metode"
+                      maxLength={60}
+                      placeholder="Misalnya transfer BCA atau QRIS"
+                      className={KOLOM}
+                    />
+                  </Kolom>
+                }
+              >
+                Tandai sudah bayar
+              </TombolAksi>
+              <div className="mt-5 border-t border-[#6B4700]/25 pt-4">
+                <TombolAksi
+                  aksi={ubahHarga}
+                  data={{ id: p.id }}
+                  isian={
+                    <Kolom label="Harga undangan ini" className="w-full">
+                      <input
+                        name="harga"
+                        type="number"
+                        min={0}
+                        step={1}
+                        required
+                        defaultValue={p.harga}
+                        className={KOLOM}
+                      />
+                    </Kolom>
+                  }
+                >
+                  Ubah harga
+                </TombolAksi>
+              </div>
+            </section>
+          )}
+          <section>
+            <h2 className="mb-3 text-xl font-bold tracking-[-0.02em]">
+              Ubah status
+            </h2>
+            <div className="flex flex-col items-start gap-2.5">
+              {p.status !== "dikerjakan" && (
+                <TombolAksi
+                  aksi={aturPesanan}
+                  data={{ id: p.id, tindakan: "dikerjakan" }}
+                >
+                  {jalan ? "Tandai dikerjakan" : "Buka lagi pesanan ini"}
+                </TombolAksi>
+              )}
+              {jalan && (
+                <>
+                  <TombolAksi
+                    aksi={aturPesanan}
+                    data={{ id: p.id, tindakan: "revisi" }}
+                    yakin="Jatah revisi pelanggan ini akan terpakai satu. Lanjutkan?"
+                  >
+                    Pelanggan minta revisi
+                  </TombolAksi>
+                  {p.status !== "selesai" && (
+                    <TombolAksi
+                      aksi={aturPesanan}
+                      data={{ id: p.id, tindakan: "selesai" }}
+                    >
+                      Tandai selesai
+                    </TombolAksi>
+                  )}
+                  <TombolAksi
+                    aksi={aturPesanan}
+                    data={{ id: p.id, tindakan: "batal" }}
+                    gaya="teks"
+                    yakin="Pesanan dibatalkan dan undangannya tidak bisa dibuka tamu. Lanjutkan?"
+                  >
+                    Batalkan pesanan
+                  </TombolAksi>
+                </>
+              )}
+              {pemilik && !lunas && (
+                <TombolAksi
+                  aksi={hapusPesanan}
+                  data={{ id: p.id }}
+                  gaya="teks"
+                  yakin="Pesanan, undangan, dan fotonya dihapus permanen dan tidak bisa dikembalikan. Lanjutkan?"
+                >
+                  Hapus permanen
+                </TombolAksi>
+              )}
+            </div>
+          </section>
+          <FormAksi aksi={simpanCatatan} tombol="Simpan catatan">
+            <input type="hidden" name="id" value={p.id} />
+            <Kolom label="Catatan" ket="Hanya terlihat oleh admin.">
+              <textarea
+                name="catatan"
+                rows={4}
+                maxLength={2000}
+                defaultValue={p.catatan}
+                className={KOLOM}
+              />
+            </Kolom>
+          </FormAksi>
+        </div>
+      </div>
+    </>
+  );
+}

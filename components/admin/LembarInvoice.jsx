@@ -1,0 +1,96 @@
+import { Lambang } from "@/components/landing/Logo";
+import { rupiah } from "@/lib/paket";
+import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
+import { nomorInvoice } from "./Bagian";
+
+// Isi invoice, dipakai di halaman Invoice dan di halaman cetak. tandaKosong
+// mengingatkan admin kalau cara bayar belum diisi, tidak dipakai saat dicetak.
+export default function LembarInvoice({ p, caraBayar, tandaKosong = false }) {
+  const lunas = Boolean(p.lunas_pada);
+  const batal = p.status === "batal";
+  return (
+    <article className="@container">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b-2 border-tinta pb-6">
+        <p className="flex items-center gap-3 text-2xl font-extrabold tracking-[-0.04em]">
+          <Lambang className="size-12 [print-color-adjust:exact]" />
+          Reka Invitation
+        </p>
+        <div className="@md:text-right">
+          <h2 className="text-2xl font-bold tracking-[-0.03em]">Invoice</h2>
+          <p>{nomorInvoice(p)}</p>
+        </div>
+      </header>
+
+      <div className="grid gap-6 py-7 @md:grid-cols-2">
+        <div>
+          <p className="text-redup">Untuk</p>
+          <p className="text-lg font-bold">{p.nama}</p>
+          {p.email && <p className="break-all">{p.email}</p>}
+          {p.whatsapp && <p>+{p.whatsapp}</p>}
+        </div>
+        <div className="@md:text-right">
+          <p className="text-redup">Tanggal pesan</p>
+          <p className="font-semibold">{uraiTanggal(p.masuk).pendek}</p>
+          <p className="mt-3 text-redup">Status</p>
+          <p
+            className={`text-lg font-bold ${lunas ? "text-[#1F5B34]" : "text-ceri"}`}
+          >
+            {lunas ? "Lunas" : batal ? "Dibatalkan" : "Belum dibayar"}
+          </p>
+          {lunas && (
+            <p>
+              {uraiTanggal(hariJakarta(p.lunas_pada)).pendek}
+              {p.metode_bayar && `, ${p.metode_bayar}`}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <table className="w-full text-left">
+        <thead>
+          <tr className="border-y border-tinta">
+            <th scope="col" className="py-3 pr-4 font-semibold">
+              Pesanan
+            </th>
+            <th scope="col" className="py-3 text-right font-semibold">
+              Harga
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr className="border-b border-garis align-top">
+            <td className="py-4 pr-4">
+              <span className="block font-bold">Paket {p.paket_nama}</span>
+              Undangan online {p.pasangan}, tayang {p.masa_aktif_bulan} bulan
+            </td>
+            <td className="py-4 text-right whitespace-nowrap">
+              {rupiah(p.harga)}
+            </td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr className="text-xl font-bold">
+            <th scope="row" className="py-4 pr-4">
+              Total
+            </th>
+            <td className="py-4 text-right whitespace-nowrap">
+              {rupiah(p.harga)}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+
+      {!lunas && !batal && (caraBayar || tandaKosong) && (
+        <section className="mt-6 border-t border-garis pt-6">
+          <h2 className="font-bold">Cara bayar</h2>
+          <p className="mt-1 whitespace-pre-line">
+            {caraBayar || "Belum diisi. Pemilik bisa mengisinya di Pengaturan."}
+          </p>
+        </section>
+      )}
+      <p className="mt-10 text-redup">
+        Terima kasih sudah memilih Reka untuk hari bahagiamu.
+      </p>
+    </article>
+  );
+}

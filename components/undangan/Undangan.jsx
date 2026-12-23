@@ -8,7 +8,6 @@ import PemutarYouTube from "@/components/landing/PemutarYouTube";
 import Sampul from "@/components/landing/Sampul";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
 import useMusik from "@/components/landing/useMusik";
-import { cariLagu } from "@/lib/lagu";
 import { AWALAN_YOUTUBE } from "@/lib/youtube";
 import { uraiTanggal } from "@/lib/tanggal";
 import {
@@ -22,13 +21,25 @@ import {
   Ucapan,
 } from "./Bagian";
 
-export default function Undangan({ tema, data, tamu, dalamBingkai }) {
+// slug diisi untuk undangan asli yang dibuka tamu. pratinjau untuk admin.
+export default function Undangan({
+  tema,
+  data,
+  tamu,
+  dalamBingkai,
+  slug,
+  pratinjau,
+}) {
   const [terbuka, setTerbuka] = useState(false);
+  const idVideo = tema.nilaiLagu.startsWith(AWALAN_YOUTUBE)
+    ? tema.nilaiLagu.slice(AWALAN_YOUTUBE.length)
+    : null;
   const musik = useMusik({
-    lagu: tema.musik ?? AWALAN_YOUTUBE + tema.video,
-    idVideo: tema.musik ? null : tema.video,
+    lagu: tema.nilaiLagu,
+    idVideo,
     laguCadangan: tema.lagu,
   });
+  const demo = !slug && !pratinjau;
   const { wanita, pria } = data;
   const tanggal = uraiTanggal(data.tanggal);
   const gayaNama = { fontFamily: tema.font, color: tema.aksen };
@@ -73,7 +84,7 @@ export default function Undangan({ tema, data, tamu, dalamBingkai }) {
               />
               {musik.pakaiVideo && (
                 <PemutarYouTube
-                  idVideo={tema.video}
+                  idVideo={idVideo}
                   nyala={musik.nyala}
                   onMulai={musik.nyalakan}
                   onGagal={musik.saatVideoGagal}
@@ -94,15 +105,11 @@ export default function Undangan({ tema, data, tamu, dalamBingkai }) {
               <HitungMundur tema={tema} data={data} />
               <Mempelai tema={tema} data={data} />
               <Acara tema={tema} data={data} />
-              <Cerita tema={tema} data={data} />
+              {data.cerita.length > 0 && <Cerita tema={tema} data={data} />}
               <Galeri tema={tema} />
-              <Ucapan tema={tema} data={data} />
-              <Amplop tema={tema} data={data} />
-              <Penutup
-                tema={tema}
-                data={data}
-                kredit={tema.musik && cariLagu(tema.musik).kredit}
-              />
+              <Ucapan tema={tema} data={data} slug={slug} />
+              {data.amplop && <Amplop tema={tema} data={data} />}
+              <Penutup tema={tema} data={data} />
             </>
           )}
 
@@ -117,11 +124,12 @@ export default function Undangan({ tema, data, tamu, dalamBingkai }) {
               >
                 <div className="w-[min(100%,calc((100dvh-116px)*9/16))]">
                   <Sampul
-                    tema={tema.id}
+                    tema={tema}
                     lubang={tema.gelap}
                     wanita={wanita.panggilan}
                     pria={pria.panggilan}
                     tanggal={data.tanggal}
+                    foto={tema.fotoSampul}
                   />
                 </div>
                 <div className="flex flex-1 flex-col items-center justify-center gap-2 px-4 text-center">
@@ -169,7 +177,7 @@ export default function Undangan({ tema, data, tamu, dalamBingkai }) {
                   )}
                 </svg>
               </button>
-              {!dalamBingkai && (
+              {demo && !dalamBingkai && (
                 <Link
                   href="/register"
                   className={`inline-flex min-h-13 items-center rounded-full bg-tinta px-5.5 font-bold text-white ring-[1.5px] ring-white ${FOKUS_TERANG}`}
@@ -181,7 +189,7 @@ export default function Undangan({ tema, data, tamu, dalamBingkai }) {
           )}
         </main>
 
-        {!dalamBingkai && (
+        {demo && !dalamBingkai && (
           <Link
             href={`/tema/${tema.id}`}
             className={`fixed top-4 left-4 z-30 inline-flex min-h-11 items-center rounded-full bg-tinta px-4.5 font-semibold text-white ring-[1.5px] ring-white ${FOKUS_TERANG} ${terbuka ? "max-lg:absolute" : ""}`}

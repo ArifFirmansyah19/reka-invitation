@@ -14,6 +14,7 @@ import {
 } from "@/components/landing/gaya";
 import { CONTOH } from "@/lib/contoh";
 import { fontTema } from "@/lib/font";
+import { ambilKatalog } from "@/lib/katalog";
 import { ambilStatistik, angka } from "@/lib/statistik";
 import { TEMA } from "@/lib/tema";
 
@@ -27,7 +28,7 @@ export const generateStaticParams = () => TEMA.map(({ id }) => ({ id }));
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const tema = TEMA.find((t) => t.id === id);
+  const tema = (await ambilKatalog()).tema.find((t) => t.id === id);
   return tema
     ? { title: `Tema ${tema.nama}, Reka Invitation`, description: tema.cerita }
     : {};
@@ -46,17 +47,21 @@ function Angka({ nilai, ada, kosong }) {
 
 export default async function DetailTema({ params }) {
   const { id } = await params;
-  const posisi = TEMA.findIndex((t) => t.id === id);
+  const { tema: semua } = await ambilKatalog();
+  const posisi = semua.findIndex((t) => t.id === id);
   if (posisi === -1) notFound();
 
-  const tema = TEMA[posisi];
+  const tema = semua[posisi];
   const statistik = await ambilStatistik(tema.id);
-  const lainnya = [1, 2, 3, 4].map((n) => TEMA[(posisi + n) % TEMA.length]);
+  const lainnya = [...semua.slice(posisi + 1), ...semua.slice(0, posisi)].slice(
+    0,
+    4,
+  );
   const warna = [
     { nama: "Utama", kode: tema.gelap },
     { nama: "Aksen", kode: tema.aksen },
-    { nama: "Latar", kode: LATAR[tema.id] },
-  ];
+    { nama: "Latar", kode: LATAR[tema.desain] },
+  ].filter((w) => w.kode);
 
   return (
     <div className={fontTema}>
@@ -149,7 +154,7 @@ export default async function DetailTema({ params }) {
               aria-label={`Lihat demo ${tema.nama}`}
               className={`w-[min(74vw,300px)] lg:hidden ${FOKUS_TERANG}`}
             >
-              <Sampul tema={tema.id} lubang={tema.gelap} {...PASANGAN} />
+              <Sampul tema={tema} lubang={tema.gelap} {...PASANGAN} />
             </Link>
             <iframe
               src={`/demo/${tema.id}?bingkai=1`}
@@ -163,12 +168,12 @@ export default async function DetailTema({ params }) {
         </section>
 
         <section className={`${WADAH} pb-20 lg:pb-28`}>
-          <h2 className={JUDUL}>Tema lainnya</h2>
+          {lainnya.length > 0 && <h2 className={JUDUL}>Tema lainnya</h2>}
           <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 lg:gap-x-7">
             {lainnya.map((t) => (
               <li key={t.id}>
                 <Link href={`/tema/${t.id}`} className={`group block ${FOKUS}`}>
-                  <Sampul tema={t.id} {...PASANGAN} />
+                  <Sampul tema={t} {...PASANGAN} />
                   <h3 className="mt-3 text-[19px] font-bold tracking-[-0.02em] group-hover:underline">
                     {t.nama}
                   </h3>

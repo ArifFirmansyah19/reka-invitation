@@ -1,0 +1,28 @@
+import { notFound } from "next/navigation";
+import DetailUndangan from "@/components/admin/DetailUndangan";
+import { ambilLagu, ambilTema, ambilUndangan } from "@/lib/admin";
+import { SITUS, alamatBerkas } from "@/lib/supabase";
+import { sisaHari } from "@/lib/tanggal";
+
+export const metadata = { title: "Detail undangan, Admin Reka" };
+
+export default async function Halaman({ params }) {
+  const { id } = await params;
+  const [u, tema, lagu] = await Promise.all([
+    ambilUndangan(id),
+    ambilTema(),
+    ambilLagu(),
+  ]);
+  if (!u) notFound();
+  return (
+    <DetailUndangan
+      u={{ ...u, ringkas: { ...u.ringkas, sisa: sisaHari(u.tanggal_acara) } }}
+      tema={tema.filter(
+        (t) => (t.aktif && !t.dihapus_pada) || t.id === u.tema_id,
+      )}
+      lagu={lagu.filter((l) => l.aktif || l.id === u.lagu_id)}
+      situs={SITUS}
+      alamatFoto={alamatBerkas("undangan", "")}
+    />
+  );
+}

@@ -32,6 +32,8 @@ export const config = {
   matcher: [
     "/user/:path*",
     "/admin/:path*",
+    "/invoice/:path*",
+    "/pratinjau/:path*",
     "/login",
     "/register",
     "/reset-password",

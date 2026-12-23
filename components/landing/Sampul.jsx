@@ -352,6 +352,50 @@ const ISI = {
   loket: Loket,
 };
 
+const LETAK = {
+  atas: "justify-start",
+  tengah: "justify-center",
+  bawah: "justify-end",
+};
+const BENTUK_FOTO = {
+  kotak: "",
+  lengkung: "rounded-t-full",
+  bulat: "aspect-square! rounded-full",
+};
+
+// Sampul dari gambar yang diunggah admin. Nama, tanggal, dan foto pasangan
+// ditulis di atasnya sesuai pilihan di menu Tema.
+function Gambar({ a, b, panjang, tanggal, foto, sampul }) {
+  const bentuk = foto && BENTUK_FOTO[sampul.bingkai];
+  return (
+    <div
+      className={`absolute inset-0 flex flex-col items-center px-[9cqi] py-[14cqi] text-center ${LETAK[sampul.posisi] ?? LETAK.tengah}`}
+      style={{
+        color: sampul.warna,
+        background: `url("${sampul.alamat}") center / cover`,
+      }}
+    >
+      {bentuk !== undefined && foto && (
+        <div
+          className={`mb-[7cqi] aspect-3/4 w-[56cqi] shrink-0 bg-cover ${bentuk}`}
+          style={gambar("", foto)}
+        />
+      )}
+      <p
+        className="leading-[1.15]"
+        style={{ ...pas(17, 125, panjang + 2), fontFamily: sampul.hurufCss }}
+      >
+        {a}
+        <br />
+        &amp; {b}
+      </p>
+      <p className="mt-[5cqi] text-[4.8cqi] font-semibold">{tanggal.pendek}</p>
+    </div>
+  );
+}
+
+// tema adalah objek tema. foto berisi foto unggahan, kalau kosong memakai foto
+// contoh milik temanya.
 export default function Sampul({
   tema,
   wanita,
@@ -360,19 +404,22 @@ export default function Sampul({
   foto = [],
   lubang = "#FFFFFF",
 }) {
-  const Isi = ISI[tema] ?? Bunga;
+  const desain = tema.desain ?? tema.id;
+  const Isi = desain === "gambar" ? Gambar : (ISI[desain] ?? Bunga);
+  const isiFoto = foto.length ? foto : (tema.fotoContoh ?? []);
   return (
     <div
       className="@container relative aspect-9/16 w-full overflow-hidden leading-[1.3]"
-      style={{ background: LATAR[tema] }}
+      style={{ background: LATAR[desain] ?? tema.gelap }}
     >
       <Isi
         a={wanita}
         b={pria}
         panjang={Math.max(wanita.length, pria.length)}
         tanggal={uraiTanggal(tanggal)}
-        foto={foto[0]}
-        foto2={foto[1]}
+        foto={isiFoto[0]}
+        foto2={isiFoto[1]}
+        sampul={tema.sampul}
         lubang={lubang}
       />
     </div>

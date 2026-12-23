@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FOKUS, FOKUS_TERANG } from "@/components/landing/gaya";
 import { uraiTanggal } from "@/lib/tanggal";
+import { kirimUcapan } from "./aksi";
 
 const JARAK = "px-6 py-16";
 const TOMBOL = `inline-flex min-h-12 cursor-pointer items-center justify-center rounded border-[1.5px] border-current px-5 font-bold ${FOKUS_TERANG}`;
@@ -19,14 +20,16 @@ function Judul({ tema, children, gelap = false }) {
   );
 }
 
-// "08.30" WIB menjadi waktu UTC
-function waktuUtc(tanggal, jam) {
+const SELISIH = { WIB: 7, WITA: 8, WIT: 9 };
+
+// "08.30" waktu setempat menjadi waktu UTC
+function waktuUtc({ tanggal, zona = "WIB" }, jam) {
   const [j, menit] = jam.split(".").map(Number);
-  return uraiTanggal(tanggal).utc + ((j - 7) * 60 + menit) * 60000;
+  return uraiTanggal(tanggal).utc + ((j - SELISIH[zona]) * 60 + menit) * 60000;
 }
 
 export function HitungMundur({ tema, data }) {
-  const target = waktuUtc(data.tanggal, data.acara[0].mulai);
+  const target = waktuUtc(data, data.acara[0].mulai);
   const [sekarang, setSekarang] = useState(() => Date.now());
   useEffect(() => {
     const jeda = setInterval(() => setSekarang(Date.now()), 1000);
@@ -63,14 +66,16 @@ export function Mempelai({ tema, data }) {
   return (
     <section className={`${JARAK} flex flex-col gap-12 text-center`}>
       {[data.wanita, data.pria].map((orang, i) => (
-        <div key={orang.lengkap}>
-          <div
-            role="img"
-            aria-label={`Foto ${orang.panggilan}`}
-            className="mx-auto aspect-3/4 w-[62%]"
-            style={{ background: tema.mempelai[i] }}
-          />
-          <div className="mt-5">
+        <div key={i}>
+          {tema.mempelai[i] && (
+            <div
+              role="img"
+              aria-label={`Foto ${orang.panggilan}`}
+              className="mx-auto mb-5 aspect-3/4 w-[62%]"
+              style={{ background: tema.mempelai[i] }}
+            />
+          )}
+          <div>
             <Judul tema={tema}>{orang.lengkap}</Judul>
           </div>
           <p className="mt-2">{orang.keluarga}</p>
@@ -82,20 +87,19 @@ export function Mempelai({ tema, data }) {
 
 export function Acara({ tema, data }) {
   const { tempat, acara } = data;
+  const lokasi = [tempat.nama, tempat.alamat].filter(Boolean).join(", ");
   const tanggal = uraiTanggal(data.tanggal);
   const cap = (jam) =>
-    new Date(waktuUtc(data.tanggal, jam))
-      .toISOString()
-      .replace(/[-:]|\.\d{3}/g, "");
+    new Date(waktuUtc(data, jam)).toISOString().replace(/[-:]|\.\d{3}/g, "");
   const kalender = new URLSearchParams({
     action: "TEMPLATE",
     text: `Pernikahan ${data.wanita.panggilan} dan ${data.pria.panggilan}`,
-    dates: `${cap(acara[0].mulai)}/${cap(acara.at(-1).selesai)}`,
-    location: `${tempat.nama}, ${tempat.alamat}`,
+    dates: `${cap(acara[0].mulai)}/${cap(acara.at(-1).selesai || "23.00")}`,
+    location: lokasi,
   });
   const peta = new URLSearchParams({
     api: "1",
-    query: `${tempat.nama}, ${tempat.alamat}`,
+    query: lokasi,
   });
   return (
     <section
@@ -113,7 +117,8 @@ export function Acara({ tema, data }) {
           >
             <dt className="font-bold">{a.nama}</dt>
             <dd>
-              {a.mulai} sampai {a.selesai} WIB
+              {a.mulai} {a.selesai ? `sampai ${a.selesai}` : ""}{" "}
+              {data.zona ?? "WIB"}
             </dd>
           </div>
         ))}
@@ -150,7 +155,10 @@ export function Cerita({ tema, data }) {
       <Judul tema={tema}>Cerita kami</Judul>
       <ol className="mt-7 flex flex-col gap-8">
         {data.cerita.map((c) => (
-          <li key={c.waktu} className="grid grid-cols-[72px_1fr] gap-x-4">
+          <li
+            key={`${c.waktu}${c.judul}`}
+            className="grid grid-cols-[72px_1fr] gap-x-4"
+          >
             <p className="font-bold" style={{ color: tema.aksen }}>
               {c.waktu}
             </p>
@@ -184,22 +192,35 @@ export function Galeri({ tema }) {
 const ISIAN =
   "min-h-12 w-full rounded border-[1.5px] border-tepi bg-white px-3.5 py-2.5 text-tinta";
 
-export function Ucapan({ tema, data }) {
+export function Ucapan({ tema, data, slug }) {
   const [daftar, setDaftar] = useState(data.ucapan);
   const [status, setStatus] = useState("");
-  const kirim = (e) => {
+  const [mengirim, setMengirim] = useState(false);
+  const kirim = async (e) => {
     e.preventDefault();
-    const isi = new FormData(e.currentTarget);
+    const formulir = e.currentTarget;
+    const isi = new FormData(formulir);
     const nama = String(isi.get("nama")).trim();
     const pesan = String(isi.get("pesan")).trim();
-    if (!nama) return;
+    if (!nama || mengirim) return;
+    if (slug) {
+      setMengirim(true);
+      const galat = await kirimUcapan({
+        slug,
+        nama,
+        hadir: isi.get("hadir") === "ya",
+        pesan,
+      }).catch(() => "Belum terkirim. Cek internet, lalu coba lagi.");
+      setMengirim(false);
+      if (galat) return setStatus(galat);
+    }
     if (pesan) setDaftar((lama) => [{ nama, pesan }, ...lama]);
     setStatus(
       isi.get("hadir") === "ya"
         ? `Terima kasih ${nama}, sampai jumpa di sana!`
         : `Terima kasih ${nama} sudah memberi kabar.`,
     );
-    e.currentTarget.reset();
+    formulir.reset();
   };
   return (
     <section className={JARAK}>
@@ -237,15 +258,20 @@ export function Ucapan({ tema, data }) {
         </label>
         <button
           type="submit"
+          disabled={mengirim}
           className={`min-h-13 cursor-pointer rounded text-lg font-bold ${FOKUS_TERANG}`}
           style={{ backgroundColor: tema.aksen, color: tema.gelap }}
         >
-          Kirim
+          {mengirim ? "Mengirim" : "Kirim"}
         </button>
         <p aria-live="polite" className="font-semibold empty:hidden">
           {status}
         </p>
-        <p className="text-[15px]">Ini demo, jadi jawabanmu tidak disimpan.</p>
+        {!slug && (
+          <p className="text-[15px]">
+            Ini demo, jadi jawabanmu tidak disimpan.
+          </p>
+        )}
       </form>
       <ul className="mt-9">
         {daftar.map((u, i) => (
@@ -300,7 +326,7 @@ export function Amplop({ tema, data }) {
   );
 }
 
-export function Penutup({ tema, data, kredit }) {
+export function Penutup({ tema, data }) {
   return (
     <section className="px-6 pt-20 pb-28 text-center">
       <p>Terima kasih sudah jadi bagian dari cerita kami.</p>
@@ -316,7 +342,6 @@ export function Penutup({ tema, data, kredit }) {
       >
         Dibuat dengan Reka
       </Link>
-      {kredit && <p className="mt-2 text-[15px]">Musik: {kredit}</p>}
     </section>
   );
 }
