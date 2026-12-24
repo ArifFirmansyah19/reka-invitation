@@ -1,6 +1,5 @@
 "use client";
 
-import { House } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
@@ -28,11 +27,16 @@ import {
   Ucapan,
 } from "./Bagian";
 import { HubungiReka } from "./BagianSeulanga";
+import Gulir from "./Gulir";
 import Kayon, { BukaKayon } from "./Kayon";
+import Linimasa from "./Linimasa";
+import Obrolan from "./Obrolan";
 import Penuh from "./Penuh";
+import Playlist from "./Playlist";
 import Regol, { BukaRegol } from "./Regol";
 import Seulanga, { SampulSeulanga } from "./Seulanga";
 import TamanSari, { BukaTaman } from "./TamanSari";
+import Tayang from "./Tayang";
 import TitipSuara from "./TitipSuara";
 import TombolBuka, { KepadaTamu } from "./TombolBuka";
 
@@ -43,7 +47,14 @@ const SUSUNAN = {
   regol: Regol,
   tamansari: TamanSari,
   seulanga: Seulanga,
+  playlist: Playlist,
+  gulir: Gulir,
+  linimasa: Linimasa,
+  tayang: Tayang,
+  obrolan: Obrolan,
 };
+// Tema yang memasang tombol musiknya sendiri
+const PEMUTAR_SENDIRI = new Set(["playlist", "tayang", "obrolan"]);
 // Adegan yang main di atas sampul saat undangan dibuka
 const PEMBUKA = { kayon: BukaKayon, regol: BukaRegol, tamansari: BukaTaman };
 
@@ -111,6 +122,20 @@ export default function Undangan({
     />
   );
 
+  const pakai = demo && !dalamBingkai && (
+    <Link
+      href={`/register?lanjut=${encodeURIComponent(`/user/buat?tema=${tema.id}`)}`}
+      className={`inline-flex min-h-13 flex-col justify-center rounded-full bg-tinta px-5.5 py-1.5 text-center leading-tight font-bold text-white ring-[1.5px] ring-white ${FOKUS_TERANG}`}
+    >
+      Pakai tema ini
+      {tema.tarif && (
+        <span className="text-sm font-medium">
+          {tema.tarif.kelas.nama}, {rupiah(tema.tarif.harga)}
+        </span>
+      )}
+    </Link>
+  );
+
   return (
     <MotionConfig reducedMotion="user">
       {dalamBingkai && <style>{"html{scrollbar-width:none}"}</style>}
@@ -151,6 +176,8 @@ export default function Undangan({
               pemutar={pemutar}
               titipSuara={titipSuara}
               logo={kontak?.logo}
+              musik={musik}
+              pakai={pakai}
             />
           )}
           {terbuka && !Isi && (
@@ -234,7 +261,7 @@ export default function Undangan({
             )}
           </AnimatePresence>
 
-          {terbuka && (
+          {terbuka && !PEMUTAR_SENDIRI.has(tema.susunan) && (
             <div className="sticky bottom-4 z-10 flex h-0 items-end justify-between px-4">
               <button
                 type="button"
@@ -242,7 +269,7 @@ export default function Undangan({
                 aria-pressed={musik.nyala}
                 aria-label={musik.nyala ? "Matikan musik" : "Putar musik"}
                 onClick={musik.nyala ? musik.matikan : musik.cobaLagi}
-                className={`grid size-13 cursor-pointer place-items-center rounded-full bg-white text-tinta ${FOKUS_TERANG}`}
+                className={`grid size-13 cursor-pointer place-items-center rounded-full bg-white text-tinta shadow-[0_2px_14px_rgb(0_0_0/0.35)] ${FOKUS_TERANG}`}
               >
                 <svg
                   aria-hidden="true"
@@ -260,46 +287,12 @@ export default function Undangan({
                   )}
                 </svg>
               </button>
-              {demo && !dalamBingkai && (
-                <Link
-                  href={`/register?lanjut=${encodeURIComponent(`/user/buat?tema=${tema.id}`)}`}
-                  className={`inline-flex min-h-13 flex-col justify-center rounded-full py-1.5 text-center leading-tight bg-tinta px-5.5 font-bold text-white ring-[1.5px] ring-white ${FOKUS_TERANG}`}
-                >
-                  Pakai tema ini
-                  {tema.tarif && (
-                    <span className="text-sm font-medium">
-                      {tema.tarif.kelas.nama}, {rupiah(tema.tarif.harga)}
-                    </span>
-                  )}
-                </Link>
-              )}
+              {pakai}
             </div>
           )}
           {/* Di bawah tombol melayang, jadi tidak pernah tertutup olehnya */}
           {terbuka && Kaki && <Kaki kontak={kontak} />}
         </main>
-
-        {demo && !dalamBingkai && (
-          <nav
-            aria-label="Keluar dari demo"
-            className={`fixed top-4 left-4 z-30 flex gap-2 ${terbuka ? "max-lg:absolute" : ""}`}
-          >
-            <Link
-              href="/"
-              aria-label="Home"
-              title="Home"
-              className={`grid size-11 place-items-center rounded-full bg-tinta text-white ring-[1.5px] ring-white ${FOKUS_TERANG}`}
-            >
-              <House aria-hidden="true" size={20} />
-            </Link>
-            <Link
-              href={`/tema/${tema.id}`}
-              className={`inline-flex min-h-11 items-center rounded-full bg-tinta px-4.5 font-semibold text-white ring-[1.5px] ring-white ${FOKUS_TERANG}`}
-            >
-              Kembali
-            </Link>
-          </nav>
-        )}
       </div>
     </MotionConfig>
   );

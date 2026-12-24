@@ -273,7 +273,7 @@
   position: absolute;
   top: 9.5%;
   left: 50%;
-  width: min(62cqw, 33cqh);
+  width: min(74cqw, 33cqh);
   translate: -50% 0;
 }
 .bingkai img {
@@ -359,7 +359,7 @@
   text-align: center;
 }
 .tengah > div {
-  transform: translateY(22.2cqh) scale(0.82);
+  transform: translateY(20.4cqh) scale(0.82);
   animation: turun 1.5s cubic-bezier(0.45, 0, 0.15, 1) 7.4s both;
 }
 .dalam .bingkai {
@@ -381,14 +381,14 @@
   animation: ketik 0.01s linear var(--awal) both;
 }
 .ketik .bilah {
-  animation: ketik 0.5s ease-out var(--awal) both;
+  animation: ketik 0.3s ease-out var(--awal) both;
 }
 .jeda * {
   animation-play-state: paused !important;
 }
 .bawahnama {
   position: absolute;
-  inset: auto 0 12%;
+  inset: auto 0 13.5%;
   text-align: center;
 }
 

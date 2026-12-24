@@ -42,7 +42,7 @@ function Layar({
 }) {
   return (
     <section
-      className={`relative flex overflow-hidden ${tinggi} ${atas ? "items-start" : "items-end"}`}
+      className={`relative flex overflow-clip ${tinggi} ${atas ? "items-start" : "items-end"}`}
       {...sisa}
     >
       <motion.div

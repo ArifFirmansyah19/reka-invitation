@@ -21,7 +21,7 @@ export function BukaRegol({ tema }) {
   return (
     <motion.div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 z-30 flex h-dvh justify-center overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 top-0 z-30 flex h-dvh justify-center overflow-clip"
       style={{ background: tema.gelap }}
       initial={{ opacity: 1 }}
       animate={{ opacity: 0 }}
@@ -119,7 +119,7 @@ function Menutup({ tema, wanita, pria }) {
       </div>
       <div
         ref={ref}
-        className="@container relative mt-8 aspect-9/16 w-full overflow-hidden [mask-image:linear-gradient(transparent,#000_12%)]"
+        className="@container relative mt-8 aspect-9/16 w-full overflow-clip [mask-image:linear-gradient(transparent,#000_12%)]"
       >
         <Gerbang
           foto={tema.foto}
@@ -153,7 +153,7 @@ export default function Regol({
     tema.mempelai[i] ?? tema.galeri[i] ?? potongan(tema.foto, ...bagian);
   return (
     <div className="relative bg-[repeating-linear-gradient(90deg,rgb(255_255_255/0.028)_0_1px,transparent_1px_60px)]">
-      <section className="relative overflow-hidden px-6 pt-14 pb-16 text-center">
+      <section className="relative overflow-clip px-6 pt-14 pb-16 text-center">
         <motion.div
           aria-hidden="true"
           className="absolute inset-x-[-20%] top-0 h-190 bg-[radial-gradient(closest-side,rgb(240_200_120/0.34),transparent)]"

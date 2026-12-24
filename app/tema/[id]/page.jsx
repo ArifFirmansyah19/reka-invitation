@@ -5,6 +5,7 @@ import PitaPromo from "@/components/PitaPromo";
 import Footer from "@/components/landing/Footer";
 import KartuTema from "@/components/landing/KartuTema";
 import Kepala from "@/components/landing/Kepala";
+import PratinjauTokoh from "@/components/landing/PratinjauTokoh";
 import Sampul from "@/components/landing/Sampul";
 import { LATAR } from "@/components/landing/latar";
 import {
@@ -20,6 +21,7 @@ import { fontTema } from "@/lib/font";
 import { ambilKatalog, ambilKontak } from "@/lib/katalog";
 import { ambilStatistik, angka } from "@/lib/statistik";
 import { TEMA } from "@/lib/tema";
+import { BISA_PILIH_TOKOH } from "@/lib/tokoh";
 
 const PASANGAN = {
   wanita: CONTOH.wanita.panggilan,
@@ -162,22 +164,28 @@ export default async function DetailTema({ params }) {
             className="flex justify-center px-4 py-8 lg:py-13"
             style={{ backgroundColor: tema.gelap }}
           >
-            {/* HP: cukup sampulnya, demo dibuka satu layar penuh */}
-            <Link
-              href={`/demo/${tema.id}`}
-              aria-label={`Lihat demo ${tema.nama}`}
-              className={`w-[min(74vw,300px)] lg:hidden ${FOKUS_TERANG}`}
-            >
-              <Sampul tema={tema} lubang={tema.gelap} {...PASANGAN} />
-            </Link>
-            <iframe
-              src={`/demo/${tema.id}?bingkai=1`}
-              title={`Demo undangan ${tema.nama}`}
-              loading="lazy"
-              allow="autoplay; encrypted-media"
-              className="hidden h-172 w-85 max-w-full rounded-[42px] border-[9px] border-[#0E0B0C] lg:block"
-              style={{ backgroundColor: tema.gelap }}
-            />
+            {BISA_PILIH_TOKOH.has(tema.desain) ? (
+              <PratinjauTokoh tema={tema} pasangan={PASANGAN} />
+            ) : (
+              <>
+                {/* HP: cukup sampulnya, demo dibuka satu layar penuh */}
+                <Link
+                  href={`/demo/${tema.id}`}
+                  aria-label={`Lihat demo ${tema.nama}`}
+                  className={`w-[min(74vw,300px)] lg:hidden ${FOKUS_TERANG}`}
+                >
+                  <Sampul hidup tema={tema} lubang={tema.gelap} {...PASANGAN} />
+                </Link>
+                <iframe
+                  src={`/demo/${tema.id}?bingkai=1`}
+                  title={`Demo undangan ${tema.nama}`}
+                  loading="lazy"
+                  allow="autoplay; encrypted-media"
+                  className="hidden h-172 w-85 max-w-full rounded-[42px] border-[9px] border-[#0E0B0C] lg:block"
+                  style={{ backgroundColor: tema.gelap }}
+                />
+              </>
+            )}
           </div>
         </section>
 

@@ -8,9 +8,11 @@ import { FOKUS, TAUTAN, TOMBOL_UTAMA } from "@/components/landing/gaya";
 import Halaman from "./Halaman";
 import IkonGoogle from "./IkonGoogle";
 import {
+  cekKode,
   daftar,
   gantiSandi,
   kirimUlang,
+  lengkapiNomor,
   lupaSandi,
   masuk,
   masukPenyedia,
@@ -50,11 +52,14 @@ function Kotak({ children, galat = false }) {
   );
 }
 
-function Kolom({ label, ...sisa }) {
+function Kolom({ label, ket, className = "", ...sisa }) {
   return (
     <label className="flex flex-col gap-1.5 pendek:gap-0.5 font-semibold">
       {label}
-      <input {...sisa} className={`font-normal ${KOLOM}`} />
+      <input {...sisa} className={`font-normal ${KOLOM} ${className}`} />
+      {ket && (
+        <span className="text-[15px] font-normal text-tinta/75">{ket}</span>
+      )}
     </label>
   );
 }
@@ -131,7 +136,24 @@ function TombolGoogle() {
   );
 }
 
-function Penyedia({ lanjut }) {
+function KolomWa({ ket, ...sisa }) {
+  return (
+    <Kolom
+      label="Nomor WhatsApp"
+      name="whatsapp"
+      type="tel"
+      inputMode="tel"
+      autoComplete="tel"
+      placeholder="0812 3456 7890"
+      maxLength={30}
+      required
+      ket={ket}
+      {...sisa}
+    />
+  );
+}
+
+function Penyedia({ lanjut, atau }) {
   return (
     <>
       <form action={masukPenyedia}>
@@ -139,7 +161,7 @@ function Penyedia({ lanjut }) {
         <TombolGoogle />
       </form>
       <p className="my-4 pendek:my-2.5 flex items-center gap-4 text-tinta/75 before:h-px before:flex-1 before:bg-tinta/25 after:h-px after:flex-1 after:bg-tinta/25">
-        atau pakai email
+        {atau}
       </p>
     </>
   );
@@ -161,16 +183,17 @@ export function FormMasuk({ lanjut, pesan }) {
           <Kotak>{PESAN[pesan]}</Kotak>
         </div>
       )}
-      <Penyedia lanjut={lanjut} />
+      <Penyedia lanjut={lanjut} atau="atau pakai email atau WhatsApp" />
       <form action={kirim} className="flex flex-col gap-4 pendek:gap-3">
         <input type="hidden" name="lanjut" value={lanjut} />
         <Kolom
-          label="Email"
-          name="email"
-          type="email"
-          autoComplete="email"
+          label="Email atau nomor WhatsApp"
+          name="kontak"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
           required
-          defaultValue={hasil.nilai?.email}
+          defaultValue={hasil.nilai?.kontak}
         />
         <KolomSandi autoComplete="current-password" />
         {hasil.galat && <Kotak galat>{hasil.galat}</Kotak>}
@@ -236,7 +259,7 @@ export function FormDaftar({ lanjut }) {
       judul="Buat akun dulu."
       ket="Gratis. Bayar nanti, saat undangannya siap disebar."
     >
-      <Penyedia lanjut={lanjut} />
+      <Penyedia lanjut={lanjut} atau="atau pakai email" />
       <form action={kirim} className="flex flex-col gap-4 pendek:gap-3">
         <input type="hidden" name="lanjut" value={lanjut} />
         <Kolom
@@ -246,6 +269,10 @@ export function FormDaftar({ lanjut }) {
           autoComplete="email"
           required
           defaultValue={hasil.nilai?.email}
+        />
+        <KolomWa
+          defaultValue={hasil.nilai?.whatsapp}
+          ket="Supaya admin mudah membantumu. Bisa dipakai masuk juga."
         />
         <KolomSandi
           autoComplete="new-password"
@@ -268,43 +295,144 @@ export function FormDaftar({ lanjut }) {
   );
 }
 
-export function FormLupa({ pesan }) {
+// Kode dari email atau WhatsApp. Link di email juga tetap bisa ditekan.
+function IsiKode({ nilai }) {
+  const [hasil, kirim] = useActionState(cekKode, {});
+  const wa = nilai.cara === "whatsapp";
+  return (
+    <>
+      <p role="status" className="text-[17px]">
+        Kalau{" "}
+        <strong className="wrap-anywhere">
+          {wa ? nilai.whatsapp : nilai.email}
+        </strong>{" "}
+        terdaftar{wa && " dan nomornya sudah diverifikasi"}, kodenya sudah kami
+        kirim. {wa ? "Berlaku 10 menit." : "Cek folder spam kalau belum masuk."}
+      </p>
+      <form action={kirim} className="mt-5 flex flex-col gap-4 pendek:gap-3">
+        <input type="hidden" name="cara" value={nilai.cara} />
+        <input type="hidden" name="email" value={nilai.email ?? ""} />
+        <input type="hidden" name="whatsapp" value={nilai.whatsapp ?? ""} />
+        <Kolom
+          label={wa ? "Kode dari WhatsApp" : "Kode dari email"}
+          name="kode"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={9}
+          required
+          className="text-2xl! font-bold tracking-[0.25em] tabular-nums"
+          ket={
+            wa
+              ? null
+              : "Kalau emailnya berisi link, tekan saja linknya di browser ini."
+          }
+        />
+        {hasil.galat && <Kotak galat>{hasil.galat}</Kotak>}
+        <Tombol menunggu="Memeriksa">Lanjut</Tombol>
+      </form>
+    </>
+  );
+}
+
+const CARA = [
+  ["email", "Email"],
+  ["whatsapp", "WhatsApp"],
+];
+
+export function FormLupa({ pesan, waSiap }) {
   const [hasil, kirim] = useActionState(lupaSandi, {});
+  const [cara, setCara] = useState("email");
+  const [ulang, setUlang] = useState(null);
+  const isiKode = hasil.terkirim && ulang !== hasil;
   return (
     <Halaman
       tema="sunyi"
-      judul="Lupa kata sandi?"
-      ket={
-        hasil.terkirim
-          ? null
-          : "Tulis emailmu. Kami kirim link untuk membuat kata sandi baru."
-      }
+      judul={isiKode ? "Masukkan kodenya." : "Lupa kata sandi?"}
+      ket={isiKode ? null : "Kami kirim kode untuk membuat kata sandi baru."}
     >
-      {hasil.terkirim ? (
-        <p role="status" className="text-[17px]">
-          Kalau <strong className="wrap-anywhere">{hasil.nilai.email}</strong>{" "}
-          terdaftar, linknya sudah kami kirim. Buka di browser ini juga, dan cek
-          folder spam kalau belum masuk.
-        </p>
+      {isiKode ? (
+        <IsiKode nilai={hasil.nilai} />
       ) : (
         <form action={kirim} className="flex flex-col gap-4 pendek:gap-3">
           {PESAN[pesan] && !hasil.galat && <Kotak>{PESAN[pesan]}</Kotak>}
-          <Kolom
-            label="Email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            defaultValue={hasil.nilai?.email}
-          />
+          {waSiap ? (
+            <fieldset>
+              <legend className="mb-1.5 font-semibold">Kirim kode lewat</legend>
+              <div className="grid grid-cols-2 gap-2.5">
+                {CARA.map(([nilai, nama]) => (
+                  <label
+                    key={nilai}
+                    className="relative flex min-h-12 cursor-pointer items-center justify-center rounded border-[1.5px] border-tepi font-bold transition-colors max-lg:rounded-xl has-checked:border-tinta has-checked:bg-tinta has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ceri"
+                  >
+                    <input
+                      type="radio"
+                      name="cara"
+                      value={nilai}
+                      checked={cara === nilai}
+                      onChange={() => setCara(nilai)}
+                      className="sr-only"
+                    />
+                    {nama}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : (
+            <input type="hidden" name="cara" value="email" />
+          )}
+          {cara === "whatsapp" ? (
+            <KolomWa defaultValue={hasil.nilai?.whatsapp} />
+          ) : (
+            <Kolom
+              label="Email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              defaultValue={hasil.nilai?.email}
+            />
+          )}
           {hasil.galat && <Kotak galat>{hasil.galat}</Kotak>}
-          <Tombol menunggu="Mengirim">Kirim link</Tombol>
+          <Tombol menunggu="Mengirim">Kirim kode</Tombol>
         </form>
       )}
-      <Link href="/login" className={`mt-5 ${TAUTAN} ${FOKUS}`}>
-        <ArrowLeft aria-hidden="true" size={18} />
-        Kembali ke halaman masuk
-      </Link>
+      <div className="mt-5 flex flex-wrap gap-2">
+        {isiKode && (
+          <button
+            type="button"
+            onClick={() => setUlang(hasil)}
+            className={`${TAUTAN} ${FOKUS}`}
+          >
+            Kirim ulang
+          </button>
+        )}
+        <Link href="/login" className={`${TAUTAN} ${FOKUS}`}>
+          <ArrowLeft aria-hidden="true" size={18} />
+          Kembali ke halaman masuk
+        </Link>
+      </div>
+    </Halaman>
+  );
+}
+
+// Satu langkah setelah masuk pertama kali, misalnya lewat Google
+export function FormNomor({ lanjut, nama }) {
+  const [hasil, kirim] = useActionState(lengkapiNomor, {});
+  return (
+    <Halaman
+      tema="siger"
+      judul={nama ? `Halo, ${nama.split(" ")[0]}.` : "Satu langkah lagi."}
+      ket="Tulis nomor WhatsApp kamu, supaya admin mudah menghubungi dan membantu."
+    >
+      <p className="mb-4 text-[17px] lg:hidden">
+        Tulis nomor WhatsApp kamu, supaya admin mudah membantu.
+      </p>
+      <form action={kirim} className="flex flex-col gap-4 pendek:gap-3">
+        <input type="hidden" name="lanjut" value={lanjut} />
+        <KolomWa defaultValue={hasil.nilai?.whatsapp} />
+        {hasil.galat && <Kotak galat>{hasil.galat}</Kotak>}
+        <Tombol menunggu="Menyimpan">Simpan dan lanjut</Tombol>
+      </form>
     </Halaman>
   );
 }

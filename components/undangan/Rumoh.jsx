@@ -1,9 +1,10 @@
 import gaya from "./Rumoh.module.css";
 
 const ASET = "/tema/seulanga";
-const Gambar = ({ nama, alt = "" }) => (
+// malas: dimuat saat hampir terlihat, untuk sampul di katalog
+const Gambar = ({ nama, alt = "", malas }) => (
   // eslint-disable-next-line @next/next/no-img-element
-  <img src={`${ASET}/${nama}`} alt={alt} />
+  <img src={`${ASET}/${nama}`} alt={alt} loading={malas ? "lazy" : undefined} />
 );
 
 const SUDUT = [
@@ -14,13 +15,13 @@ const SUDUT = [
 ];
 
 // letak diisi "bawah" kalau hanya dua sudut bawah yang dipakai
-export function Sudut({ letak: hanya }) {
+export function Sudut({ letak: hanya, malas }) {
   return SUDUT.filter(([letak]) => !hanya || letak === hanya).map(
     ([letak, kelas], i) => (
       <div key={i} aria-hidden="true" className={`${gaya.sudut} ${kelas}`}>
         <div>
-          <Gambar nama={`${letak}-daun.webp`} />
-          <Gambar nama={`${letak}-bunga.webp`} />
+          <Gambar malas={malas} nama={`${letak}-daun.webp`} />
+          <Gambar malas={malas} nama={`${letak}-bunga.webp`} />
         </div>
       </div>
     ),
@@ -135,6 +136,7 @@ export function Bingkai({ foto, atas, label = "Foto pasangan" }) {
 // Rumoh Aceh dengan bunga di tepinya, mengisi kotak induknya. Kalau ada foto
 // sendiri, fotonya tampil dalam bingkai menggantikan rumahnya.
 export default function Rumoh({ tahap = "diam", foto, luruh, ref, children }) {
+  const malas = tahap === "diam";
   return (
     <div ref={ref} className={gaya.layar} data-tahap={tahap}>
       <div className={gaya.dunia}>
@@ -144,18 +146,18 @@ export default function Rumoh({ tahap = "diam", foto, luruh, ref, children }) {
         ) : (
           <>
             <div className={gaya.pagar}>
-              <Gambar nama="pagar.webp" />
+              <Gambar malas={malas} nama="pagar.webp" />
             </div>
             <div className={gaya.cahaya} />
             <div className={gaya.rumah}>
-              <Gambar nama="rumoh.webp" alt="Rumoh Aceh" />
+              <Gambar malas={malas} nama="rumoh.webp" alt="Rumoh Aceh" />
             </div>
           </>
         )}
       </div>
       <div className={gaya.gelap} />
       <div className={gaya.depan}>
-        <Sudut />
+        <Sudut malas={malas} />
       </div>
       <div>
         <Luruh jumlah={luruh} />

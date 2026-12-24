@@ -2,7 +2,7 @@
 
 import { IKON } from "@/lib/ikon";
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Lambang } from "@/components/landing/Logo";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
 import { tautanWhatsApp } from "@/lib/kontak";
@@ -138,7 +138,7 @@ export function WarnaBusana({ tema, data }) {
 export function Kisah({ tema, data }) {
   if (!data.cerita.length) return null;
   return (
-    <section className="relative overflow-hidden px-6 pt-12 pb-4">
+    <section className="relative overflow-clip px-6 pt-12 pb-4">
       <Taman />
       <Judul tema={tema}>Love Story</Judul>
       <ol className="relative mt-8">
@@ -186,7 +186,7 @@ export function Kisah({ tema, data }) {
 export function AjakFoto({ tema, href }) {
   return (
     <section
-      className={`relative overflow-hidden px-6 pt-36 pb-20 text-center ${gaya.panggung}`}
+      className={`relative overflow-clip px-6 pt-36 pb-20 text-center ${gaya.panggung}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/tema/seulanga/lambai.webp" alt="" className={gaya.lambai} />
@@ -238,27 +238,46 @@ function Gelembung({ nama, pesan, sendiri, urutan }) {
   );
 }
 
-// Ucapan, doa, dan kehadiran seperti ruang obrolan: yang terbaru di bawah,
-// yang lama dibuka lewat "Baca selengkapnya"
+// Ucapan, doa, dan kehadiran seperti ruang obrolan, dibagi per halaman supaya
+// tidak memanjang. "Baca selengkapnya" mengganti isinya dengan ucapan yang lebih
+// lama, "Sembunyikan" kembali ke ucapan terbaru.
 export function Buku({ tema, data, slug }) {
   const { daftar, status, mengirim, kirim } = useUcapan(data, slug);
-  const [semua, setSemua] = useState(false);
+  const [halaman, setHalaman] = useState(0);
+  const kotak = useRef(null);
   const kiriman = daftar.length - data.ucapan.length;
   const isi = daftar
     .map((u, i) => ({ ...u, kunci: daftar.length - i, sendiri: i < kiriman }))
     .filter((u) => u.pesan);
-  const tampil = isi.slice(0, semua ? undefined : AWAL).reverse();
+  const mulai = halaman * AWAL;
+  const tampil = isi.slice(mulai, mulai + AWAL).reverse();
+  const sisa = isi.length - mulai - tampil.length;
+  // Tinggi isinya berubah, jadi pembaca dibawa lagi ke atas kotaknya
+  const pindah = (ke) => {
+    setHalaman(ke);
+    kotak.current.focus({ preventScroll: true });
+    kotak.current.scrollIntoView({
+      block: "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
+  };
   return (
     <section
       aria-label="Ucapan, doa, dan kehadiran"
-      className="relative overflow-hidden px-4 pt-12 pb-8"
+      className="relative overflow-clip px-4 pt-12 pb-8"
     >
       <Taman>
         <Luruh jumlah={5} lambat={2} />
       </Taman>
       <Judul tema={tema}>Wishes</Judul>
       <p className="relative mt-3 text-center">Ucapan, doa, dan kehadiran</p>
-      <div className="relative mt-8 overflow-hidden rounded-2xl border border-[#CDB080]/30 bg-[#170D09]">
+      <div
+        ref={kotak}
+        tabIndex={-1}
+        className="relative mt-8 scroll-mt-4 overflow-clip rounded-2xl border border-[#CDB080]/30 bg-[#170D09] outline-none"
+      >
         <div className="flex items-center gap-3 border-b border-[#CDB080]/25 bg-[#2A1911] px-4 py-3">
           <span
             aria-hidden="true"
@@ -276,15 +295,6 @@ export function Buku({ tema, data, slug }) {
         </div>
         {isi.length > 0 && (
           <div className="px-3.5 py-5">
-            {tampil.length < isi.length && (
-              <button
-                type="button"
-                onClick={() => setSemua(true)}
-                className={`mx-auto mb-5 flex min-h-11 cursor-pointer items-center rounded-full bg-[#2A1911] px-5 font-semibold text-[#E6CB95] ${FOKUS_TERANG}`}
-              >
-                Baca selengkapnya ({isi.length - tampil.length})
-              </button>
-            )}
             <ul className="flex flex-col gap-3.5">
               {tampil.map((u, i) => (
                 <Gelembung
@@ -296,10 +306,37 @@ export function Buku({ tema, data, slug }) {
                 />
               ))}
             </ul>
+            {(halaman > 0 || sisa > 0) && (
+              <div className="mt-5 flex flex-wrap justify-center gap-2 text-[15px] whitespace-nowrap">
+                {halaman > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => pindah(0)}
+                    className={`min-h-11 cursor-pointer rounded-full border border-[#CDB080]/45 px-3.5 font-semibold text-[#E6CB95] ${FOKUS_TERANG}`}
+                  >
+                    Sembunyikan
+                  </button>
+                )}
+                {sisa > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => pindah(halaman + 1)}
+                    className={`min-h-11 cursor-pointer rounded-full bg-[#2A1911] px-3.5 font-semibold text-[#E6CB95] ${FOKUS_TERANG}`}
+                  >
+                    {halaman > 0 ? "Selengkapnya" : "Baca selengkapnya"} ({sisa}
+                    )
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         )}
         <form
-          onSubmit={kirim}
+          onSubmit={(e) => {
+            // Ucapan yang baru dikirim ada di halaman pertama
+            setHalaman(0);
+            return kirim(e);
+          }}
           className="flex flex-col gap-3 border-t border-[#CDB080]/25 bg-[#2A1911] px-3.5 py-4"
         >
           <label>

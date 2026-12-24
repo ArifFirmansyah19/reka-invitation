@@ -6,9 +6,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Kelopak from "@/components/landing/Kelopak";
 import { Lambang } from "@/components/landing/Logo";
-import Sampul from "@/components/landing/Sampul";
 import { FOKUS } from "@/components/landing/gaya";
-import { TANGGAL_CONTOH } from "@/lib/tanggal";
 import { TEMA } from "@/lib/tema";
 
 const JEDA = 6000;
@@ -53,20 +51,11 @@ function useGiliran(idAwal) {
 }
 
 // Kerangka halaman masuk, daftar, dan lupa sandi. Laptop: formulir di kiri,
-// undangan di kanan. HP: foto di atas, formulir di bawahnya. Fotonya berganti
+// foto pengantin di kanan. HP: foto di atas, formulir di bawahnya. Fotonya berganti
 // tiap beberapa detik.
-export default function Halaman({
-  tema: idTema,
-  wanita = "Naya",
-  pria = "Raka",
-  judul,
-  ket,
-  children,
-}) {
+export default function Halaman({ tema: idTema, judul, ket, children }) {
   const posisi = useGiliran(idTema);
   const tema = TEMA[posisi];
-  const belakang = TEMA[(posisi + 3) % TEMA.length];
-  const pasangan = { wanita, pria, tanggal: TANGGAL_CONTOH };
   const foto = tema.foto.split(" ")[0];
 
   return (
@@ -113,14 +102,6 @@ export default function Halaman({
               Home
             </Link>
           </header>
-
-          <p
-            aria-hidden="true"
-            className="relative z-4 px-5 pb-2 text-center text-[32px] leading-[1.2] lg:hidden"
-            style={{ fontFamily: tema.font, color: GADING }}
-          >
-            {wanita} &amp; {pria}
-          </p>
         </div>
 
         <main className="relative z-5 mx-auto w-full rounded-t-[28px] bg-white px-5 pt-6 pb-5 md:mb-10 md:max-w-130 md:rounded-[28px] md:px-8 lg:mb-0 lg:flex lg:max-w-115 lg:flex-1 lg:flex-col lg:justify-center lg:rounded-none lg:bg-transparent lg:px-0 lg:py-4 lg:pendek:py-0">
@@ -145,19 +126,13 @@ export default function Halaman({
           <motion.div
             key={tema.id}
             {...GANTI}
-            className="absolute inset-0 grid place-items-center"
-            style={{ backgroundColor: tema.gelap }}
-          >
-            <div className="relative w-[min(58%,calc(76dvh*9/16))]">
-              <div className="absolute inset-0 origin-bottom translate-x-[24%] rotate-10">
-                <Sampul tema={belakang} lubang={tema.gelap} {...pasangan} />
-              </div>
-              <div className="relative origin-bottom -translate-x-[10%] -rotate-4">
-                <Sampul tema={tema} lubang={tema.gelap} {...pasangan} />
-              </div>
-            </div>
-          </motion.div>
+            className="absolute inset-0"
+            style={{ background: `${foto} ${tema.wajah} / cover` }}
+          />
         </AnimatePresence>
+        <div className="absolute inset-0 z-3">
+          <Kelopak warna={tema.kelopak ?? GADING} />
+        </div>
       </div>
     </div>
   );

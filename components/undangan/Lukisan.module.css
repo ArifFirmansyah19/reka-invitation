@@ -1,0 +1,235 @@
+/* Sampul lukisan cat air. Ukurannya memakai lebar dan tinggi sampulnya sendiri,
+   jadi sama di katalog maupun layar penuh. */
+.layar {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+.isi {
+  position: absolute;
+  right: 7cqw;
+  left: 7cqw;
+  display: flex;
+  flex-direction: column;
+}
+.kecil {
+  font:
+    600 min(4.5cqw, 2.6cqh) / 1.2 var(--font-garamond),
+    Georgia,
+    serif;
+  letter-spacing: 0.02em;
+}
+.tanggal {
+  margin-top: 2.6cqh;
+  font:
+    600 min(4.7cqw, 2.7cqh) / 1.2 var(--font-garamond),
+    Georgia,
+    serif;
+  font-variant-numeric: lining-nums;
+}
+.nama {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1.6cqh;
+  line-height: 1.06;
+}
+.nama > span {
+  display: block;
+  white-space: nowrap;
+}
+.dan {
+  font-size: 0.56em;
+  line-height: 1.15;
+}
+.serong > :first-child {
+  align-self: flex-start;
+  margin-left: 6cqw;
+}
+.serong > :last-child {
+  align-self: flex-end;
+  margin-right: 5cqw;
+}
+.serong {
+  align-self: stretch;
+}
+
+/* Foto sendiri tampil seperti dilukis di atas kertasnya, tepinya memudar */
+.foto {
+  width: min(36cqw, 17.5cqh);
+  aspect-ratio: 5 / 6;
+  margin-bottom: 1.4cqh;
+  background-size: cover;
+  mask: radial-gradient(
+    closest-side,
+    #000 74%,
+    rgb(0 0 0 / 0.5) 88%,
+    transparent
+  );
+}
+
+/* Cara tulisan datang. --i: urutan baris */
+.hidup .baris,
+.hidup .abjad {
+  animation-duration: 1.5s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation-fill-mode: both;
+  animation-delay: calc(var(--awal, 3.7s) + var(--i, 0) * 0.28s);
+}
+.hidup.tinta .baris {
+  animation-name: tinta;
+  animation-duration: 2.1s;
+}
+.hidup.sapu .baris {
+  animation-name: sapu;
+  animation-duration: 2s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+}
+.hidup.naik .baris {
+  animation-name: naik;
+}
+.hidup.melebar .baris {
+  animation-name: melebar;
+  animation-duration: 2.4s;
+}
+.hidup.tumbuh .baris {
+  animation-name: tumbuh;
+  animation-duration: 1.8s;
+}
+.hidup.ombak .baris {
+  animation-name: ombak;
+  animation-duration: 2s;
+}
+.hidup.huruf .baris {
+  animation-name: tinta;
+}
+.hidup.huruf .baris:has(.abjad) {
+  animation: none;
+}
+.abjad {
+  display: inline-block;
+  white-space: pre;
+}
+.hidup.huruf .abjad {
+  animation-name: abjad;
+  animation-duration: 0.9s;
+  animation-delay: calc(var(--awal, 3.7s) + var(--n) * 0.09s);
+}
+
+/* Kelopak dari cat lukisannya sendiri */
+.kelopak {
+  position: absolute;
+  top: -8%;
+  pointer-events: none;
+  animation: jatuh linear infinite;
+}
+.kelopak img {
+  display: block;
+  width: 100%;
+  animation: putar 5s ease-in-out infinite alternate;
+}
+/* Kamera maju pelan ke dalam lukisan */
+.kamera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 62%;
+  animation: kamera 7s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+@keyframes tinta {
+  from {
+    opacity: 0;
+    filter: blur(0.35em);
+  }
+}
+@keyframes sapu {
+  from {
+    clip-path: inset(-40% 105% -40% -10%);
+    opacity: 0.2;
+  }
+  to {
+    clip-path: inset(-40% -10% -40% -10%);
+  }
+}
+@keyframes naik {
+  from {
+    opacity: 0;
+    transform: translateY(0.7em);
+  }
+}
+@keyframes melebar {
+  from {
+    opacity: 0;
+    letter-spacing: 0.34em;
+    filter: blur(3px);
+  }
+}
+@keyframes tumbuh {
+  from {
+    opacity: 0;
+    transform: scale(0.82) rotate(-2.5deg);
+    filter: blur(2px);
+  }
+}
+@keyframes ombak {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-9cqw + var(--i, 0) * 5cqw)) skewX(8deg);
+  }
+  60% {
+    transform: translateX(1cqw) skewX(-2deg);
+  }
+}
+@keyframes abjad {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em) rotate(7deg);
+  }
+}
+@keyframes jatuh {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.95;
+  }
+  35% {
+    transform: translate(var(--ayun), 40cqh);
+  }
+  65% {
+    transform: translate(calc(var(--ayun) * -0.4), 74cqh);
+  }
+  88% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(calc(var(--ayun) * 0.8), 118cqh);
+    opacity: 0;
+  }
+}
+@keyframes putar {
+  from {
+    transform: rotate(var(--putar)) rotateX(20deg) rotateY(-40deg);
+  }
+  to {
+    transform: rotate(calc(var(--putar) + 160deg)) rotateX(55deg) rotateY(45deg);
+  }
+}
+@keyframes kamera {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layar * {
+    animation: none !important;
+  }
+  .kelopak {
+    display: none;
+  }
+}

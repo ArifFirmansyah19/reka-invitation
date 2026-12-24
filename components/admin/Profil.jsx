@@ -1,13 +1,14 @@
 "use client";
 
 import { Camera, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { startTransition, useActionState, useState } from "react";
+import { kirimKodeSah, sahkanNomor, ubahNomor } from "@/components/akun/aksi";
 import { FOKUS } from "@/components/landing/gaya";
 import { Kepala } from "./Bagian";
 import { FormAksi, Kolom } from "./Formulir";
 import FotoProfil from "./FotoProfil";
 import { simpanProfil, ubahSandi } from "./aksi";
-import { KOLOM } from "./gaya";
+import { KOLOM, gayaTombol } from "./gaya";
 import { unggahFoto } from "./unggah";
 
 const JUDUL = "mb-4 text-xl font-bold tracking-[-0.02em]";
@@ -77,7 +78,75 @@ function FormSandi({ email }) {
   );
 }
 
-export default function Profil({ pengguna, berkas }) {
+// Nomornya bisa dipakai masuk. Setelah diverifikasi, bisa juga dipakai menerima
+// kode kalau lupa kata sandi.
+function NomorWa({ nomor, sah, waSiap, admin }) {
+  const [kirim, kirimKode, mengirim] = useActionState(kirimKodeSah, {});
+  return (
+    <>
+      <FormAksi aksi={ubahNomor} tombol="Simpan nomor">
+        <Kolom
+          label="Nomor"
+          ket={
+            sah
+              ? "Sudah terverifikasi."
+              : "Bisa dipakai untuk masuk, dan supaya admin mudah menghubungimu."
+          }
+        >
+          <input
+            name="whatsapp"
+            type="tel"
+            required
+            maxLength={30}
+            autoComplete="tel"
+            placeholder="0812 3456 7890"
+            defaultValue={nomor && `+${nomor}`}
+            className={KOLOM}
+          />
+        </Kolom>
+      </FormAksi>
+      {waSiap && nomor && !sah && !admin && (
+        <div className="mt-6 rounded-xl bg-white p-4 lg:bg-kabut">
+          <p>
+            Verifikasi nomormu supaya bisa menerima kode saat lupa kata sandi.
+          </p>
+          {kirim.terkirim ? (
+            <div className="mt-4">
+              <FormAksi aksi={sahkanNomor} tombol="Verifikasi">
+                <Kolom label="Kode dari WhatsApp">
+                  <input
+                    name="kode"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    required
+                    className={KOLOM}
+                  />
+                </Kolom>
+              </FormAksi>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={mengirim}
+              onClick={() => startTransition(() => kirimKode())}
+              className={`mt-3 ${gayaTombol("garis")}`}
+            >
+              {mengirim ? "Mengirim" : "Kirim kode"}
+            </button>
+          )}
+          {kirim.galat && (
+            <p role="alert" className="mt-3 font-semibold text-ceri">
+              {kirim.galat}
+            </p>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+export default function Profil({ pengguna, berkas, waSiap }) {
   const [foto, setFoto] = useState({ berkas, tampil: pengguna.foto });
   const [kabar, setKabar] = useState("");
   const [proses, setProses] = useState(false);
@@ -174,6 +243,15 @@ export default function Profil({ pengguna, berkas }) {
         <section>
           <h2 className={JUDUL}>Kata sandi</h2>
           <FormSandi email={pengguna.email} />
+        </section>
+        <section>
+          <h2 className={JUDUL}>WhatsApp</h2>
+          <NomorWa
+            nomor={pengguna.whatsapp}
+            sah={pengguna.waSah}
+            waSiap={waSiap}
+            admin={pengguna.peran !== "pengguna"}
+          />
         </section>
       </div>
     </>

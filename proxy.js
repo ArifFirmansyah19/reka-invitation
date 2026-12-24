@@ -40,5 +40,6 @@ export const config = {
     "/login",
     "/register",
     "/reset-password",
+    "/lengkapi",
   ],
 };

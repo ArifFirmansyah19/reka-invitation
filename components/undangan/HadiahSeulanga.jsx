@@ -50,7 +50,7 @@ function Kartu({ a, logo, lipat, buka, onBuka, onSalin, disalin }) {
   const KEPALA = "flex h-15 w-full items-center justify-between gap-3 px-5";
   return (
     <div
-      className={`overflow-hidden rounded-2xl text-white ${gaya.kartu}`}
+      className={`overflow-clip rounded-2xl text-white ${gaya.kartu}`}
       style={{ "--terang": c.terang, "--gelap": c.gelap }}
     >
       {lipat ? (
@@ -74,7 +74,7 @@ function Kartu({ a, logo, lipat, buka, onBuka, onSalin, disalin }) {
         inert={!buka}
         className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${buka ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
       >
-        <div className="min-h-0 overflow-hidden">
+        <div className="min-h-0 overflow-clip">
           <div className="px-5 pt-2 pb-5">
             {c.dompet ? (
               <p className="text-sm text-white/80">Nomor HP</p>

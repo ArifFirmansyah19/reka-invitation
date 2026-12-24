@@ -45,9 +45,13 @@ function Playlist({ a, b, tanggal, foto }) {
         <div className="min-w-0">
           <p
             className="leading-[1.1] font-extrabold tracking-[-0.04em]"
-            style={pas(9.5, 108, a.length + b.length + 3)}
+            style={
+              a.length + b.length > 15
+                ? pas(8.4, 100, Math.max(a.length, b.length + 2))
+                : pas(9.5, 108, a.length + b.length + 3)
+            }
           >
-            {a} &amp; {b}
+            {a} {a.length + b.length > 15 && <br />}&amp; {b}
           </p>
           <p className="mt-[1.600cqi] text-[4cqi] leading-snug text-[#FFF1E4]/80">
             4 lagu menuju {tanggal.pendek}

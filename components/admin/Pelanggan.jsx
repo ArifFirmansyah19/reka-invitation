@@ -11,6 +11,7 @@ function gabung(akun, pesanan) {
     kunci: a.id,
     nama: a.display_name || a.email.split("@")[0],
     email: a.email,
+    whatsapp: a.whatsapp,
     sejak: hariJakarta(a.created_at),
     akun: true,
     pesanan: [],
@@ -68,6 +69,7 @@ export default function Pelanggan({ akun, pesanan }) {
                   {o.akun ? "Punya akun" : "Belum punya akun"}, sejak{" "}
                   {uraiTanggal(o.sejak).pendek}
                 </p>
+                {o.whatsapp && <p>+{o.whatsapp}</p>}
                 {wa && (
                   <a
                     href={wa}

@@ -8,6 +8,7 @@ import Link from "next/link";
 import Profil from "@/components/admin/Profil";
 import TombolKeluar from "@/components/admin/TombolKeluar";
 import { FOKUS } from "@/components/landing/gaya";
+import { waSiap } from "@/lib/akun";
 import { ambilProfil } from "@/lib/pengguna";
 
 export const metadata = { title: "Akun saya, Reka" };
@@ -15,10 +16,11 @@ export const metadata = { title: "Akun saya, Reka" };
 const BARIS = `flex min-h-14 items-center gap-3.5 px-5 font-semibold active:bg-kabut ${FOKUS}`;
 
 export default async function Halaman() {
-  const { nama, email, peran, foto, berkas } = await ambilProfil();
+  const [profil, kodeWa] = await Promise.all([ambilProfil(), waSiap()]);
+  const { peran } = profil;
   return (
     <>
-      <Profil pengguna={{ nama, email, peran, foto }} berkas={berkas} />
+      <Profil pengguna={profil} berkas={profil.berkas} waSiap={kodeWa} />
       <div className="mt-10 overflow-hidden rounded-2xl bg-white lg:hidden">
         {peran !== "pengguna" && (
           <Link href="/admin" className={BARIS}>

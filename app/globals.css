@@ -48,6 +48,8 @@
   --color-biru-tua: #015085;
   --color-biru-gelap: #002d4f;
 
+  --animate-irama: irama 1s ease-in-out infinite alternate;
+  --animate-penuh: penuh 7s linear both;
   --animate-jatuh: jatuh 10s linear infinite;
 
   --animate-ayun: ayun 6s ease-in-out infinite alternate;
@@ -57,6 +59,19 @@
   --animate-muncul: muncul 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-naik: naik 0.32s cubic-bezier(0.2, 0, 0, 1);
 
+  @keyframes irama {
+    from {
+      transform: scaleY(0.25);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes penuh {
+    from {
+      transform: scaleX(0);
+    }
+  }
   @keyframes ayun {
     from {
       rotate: -0.9deg;
@@ -121,4 +136,12 @@
 /* Menu atas menempel di halaman umum, jadi tujuan #bagian diberi jarak */
 html:has([data-kepala]) {
   scroll-padding-top: 4rem;
+}
+
+/* Bagian bawah sampul lukisan, menyusul setelah adegannya dimulai */
+@keyframes muncul-pelan {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }

@@ -1,9 +1,12 @@
 "use client";
 
+import Lukisan from "@/components/undangan/Lukisan";
+import { ISI_PENUH } from "@/components/undangan/SampulPenuh";
 import Gerbang, { putarPintu } from "@/components/undangan/Gerbang";
 import Rumoh, { NamaCahaya } from "@/components/undangan/Rumoh";
 import gayaRumoh from "@/components/undangan/Rumoh.module.css";
 import Taman from "@/components/undangan/Taman";
+import { LUKISAN } from "@/lib/lukisan";
 import { uraiTanggal } from "@/lib/tanggal";
 import { SAMPUL_ADAT } from "./SampulAdat";
 import { SAMPUL_BARU } from "./SampulBaru";
@@ -180,6 +183,40 @@ function Seulanga({ a, b, tanggal, foto }) {
     </Rumoh>
   );
 }
+
+// Sampul adat berupa lukisan cat air, daftarnya di lib/lukisan.js
+const SAMPUL_LUKIS = Object.fromEntries(
+  Object.keys(LUKISAN).map((id) => {
+    const SampulLukis = ({ a, b, tanggal, foto, hidup }) => (
+      <Lukisan
+        id={id}
+        a={a}
+        b={b}
+        tanggal={tanggal.panjang}
+        foto={foto}
+        hidup={hidup}
+      />
+    );
+    return [id, SampulLukis];
+  }),
+);
+
+// Ilustrasi dan foto satu layar penuh
+const SAMPUL_PENUH = Object.fromEntries(
+  Object.entries(ISI_PENUH).map(([id, IsiPenuh]) => {
+    const Penuh = ({ a, b, tanggal, foto, tokoh, hidup }) => (
+      <IsiPenuh
+        a={a}
+        b={b}
+        tanggal={tanggal.panjang}
+        tokoh={tokoh}
+        foto={foto}
+        hidup={hidup}
+      />
+    );
+    return [id, Penuh];
+  }),
+);
 
 function Siger({ a, b, panjang, foto }) {
   return (
@@ -502,6 +539,8 @@ const ISI = {
   regol: Regol,
   tamansari: TamanSari,
   seulanga: Seulanga,
+  ...SAMPUL_LUKIS,
+  ...SAMPUL_PENUH,
   ronce: Ronce,
   siger: Siger,
   bali: Bali,
@@ -556,7 +595,7 @@ function Gambar({ a, b, panjang, tanggal, foto, sampul }) {
 }
 
 // tema adalah objek tema. foto berisi foto unggahan, kalau kosong memakai foto
-// contoh milik temanya.
+// contoh milik temanya. hidup: sampul lukisan ikut bergerak.
 export default function Sampul({
   tema,
   wanita,
@@ -564,6 +603,8 @@ export default function Sampul({
   tanggal,
   foto = [],
   lubang = "#FFFFFF",
+  tokoh,
+  hidup,
 }) {
   const desain = tema.desain ?? tema.id;
   const Isi = desain === "gambar" ? Gambar : (ISI[desain] ?? Bunga);
@@ -571,7 +612,11 @@ export default function Sampul({
   return (
     <div
       className="@container relative aspect-9/16 w-full overflow-hidden leading-[1.3]"
-      style={{ background: LATAR[desain] ?? tema.gelap }}
+      // Sampul yang belum terlihat tidak digambar dulu, supaya katalog ringan
+      style={{
+        background: LATAR[desain] ?? tema.gelap,
+        contentVisibility: "auto",
+      }}
     >
       <Isi
         a={wanita}
@@ -582,6 +627,8 @@ export default function Sampul({
         foto2={isiFoto[1]}
         sampul={tema.sampul}
         lubang={lubang}
+        tokoh={tokoh}
+        hidup={hidup}
       />
     </div>
   );

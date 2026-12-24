@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LEBAR, isiTulisan, letakFoto } from "@/lib/susunan";
-import { FOTO_TAMU } from "@/lib/tema";
+import { BAYANG, GELAP, LEBAR, isiTulisan, letakFoto } from "@/lib/susunan";
+import { FOTO_TAMU, FOTO_TEGAK } from "@/lib/tema";
 import { uraiTanggal } from "@/lib/tanggal";
 import Stiker from "./Stiker";
 
@@ -13,17 +13,17 @@ const LUBANG_FILM =
 const cq = (n) => `${(n / LEBAR) * 100}cqi`;
 
 // Foto contoh yang bertumpuk. Yang aktif muncul pelan di atas yang sebelumnya.
-function FotoHidup({ awal, urut, jeda }) {
+function FotoHidup({ awal, urut, jeda, semua = FOTO_TAMU }) {
   const [n, setN] = useState(0);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const detak = setInterval(() => setN((x) => x + 1), 3600);
     return () => clearInterval(detak);
   }, []);
-  const total = FOTO_TAMU.length;
+  const total = semua.length;
   const aktif = (awal + n) % total;
   const tadi = (aktif + total - 1) % total;
-  return FOTO_TAMU.map((f, i) => (
+  return semua.map((f, i) => (
     <span
       key={i}
       className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
@@ -38,11 +38,14 @@ function FotoHidup({ awal, urut, jeda }) {
   ));
 }
 
+const REDUP = `linear-gradient(180deg, ${GELAP.map(([letak, kuat]) => `rgb(18 12 10 / ${kuat}) ${letak * 100}%`).join(", ")})`;
+
 const GESER = { left: "", right: "-translate-x-full" };
 
 // Bingkai bergambar: kertas, foto, hiasan di atas foto, lalu tulisan
 function StripTetap({ bingkai, pasangan, jepretan, kecil, hidup }) {
   const { tetap } = bingkai;
+  const semua = tetap.tegak ? FOTO_TEGAK : FOTO_TAMU;
   const alamat = (nilai) =>
     kecil ? nilai.replace("/bingkai/", "/bingkai/kecil/") : nilai;
   const tulisan = isiTulisan(bingkai, {
@@ -61,8 +64,9 @@ function StripTetap({ bingkai, pasangan, jepretan, kecil, hidup }) {
       >
         {letakFoto(tetap).map(({ x, y, l, t, putar, dari }, i) => {
           // Foto contohnya 4:3, dibesarkan sampai menutup kotak yang bentuknya lain
-          const lebar = Math.max(l, (t * 4) / 3);
-          const foto = FOTO_TAMU[((dari ?? i) + jepretan) % FOTO_TAMU.length];
+          const lebar = tetap.tegak ? l : Math.max(l, (t * 4) / 3);
+          const awal = (tetap.contoh ?? 0) + (dari ?? i) + jepretan;
+          const foto = semua[awal % semua.length];
           return (
             <div
               key={i}
@@ -83,20 +87,22 @@ function StripTetap({ bingkai, pasangan, jepretan, kecil, hidup }) {
               }}
             >
               <div
-                className="absolute top-1/2 left-1/2 aspect-4/3 -translate-1/2"
+                className={`absolute top-1/2 left-1/2 -translate-1/2 ${tetap.tegak ? "h-full" : "aspect-4/3"}`}
                 style={{ width: cq(lebar), background: foto.gambar }}
               >
                 {hidup && (
-                  <FotoHidup
-                    awal={(dari ?? i) + jepretan}
-                    urut={i}
-                    jeda={160}
-                  />
+                  <FotoHidup awal={awal} semua={semua} urut={i} jeda={160} />
                 )}
               </div>
             </div>
           );
         })}
+        {tetap.redup && (
+          <div
+            className="absolute inset-x-0 bottom-0"
+            style={{ top: cq(tetap.redup), background: REDUP }}
+          />
+        )}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={alamat(bingkai.hiasan)}
@@ -117,6 +123,7 @@ function StripTetap({ bingkai, pasangan, jepretan, kecil, hidup }) {
               rotate: t.putar && `${t.putar}deg`,
               fontStyle: t.huruf === "bodoni" ? "italic" : undefined,
               color: t.warna,
+              textShadow: tetap.redup && `0 ${cq(1)} ${cq(6)} ${BAYANG}`,
             }}
           >
             {t.isi}

@@ -31,14 +31,14 @@ export function BukaTaman({ tema }) {
   return (
     <motion.div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 z-30 flex h-dvh justify-center overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 top-0 z-30 flex h-dvh justify-center overflow-clip"
       style={{ background: tema.gelap }}
       initial={{ opacity: 1 }}
       animate={{ opacity: 0 }}
       transition={{ duration: 0.8, delay: 1.1 }}
       onAnimationComplete={() => setSelesai(true)}
     >
-      <div className="@container relative aspect-9/16 w-[min(100%,calc((100dvh-128px)*9/16))] self-start overflow-hidden">
+      <div className="@container relative aspect-9/16 w-[min(100%,calc((100dvh-128px)*9/16))] self-start overflow-clip">
         <Taman
           gerak={(id) => ({
             animate: LEWAT[id],
@@ -83,7 +83,7 @@ function Pemandangan({ foto, children, akhir = false }) {
   return (
     <div
       ref={ref}
-      className="@container relative aspect-9/16 w-full overflow-hidden"
+      className="@container relative aspect-9/16 w-full overflow-clip"
       style={{ color: TINTA }}
     >
       <Taman foto={foto} gerak={(id) => ({ style: gerak[id] })} />
@@ -182,7 +182,7 @@ export default function TamanSari({
       )}
       <section
         aria-label="Kedua mempelai"
-        className="flex flex-col gap-16 overflow-hidden px-6 py-16"
+        className="flex flex-col gap-16 overflow-clip px-6 py-16"
       >
         <Orang tema={tema} foto={satu(0, 50, 0, 106)} orang={wanita} />
         <Orang tema={tema} foto={satu(1, 50, 30, 118)} orang={pria} />

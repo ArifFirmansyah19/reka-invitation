@@ -42,31 +42,8 @@ const gerak = (sisi) => ({
   }),
 });
 
-function TombolPanah({ arah, onClick }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={arah === "kiri" ? "Tema sebelumnya" : "Tema berikutnya"}
-      className={`grid size-12 cursor-pointer place-items-center rounded-full border-[1.5px] border-white transition-colors hover:bg-white/15 ${FOKUS_TERANG}`}
-    >
-      <svg
-        aria-hidden="true"
-        width="20"
-        height="20"
-        viewBox="0 0 20 20"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
-        <path d={arah === "kiri" ? "M12.5 4l-6 6 6 6" : "M7.5 4l6 6-6 6"} />
-      </svg>
-    </button>
-  );
-}
-
 // Pergantian otomatis hanya mengubah bagian ini. Tema di bagian demo baru ikut
-// berganti kalau panahnya ditekan, supaya isian pengunjung tidak terganggu.
+// berganti kalau sampulnya digeser, supaya isian pengunjung tidak terganggu.
 export default function Hero({ tema: awal, pasangan, onPilih, onWarna }) {
   const { tema: TEMA } = useKatalog();
   const salam = useSalam();
@@ -138,7 +115,27 @@ export default function Hero({ tema: awal, pasangan, onPilih, onWarna }) {
           onPointerLeave={() => setDitahan(false)}
           className="flex flex-col items-center gap-7"
         >
-          <div className="relative aspect-9/16 w-[min(74vw,330px)]">
+          {/* Digeser dengan kursor atau jari. Dari keyboard pakai panah kiri kanan */}
+          <motion.div
+            role="group"
+            aria-label={`Contoh tema: ${tema.nama}. Geser untuk melihat tema lain.`}
+            tabIndex={0}
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.4}
+            dragMomentum={false}
+            onDragStart={() => setDitahan(true)}
+            onDragEnd={(_, { offset, velocity }) => {
+              setDitahan(false);
+              const jauh = offset.x + velocity.x * 0.15;
+              if (Math.abs(jauh) > 50) pindah(jauh < 0 ? 1 : -1);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight") pindah(1);
+              if (e.key === "ArrowLeft") pindah(-1);
+            }}
+            className={`relative aspect-9/16 w-[min(74vw,330px)] cursor-grab touch-pan-y select-none active:cursor-grabbing [&_img]:pointer-events-none ${FOKUS_TERANG}`}
+          >
             {[-1, 1, 0].map((sisi) => (
               <AnimatePresence key={sisi} initial={false} custom={arah}>
                 <motion.div
@@ -159,9 +156,8 @@ export default function Hero({ tema: awal, pasangan, onPilih, onWarna }) {
                 </motion.div>
               </AnimatePresence>
             ))}
-          </div>
-          <div className="relative z-10 flex items-center gap-3">
-            <TombolPanah arah="kiri" onClick={() => pindah(-1)} />
+          </motion.div>
+          <div className="relative z-10">
             <div className="flex min-w-40 flex-col items-center">
               <p
                 aria-live={jalan ? "off" : "polite"}
@@ -190,7 +186,6 @@ export default function Hero({ tema: awal, pasangan, onPilih, onWarna }) {
                 </button>
               )}
             </div>
-            <TombolPanah arah="kanan" onClick={() => pindah(1)} />
           </div>
         </div>
       </div>

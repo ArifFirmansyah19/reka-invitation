@@ -85,7 +85,7 @@ function Foto({ gambar, nomor, letak, urutan, onBuka }) {
       }}
     >
       {/* Disentuh atau dilewati kursor: fotonya mendekat dan bertepi emas */}
-      <span className="absolute inset-0 overflow-hidden rounded-[3px] transition-[scale,box-shadow] duration-500 ease-out group-hover:scale-[1.025] group-hover:shadow-[0_10px_30px_rgb(0_0_0/0.6)] group-active:scale-[0.98] group-active:duration-150">
+      <span className="absolute inset-0 overflow-clip rounded-[3px] transition-[scale,box-shadow] duration-500 ease-out group-hover:scale-[1.025] group-hover:shadow-[0_10px_30px_rgb(0_0_0/0.6)] group-active:scale-[0.98] group-active:duration-150">
         <span className="absolute inset-0 transition-[scale,filter] duration-700 ease-out group-hover:scale-110 group-hover:brightness-110 group-active:scale-105 group-active:brightness-110">
           <span
             className={`absolute inset-0 ${gaya.hirup}`}
@@ -144,7 +144,7 @@ function Pembesar({ foto, nomor, onPindah, onTutup }) {
       role="dialog"
       aria-modal="true"
       aria-label="Foto diperbesar"
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#0F0806]/96"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-clip bg-[#0F0806]/96"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}

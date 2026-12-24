@@ -31,7 +31,7 @@ export function BukaKayon() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 z-30 h-dvh overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 top-0 z-30 h-dvh overflow-clip"
     >
       {[-1, 1].map((sisi) => (
         <Gambar
@@ -143,7 +143,7 @@ function Tancep({ tema, wanita, pria }) {
   return (
     <section
       ref={ref}
-      className="relative overflow-hidden px-6 pt-20 pb-[min(112vw,540px)] text-center"
+      className="relative overflow-clip px-6 pt-20 pb-[min(112vw,540px)] text-center"
     >
       <p className="text-lg">Matur nuwun</p>
       <p className="mx-auto mt-1 max-w-[28ch] text-balance">
@@ -203,7 +203,7 @@ export default function Kayon({
       className="relative"
       style={{ background: `url("${ASET}/truntum.webp") center top / 180px` }}
     >
-      <section className="relative overflow-hidden px-6 pt-14 pb-16 text-center">
+      <section className="relative overflow-clip px-6 pt-14 pb-16 text-center">
         <motion.div
           aria-hidden="true"
           className="absolute inset-x-[-20%] top-0 h-190 bg-[radial-gradient(closest-side,rgb(240_170_80/0.42),transparent)]"

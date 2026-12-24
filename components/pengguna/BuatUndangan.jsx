@@ -25,7 +25,7 @@ const Bulat = (props) => (
   />
 );
 
-export default function BuatUndangan({ tema, paket, awalTema }) {
+export default function BuatUndangan({ tema, paket, awalTema, whatsapp }) {
   const ada = (daftar, id) => daftar.some((x) => x.id === id);
   const [wanita, setWanita] = useState("");
   const [pria, setPria] = useState("");
@@ -178,6 +178,7 @@ export default function BuatUndangan({ tema, paket, awalTema }) {
                   required
                   autoComplete="tel"
                   placeholder="0812 3456 7890"
+                  defaultValue={whatsapp && `+${whatsapp}`}
                   className={KOLOM}
                 />
               </Kolom>

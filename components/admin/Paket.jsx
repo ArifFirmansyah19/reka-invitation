@@ -49,7 +49,7 @@ function FormPaket({ paket, onTutup }) {
               step={1}
               required
               defaultValue={paket.harga}
-              placeholder="99999"
+              placeholder="100000"
               className={KOLOM}
             />
           </Kolom>

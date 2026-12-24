@@ -1,0 +1,306 @@
+/* Adegan pembuka. Aturan dasarnya posisi akhir, gerakannya hanya saat .jalan.
+   Satuan cqw dan cqh mengikuti sampulnya. */
+.adegan {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.adegan img {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+.balik {
+  scale: -1 1;
+}
+
+/* Tanaman depan */
+.sisi {
+  position: absolute;
+  inset: 0;
+}
+.sibak {
+  position: absolute;
+  display: block;
+  opacity: var(--o1, 0);
+  transform: translate(var(--x1), var(--y1)) scale(var(--s1));
+}
+.pohon .sibak {
+  --x0: 7cqw;
+  --y0: 0cqh;
+  --s0: 1.12;
+  --x1: -78cqw;
+  --y1: -6cqh;
+  --s1: 1.9;
+  top: -3cqh;
+  left: -9cqw;
+  width: 98cqw;
+  transform-origin: 0 40%;
+}
+.pohon.tinggal .sibak {
+  --x1: -34cqw;
+  --y1: -7cqh;
+  --s1: 1;
+  --o1: 1;
+}
+.bunga .sibak {
+  --x0: 5cqw;
+  --y0: 0cqh;
+  --s0: 1.12;
+  --x1: -88cqw;
+  --y1: -10cqh;
+  --s1: 1.8;
+  top: -2cqh;
+  left: -6cqw;
+  width: 96cqw;
+  transform-origin: 0 20%;
+}
+.bunga.tinggal .sibak {
+  --x1: -8cqw;
+  --y1: -5cqh;
+  --s1: 0.5;
+  --o1: 1;
+}
+.bambu .sibak,
+.rimba .sibak {
+  --x0: 0cqw;
+  --y0: 0cqh;
+  --s0: 1.06;
+  --x1: -92cqw;
+  --y1: 0cqh;
+  --s1: 1.7;
+  top: -4cqh;
+  left: -10cqw;
+  width: max(80cqw, 56cqh);
+  transform-origin: 0 60%;
+}
+/* Sisi kanan sedikit lebih besar dan bergeser, supaya tidak seperti cermin */
+.bambu.balik .sibak,
+.rimba.balik .sibak {
+  top: -17cqh;
+  left: -14cqw;
+  width: max(92cqw, 65cqh);
+}
+.padang .sibak {
+  --x0: 0cqw;
+  --y0: 0cqh;
+  --s0: 1.05;
+  --x1: 0cqw;
+  --y1: 42cqh;
+  --s1: 1.5;
+  bottom: -2cqh;
+  left: -22cqw;
+  width: 144cqw;
+  transform-origin: 50% 100%;
+}
+.jalan .sibak {
+  will-change: transform, opacity;
+  animation: sibak 5.4s cubic-bezier(0.55, 0, 0.2, 1) both;
+}
+.jalan .sisi + .sisi .sibak {
+  animation-duration: 5.9s;
+}
+.jalan .goyang {
+  transform-origin: 0 0;
+  animation: goyang 5.5s ease-in-out infinite alternate;
+}
+.jalan .padang .goyang,
+.jalan .bambu .goyang {
+  transform-origin: 50% 100%;
+  animation-name: goyangbawah;
+  animation-duration: 3.8s;
+}
+
+/* Bangau: enam posisi sayap digilir */
+.jalur {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+.terbang {
+  position: absolute;
+  display: block;
+  transform: translateX(-40cqw);
+  animation: terbang linear infinite both;
+}
+.kepak {
+  display: block;
+  aspect-ratio: 150 / 188;
+  background: url("/tema/lukis/adegan/bangau.webp") 0 0 / 700% 100%;
+  filter: drop-shadow(0 1px 1.5px rgb(80 62 60 / 0.32));
+  animation: kepak steps(7, jump-none) infinite;
+}
+
+/* Sepasang burung di dahan */
+.dahan {
+  position: absolute;
+  right: -2cqw;
+  width: 42cqw;
+  filter: drop-shadow(0 2px 4px rgb(80 62 60 / 0.16));
+}
+.jalan .dahan {
+  animation: dahan 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) 3.5s both;
+}
+.jalan .dahan .goyang {
+  transform-origin: 100% 40%;
+  animation-duration: 3.6s;
+}
+
+/* Kupu-kupu: datang, melayang, sayapnya menutup dan membuka */
+.kupu {
+  position: absolute;
+  display: block;
+}
+.jalan .kupu {
+  animation: datang 4.6s cubic-bezier(0.35, 0, 0.3, 1) both;
+}
+.melayang,
+.badan {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+.badan {
+  rotate: var(--putar);
+  perspective: 40cqw;
+  filter: drop-shadow(0 0.8cqw 0.9cqw rgb(80 62 60 / 0.26));
+}
+.jalan .melayang {
+  animation: melayang ease-in-out infinite;
+}
+.sayap {
+  width: 50%;
+  height: 100%;
+  background-repeat: no-repeat;
+}
+.sayap:first-child {
+  transform: rotateY(28deg);
+  transform-origin: 100% 50%;
+}
+.sayap:last-child {
+  transform: rotateY(-28deg);
+  transform-origin: 0 50%;
+}
+.jalan .sayap:first-child {
+  animation: sayapkiri ease-in-out infinite alternate;
+}
+.jalan .sayap:last-child {
+  animation: sayapkanan ease-in-out infinite alternate;
+}
+
+@keyframes sibak {
+  0% {
+    opacity: 0;
+    transform: translate(var(--x0), var(--y0)) scale(calc(var(--s0) * 0.95));
+  }
+  16% {
+    opacity: 1;
+    transform: translate(var(--x0), var(--y0)) scale(var(--s0));
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: var(--o1, 0);
+    transform: translate(var(--x1), var(--y1)) scale(var(--s1));
+  }
+}
+@keyframes goyang {
+  from {
+    transform: rotate(-0.7deg);
+  }
+  to {
+    transform: rotate(0.9deg);
+  }
+}
+@keyframes goyangbawah {
+  from {
+    transform: skewX(-1.2deg);
+  }
+  to {
+    transform: skewX(1.4deg);
+  }
+}
+/* Melintas di sepertiga awal, lalu lama tidak terlihat sebelum lewat lagi */
+@keyframes terbang {
+  0% {
+    transform: translate(-40cqw, 4cqh) rotate(-4deg);
+  }
+  15% {
+    transform: translate(34cqw, calc(var(--naik) * 0.7)) rotate(-7deg);
+  }
+  30%,
+  100% {
+    transform: translate(128cqw, calc(var(--naik) * 2.4)) rotate(-9deg);
+  }
+}
+@keyframes kepak {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+@keyframes dahan {
+  from {
+    transform: translateX(120%) rotate(9deg);
+  }
+}
+@keyframes datang {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dari), 34cqh) rotate(30deg) scale(1.9);
+  }
+  10% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(var(--belok), 12cqh) rotate(-28deg) scale(1.45);
+  }
+  75% {
+    transform: translate(calc(var(--belok) * -0.18), -5cqh) rotate(16deg)
+      scale(1.1);
+  }
+}
+@keyframes melayang {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  22% {
+    transform: translate(4cqw, -2.4cqh) rotate(9deg);
+  }
+  48% {
+    transform: translate(-2cqw, -4cqh) rotate(-8deg);
+  }
+  74% {
+    transform: translate(-5cqw, -0.8cqh) rotate(-3deg);
+  }
+}
+@keyframes sayapkiri {
+  from {
+    transform: rotateY(8deg);
+  }
+  to {
+    transform: rotateY(72deg);
+  }
+}
+@keyframes sayapkanan {
+  from {
+    transform: rotateY(-8deg);
+  }
+  to {
+    transform: rotateY(-72deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adegan * {
+    animation: none !important;
+  }
+  .jalur {
+    display: none;
+  }
+}

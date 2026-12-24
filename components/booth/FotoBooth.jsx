@@ -206,7 +206,7 @@ export default function FotoBooth({
         setFoto([]);
         break;
       }
-      hasil.push(jepretVideo(videoRef.current, depan));
+      hasil.push(jepretVideo(videoRef.current, depan, desain.tetap?.tegak));
       setFoto([...hasil]);
       await tidur(500);
     }
@@ -451,13 +451,24 @@ export default function FotoBooth({
                 )
               ) : (
                 <>
-                  <div className="relative aspect-4/3 overflow-hidden rounded-2xl bg-tinta">
+                  <div
+                    className={`relative overflow-hidden rounded-2xl bg-tinta ${desain.tetap?.tegak ? "mx-auto aspect-[310/551] w-[min(100%,calc(74dvh*310/551))]" : "aspect-4/3"}`}
+                  >
                     <video
                       ref={videoRef}
                       playsInline
                       muted
                       className={`size-full object-cover ${depan ? "-scale-x-100" : ""}`}
                     />
+                    {/* Bingkainya ikut terlihat, jadi tamu tahu harus berdiri di mana */}
+                    {desain.tetap?.tegak && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={desain.hiasan}
+                        alt=""
+                        className="pointer-events-none absolute inset-0 size-full max-w-none"
+                      />
+                    )}
                     {kamera.galat && (
                       <p
                         role="alert"
@@ -502,7 +513,9 @@ export default function FotoBooth({
                   <div className="mt-4 flex items-center justify-between gap-4">
                     <p role="status" className="font-semibold text-tinta">
                       {memotret
-                        ? `Foto ${Math.min(foto.length + 1, target)} dari ${target}`
+                        ? target > 1
+                          ? `Foto ${Math.min(foto.length + 1, target)} dari ${target}`
+                          : "Siap-siap"
                         : `${jumlah} foto sekali jepret`}
                     </p>
                     <button

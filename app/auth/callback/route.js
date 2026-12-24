@@ -1,12 +1,13 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { amanLanjut, berandaPeran } from "@/lib/akun";
+import { amanLanjut, berandaPeran, perluNomor } from "@/lib/akun";
 import {
   COOKIE_PKCE,
   SITUS,
   ambilAkses,
   panggil,
   simpanSesi,
+  tandaiPulih,
 } from "@/lib/supabase";
 
 const ke = (jalur) => NextResponse.redirect(new URL(jalur, SITUS));
@@ -40,5 +41,10 @@ export async function GET(request) {
   const akses = await ambilAkses(data.access_token);
   if (!akses?.aktif) return ke("/login?pesan=nonaktif");
   simpanSesi(cookie, data);
-  return ke(amanLanjut(pkce.lanjut) || berandaPeran(akses.peran));
+  const lanjut = amanLanjut(pkce.lanjut);
+  if (lanjut === "/reset-password") tandaiPulih(cookie);
+  // Masuk lewat Google tidak membawa nomor WhatsApp, jadi diminta di sini
+  else if (await perluNomor(akses, data.access_token))
+    return ke(`/lengkapi?lanjut=${encodeURIComponent(lanjut)}`);
+  return ke(lanjut || berandaPeran(akses.peran));
 }

@@ -1,0 +1,42 @@
+/* Ukuran adegannya 860 x 1040, sama dengan di PasanganJalan.jsx */
+.adegan {
+  position: absolute;
+  inset: 0;
+}
+.kanvas {
+  width: 100%;
+  height: 100%;
+}
+.lapis,
+.payung,
+.tongkat {
+  position: absolute;
+  background-repeat: no-repeat;
+}
+.lapis {
+  width: calc(360 / 860 * 100%);
+  height: calc(907 / 1040 * 100%);
+  background-size: 300% 100%;
+}
+.wanita {
+  left: calc(180 / 860 * 100%);
+  top: calc(128 / 1040 * 100%);
+}
+.pria {
+  left: calc(312 / 860 * 100%);
+  top: calc(128 / 1040 * 100%);
+}
+.payung {
+  left: calc(30 / 860 * 100%);
+  top: calc(5 / 1040 * 100%);
+  width: calc(800 / 860 * 100%);
+  height: calc(350 / 1040 * 100%);
+  background-size: 100% 100%;
+}
+.tongkat {
+  left: calc(424.5 / 860 * 100%);
+  top: calc(152 / 1040 * 100%);
+  width: calc(11 / 860 * 100%);
+  height: calc(206 / 1040 * 100%);
+  background: #0234a3;
+}

@@ -72,7 +72,7 @@ export function SampulSeulanga({ data, tamu, terbuka, onBuka }) {
 
   if (selesai) return null;
   return (
-    <div className="absolute inset-x-0 top-0 z-30 h-dvh overflow-hidden">
+    <div className="absolute inset-x-0 top-0 z-30 h-dvh overflow-clip">
       <Rumoh
         ref={ref}
         tahap={terbuka ? "buka" : siap ? "masuk" : "tunggu"}
@@ -123,8 +123,8 @@ const ARTI =
 const SURAH = "QS. Ar-Rum: 21";
 
 // Lama mengetik satu huruf, dalam detik
-const ARAB = 0.042;
-const LATIN = 0.016;
+const ARAB = 0.016;
+const LATIN = 0.006;
 const hurufArab = (kata) => kata.replace(/\p{M}/gu, "").length;
 const lamaArab = (teks) => hurufArab(teks.replaceAll(" ", "")) * ARAB;
 
@@ -181,14 +181,15 @@ function Ketik({ teks, mulai }) {
   );
 }
 
-// Basmalah, penggalan QS. Ar-Rum ayat 21, dan artinya, diketik berurutan
+// Basmalah, penggalan QS. Ar-Rum ayat 21, dan artinya, diketik cepat. Selesai sekitar 2 detik
 function Ayat() {
   const ref = useRef(null);
-  const terlihat = useInView(ref, { once: true, amount: 0.45 });
+  const terlihat = useInView(ref, { once: true, amount: 0.25 });
   const [utuh, setUtuh] = useState(false);
-  const mulaiAyat = 0.2 + lamaArab(BASMALAH) + 0.25;
-  const mulaiArti = mulaiAyat + lamaArab(AYAT) + 0.2;
-  const mulaiSurah = mulaiArti + ARTI.length * LATIN + 0.15;
+  const mulaiAyat = lamaArab(BASMALAH) + 0.1;
+  // Artinya mulai muncul saat ayatnya baru setengah jalan
+  const mulaiArti = mulaiAyat + lamaArab(AYAT) / 2;
+  const mulaiSurah = mulaiArti + ARTI.length * LATIN;
   const habis = mulaiSurah + SURAH.length * LATIN + 0.3;
 
   // Setelah selesai diketik, efeknya dilepas supaya ayatnya pasti tampil utuh
@@ -202,7 +203,7 @@ function Ayat() {
     <section
       ref={ref}
       aria-label="QS. Ar-Rum ayat 21"
-      className={`relative overflow-hidden px-6 pt-14 pb-48 text-center ${gaya.hidup}`}
+      className={`relative overflow-clip px-6 pt-14 pb-48 text-center ${gaya.hidup}`}
     >
       <Taman />
       <Awan />
@@ -214,11 +215,11 @@ function Ayat() {
           dir="rtl"
           className={`py-2 text-[31px] leading-[1.9] ${gaya.arab}`}
         >
-          <KetikArab teks={BASMALAH} mulai={0.2} />
+          <KetikArab teks={BASMALAH} mulai={0} />
         </p>
         <div
           className={`mt-5 mb-7 ${gaya.bilah}`}
-          style={{ "--awal": `${mulaiAyat - 0.25}s` }}
+          style={{ "--awal": `${mulaiAyat - 0.1}s` }}
         >
           <Bilah />
         </div>
@@ -273,7 +274,7 @@ function Awan() {
 // Angka yang bergulir ke atas setiap berganti
 function Angka({ nilai }) {
   return (
-    <span className="relative inline-grid justify-items-center overflow-hidden">
+    <span className="relative inline-grid justify-items-center overflow-clip">
       <AnimatePresence initial={false}>
         <motion.span
           key={nilai}
@@ -375,7 +376,7 @@ function MenujuHari({ tema, data }) {
   return (
     <section
       aria-label="Hitung mundur"
-      className={`relative overflow-hidden px-6 pt-52 pb-20 text-center ${gaya.hidup}`}
+      className={`relative overflow-clip px-6 pt-52 pb-20 text-center ${gaya.hidup}`}
     >
       <Taman sudut="atas">
         <Luruh lambat={1.8} />
@@ -428,7 +429,7 @@ function HalamanAcara({ tema, data }) {
     <section
       ref={ref}
       aria-label="Waktu dan tempat acara"
-      className={`relative overflow-hidden pt-36 pb-14 text-center ${gaya.panggung} ${gaya.hidup} ${terlihat ? gaya.terbuka : ""}`}
+      className={`relative overflow-clip pt-36 pb-14 text-center ${gaya.panggung} ${gaya.hidup} ${terlihat ? gaya.terbuka : ""}`}
     >
       <div
         aria-hidden="true"
@@ -596,7 +597,7 @@ export default function Seulanga({
       {!/\bar[- ]?ru+m\b/i.test(kutipan?.sumber ?? "") && <Ayat />}
       <section
         aria-label="Kedua mempelai"
-        className={`relative overflow-hidden px-6 pt-10 pb-10 ${gaya.hidup}`}
+        className={`relative overflow-clip px-6 pt-10 pb-10 ${gaya.hidup}`}
       >
         <Taman>
           <Luruh jumlah={6} lambat={2.4} />
