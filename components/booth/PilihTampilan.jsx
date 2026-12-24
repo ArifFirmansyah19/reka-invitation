@@ -10,13 +10,15 @@ import PilihKelompok from "./PilihKelompok";
 const SEDIKIT = 5;
 
 // Template untuk tamu yang boleh memilih. HP: deretan yang digeser.
-// Laptop: tersusun rata, jadi semuanya terlihat sekaligus.
+// Laptop: tersusun rata, jadi semuanya terlihat sekaligus. sebaris: tetap
+// berupa deretan di laptop.
 export default function PilihTampilan({
   semua,
   dipilih,
   pasangan,
   terkunci,
   onPilih,
+  sebaris = false,
 }) {
   const tanda = useId();
   const banyak = semua.length > SEDIKIT;
@@ -31,7 +33,7 @@ export default function PilihTampilan({
           terkunci={terkunci}
           // Contoh besarnya ikut berganti ke template pertama di kelompok itu
           onPilih={(k) => onPilih(semua.find((b) => b.kelompok === k).id)}
-          className="-mx-4 mb-3 px-4 lg:mx-0 lg:mb-5 lg:flex-wrap lg:px-0"
+          className={`-mx-4 mb-3 px-4 ${sebaris ? "" : "lg:mx-0 lg:mb-5 lg:flex-wrap lg:px-0"}`}
         />
       )}
       <motion.div
@@ -39,7 +41,7 @@ export default function PilihTampilan({
         layoutScroll
         role="group"
         aria-label="Pilih template"
-        className="-mx-4 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 pt-1 pb-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(108px,1fr))] lg:gap-3 lg:overflow-visible lg:px-0"
+        className={`-mx-4 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 pt-1 pb-2 [scrollbar-width:none] ${sebaris ? "" : "lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(108px,1fr))] lg:gap-3 lg:overflow-visible lg:px-0"}`}
       >
         {tampil.map((b, i) => (
           <motion.button
@@ -58,7 +60,7 @@ export default function PilihTampilan({
               damping: 26,
               opacity: { duration: 0.35, delay: i * 0.04 },
             }}
-            className={`relative w-26 shrink-0 cursor-pointer snap-start rounded-2xl bg-white p-1 text-center disabled:opacity-60 lg:w-auto lg:max-w-40 ${FOKUS}`}
+            className={`relative w-26 shrink-0 cursor-pointer snap-start rounded-2xl bg-white p-1 text-center disabled:opacity-60 ${sebaris ? "" : "lg:w-auto lg:max-w-40"} ${FOKUS}`}
           >
             {b.id === dipilih && (
               <motion.span

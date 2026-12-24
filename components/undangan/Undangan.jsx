@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { rupiah } from "@/lib/paket";
 import Kelopak from "@/components/landing/Kelopak";
@@ -31,14 +32,21 @@ import Gulir from "./Gulir";
 import Kayon, { BukaKayon } from "./Kayon";
 import Linimasa from "./Linimasa";
 import Obrolan from "./Obrolan";
+import PanelSamping from "./PanelSamping";
 import Penuh from "./Penuh";
 import Playlist from "./Playlist";
 import Regol, { BukaRegol } from "./Regol";
 import Seulanga, { SampulSeulanga } from "./Seulanga";
 import TamanSari, { BukaTaman } from "./TamanSari";
 import Tayang from "./Tayang";
+import Temaram, { SampulTemaram } from "./Temaram";
 import TitipSuara from "./TitipSuara";
 import TombolBuka, { KepadaTamu } from "./TombolBuka";
+
+// Baru dimuat saat photobooth-nya dibuka
+const BoothLayar = dynamic(() => import("@/components/booth/BoothLayar"), {
+  ssr: false,
+});
 
 // Susunan isi khusus. Tema lain memakai susunan biasa di bawah.
 const SUSUNAN = {
@@ -52,14 +60,15 @@ const SUSUNAN = {
   linimasa: Linimasa,
   tayang: Tayang,
   obrolan: Obrolan,
+  temaram: Temaram,
 };
-// Tema yang memasang tombol musiknya sendiri
+// Tema yang memasang tombol "Pakai tema ini" di tempatnya sendiri
 const PEMUTAR_SENDIRI = new Set(["playlist", "tayang", "obrolan"]);
 // Adegan yang main di atas sampul saat undangan dibuka
 const PEMBUKA = { kayon: BukaKayon, regol: BukaRegol, tamansari: BukaTaman };
 
 // Sampul satu layar penuh yang mengatur gerakannya sendiri
-const SAMPUL_PENUH = { seulanga: SampulSeulanga };
+const SAMPUL_PENUH = { seulanga: SampulSeulanga, temaram: SampulTemaram };
 // Kontak Reka di ujung bawah halaman
 const KAKI = { seulanga: HubungiReka };
 
@@ -79,6 +88,7 @@ export default function Undangan({
   kontak,
 }) {
   const [terbuka, setTerbuka] = useState(false);
+  const [berfoto, setBerfoto] = useState(false);
   const idVideo = tema.nilaiLagu.startsWith(AWALAN_YOUTUBE)
     ? tema.nilaiLagu.slice(AWALAN_YOUTUBE.length)
     : null;
@@ -97,6 +107,17 @@ export default function Undangan({
     musik.nyalakan();
   };
   const demo = !slug && !pratinjau;
+  // Tombol kembali di HP menutup photobooth, bukan keluar dari undangan
+  const bukaFoto = () => {
+    window.history.pushState({ ...window.history.state, foto: 1 }, "");
+    setBerfoto(true);
+  };
+  useEffect(() => {
+    if (!berfoto) return;
+    const tutup = () => setBerfoto(false);
+    window.addEventListener("popstate", tutup);
+    return () => window.removeEventListener("popstate", tutup);
+  }, [berfoto]);
   const { wanita, pria } = data;
   const tanggal = uraiTanggal(data.tanggal);
   const gayaNama = { fontFamily: tema.font, color: tema.aksen };
@@ -165,7 +186,27 @@ export default function Undangan({
           </p>
         </aside>
 
-        <main className="relative mx-auto min-h-dvh w-full max-w-120 lg:mx-0">
+        <main
+          className="relative mx-auto min-h-dvh w-full max-w-120 lg:mx-0"
+          // Ajakan RekaBooth di dalam undangan membuka photobooth di sini juga
+          onClick={(e) => {
+            if (
+              e.ctrlKey ||
+              e.metaKey ||
+              !e.target.closest('a[href^="/booth/"]')
+            )
+              return;
+            e.preventDefault();
+            bukaFoto();
+          }}
+        >
+          {terbuka && (
+            <PanelSamping
+              tema={tema}
+              musik={musik}
+              onFoto={(!slug || booth) && bukaFoto}
+            />
+          )}
           {terbuka && Isi && (
             <Isi
               tema={tema}
@@ -220,6 +261,7 @@ export default function Undangan({
           {terbuka && Pembuka && <Pembuka tema={tema} />}
           {SampulPenuh && (
             <SampulPenuh
+              tema={tema}
               data={data}
               tamu={tamu}
               terbuka={terbuka}
@@ -261,38 +303,24 @@ export default function Undangan({
             )}
           </AnimatePresence>
 
-          {terbuka && !PEMUTAR_SENDIRI.has(tema.susunan) && (
-            <div className="sticky bottom-4 z-10 flex h-0 items-end justify-between px-4">
-              <button
-                type="button"
-                data-musik
-                aria-pressed={musik.nyala}
-                aria-label={musik.nyala ? "Matikan musik" : "Putar musik"}
-                onClick={musik.nyala ? musik.matikan : musik.cobaLagi}
-                className={`grid size-13 cursor-pointer place-items-center rounded-full bg-white text-tinta shadow-[0_2px_14px_rgb(0_0_0/0.35)] ${FOKUS_TERANG}`}
-              >
-                <svg
-                  aria-hidden="true"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  {musik.nyala ? (
-                    <path d="M6.5 4v12M13.5 4v12" strokeWidth="3" />
-                  ) : (
-                    <path d="M6 3.5v13l10-6.5z" />
-                  )}
-                </svg>
-              </button>
+          {terbuka && pakai && !PEMUTAR_SENDIRI.has(tema.susunan) && (
+            <div className="sticky bottom-4 z-10 flex h-0 items-end justify-end px-4">
               {pakai}
             </div>
           )}
           {/* Di bawah tombol melayang, jadi tidak pernah tertutup olehnya */}
           {terbuka && Kaki && <Kaki kontak={kontak} />}
         </main>
+        <AnimatePresence>
+          {berfoto && (
+            <BoothLayar
+              data={data}
+              tamu={tamu}
+              slug={slug}
+              onTutup={() => window.history.back()}
+            />
+          )}
+        </AnimatePresence>
       </div>
     </MotionConfig>
   );

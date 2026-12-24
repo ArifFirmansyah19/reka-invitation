@@ -119,7 +119,7 @@ function FotoBesar({ gambar, nomor }) {
   );
 }
 
-function Pembesar({ foto, nomor, onPindah, onTutup }) {
+export function Pembesar({ foto, nomor, onPindah, onTutup }) {
   const tutup = useRef(null);
   const [arah, setArah] = useState(1);
   const geser = (langkah) => {

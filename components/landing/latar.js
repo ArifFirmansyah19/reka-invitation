@@ -29,6 +29,7 @@ export const LATAR = {
   sepayung: "#FBF8EF",
   teduh: "#10160F",
   embun: "#2E3236",
+  temaram: "#14110F",
   ronce: "#23281F",
   siger: "#D9DADA",
   bali: "#6B1546",

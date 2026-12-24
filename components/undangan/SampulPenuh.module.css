@@ -248,6 +248,50 @@
   animation: jari 2s cubic-bezier(0.4, 0, 0.4, 1) 2.4s both;
 }
 
+/* Temaram */
+.temaram {
+  --awal: 1.7s;
+}
+.lampu {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgb(18 15 13 / 0.34),
+    rgb(18 15 13 / 0.4) 45%,
+    rgb(18 15 13 / 0.86)
+  );
+}
+.temaram.jalan .foto {
+  animation: lampu 3.4s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+.berdua {
+  position: absolute;
+  right: 6cqw;
+  bottom: calc(var(--alas) * 1cqh);
+  left: 6cqw;
+  text-align: center;
+  font-size: min(4.6cqw, 2.7cqh);
+  line-height: 1.3;
+}
+.berdua > p:first-child {
+  font-family: var(--font-meaculpa), cursive;
+  font-size: min(8.6cqw, 5cqh);
+  line-height: 1;
+}
+.berdua > p:nth-child(2) {
+  margin: 0.9cqh 0 1.2cqh;
+  font-family: var(--font-gilda), serif;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+@keyframes lampu {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
 @keyframes jari {
   from {
     clip-path: inset(-20% 100% -20% 0);

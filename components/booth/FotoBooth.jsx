@@ -12,65 +12,17 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Kolom } from "@/components/admin/Formulir";
 import { KOLOM, gayaTombol } from "@/components/admin/gaya";
-import Stiker from "@/components/landing/Stiker";
 import { FOKUS } from "@/components/landing/gaya";
 import { CONTOH } from "@/lib/contoh";
 import { rapikanNama } from "@/lib/drive";
-import { buatStrip, jepretVideo, muatGambar } from "@/lib/strip";
-import { uraiTanggal } from "@/lib/tanggal";
+import { jepretVideo } from "@/lib/strip";
+import BahanStrip, { susunStrip } from "./BahanStrip";
 import MiniStrip from "./MiniStrip";
+import useKamera from "./useKamera";
 
 const KARTU =
   "rounded-2xl bg-white p-4 lg:rounded lg:border lg:border-garis lg:p-5";
 const tidur = (ms) => new Promise((selesai) => setTimeout(selesai, ms));
-
-const GALAT_KAMERA = {
-  NotAllowedError:
-    "Kameranya belum diizinkan. Buka pengaturan browser, izinkan kamera untuk web ini, lalu coba lagi.",
-  NotFoundError: "Tidak ada kamera di perangkat ini. Coba buka dari HP.",
-  NotReadableError:
-    "Kameranya sedang dipakai aplikasi lain. Tutup dulu aplikasi itu.",
-};
-
-// Kamera menyala selama komponen ini tampil, lalu dimatikan
-function useKamera(videoRef, depan, menyala) {
-  const [keadaan, setKeadaan] = useState({ siap: false, galat: "" });
-  useEffect(() => {
-    if (!menyala) return;
-    let batal = false;
-    let aliran;
-    (async () => {
-      try {
-        aliran = await navigator.mediaDevices.getUserMedia({
-          audio: false,
-          video: {
-            facingMode: depan ? "user" : "environment",
-            width: { ideal: 1920 },
-            height: { ideal: 1440 },
-          },
-        });
-        if (batal) return aliran.getTracks().forEach((t) => t.stop());
-        videoRef.current.srcObject = aliran;
-        await videoRef.current.play();
-        if (!batal) setKeadaan({ siap: true, galat: "" });
-      } catch (e) {
-        if (!batal)
-          setKeadaan({
-            siap: false,
-            galat:
-              GALAT_KAMERA[e.name] ??
-              "Kameranya belum bisa dibuka. Coba lagi, atau pakai browser lain.",
-          });
-      }
-    })();
-    return () => {
-      batal = true;
-      aliran?.getTracks().forEach((t) => t.stop());
-      setKeadaan({ siap: false, galat: "" });
-    };
-  }, [videoRef, depan, menyala]);
-  return keadaan;
-}
 
 // Contoh template dulu, lalu kamera, hasil strip, simpan atau unduh. Kamera baru
 // menyala setelah tombol Coba sekarang ditekan. Dipakai admin saat
@@ -134,26 +86,12 @@ export default function FotoBooth({
         // Menunggu sebentar supaya tidak disusun ulang di tiap ketikan
         await tidur(200);
         if (batal) return;
-        const svg = stikerRef.current.querySelector("svg");
-        const huruf = (q) =>
-          getComputedStyle(stikerRef.current.querySelector(q)).fontFamily;
-        const gambar = svg
-          ? await muatGambar(
-              `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`,
-            )
-          : null;
-        const blob = await buatStrip({
-          bingkai: desain,
-          foto: desain.tetap
-            ? foto
-            : [0, 1, 2].map((i) => foto[i % foto.length]),
-          judul: judul || "RekaBooth",
-          tanggal: tanggal && uraiTanggal(tanggal).pendek,
-          huruf: { nama: huruf("[data-judul]"), isi: huruf("[data-isi]") },
-          stiker: gambar,
-          hurufTeks: [...stikerRef.current.querySelectorAll("[data-teks]")].map(
-            (el) => getComputedStyle(el).fontFamily,
-          ),
+        const blob = await susunStrip({
+          bahan: stikerRef.current,
+          desain,
+          foto,
+          judul,
+          tanggal,
         });
         if (batal) return;
         url = URL.createObjectURL(blob);
@@ -244,23 +182,7 @@ export default function FotoBooth({
         ref={atasRef}
         className={`flex min-w-0 scroll-mt-4 flex-col gap-4 max-lg:scroll-mt-20 ${pemilih ? `lg:grid lg:items-start lg:gap-x-14 ${mulai && !lengkap ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : "lg:grid-cols-[minmax(0,1fr)_380px]"}` : ""}`}
       >
-        {/* Bahan untuk menggambar strip: stiker dan nama font yang dipakai */}
-        <div ref={stikerRef} aria-hidden="true" className="fixed -left-[999px]">
-          <Stiker jenis={desain.desain} className="size-16" />
-          <span data-judul style={{ fontFamily: desain.font }}>
-            a
-          </span>
-          <span data-isi>a</span>
-          {desain.tetap?.teks.map((t, i) => (
-            <span
-              key={i}
-              data-teks
-              style={{ fontFamily: `var(--font-${t.huruf}), serif` }}
-            >
-              a
-            </span>
-          ))}
-        </div>
+        <BahanStrip ref={stikerRef} desain={desain} />
 
         <div className={kolom("lg:flex lg:flex-col lg:gap-5")}>
           <div className="order-1 flex min-w-0 flex-col gap-4">

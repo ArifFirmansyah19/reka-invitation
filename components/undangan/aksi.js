@@ -1,6 +1,7 @@
 "use server";
 
-import { db } from "@/lib/supabase";
+import { ambilKatalog, gabungBingkai } from "@/lib/katalog";
+import { ALAMAT_DRIVE, db } from "@/lib/supabase";
 
 const teks = (nilai, maks) =>
   typeof nilai === "string" ? nilai.trim().slice(0, maks) : "";
@@ -28,4 +29,21 @@ export async function kirimUcapan({ slug, nama, hadir, pesan }) {
   if (data === "penuh")
     return "Sedang banyak yang mengirim. Coba lagi sebentar.";
   return "Belum terkirim. Coba lagi.";
+}
+
+// Template dan tulisan photobooth, diambil saat tamu membukanya dari undangan.
+// Tanpa slug berarti demo, jadi semua template yang aktif ditampilkan.
+export async function bahanBooth(slug) {
+  const alamat = teks(slug, 60);
+  if (!alamat) return { semua: (await ambilKatalog()).bingkai };
+  const { data, kode } = await db("rpc/buka_booth", {
+    metode: "POST",
+    isi: { p_slug: alamat },
+  });
+  if (kode) throw new Error("Photobooth belum bisa dibuka");
+  return {
+    semua: (data?.semua ?? []).map(gabungBingkai).filter(Boolean),
+    tulisan: data?.tulisan,
+    alamat: ALAMAT_DRIVE,
+  };
 }

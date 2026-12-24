@@ -43,7 +43,7 @@ const REDUP = `linear-gradient(180deg, ${GELAP.map(([letak, kuat]) => `rgb(18 12
 const GESER = { left: "", right: "-translate-x-full" };
 
 // Bingkai bergambar: kertas, foto, hiasan di atas foto, lalu tulisan
-function StripTetap({ bingkai, pasangan, jepretan, kecil, hidup }) {
+function StripTetap({ bingkai, pasangan, jepretan, kecil, hidup, isi }) {
   const { tetap } = bingkai;
   const semua = tetap.tegak ? FOTO_TEGAK : FOTO_TAMU;
   const alamat = (nilai) =>
@@ -86,14 +86,18 @@ function StripTetap({ bingkai, pasangan, jepretan, kecil, hidup }) {
                   `0 0 0 ${cq(tetap.garis.tebal)} ${tetap.garis.warna}`,
               }}
             >
-              <div
-                className={`absolute top-1/2 left-1/2 -translate-1/2 ${tetap.tegak ? "h-full" : "aspect-4/3"}`}
-                style={{ width: cq(lebar), background: foto.gambar }}
-              >
-                {hidup && (
-                  <FotoHidup awal={awal} semua={semua} urut={i} jeda={160} />
-                )}
-              </div>
+              {isi ? (
+                isi(dari ?? i)
+              ) : (
+                <div
+                  className={`absolute top-1/2 left-1/2 -translate-1/2 ${tetap.tegak ? "h-full" : "aspect-4/3"}`}
+                  style={{ width: cq(lebar), background: foto.gambar }}
+                >
+                  {hidup && (
+                    <FotoHidup awal={awal} semua={semua} urut={i} jeda={160} />
+                  )}
+                </div>
+              )}
             </div>
           );
         })}
@@ -137,12 +141,14 @@ function StripTetap({ bingkai, pasangan, jepretan, kecil, hidup }) {
 // Strip foto RekaBooth, dipakai di halaman depan dan di halaman admin
 // kecil: pakai gambar ringan, untuk contoh yang tampil banyak sekaligus
 // hidup: fotonya berganti sendiri dengan halus
+// isi: fungsi yang mengisi kotak foto ke-i, misalnya dengan gambar kamera
 export default function StripBooth({
   bingkai,
   pasangan,
   jepretan,
   kecil,
   hidup,
+  isi,
 }) {
   if (bingkai.tetap)
     return (
@@ -152,6 +158,7 @@ export default function StripBooth({
         jepretan={jepretan}
         kecil={kecil}
         hidup={hidup}
+        isi={isi}
       />
     );
   const [nama, tanggal] = isiTulisan(bingkai, {
@@ -186,6 +193,7 @@ export default function StripBooth({
                 }}
               >
                 {hidup && <FotoHidup awal={i + jepretan} urut={i} jeda={160} />}
+                {isi?.(i)}
               </div>
               <Stiker
                 jenis={bingkai.desain}

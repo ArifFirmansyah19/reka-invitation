@@ -8,19 +8,10 @@ import { gayaTombol } from "@/components/admin/gaya";
 import { TAUTAN, TAUTAN_TEKS, FOKUS } from "@/components/landing/gaya";
 import { Lambang } from "@/components/landing/Logo";
 import FotoBooth from "./FotoBooth";
+import { kirimFoto } from "@/lib/kirimFoto";
 import { pasangTulisan } from "@/lib/susunan";
 import PilihTampilan from "./PilihTampilan";
 import UbahTulisan from "./UbahTulisan";
-
-const GALAT = {
-  penuh:
-    "Google Drive pengantinnya penuh. Unduh dulu fotonya, lalu kirim langsung ke mereka.",
-  sibuk: "Sedang ramai yang menyimpan foto. Tunggu satu menit, lalu coba lagi.",
-  batas: "Tempat fotonya sudah penuh. Fotomu tetap bisa diunduh.",
-  tidak_ada: "RekaBooth ini sudah ditutup. Fotomu tetap bisa diunduh.",
-  putus: "Google Drive pengantinnya terputus. Fotomu tetap bisa diunduh.",
-  besar: "Fotonya terlalu besar. Coba jepret lagi.",
-};
 
 // semua berisi template yang boleh dipilih tamu. tulisan: nama dan kata-kata
 // buatan pemilik. demo: foto tidak dikirim, dan tulisannya boleh dicoba diubah.
@@ -53,26 +44,7 @@ export default function BoothTamu({
   const simpan = async (nama, foto) => {
     if (demo)
       return `Di acara asli, foto ini masuk ke Google Drive pengantin dengan nama ${nama}. Karena ini contoh, unduh saja fotonya.`;
-    let hasil;
-    try {
-      const res = await fetch(
-        `${alamatKirim}?${new URLSearchParams({ slug, nama })}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "image/jpeg" },
-          body: foto,
-        },
-      );
-      hasil = await res.json();
-    } catch {
-      throw new Error("Belum tersimpan. Cek internet, lalu coba lagi.");
-    }
-    if (hasil.kode !== "ok")
-      throw new Error(
-        GALAT[hasil.kode] ??
-          "Belum tersimpan. Coba lagi, atau unduh dulu fotonya.",
-      );
-    return `Terkirim ke ${wanita} dan ${pria} dengan nama ${hasil.nama.replace(/\.jpg$/, "")}.`;
+    return kirimFoto({ alamat: alamatKirim, slug, nama, foto, wanita, pria });
   };
   return (
     <div

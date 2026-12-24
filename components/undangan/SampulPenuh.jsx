@@ -210,4 +210,47 @@ export function Embun({ a, b, tanggal, foto, hidup }) {
   );
 }
 
-export const ISI_PENUH = { sepayung: Sepayung, teduh: Teduh, embun: Embun };
+// Ruangan yang lampunya dinyalakan pelan: foto redup, nama, dan tanggal saja
+export function Temaram({ a, b, tanggal, foto, hidup }) {
+  const alamat = foto?.url ?? "/foto/kstudio.webp";
+  const [gambar] = useState(() => [alamat]);
+  const siap = useSiap(gambar, hidup);
+  const { kertas, tinta } = PENUH.temaram;
+  return (
+    <div
+      className={`${gaya.layar} ${gaya.temaram} ${hidup ? (siap ? gaya.jalan : gaya.tunggu) : ""}`}
+      style={{ background: kertas, color: tinta, "--alas": hidup ? 25 : 7 }}
+    >
+      <div
+        className={gaya.foto}
+        style={{
+          backgroundImage: `url("${alamat}")`,
+          backgroundPosition: foto?.posisi ?? "56% 40%",
+        }}
+      />
+      <div aria-hidden="true" className={gaya.lampu} />
+      <div className={gaya.berdua}>
+        <p className={gaya.baris}>The wedding of</p>
+        <p
+          className={gaya.baris}
+          style={{
+            "--i": 2,
+            fontSize: ukur(12.5, 158, a.length + b.length + 3),
+          }}
+        >
+          {a} &amp; {b}
+        </p>
+        <p className={gaya.baris} style={{ "--i": 4 }}>
+          {tanggal}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export const ISI_PENUH = {
+  sepayung: Sepayung,
+  teduh: Teduh,
+  embun: Embun,
+  temaram: Temaram,
+};
