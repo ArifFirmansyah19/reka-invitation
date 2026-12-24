@@ -1,0 +1,365 @@
+/* Gerakan sampul. Kelas ini tidak berbuat apa-apa di luar .gerak. */
+.napas {
+  display: none;
+}
+.gerak .napas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: inherit;
+  transform-origin: 50% 36%;
+  animation: napas 5.5s ease-in-out infinite alternate;
+}
+
+/* Kelopak, daun, dan hati */
+.hujan {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.jatuh {
+  position: absolute;
+  top: -12cqi;
+  animation: jatuh linear infinite;
+}
+.hati {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  animation: naik 3s ease-out infinite;
+}
+
+/* Berayun dari atas, dari bawah, atau dari tengah */
+.gerak .gantung {
+  transform-origin: 50% 0;
+  animation: ayun 4s ease-in-out infinite;
+}
+.gerak .tegak {
+  transform-origin: 50% 100%;
+  animation: ayun 5s ease-in-out infinite;
+}
+/* Porosnya di tengah, karena bunga kanan adalah cermin bunga kiri */
+.gerak .pojok {
+  transform-origin: 50% 0;
+  animation: goyang 4.5s ease-in-out infinite;
+}
+.gerak .mekar {
+  animation: mekar 4s ease-in-out infinite;
+}
+.gerak .pendar {
+  animation: pendar 2.6s ease-in-out infinite alternate;
+}
+.gerak .kerlip {
+  animation: kerlip 3.4s ease-in-out infinite;
+}
+
+/* Bilah waktu yang maju */
+.gerak .maju {
+  transform-origin: 0 50%;
+  animation: maju 14s linear infinite alternate;
+}
+/* Tombol yang memanggil */
+.gerak .denyut {
+  animation: denyut 1.8s ease-in-out infinite;
+}
+.gerak .detak {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: detak 1.5s ease-in-out infinite;
+}
+.gerak .irama {
+  transform-origin: 50% 100%;
+  animation: irama 0.7s ease-in-out infinite alternate;
+}
+/* Berurutan: --i urutan */
+.gerak .sapa {
+  animation: sapa 5s ease-in-out calc(var(--i, 0) * 0.55s) infinite;
+}
+
+/* Bali */
+.gerak .ban {
+  animation: ban 4s linear infinite;
+}
+/* Komik */
+.gerak .dentum {
+  animation: dentum 2.4s cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
+}
+.gerak .panel {
+  animation: panel 3.2s steps(1) infinite;
+}
+/* Loket: garis pemindai */
+.pindai {
+  position: absolute;
+  top: -2cqi;
+  bottom: -2cqi;
+  left: 0;
+  width: 1cqi;
+  border-radius: 1cqi;
+  background: #e0202f;
+  box-shadow: 0 0 3cqi 0.6cqi rgb(224 32 47 / 0.55);
+  animation: pindai 2.6s ease-in-out infinite alternate;
+}
+/* Studio: kilat kamera */
+.kilat {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: kilat 4.2s ease-out 1.2s infinite;
+}
+/* Layar: cahaya proyektor */
+.gerak .proyektor {
+  animation: proyektor 3.6s ease-in-out infinite;
+}
+/* Dua huruf yang saling mendekat */
+.gerak .dekatKiri {
+  animation: dekatkiri 3.4s ease-in-out infinite alternate;
+}
+.gerak .dekatKanan {
+  animation: dekatkanan 3.4s ease-in-out infinite alternate;
+}
+/* Boncengan */
+.gerak .aspal {
+  animation: aspal 0.75s linear infinite;
+}
+.gerak .awan {
+  animation: awan 9s ease-in-out infinite alternate;
+}
+.gerak .laju {
+  animation: laju 0.42s ease-in-out infinite alternate;
+}
+.gerak .roda {
+  animation: roda 0.8s linear infinite;
+}
+.gerak .kibar {
+  transform-box: fill-box;
+  transform-origin: 100% 30%;
+  animation: kibar 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes napas {
+  to {
+    transform: scale(1.09);
+  }
+}
+@keyframes jatuh {
+  from {
+    transform: translate(0, 0) rotate(0) rotateY(0);
+  }
+  50% {
+    transform: translate(var(--ayun), 100cqi) rotate(170deg) rotateY(160deg);
+  }
+  to {
+    transform: translate(calc(var(--ayun) * -0.3), 200cqi) rotate(330deg)
+      rotateY(320deg);
+  }
+}
+@keyframes naik {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--ayun), -46cqi) scale(1.1);
+  }
+}
+@keyframes ayun {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(var(--sudut, 2.4deg));
+  }
+  75% {
+    transform: rotate(calc(var(--sudut, 2.4deg) * -1));
+  }
+}
+@keyframes goyang {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(2.6deg) scale(1.03);
+  }
+}
+@keyframes mekar {
+  0%,
+  100% {
+    transform: rotate(0) scale(1);
+  }
+  50% {
+    transform: rotate(16deg) scale(1.1);
+  }
+}
+@keyframes pendar {
+  to {
+    opacity: 0.62;
+  }
+}
+@keyframes kerlip {
+  0%,
+  100% {
+    opacity: var(--o, 1);
+  }
+  50% {
+    opacity: calc(var(--o, 1) * 0.35);
+  }
+}
+@keyframes maju {
+  to {
+    transform: scaleX(var(--ke, 1.4));
+  }
+}
+@keyframes denyut {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+@keyframes detak {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.24);
+  }
+  24% {
+    transform: scale(0.96);
+  }
+}
+@keyframes irama {
+  to {
+    transform: scaleY(0.35);
+  }
+}
+@keyframes sapa {
+  0%,
+  16%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: translateY(-1.6cqi) scale(1.05);
+  }
+}
+@keyframes ban {
+  to {
+    transform: translateX(20px);
+  }
+}
+@keyframes dentum {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  15% {
+    transform: scale(1.1) rotate(-3deg);
+  }
+  35% {
+    transform: scale(1.05) rotate(2deg);
+  }
+}
+@keyframes panel {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: scale(1.1) translateY(1.5%);
+  }
+  70% {
+    transform: scale(1.22) translateY(4%);
+  }
+}
+@keyframes pindai {
+  to {
+    left: calc(100% - 1cqi);
+  }
+}
+@keyframes kilat {
+  0% {
+    opacity: 0.6;
+  }
+  12%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes proyektor {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.55;
+  }
+  45% {
+    opacity: 0.8;
+  }
+  60% {
+    opacity: 0.35;
+  }
+}
+@keyframes dekatkiri {
+  to {
+    transform: translate(5cqi, 5cqi);
+  }
+}
+@keyframes dekatkanan {
+  to {
+    transform: translate(-7cqi, -6cqi);
+  }
+}
+@keyframes aspal {
+  to {
+    transform: translateX(-40px);
+  }
+}
+@keyframes awan {
+  to {
+    transform: translateX(-16px);
+  }
+}
+@keyframes laju {
+  to {
+    transform: translateY(-1.8px) rotate(-0.7deg);
+  }
+}
+@keyframes roda {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes kibar {
+  to {
+    transform: rotate(5deg) scaleY(0.88);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gerak * {
+    animation: none !important;
+  }
+  .hujan,
+  .hati,
+  .pindai,
+  .kilat {
+    display: none;
+  }
+}

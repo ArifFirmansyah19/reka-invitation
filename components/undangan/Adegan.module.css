@@ -189,6 +189,14 @@
   animation: sayapkanan ease-in-out infinite alternate;
 }
 
+/* Tanpa pembukaan: semuanya sudah di tempatnya dan tinggal bergoyang */
+.langsung .sibak,
+.langsung .sisi .sibak,
+.langsung .dahan,
+.langsung .kupu {
+  animation: none;
+}
+
 @keyframes sibak {
   0% {
     opacity: 0;

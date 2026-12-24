@@ -11,6 +11,7 @@ import Ringkas from "./Ringkas";
 
 // Jeda sebelum temanya berganti sendiri
 const JEDA = 4000;
+const JEDA_GERAK = 6500;
 
 // Pergantian otomatis hanya mengubah bagian ini. Tema di bagian demo baru ikut
 // berganti kalau rodanya diputar pengunjung, supaya isian pengunjung tidak terganggu.
@@ -65,6 +66,7 @@ export default function Hero({ tema: awal, pasangan, onPilih, onWarna }) {
             pasangan={pasangan}
             jalan={putar && terlihat && !ditahan && !diam}
             jeda={JEDA}
+            jedaGerak={JEDA_GERAK}
             onGanti={(t) => {
               setWarna(t.gelap);
               onWarna(t.gelap);

@@ -307,6 +307,10 @@ export default function Undangan({
               >
                 <div className="w-[min(100%,calc((100dvh-128px)*9/16))]">
                   <Sampul
+                    // Pintu Regol harus diam, karena adegan pembukanya
+                    // melanjutkan dari posisi itu
+                    hidup={tema.susunan !== "regol"}
+                    langsung
                     tema={tema}
                     lubang={tema.gelap}
                     wanita={wanita.panggilan}

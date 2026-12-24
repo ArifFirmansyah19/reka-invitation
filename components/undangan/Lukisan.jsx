@@ -32,7 +32,7 @@ const JATUH = [
   [74, 2.5, 23, 13, 150],
 ];
 
-function Kelopak({ id, jumlah }) {
+function Kelopak({ id, jumlah, langsung }) {
   return JATUH.slice(0, jumlah).map(([kiri, lebar, lama, ayun, putar], i) => (
     <span
       key={i}
@@ -42,7 +42,8 @@ function Kelopak({ id, jumlah }) {
         left: `${kiri}%`,
         width: `min(${lebar}cqw, 18px)`,
         animationDuration: `${lama}s`,
-        animationDelay: `${2.4 + ((i * 5.3) % 13)}s`,
+        // Tanpa pembukaan, kelopaknya sudah berjatuhan sejak awal
+        animationDelay: `${langsung ? -((i * 5.3) % 13) : 2.4 + ((i * 5.3) % 13)}s`,
         animationFillMode: "backwards",
         "--ayun": `${ayun}cqw`,
         "--putar": `${putar}deg`,
@@ -70,8 +71,19 @@ function Nama({ teks, i, awalan = 0, pecah }) {
 
 // Sampul lukisan. hidup: lukisannya bergerak (demo dan halaman tema), kalau
 // tidak dipakai gambar diam yang ringan (katalog). anak: isi tambahan di bawah,
-// misalnya tombol buka undangan.
-export default function Lukisan({ id, a, b, tanggal, foto, hidup, anak }) {
+// misalnya tombol buka undangan. langsung: bergerak tanpa pembukaan, tulisannya
+// sudah terbaca sejak awal. Dipakai di halaman depan.
+export default function Lukisan({
+  id,
+  a,
+  b,
+  tanggal,
+  foto,
+  hidup,
+  langsung,
+  saatSiap,
+  anak,
+}) {
   const l = LUKISAN[id];
   const [siap, setSiap] = useState(false);
   // Kalau ada foto, namanya cukup satu baris
@@ -80,23 +92,27 @@ export default function Lukisan({ id, a, b, tanggal, foto, hidup, anak }) {
     ? (a.length + b.length + 3) * 1.05
     : Math.max(a.length, b.length + (susun === "rapat" ? 2 : 0));
   const ukuran = Math.min(foto ? 12 : l.maks, l.ruang / (panjang + 1.6));
-  const pecah = l.muncul === "huruf" && hidup;
+  const pecah = l.muncul === "huruf" && hidup && !langsung;
   const jalan = hidup && siap;
   const atas = foto ? l.atasFoto : l.atas;
 
   return (
     <div
-      className={`${gaya.layar} ${jalan ? `${gaya.hidup} ${gaya[l.muncul]}` : ""}`}
+      className={`${gaya.layar} ${jalan && !langsung ? `${gaya.hidup} ${gaya[l.muncul]}` : ""}`}
       style={{ background: l.kertas, color: l.tinta }}
     >
       {hidup ? (
-        <div className={jalan ? gaya.kamera : "absolute inset-0"}>
+        <div className={jalan && !langsung ? gaya.kamera : "absolute inset-0"}>
           <KanvasLukis
             id={id}
             kertas={l.kertas}
             gerak={l.gerak}
             lain={ASET[id]}
-            saatSiap={() => setSiap(true)}
+            langsung={langsung}
+            saatSiap={() => {
+              setSiap(true);
+              saatSiap?.();
+            }}
           />
         </div>
       ) : (
@@ -121,8 +137,12 @@ export default function Lukisan({ id, a, b, tanggal, foto, hidup, anak }) {
           }}
         />
       )}
-      {jalan && l.kelopak && <Kelopak id={id} jumlah={l.kelopak} />}
-      {(!hidup || siap) && <Adegan isi={l.adegan} jalan={jalan} />}
+      {jalan && l.kelopak && (
+        <Kelopak id={id} jumlah={l.kelopak} langsung={langsung} />
+      )}
+      {(!hidup || siap) && (
+        <Adegan isi={l.adegan} jalan={jalan} langsung={langsung} />
+      )}
       <div
         className={`${gaya.isi} ${RATA[l.rata]} ${hidup && !siap ? "opacity-0" : ""}`}
         style={{ top: `${atas}%` }}

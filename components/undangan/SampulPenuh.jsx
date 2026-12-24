@@ -30,6 +30,20 @@ function useSiap(gambar, hidup) {
   return siap;
 }
 
+// langsung: bergerak tanpa pembukaan, tulisannya sudah terbaca sejak awal
+const kelasGerak = (hidup, siap, langsung) =>
+  !hidup
+    ? ""
+    : !siap
+      ? gaya.tunggu
+      : `${gaya.jalan} ${langsung ? gaya.langsung : ""}`;
+
+function useKabar(siap, saatSiap) {
+  useEffect(() => {
+    if (siap) saatSiap?.();
+  }, [siap, saatSiap]);
+}
+
 const ukur = (maks, ruang, huruf) => {
   const u = Math.min(maks, ruang / huruf);
   return `min(${u.toFixed(1)}cqw, ${(u * 0.6).toFixed(1)}cqh)`;
@@ -45,13 +59,26 @@ const GENANGAN = [
 
 // Ilustrasi tanpa foto: berdua di bawah satu payung. Tokohnya bisa
 // dipilih, lihat lib/tokoh.js.
-export function Sepayung({ a, b, tanggal, tokoh = TOKOH_AWAL, hidup }) {
+export function Sepayung({
+  a,
+  b,
+  tanggal,
+  tokoh = TOKOH_AWAL,
+  hidup,
+  langsung,
+  saatSiap,
+}) {
   const [siap, setSiap] = useState(false);
+  useKabar(siap, saatSiap);
   const { kertas, tinta } = PENUH.sepayung;
   return (
     <div
-      className={`${gaya.layar} ${gaya.sepayung} ${hidup ? (siap ? gaya.jalan : gaya.tunggu) : ""}`}
-      style={{ background: kertas, color: tinta, "--alas": hidup ? 12 : 4 }}
+      className={`${gaya.layar} ${gaya.sepayung} ${kelasGerak(hidup, siap, langsung)}`}
+      style={{
+        background: kertas,
+        color: tinta,
+        "--alas": hidup && !langsung ? 12 : 4,
+      }}
     >
       <div aria-hidden="true" className={gaya.hujan}>
         <span />
@@ -93,6 +120,7 @@ export function Sepayung({ a, b, tanggal, tokoh = TOKOH_AWAL, hidup }) {
           <PasanganJalan
             tokoh={tokoh}
             hidup={hidup}
+            mekar={langsung ? -1 : undefined}
             saatSiap={() => setSiap(true)}
           />
         </div>
@@ -110,15 +138,20 @@ const DAUN_TEDUH = {
 };
 
 // Foto memenuhi layar, aksennya hanya garis tipis dan bayangan daun
-export function Teduh({ a, b, tanggal, foto, hidup }) {
+export function Teduh({ a, b, tanggal, foto, hidup, langsung, saatSiap }) {
   const alamat = foto?.url ?? FOTO_TEDUH;
   const [gambar] = useState(() => [alamat, "/tema/lukis/adegan/rimba.webp"]);
   const siap = useSiap(gambar, hidup);
+  useKabar(siap, saatSiap);
   const { kertas, tinta } = PENUH.teduh;
   return (
     <div
-      className={`${gaya.layar} ${gaya.teduh} ${hidup ? (siap ? gaya.jalan : gaya.tunggu) : ""}`}
-      style={{ background: kertas, color: tinta, "--alas": hidup ? 22 : 6 }}
+      className={`${gaya.layar} ${gaya.teduh} ${kelasGerak(hidup, siap, langsung)}`}
+      style={{
+        background: kertas,
+        color: tinta,
+        "--alas": hidup && !langsung ? 22 : 6,
+      }}
     >
       <div
         className={gaya.foto}
@@ -131,7 +164,7 @@ export function Teduh({ a, b, tanggal, foto, hidup }) {
       <div aria-hidden="true" className={gaya.redup} />
       {(!hidup || siap) && (
         <div className={gaya.daun}>
-          <Adegan isi={DAUN_TEDUH} jalan={hidup} />
+          <Adegan isi={DAUN_TEDUH} jalan={hidup} langsung={langsung} />
         </div>
       )}
       <svg
@@ -170,15 +203,16 @@ const FOTO_EMBUN = "/foto/sunyi.webp";
 
 // Foto di balik kaca berembun. Lapisan di atasnya tembus pandang, jadi fotonya
 // tetap terlihat sampai ke bawah.
-export function Embun({ a, b, tanggal, foto, hidup }) {
+export function Embun({ a, b, tanggal, foto, hidup, langsung, saatSiap }) {
   const alamat = foto?.url ?? FOTO_EMBUN;
   const posisi = foto?.posisi ?? "62% 50%";
   const [gambar] = useState(() => [alamat]);
   const siap = useSiap(gambar, hidup);
+  useKabar(siap, saatSiap);
   const { kertas, tinta } = PENUH.embun;
   return (
     <div
-      className={`${gaya.layar} ${gaya.embun} ${hidup ? (siap ? gaya.jalan : gaya.tunggu) : ""}`}
+      className={`${gaya.layar} ${gaya.embun} ${kelasGerak(hidup, siap, langsung)}`}
       style={{ background: kertas, color: tinta }}
     >
       <div
@@ -188,7 +222,7 @@ export function Embun({ a, b, tanggal, foto, hidup }) {
           backgroundPosition: posisi,
         }}
       />
-      {hidup && siap && (
+      {hidup && siap && !langsung && (
         <KacaEmbun alamat={alamat} posisi={posisi} className={gaya.kaca} />
       )}
       <div aria-hidden="true" className={gaya.tirai} />
@@ -211,15 +245,20 @@ export function Embun({ a, b, tanggal, foto, hidup }) {
 }
 
 // Ruangan yang lampunya dinyalakan pelan: foto redup, nama, dan tanggal saja
-export function Temaram({ a, b, tanggal, foto, hidup }) {
+export function Temaram({ a, b, tanggal, foto, hidup, langsung, saatSiap }) {
   const alamat = foto?.url ?? "/foto/kstudio.webp";
   const [gambar] = useState(() => [alamat]);
   const siap = useSiap(gambar, hidup);
+  useKabar(siap, saatSiap);
   const { kertas, tinta } = PENUH.temaram;
   return (
     <div
-      className={`${gaya.layar} ${gaya.temaram} ${hidup ? (siap ? gaya.jalan : gaya.tunggu) : ""}`}
-      style={{ background: kertas, color: tinta, "--alas": hidup ? 25 : 7 }}
+      className={`${gaya.layar} ${gaya.temaram} ${kelasGerak(hidup, siap, langsung)}`}
+      style={{
+        background: kertas,
+        color: tinta,
+        "--alas": hidup && !langsung ? 25 : 7,
+      }}
     >
       <div
         className={gaya.foto}

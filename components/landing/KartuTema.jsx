@@ -22,9 +22,15 @@ export default function KartuTema({ tema, pasangan, ket = tema.asal }) {
           {tema.nama}
         </h3>
         {ket && <p className="text-redup">{ket}</p>}
-        <HargaTema tarif={tema.tarif} segera={!tema.siap} className="mt-1.5" />
+        <HargaTema
+          tarif={tema.tarif}
+          segera={!tema.siap}
+          // Di HP harganya selalu di bawah label kelas, supaya semua kartu sama
+          className="mt-1.5 max-sm:[&_p]:flex-col max-sm:[&_p]:items-start"
+        />
       </Link>
-      <div className="mt-3 flex w-full flex-wrap gap-2">
+      {/* mt-auto: tombolnya selalu sejajar dengan kartu di sebelahnya */}
+      <div className="mt-auto flex w-full flex-wrap gap-2 pt-3">
         <Link
           href={`/demo/${tema.id}`}
           aria-label={`${tema.siap ? "Lihat demo" : "Lihat sampul"} ${tema.nama}`}

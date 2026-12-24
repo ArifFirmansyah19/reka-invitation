@@ -286,6 +286,23 @@
   white-space: nowrap;
 }
 
+/* Tanpa pembukaan: tulisannya diam, fotonya mendekat dan menjauh pelan */
+.langsung .baris,
+.langsung .jalanMasuk,
+.langsung .garis,
+.langsung .jari span {
+  animation: none;
+}
+.langsung.layar .foto {
+  transform-origin: 50% 40%;
+  animation: bernapas 5s ease-in-out infinite alternate;
+}
+
+@keyframes bernapas {
+  to {
+    transform: scale(1.07);
+  }
+}
 @keyframes lampu {
   from {
     opacity: 0;

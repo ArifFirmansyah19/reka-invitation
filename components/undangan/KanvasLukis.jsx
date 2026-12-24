@@ -89,10 +89,18 @@ function tempel(gl, unit, gambar) {
     gl.texParameteri(gl.TEXTURE_2D, gl[k], gl.LINEAR);
 }
 
+// langsung: lukisannya sudah utuh sejak awal, tanpa cat yang mengembang.
 // saatSiap dipanggil begitu lukisannya mulai muncul, atau saat gagal dan
 // diganti gambar biasa.
 // lain: gambar adegan yang ditunggu sebentar supaya munculnya bersamaan.
-export default function KanvasLukis({ id, kertas, gerak, lain, saatSiap }) {
+export default function KanvasLukis({
+  id,
+  kertas,
+  gerak,
+  lain,
+  langsung,
+  saatSiap,
+}) {
   const kanvas = useRef(null);
   const siap = useRef(saatSiap);
   const [diam, setDiam] = useState(false);
@@ -179,7 +187,7 @@ export default function KanvasLukis({ id, kertas, gerak, lain, saatSiap }) {
           lalu = kini;
           if (!terlihat || document.hidden) return;
           waktu += Math.min(beda, 100) / 1000;
-          const k = Math.min(1, waktu / lama);
+          const k = langsung ? 1 : Math.min(1, waktu / lama);
           gl.uniform1f(ut, waktu);
           gl.uniform1f(ub, 1 - Math.pow(1 - k, 2.2));
           gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -205,7 +213,7 @@ export default function KanvasLukis({ id, kertas, gerak, lain, saatSiap }) {
           gl?.getExtension("WEBGL_lose_context")?.loseContext();
       }, 0);
     };
-  }, [id, kertas, gerak, lain]);
+  }, [id, kertas, gerak, lain, langsung]);
 
   if (diam)
     return (

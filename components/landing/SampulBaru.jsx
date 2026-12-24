@@ -1,4 +1,5 @@
 import { gambar, pas } from "./alatSampul";
+import { HatiNaik, Luruh, Napas, gaya } from "./GerakSampul";
 
 // Sampul tema "Zaman now", Islami, Tanpa foto, dan Kartun. Suasananya mengikuti
 // jenis aplikasi yang sudah akrab, tapi susunan, warna, dan gambarnya buatan
@@ -38,9 +39,11 @@ function Playlist({ a, b, tanggal, foto }) {
   return (
     <div className="absolute inset-0 bg-linear-to-b from-[#C2543C] via-[#5B2438] via-52% to-[#1E1020] px-[8cqi] pt-[10cqi] text-[#FFF1E4]">
       <div
-        className="mx-auto aspect-square w-[74cqi] bg-size-[128%] bg-[position:50%_8%] shadow-[0_4cqi_10cqi_rgb(0_0_0/0.4)]"
+        className="relative mx-auto aspect-square w-[74cqi] bg-size-[128%] bg-[position:50%_8%] shadow-[0_4cqi_10cqi_rgb(0_0_0/0.4)] overflow-hidden"
         style={gambar("kstudio", foto)}
-      />
+      >
+        <Napas />
+      </div>
       <div className="mt-[7cqi] flex items-end justify-between gap-[4cqi]">
         <div className="min-w-0">
           <p
@@ -57,7 +60,9 @@ function Playlist({ a, b, tanggal, foto }) {
             4 lagu menuju {tanggal.pendek}
           </p>
         </div>
-        <span className="grid size-[14cqi] shrink-0 place-items-center rounded-full bg-[#FFC58A] text-[#3A1420]">
+        <span
+          className={`grid size-[14cqi] shrink-0 place-items-center rounded-full bg-[#FFC58A] text-[#3A1420] ${gaya.denyut}`}
+        >
           <Garis d="M8 5v14l11-7z" isi="currentColor" className="size-[7cqi]" />
         </span>
       </div>
@@ -71,11 +76,14 @@ function Playlist({ a, b, tanggal, foto }) {
             >
               {putar ? (
                 <span className="flex h-[4cqi] w-[4cqi] items-end gap-[0.700cqi]">
-                  {[60, 100, 45].map((t) => (
+                  {[60, 100, 45].map((t, n) => (
                     <span
                       key={t}
-                      className="flex-1 bg-current"
-                      style={{ height: `${t}%` }}
+                      className={`flex-1 bg-current ${gaya.irama}`}
+                      style={{
+                        height: `${t}%`,
+                        animationDelay: `${n * -0.25}s`,
+                      }}
                     />
                   ))}
                 </span>
@@ -97,18 +105,23 @@ function Tayang({ a, b, tanggal, foto }) {
   return (
     <div className="absolute inset-0 bg-[#F4F6FB] text-[#12183A]">
       <div
-        className="relative aspect-[16/11] bg-cover bg-[position:50%_62%]"
+        className="relative aspect-[16/11] overflow-hidden bg-cover bg-[position:50%_62%]"
         style={gambar("rimba", foto)}
       >
+        <Napas />
         <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent to-45%" />
-        <span className="absolute top-1/2 left-1/2 grid size-[19cqi] -translate-1/2 place-items-center rounded-full bg-white/90 text-[#2A3BD8]">
+        <span
+          className={`absolute top-1/2 left-1/2 grid size-[19cqi] -translate-1/2 place-items-center rounded-full bg-white/90 text-[#2A3BD8] ${gaya.denyut}`}
+        >
           <Garis d="M8 5v14l11-7z" isi="currentColor" className="size-[9cqi]" />
         </span>
         <p className="absolute bottom-[4cqi] left-[4cqi] text-[3.600cqi] font-semibold text-white">
           0.00 / selamanya
         </p>
         <div className="absolute inset-x-0 bottom-0 h-[1.200cqi] bg-white/40">
-          <div className="h-full w-[38%] bg-[#2A3BD8]" />
+          <div
+            className={`h-full w-[38%] bg-[#2A3BD8] [--ke:2.4] ${gaya.maju}`}
+          />
         </div>
       </div>
       <div className="px-[6cqi] pt-[6cqi]">
@@ -137,8 +150,12 @@ function Tayang({ a, b, tanggal, foto }) {
             ["#F2A65A", "Tante Mira", "Pemeran utamanya cakep semua."],
             ["#6CB8A6", "Dimas", "Nonton langsung di lokasi, gas!"],
             ["#C78BD9", "Lala", "Ditunggu episode selanjutnya."],
-          ].map(([warna, nama, isi]) => (
-            <div key={nama} className="mt-[3.500cqi] flex gap-[3cqi]">
+          ].map(([warna, nama, isi], i) => (
+            <div
+              key={nama}
+              className={`mt-[3.500cqi] flex gap-[3cqi] ${gaya.sapa}`}
+              style={{ "--i": i }}
+            >
               <span
                 className="size-[8.500cqi] shrink-0 rounded-full"
                 style={{ background: warna }}
@@ -156,9 +173,10 @@ function Tayang({ a, b, tanggal, foto }) {
 }
 
 /* Obrolan grup keluarga */
-const Balon = ({ saya, nama, warna, children, className = "" }) => (
+const Balon = ({ saya, nama, warna, urut, children, className = "" }) => (
   <div
-    className={`w-fit max-w-[76%] rounded-[3.500cqi] px-[3.800cqi] py-[2.500cqi] text-[4.300cqi] leading-[1.350] ${
+    style={{ "--i": urut }}
+    className={`${gaya.sapa} w-fit max-w-[76%] rounded-[3.500cqi] px-[3.800cqi] py-[2.500cqi] text-[4.300cqi] leading-[1.350] ${
       saya
         ? "ml-auto rounded-br-[0.500cqi] bg-[#5A3FC0] text-white"
         : "rounded-bl-[0.500cqi] bg-white"
@@ -172,7 +190,7 @@ const Balon = ({ saya, nama, warna, children, className = "" }) => (
     {children}
   </div>
 );
-function Obrolan({ a, b, tanggal, foto }) {
+function Obrolan({ a, b, tanggal, foto, hidup }) {
   return (
     <div className="absolute inset-0 flex flex-col bg-[#F9D9C6] text-[#2A1C3D]">
       <div className="flex items-center gap-[3cqi] bg-[#3B2A7E] px-[5cqi] pt-[8cqi] pb-[4cqi] text-white">
@@ -196,10 +214,10 @@ function Obrolan({ a, b, tanggal, foto }) {
         <p className="mx-auto rounded-full bg-[#3B2A7E]/12 px-[4cqi] py-[1.300cqi] text-[3.500cqi] font-semibold">
           {a} menambahkan kamu
         </p>
-        <Balon nama={a} warna="#C2415F">
+        <Balon urut={0} nama={a} warna="#C2415F">
           Halo semuanya, kami mau kasih kabar.
         </Balon>
-        <Balon nama={b} warna="#23766A" className="p-[1.500cqi]!">
+        <Balon urut={1} nama={b} warna="#23766A" className="p-[1.500cqi]!">
           <span
             className="mt-[1cqi] block h-[34cqi] w-[56cqi] rounded-[2.200cqi] bg-size-[115%] bg-[position:50%_12%]"
             style={gambar("kstudio", foto)}
@@ -208,16 +226,28 @@ function Obrolan({ a, b, tanggal, foto }) {
             {tanggal.pendek}, kami menikah!
           </span>
         </Balon>
-        <Balon nama="Om Hendra" warna="#A65A12">
+        <Balon urut={2} nama="Om Hendra" warna="#A65A12">
           Alhamdulillah, akhirnya!
         </Balon>
-        <Balon saya>Aku pasti datang</Balon>
+        <div className="relative">
+          <Balon saya urut={3}>
+            Aku pasti datang
+          </Balon>
+          {hidup && (
+            <HatiNaik
+              warna="#E5485D"
+              className="top-0 right-[6cqi] size-[7cqi]"
+            />
+          )}
+        </div>
       </div>
       <div className="m-[4cqi] flex items-center gap-[2.500cqi]">
         <span className="flex-1 rounded-full bg-white px-[4.500cqi] py-[3cqi] text-[4cqi] text-[#2A1C3D]/60">
           Balas undangan
         </span>
-        <span className="grid size-[12cqi] place-items-center rounded-full bg-[#5A3FC0] text-white">
+        <span
+          className={`grid size-[12cqi] place-items-center rounded-full bg-[#5A3FC0] text-white ${gaya.denyut}`}
+        >
           <Garis d={PANAH} className="size-[6cqi]" tebal={2.5} />
         </span>
       </div>
@@ -226,13 +256,13 @@ function Obrolan({ a, b, tanggal, foto }) {
 }
 
 /* Satu unggahan foto di linimasa */
-function Linimasa({ a, b, tanggal, foto }) {
+function Linimasa({ a, b, tanggal, foto, hidup }) {
   const nama = akun(a, b);
   return (
     <div className="absolute inset-0 bg-white text-[#1D1B16]">
       <div className="flex justify-between px-[5cqi] pt-[6cqi] pb-[3cqi] text-center text-[3.500cqi] font-semibold">
         {["Akad", "Resepsi", "Lokasi", "Cerita"].map((s, i) => (
-          <span key={s}>
+          <span key={s} className={gaya.sapa} style={{ "--i": i }}>
             <span className="mb-[1.200cqi] grid size-[17cqi] place-items-center rounded-full border-[0.900cqi] border-[#0F8A7A]">
               <span
                 className="size-[13.600cqi] rounded-full bg-cover"
@@ -253,15 +283,20 @@ function Linimasa({ a, b, tanggal, foto }) {
         <span className="truncate">{nama}</span>
       </div>
       <div
-        className="aspect-square bg-cover bg-[position:55%_30%]"
+        className="relative aspect-square bg-cover bg-[position:55%_30%] overflow-hidden"
         style={gambar("sunyi", foto)}
-      />
+      >
+        <Napas />
+      </div>
       <div className="px-[5cqi] pt-[3.800cqi] text-[4.200cqi] leading-[1.400]">
-        <div className="mb-[2.500cqi] flex gap-[4cqi]">
+        <div className="relative mb-[2.500cqi] flex gap-[4cqi]">
+          {hidup && (
+            <HatiNaik warna="#0F8A7A" className="top-0 left-0 size-[7cqi]" />
+          )}
           <Garis
             d={HATI}
             isi="#0F8A7A"
-            className="size-[7.500cqi] text-[#0F8A7A]"
+            className={`size-[7.500cqi] text-[#0F8A7A] ${gaya.detak}`}
           />
           <Garis d={BALON} className="size-[7.500cqi]" />
           <Garis d={PANAH} className="size-[7.500cqi]" />
@@ -277,13 +312,15 @@ function Linimasa({ a, b, tanggal, foto }) {
 }
 
 /* Video pendek satu layar */
-function Gulir({ a, b, tanggal, foto }) {
+function Gulir({ a, b, tanggal, foto, hidup }) {
   return (
     <div className="absolute inset-0 text-white">
       <div
-        className="absolute inset-0 bg-size-[auto_112%] bg-[position:46%_6%]"
+        className="absolute inset-0 bg-size-[auto_112%] bg-[position:46%_6%] overflow-hidden"
         style={gambar("kstudio", foto)}
-      />
+      >
+        <Napas />
+      </div>
       <div className="absolute inset-0 bg-linear-to-t from-[#1B0F2B] from-8% via-[#1B0F2B]/35 via-38% to-transparent to-60%" />
       <p className="absolute inset-x-0 top-[8cqi] flex justify-center gap-[6cqi] text-[4.400cqi] font-bold [text-shadow:0_0_2cqi_rgb(0_0_0/0.5)]">
         <span className="opacity-75">Teman</span>
@@ -298,11 +335,17 @@ function Gulir({ a, b, tanggal, foto }) {
           [BALON, "248"],
           [SIMPAN, "Catat"],
         ].map(([d, n, isi]) => (
-          <span key={n}>
+          <span key={n} className="relative">
+            {hidup && d === HATI && (
+              <HatiNaik
+                warna="#FFD23F"
+                className="top-0 left-1/2 size-[8cqi] -translate-x-1/2"
+              />
+            )}
             <Garis
               d={d}
               isi={isi ?? "currentColor"}
-              className="mx-auto size-[11cqi]"
+              className={`mx-auto size-[11cqi] ${d === HATI ? gaya.detak : ""}`}
               tebal={0}
             />
             {n}
@@ -326,7 +369,7 @@ function Gulir({ a, b, tanggal, foto }) {
         </p>
       </div>
       <div className="absolute inset-x-0 bottom-0 h-[1.200cqi] bg-white/30">
-        <div className="h-full w-[72%] bg-[#FFD23F]" />
+        <div className={`h-full w-[72%] bg-[#FFD23F] ${gaya.maju}`} />
       </div>
     </div>
   );
@@ -337,10 +380,14 @@ function Layar({ a, b, panjang, tanggal, foto }) {
   return (
     <div className="absolute inset-0 text-center text-[#F6E9D2]">
       <div
-        className="absolute inset-0 bg-size-[auto_104%] bg-[position:58%_0%] contrast-[1.150] saturate-[0.650] brightness-[0.850]"
+        className="absolute inset-0 bg-size-[auto_104%] bg-[position:58%_0%] contrast-[1.150] saturate-[0.650] brightness-[0.850] overflow-hidden"
         style={gambar("sunyi", foto)}
+      >
+        <Napas />
+      </div>
+      <div
+        className={`absolute inset-0 bg-[#C4622D] mix-blend-soft-light ${gaya.proyektor}`}
       />
-      <div className="absolute inset-0 bg-[#C4622D] mix-blend-soft-light" />
       <div className="absolute inset-0 bg-linear-to-t from-[#0B1C24] from-34% via-[#0B1C24]/55 via-56% to-[#0B1C24]/25" />
       <p className="absolute inset-x-0 top-[8cqi] text-[4.200cqi] font-semibold [text-shadow:0_0_2cqi_rgb(0_0_0/0.6)]">
         Dua orang. Satu pelaminan.
@@ -352,7 +399,10 @@ function Layar({ a, b, panjang, tanggal, foto }) {
         >
           {a}
           <br />
-          <span className="text-[#F0853F]">&amp;</span> {b}
+          <span className={`inline-block text-[#F0853F] ${gaya.denyut}`}>
+            &amp;
+          </span>{" "}
+          {b}
         </p>
         <p className="mt-[3.500cqi] text-[3.100cqi] leading-[1.500] text-[#F6E9D2]/75">
           Disutradarai takdir, diproduseri Mama dan Papa, dengan bintang tamu
@@ -382,16 +432,18 @@ const Lampu = ({ className }) => (
     </g>
   </svg>
 );
-function Studio({ a, b, tanggal, foto }) {
+function Studio({ a, b, tanggal, foto, hidup }) {
   return (
     <div className="absolute inset-0 bg-[#8FA39A] text-[#1C2320]">
       <div className="absolute inset-x-0 bottom-0 h-[46cqi] bg-[#77897F]" />
       <div className="absolute inset-x-[4cqi] top-[9cqi] h-[4.500cqi] rounded-full bg-[#1C2320]" />
       <div className="absolute inset-x-[9cqi] top-[11cqi] h-[143cqi] bg-[#F3EDE2] shadow-[0_3cqi_8cqi_rgb(0_0_0/0.25)]">
         <div
-          className="h-[96cqi] bg-size-[auto_112%] bg-[position:46%_4%]"
+          className="relative h-[96cqi] bg-size-[auto_112%] bg-[position:46%_4%] overflow-hidden"
           style={gambar("kstudio", foto)}
-        />
+        >
+          <Napas />
+        </div>
         <div className="px-[4cqi] pt-[6cqi] text-center">
           <p
             className="font-[family-name:var(--font-gloock)] leading-none whitespace-nowrap"
@@ -408,6 +460,7 @@ function Studio({ a, b, tanggal, foto }) {
       <div className="absolute inset-x-[5cqi] top-[153cqi] h-[9cqi] rounded-b-[3cqi] bg-[#E2D9C9]" />
       <Lampu className="absolute bottom-[3cqi] -left-[6cqi] h-[92cqi]" />
       <Lampu className="absolute -right-[6cqi] bottom-[3cqi] h-[92cqi] -scale-x-100" />
+      {hidup && <span aria-hidden="true" className={gaya.kilat} />}
     </div>
   );
 }
@@ -440,7 +493,12 @@ function Mihrab({ a, b, panjang, tanggal }) {
             <stop offset="1" stopColor="#17606A" />
           </linearGradient>
         </defs>
-        <rect width="180" height="320" fill="url(#bintang-delapan)" />
+        <rect
+          width="180"
+          height="320"
+          fill="url(#bintang-delapan)"
+          className={gaya.kerlip}
+        />
         <path
           d={LENGKUNG}
           fill="#D9B36A"
@@ -453,23 +511,40 @@ function Mihrab({ a, b, panjang, tanggal }) {
         />
         <path d={LENGKUNG} fill="url(#langit-mihrab)" />
         <path d="M22 300h136v6H22zM14 308h152v7H14z" fill="#D9B36A" />
-        <g stroke="#D9B36A" strokeWidth=".8">
-          <path d="M90 44v30M58 88v14M122 88v14" />
-        </g>
         {[
-          [90, 74, 1],
-          [58, 102, 0.62],
-          [122, 102, 0.62],
-        ].map(([x, y, s]) => (
-          <g key={x} transform={`translate(${x} ${y}) scale(${s})`}>
-            <circle cy="15" r="20" fill="#FFDf9A" opacity=".18" />
-            <path d="M-6 3h12l5 8-4 15H-7l-4-15z" fill="#FFE6A8" />
-            <path
-              d="M-6 3h12l5 8-4 15H-7l-4-15zM0 3v23M-11 11h22M-4-1h8l2 4H-6zM-4 26h8l-4 6z"
-              fill="none"
-              stroke="#B98A3C"
-              strokeWidth="1.300"
-            />
+          [90, 44, 30, 1],
+          [58, 88, 14, 0.62],
+          [122, 88, 14, 0.62],
+        ].map(([x, y, rantai, s], i) => (
+          // Berayun dari pangkal rantainya
+          <g key={x} transform={`translate(${x} ${y})`}>
+            <g
+              className={gaya.gantung}
+              style={{
+                transformOrigin: "0 0",
+                animationDelay: `${i * -1.3}s`,
+                "--sudut": i ? "9deg" : "6deg",
+              }}
+            >
+              <path d={`M0 0v${rantai}`} stroke="#D9B36A" strokeWidth=".8" />
+              <g transform={`translate(0 ${rantai}) scale(${s})`}>
+                <circle
+                  cy="15"
+                  r="20"
+                  fill="#FFDf9A"
+                  opacity=".18"
+                  className={gaya.mekar}
+                  style={{ transformOrigin: "0 15px" }}
+                />
+                <path d="M-6 3h12l5 8-4 15H-7l-4-15z" fill="#FFE6A8" />
+                <path
+                  d="M-6 3h12l5 8-4 15H-7l-4-15zM0 3v23M-11 11h22M-4-1h8l2 4H-6zM-4 26h8l-4 6z"
+                  fill="none"
+                  stroke="#B98A3C"
+                  strokeWidth="1.300"
+                />
+              </g>
+            </g>
           </g>
         ))}
       </svg>
@@ -506,10 +581,14 @@ function DuaHuruf({ a, b, tanggal }) {
         aria-hidden="true"
         className="font-[family-name:var(--font-gloock)] leading-none"
       >
-        <span className="absolute -top-[9cqi] left-[4cqi] text-[92cqi]">
+        <span
+          className={`absolute -top-[9cqi] left-[4cqi] text-[92cqi] ${gaya.dekatKiri}`}
+        >
           {a[0]}
         </span>
-        <span className="absolute right-[7cqi] bottom-[22cqi] text-[92cqi] text-[#D9203E] mix-blend-multiply">
+        <span
+          className={`absolute right-[7cqi] bottom-[22cqi] text-[92cqi] text-[#D9203E] mix-blend-multiply ${gaya.dekatKanan}`}
+        >
           {b[0]}
         </span>
       </p>
@@ -534,7 +613,7 @@ function Boncengan({ a, b, tanggal }) {
       >
         <rect width="180" height="320" fill="#8ED6F2" />
         <circle cx="142" cy="150" r="21" fill="#FFD84D" />
-        <g fill="#fff">
+        <g fill="#fff" className={gaya.awan}>
           <path d="M14 152c0-7 9-9 12-4 3-8 17-7 17 2 7-1 9 8 2 8H18c-4 0-6-3-4-6z" />
           <path d="M92 134c0-5 7-7 9-3 3-6 13-5 13 2 5-1 7 6 1 6H95c-3 0-4-2-3-5z" />
         </g>
@@ -555,91 +634,114 @@ function Boncengan({ a, b, tanggal }) {
         ))}
         <path d="M0 266h180v34H0z" fill="#59607A" />
         <path
-          d="M6 283h22M46 283h22M86 283h22M126 283h22M166 283h14"
+          d="M6 283h22M46 283h22M86 283h22M126 283h22M166 283h22M206 283h22"
           stroke="#FFE9A8"
           strokeWidth="3"
+          className={gaya.aspal}
         />
         <path d="M0 300h180v20H0z" fill="#3F9458" />
         <g transform="translate(98 246) scale(1.180)">
-          <g stroke="#6B7288" strokeWidth="1" fill="#D9DEE8">
-            <path d="M-40 18L-60 27M-40 18L-68 22" />
-            <rect x="-66" y="24" width="7" height="8" rx="1.500" />
-            <rect x="-75" y="18" width="7" height="8" rx="1.500" />
-          </g>
-          <path
-            d="M-42-52c-14 2-18 14-30 12 4 6 2 12-6 14 14 4 28 0 34-12z"
-            fill="#fff"
-            opacity=".9"
-          />
-          {[-28, 32].map((x) => (
-            <g key={x} transform={`translate(${x} 24)`}>
-              <circle r="12" fill="#2A2C3D" />
-              <circle r="5.500" fill="#E6E9F2" />
+          <g className={gaya.laju}>
+            <g
+              stroke="#6B7288"
+              strokeWidth="1"
+              fill="#D9DEE8"
+              className={gaya.kibar}
+            >
+              <path d="M-40 18L-60 27M-40 18L-68 22" />
+              <rect x="-66" y="24" width="7" height="8" rx="1.500" />
+              <rect x="-75" y="18" width="7" height="8" rx="1.500" />
             </g>
-          ))}
-          <path
-            d="M-44 20c-3-18 12-25 30-22l8 18h18l9-34c1-5 5-7 9-5l2 5-5 2 13 34c-3 4-7 3-9 0-5-4-11-3-14 4h-34c-4-9-20-10-27-2z"
-            fill="#FF7A45"
-          />
-          <path d="M27-20l-9-6" stroke="#2A2C3D" strokeWidth="3" />
-          <circle cx="31" cy="-19" r="4" fill="#FFF3B8" />
-          <rect x="-38" y="-7" width="32" height="6" rx="3" fill="#5A3326" />
-          {/* Mempelai wanita */}
-          <path
-            d="M-44-32c-3 14-7 34-1 42 8 4 18 2 22-2l1-40z"
-            fill="#FF9DBC"
-          />
-          <circle cx="-33" cy="-46" r="15" fill="#FFF0F5" />
-          <path d="M-47-42c-2 12 4 18 14 18s15-6 13-16z" fill="#FFF0F5" />
-          <ellipse cx="-30" cy="-46" rx="9.500" ry="10" fill="#F3C49D" />
-          <g fill="#E8416F">
-            <circle cx="-41" cy="-58" r="3" />
-            <circle cx="-34" cy="-61" r="3.400" />
-            <circle cx="-27" cy="-60" r="3" />
-          </g>
-          {/* Mempelai pria */}
-          <path
-            d="M-8-4L10 0l2 16"
-            stroke="#22345C"
-            strokeWidth="8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          />
-          <rect x="-19" y="-35" width="19" height="34" rx="8" fill="#2F55B0" />
-          <path
-            d="M-8-27l25 2"
-            stroke="#2F55B0"
-            strokeWidth="7"
-            strokeLinecap="round"
-          />
-          <circle cx="19" cy="-25" r="3.500" fill="#E9B48A" />
-          <circle cx="-7" cy="-49" r="13" fill="#E9B48A" />
-          <path d="M-20-53l2-12c7-4 17-3 21 1l3 11z" fill="#22242F" />
-          <path
-            d="M-32-27l20 6"
-            stroke="#FF9DBC"
-            strokeWidth="6.500"
-            strokeLinecap="round"
-          />
-          <circle cx="-11" cy="-20.500" r="3.200" fill="#F3C49D" />
-          <g fill="#22242F">
-            <circle cx="-4" cy="-47" r="1.500" />
-            <circle cx="3" cy="-47" r="1.500" />
-            <circle cx="-30" cy="-46" r="1.400" />
-            <circle cx="-24" cy="-46" r="1.400" />
-          </g>
-          <g
-            fill="none"
-            stroke="#22242F"
-            strokeWidth="1.400"
-            strokeLinecap="round"
-          >
-            <path d="M-4-42q3.500 4 7 0M-30-41q3 3.500 6 0" />
-          </g>
-          <g fill="#F2836B" opacity=".6">
-            <circle cx="-8" cy="-43" r="2" />
-            <circle cx="-34" cy="-42" r="1.900" />
+            <path
+              d="M-42-52c-14 2-18 14-30 12 4 6 2 12-6 14 14 4 28 0 34-12z"
+              fill="#fff"
+              opacity=".9"
+              className={gaya.kibar}
+            />
+            {[-28, 32].map((x) => (
+              <g key={x} transform={`translate(${x} 24)`}>
+                <circle r="12" fill="#2A2C3D" />
+                <g className={gaya.roda}>
+                  <circle r="5.500" fill="#E6E9F2" />
+                  <path
+                    d="M-5 0H5M0-5V5"
+                    stroke="#8A90A5"
+                    strokeWidth="1.600"
+                  />
+                </g>
+              </g>
+            ))}
+            <path
+              d="M-44 20c-3-18 12-25 30-22l8 18h18l9-34c1-5 5-7 9-5l2 5-5 2 13 34c-3 4-7 3-9 0-5-4-11-3-14 4h-34c-4-9-20-10-27-2z"
+              fill="#FF7A45"
+            />
+            <path d="M27-20l-9-6" stroke="#2A2C3D" strokeWidth="3" />
+            <circle cx="31" cy="-19" r="4" fill="#FFF3B8" />
+            <rect x="-38" y="-7" width="32" height="6" rx="3" fill="#5A3326" />
+            {/* Mempelai wanita */}
+            <path
+              d="M-44-32c-3 14-7 34-1 42 8 4 18 2 22-2l1-40z"
+              fill="#FF9DBC"
+            />
+            <circle cx="-33" cy="-46" r="15" fill="#FFF0F5" />
+            <path d="M-47-42c-2 12 4 18 14 18s15-6 13-16z" fill="#FFF0F5" />
+            <ellipse cx="-30" cy="-46" rx="9.500" ry="10" fill="#F3C49D" />
+            <g fill="#E8416F">
+              <circle cx="-41" cy="-58" r="3" />
+              <circle cx="-34" cy="-61" r="3.400" />
+              <circle cx="-27" cy="-60" r="3" />
+            </g>
+            {/* Mempelai pria */}
+            <path
+              d="M-8-4L10 0l2 16"
+              stroke="#22345C"
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+            <rect
+              x="-19"
+              y="-35"
+              width="19"
+              height="34"
+              rx="8"
+              fill="#2F55B0"
+            />
+            <path
+              d="M-8-27l25 2"
+              stroke="#2F55B0"
+              strokeWidth="7"
+              strokeLinecap="round"
+            />
+            <circle cx="19" cy="-25" r="3.500" fill="#E9B48A" />
+            <circle cx="-7" cy="-49" r="13" fill="#E9B48A" />
+            <path d="M-20-53l2-12c7-4 17-3 21 1l3 11z" fill="#22242F" />
+            <path
+              d="M-32-27l20 6"
+              stroke="#FF9DBC"
+              strokeWidth="6.500"
+              strokeLinecap="round"
+            />
+            <circle cx="-11" cy="-20.500" r="3.200" fill="#F3C49D" />
+            <g fill="#22242F">
+              <circle cx="-4" cy="-47" r="1.500" />
+              <circle cx="3" cy="-47" r="1.500" />
+              <circle cx="-30" cy="-46" r="1.400" />
+              <circle cx="-24" cy="-46" r="1.400" />
+            </g>
+            <g
+              fill="none"
+              stroke="#22242F"
+              strokeWidth="1.400"
+              strokeLinecap="round"
+            >
+              <path d="M-4-42q3.500 4 7 0M-30-41q3 3.500 6 0" />
+            </g>
+            <g fill="#F2836B" opacity=".6">
+              <circle cx="-8" cy="-43" r="2" />
+              <circle cx="-34" cy="-42" r="1.900" />
+            </g>
           </g>
         </g>
       </svg>

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  AnimatePresence,
   animate,
   motion,
   useMotionValue,
@@ -8,9 +9,9 @@ import {
   useReducedMotion,
   useTransform,
 } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import HargaTema from "@/components/HargaTema";
-import Sampul from "./Sampul";
+import Sampul, { BERGERAK } from "./Sampul";
 import { FOKUS_TERANG } from "./gaya";
 
 // Roda pemilih seperti roda zoom di kamera HP. Satu angka (pos) menggerakkan
@@ -35,7 +36,43 @@ const GARIS = Array.from({ length: 51 }, (_, i) => {
   };
 });
 
-function Kartu({ k, pos, tema, pasangan, onTekan }) {
+const bergerak = (tema) => BERGERAK.has(tema.desain ?? tema.id);
+
+// Versi bergerak dari sampul yang sedang di tengah. Dimuat setelah rodanya
+// berhenti sebentar, lalu muncul halus di atas gambar diamnya, jadi memutar
+// roda tetap ringan dan hemat kuota.
+function Gerakan({ tema, pasangan }) {
+  const [muat, setMuat] = useState(false);
+  const [siap, setSiap] = useState(false);
+  const saatSiap = useCallback(() => setSiap(true), []);
+  useEffect(() => {
+    if (navigator.connection?.saveData) return;
+    const tunda = setTimeout(() => setMuat(true), 450);
+    return () => clearTimeout(tunda);
+  }, []);
+  return (
+    <motion.div
+      className="absolute inset-0"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: siap ? 1 : 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.45 }}
+    >
+      {muat && (
+        <Sampul
+          hidup
+          langsung
+          saatSiap={saatSiap}
+          tema={tema}
+          lubang={tema.gelap}
+          {...pasangan}
+        />
+      )}
+    </motion.div>
+  );
+}
+
+function Kartu({ k, pos, tema, pasangan, gerak, onTekan }) {
   const x = useTransform(pos, (p) => `${(k - p) * JARAK_KARTU}%`);
   const y = useTransform(pos, (p) => `${Math.min((k - p) ** 2, 6) * 2.4}%`);
   const rotate = useTransform(pos, (p) => (k - p) * 4);
@@ -46,18 +83,23 @@ function Kartu({ k, pos, tema, pasangan, onTekan }) {
       onTap={onTekan}
     >
       <Sampul tema={tema} lubang={tema.gelap} {...pasangan} />
+      <AnimatePresence>
+        {gerak && <Gerakan key="gerak" tema={tema} pasangan={pasangan} />}
+      </AnimatePresence>
     </motion.div>
   );
 }
 
 // onGanti(tema) dipanggil tiap tema yang lewat di tengah, onPilih(tema) setelah
 // pengunjung berhenti di satu tema. jalan: berganti sendiri tiap jeda.
+// Sampul yang bergerak tinggal lebih lama (jedaGerak) supaya sempat terlihat.
 export default function RodaTema({
   daftar,
   awal,
   pasangan,
   jalan,
   jeda,
+  jedaGerak,
   onGanti,
   onPilih,
   onSentuh,
@@ -146,6 +188,7 @@ export default function RodaTema({
       jalankan(Math.round(pos.get()), { duration: 0.3 });
   };
 
+  const lama = bergerak(tema) ? jedaGerak : jeda;
   useEffect(() => {
     if (!jalan) return;
     const jam = setInterval(() => {
@@ -155,9 +198,9 @@ export default function RodaTema({
         duration: 1.2,
         ease: [0.45, 0, 0.15, 1],
       });
-    }, jeda);
+    }, lama);
     return () => clearInterval(jam);
-  }, [jalan, jeda, pos]);
+  }, [jalan, lama, kini, pos]);
 
   useEffect(() => () => gerakan.current?.stop(), []);
 
@@ -183,6 +226,7 @@ export default function RodaTema({
               pos={pos}
               tema={ambil(kini + s)}
               pasangan={pasangan}
+              gerak={s === 0 && !diam && bergerak(tema)}
               onTekan={() => !bergeser.current && pindah(s)}
             />
           ))}

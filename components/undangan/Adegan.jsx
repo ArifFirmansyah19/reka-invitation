@@ -108,12 +108,12 @@ function Kupu({ daftar }) {
 }
 
 // jalan: pembukaannya diputar. Tanpa itu hanya elemen yang tinggal di
-// sampulnya yang tampil, diam di tempat.
-export default function Adegan({ isi, jalan }) {
+// sampulnya yang tampil, diam di tempat. langsung: bergerak tanpa pembukaan.
+export default function Adegan({ isi, jalan, langsung }) {
   return (
     <div
       aria-hidden="true"
-      className={`${gaya.adegan} ${jalan ? gaya.jalan : ""}`}
+      className={`${gaya.adegan} ${jalan ? gaya.jalan : ""} ${langsung ? gaya.langsung : ""}`}
     >
       {jalan && isi.bangau && <Bangau {...isi.bangau} />}
       {isi.dahan && (
@@ -123,7 +123,7 @@ export default function Adegan({ isi, jalan }) {
       )}
       {(isi.depan ?? []).map(
         ([jenis, sisi, tinggal]) =>
-          (jalan || tinggal) && (
+          ((jalan && !langsung) || tinggal) && (
             <span
               key={`${jenis}${sisi}`}
               className={`${gaya.sisi} ${gaya[jenis]} ${sisi === "kanan" ? gaya.balik : ""} ${tinggal ? gaya.tinggal : ""}`}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Lukisan from "@/components/undangan/Lukisan";
 import { ISI_PENUH } from "@/components/undangan/SampulPenuh";
 import Gerbang, { putarPintu } from "@/components/undangan/Gerbang";
@@ -11,6 +12,7 @@ import { uraiTanggal } from "@/lib/tanggal";
 import { SAMPUL_ADAT } from "./SampulAdat";
 import { SAMPUL_BARU } from "./SampulBaru";
 import { gambar, pas } from "./alatSampul";
+import { Luruh, Napas, gaya } from "./GerakSampul";
 import { LATAR } from "./latar";
 
 const KUNTUM = [
@@ -19,18 +21,20 @@ const KUNTUM = [
   "M1 2c2 5 6 6 10 3c-1-5-5-6-10-3z",
 ];
 
-function Ronce({ a, b, panjang, tanggal, foto }) {
+function Ronce({ a, b, panjang, tanggal, foto, hidup }) {
   return (
     <>
       <div
-        className="absolute inset-0 bg-cover bg-[position:54%_100%]"
+        className="absolute inset-0 bg-cover bg-[position:54%_100%] overflow-hidden"
         style={gambar("siger", foto)}
-      />
+      >
+        <Napas />
+      </div>
       <div className="absolute inset-0 bg-linear-to-t from-[#23281F] from-6% via-[#23281F]/60 via-32% to-transparent to-62%" />
       <svg
         aria-hidden="true"
         viewBox="0 0 30 320"
-        className="absolute top-0 left-[3cqi] h-full w-[16.7cqi]"
+        className={`absolute top-0 left-[3cqi] h-full w-[16.7cqi] ${gaya.gantung}`}
       >
         <path d="M15 0v262" stroke="#8FA06B" strokeWidth="1" />
         {Array.from({ length: 11 }, (_, i) => (
@@ -48,6 +52,7 @@ function Ronce({ a, b, panjang, tanggal, foto }) {
           </g>
         ))}
       </svg>
+      {hidup && <Luruh warna={["#FFFDF4", "#F4EBC6"]} jumlah={6} />}
       <div className="absolute right-[5cqi] bottom-[9cqi] left-[21cqi] text-[#F4EBC6]">
         <p
           className="font-[family-name:var(--font-bodoni)] leading-none italic"
@@ -71,7 +76,10 @@ function Kayon({ a, b, panjang, tanggal, foto }) {
   const gunungan = "/tema/kayon/gunungan.webp";
   return (
     <>
-      <div className="absolute inset-0 bg-[radial-gradient(95cqi_105cqi_at_50%_36%,#FFE9B0,#EFA94F_38%,#8C3F18_72%,#2F1B12)]" />
+      <div className="absolute inset-0 bg-[#8C3F18]" />
+      <div
+        className={`absolute inset-0 bg-[radial-gradient(95cqi_105cqi_at_50%_36%,#FFE9B0,#EFA94F_38%,#8C3F18_72%,#2F1B12)] ${gaya.pendar}`}
+      />
       {foto && (
         <div
           className="absolute inset-x-0 top-0 h-[76%] bg-cover [mask-image:linear-gradient(#000_62%,transparent)]"
@@ -85,7 +93,7 @@ function Kayon({ a, b, panjang, tanggal, foto }) {
           key={sisi}
           src={gunungan}
           alt=""
-          className="absolute max-w-none -translate-x-1/2"
+          className={`absolute max-w-none -translate-x-1/2 ${gaya.tegak}`}
           style={
             foto
               ? {
@@ -129,14 +137,31 @@ function Kayon({ a, b, panjang, tanggal, foto }) {
 
 // Pintu regol terbuka sedikit. Kalau ada foto sendiri, pintunya terbuka lebar
 // dan fotonya terlihat di dalam.
-function Regol({ a, b, tanggal, foto }) {
+function Regol({ a, b, tanggal, foto, hidup }) {
   return (
     <>
       <Gerbang
         foto={foto}
-        gerak={(sisi) => ({
-          style: { rotateY: putarPintu(sisi, foto ? 74 : 20) },
-        })}
+        gerak={(sisi) =>
+          hidup
+            ? {
+                initial: { rotateY: putarPintu(sisi, foto ? 74 : 20) },
+                // Terbuka pelan, menunggu sebentar, lalu menutup lagi
+                animate: {
+                  rotateY: [20, 66, 66, 20].map((sudut) =>
+                    putarPintu(sisi, foto ? 94 - sudut : sudut),
+                  ),
+                },
+                transition: {
+                  duration: 7,
+                  times: [0, 0.4, 0.6, 1],
+                  ease: "easeInOut",
+                  repeat: Infinity,
+                  repeatDelay: 0.6,
+                },
+              }
+            : { style: { rotateY: putarPintu(sisi, foto ? 74 : 20) } }
+        }
       />
       <div className="absolute inset-x-[5cqi] bottom-[4cqi] text-center text-[#F2D592]">
         <p
@@ -187,14 +212,16 @@ function Seulanga({ a, b, tanggal, foto }) {
 // Sampul adat berupa lukisan cat air, daftarnya di lib/lukisan.js
 const SAMPUL_LUKIS = Object.fromEntries(
   Object.keys(LUKISAN).map((id) => {
-    const SampulLukis = ({ a, b, tanggal, foto, hidup }) => (
+    const SampulLukis = ({ a, b, tanggal, foto, ...gerak }) => (
       <Lukisan
         id={id}
         a={a}
         b={b}
         tanggal={tanggal.panjang}
         foto={foto}
-        hidup={hidup}
+        hidup={gerak.hidup}
+        langsung={gerak.langsung}
+        saatSiap={gerak.saatSiap}
       />
     );
     return [id, SampulLukis];
@@ -204,30 +231,35 @@ const SAMPUL_LUKIS = Object.fromEntries(
 // Ilustrasi dan foto satu layar penuh
 const SAMPUL_PENUH = Object.fromEntries(
   Object.entries(ISI_PENUH).map(([id, IsiPenuh]) => {
-    const Penuh = ({ a, b, tanggal, foto, tokoh, hidup }) => (
+    const Penuh = ({ a, b, tanggal, foto, tokoh, ...gerak }) => (
       <IsiPenuh
         a={a}
         b={b}
         tanggal={tanggal.panjang}
         tokoh={tokoh}
         foto={foto}
-        hidup={hidup}
+        hidup={gerak.hidup}
+        langsung={gerak.langsung}
+        saatSiap={gerak.saatSiap}
       />
     );
     return [id, Penuh];
   }),
 );
 
-function Siger({ a, b, panjang, foto }) {
+function Siger({ a, b, panjang, foto, hidup }) {
   return (
     <>
       <div
-        className="absolute inset-0 bg-cover bg-[position:58%_100%]"
+        className="absolute inset-0 bg-cover bg-[position:58%_100%] overflow-hidden"
         style={gambar("siger", foto)}
-      />
+      >
+        <Napas />
+      </div>
       {foto && (
         <div className="absolute inset-x-0 top-0 h-[52%] bg-linear-to-b from-[#D9DADA] from-55% to-transparent" />
       )}
+      {hidup && <Luruh warna={["#FFFFFF", "#FBE9B7"]} />}
       <div className="absolute inset-x-[6cqi] top-[10cqi] text-center text-[#4A3A1C]">
         <p className="text-[4.6cqi] font-semibold">Akad dan resepsi</p>
         <p
@@ -247,9 +279,11 @@ function Bali({ a, b, panjang, tanggal, foto }) {
   return (
     <>
       <div
-        className="absolute inset-x-0 top-0 h-[62%] bg-cover bg-[position:60%_0%]"
+        className="absolute inset-x-0 top-0 h-[62%] bg-cover bg-[position:60%_0%] overflow-hidden"
         style={gambar("bali", foto)}
-      />
+      >
+        <Napas />
+      </div>
       <svg
         aria-hidden="true"
         viewBox="0 0 200 20"
@@ -257,12 +291,15 @@ function Bali({ a, b, panjang, tanggal, foto }) {
         className="absolute top-[calc(62%-5cqi)] left-0 h-[10cqi] w-full"
       >
         <rect width="200" height="20" fill="#6B1546" />
-        {Array.from({ length: 10 }, (_, i) => (
-          <g key={i} transform={`translate(${10 + i * 20} 10)`}>
-            <path d="M0-8L8 0 0 8-8 0z" fill="#F7BE4B" />
-            <circle r="2.5" fill="#6B1546" />
-          </g>
-        ))}
+        {/* Satu belah ketupat lebih di kiri, supaya bannya berjalan tanpa putus */}
+        <g className={gaya.ban}>
+          {Array.from({ length: 11 }, (_, i) => (
+            <g key={i} transform={`translate(${i * 20 - 10} 10)`}>
+              <path d="M0-8L8 0 0 8-8 0z" fill="#F7BE4B" />
+              <circle r="2.5" fill="#6B1546" />
+            </g>
+          ))}
+        </g>
       </svg>
       <div className="absolute inset-x-[6cqi] top-[calc(62%+11cqi)] text-center text-white">
         <p
@@ -285,17 +322,19 @@ function Mawar({ x, y, skala = 1, muda = false }) {
   const jumlah = muda ? 6 : 5;
   return (
     <g transform={`translate(${x} ${y}) scale(${skala})`}>
-      {Array.from({ length: jumlah }, (_, i) => (
-        <ellipse
-          key={i}
-          cy={muda ? -8 : -9}
-          rx={muda ? 6 : 7}
-          ry={muda ? 9 : 10}
-          transform={`rotate(${(360 / jumlah) * i})`}
-          fill={muda ? "#F48FA8" : "#D8345F"}
-        />
-      ))}
-      <circle r={muda ? 4 : 4.5} fill={muda ? "#FFFFFF" : "#FFD27A"} />
+      <g className={gaya.mekar}>
+        {Array.from({ length: jumlah }, (_, i) => (
+          <ellipse
+            key={i}
+            cy={muda ? -8 : -9}
+            rx={muda ? 6 : 7}
+            ry={muda ? 9 : 10}
+            transform={`rotate(${(360 / jumlah) * i})`}
+            fill={muda ? "#F48FA8" : "#D8345F"}
+          />
+        ))}
+        <circle r={muda ? 4 : 4.5} fill={muda ? "#FFFFFF" : "#FFD27A"} />
+      </g>
     </g>
   );
 }
@@ -311,13 +350,15 @@ const DAUN = [
   [34, 36, -60],
 ];
 
-function Bunga({ a, b, tanggal, foto }) {
+function Bunga({ a, b, tanggal, foto, hidup }) {
   return (
     <>
       <div
-        className="absolute inset-x-[13%] top-[7%] h-[55%] rounded-t-[50cqi] bg-size-[142%] bg-[position:42%_0%]"
+        className="absolute inset-x-[13%] top-[7%] h-[55%] rounded-t-[50cqi] bg-size-[142%] bg-[position:42%_0%] overflow-hidden"
         style={gambar("bunga", foto)}
-      />
+      >
+        <Napas />
+      </div>
       <svg
         aria-hidden="true"
         viewBox="0 0 180 320"
@@ -340,6 +381,7 @@ function Bunga({ a, b, tanggal, foto }) {
         <Mawar x={36} y={34} skala={0.95} muda />
         <Mawar x={54} y={18} skala={0.7} />
       </svg>
+      {hidup && <Luruh warna={["#F48FA8", "#D8345F", "#FFFFFF"]} jumlah={9} />}
       <div className="absolute inset-x-[4cqi] bottom-[11cqi] text-center whitespace-nowrap text-[#8C1D3F]">
         <p
           className="font-[family-name:var(--font-pinyon)] leading-none"
@@ -355,13 +397,18 @@ function Bunga({ a, b, tanggal, foto }) {
   );
 }
 
-function Rimba({ a, b, panjang, tanggal, foto }) {
+function Rimba({ a, b, panjang, tanggal, foto, hidup }) {
   return (
     <>
       <div
-        className="absolute inset-0 bg-size-[auto_100%] bg-[position:62%_100%]"
+        className="absolute inset-0 bg-size-[auto_100%] bg-[position:62%_100%] overflow-hidden"
         style={gambar("rimba", foto)}
-      />
+      >
+        <Napas />
+      </div>
+      {hidup && (
+        <Luruh bentuk="daun" warna={["#9DBB6A", "#D9A441", "#5F8F4E"]} />
+      )}
       <div className="absolute inset-x-0 top-0 h-[31%] bg-[#17301F] px-[7cqi] pt-[9cqi] text-[#F4EBD9]">
         <p
           className="font-[family-name:var(--font-bodoni)] leading-[1.02] italic"
@@ -391,9 +438,11 @@ function Sunyi({ a, b, panjang, tanggal, foto }) {
         {b}
       </p>
       <div
-        className="absolute right-0 bottom-0 h-[56%] w-[74%] bg-size-[150%] bg-[position:48%_34%]"
+        className="absolute right-0 bottom-0 h-[56%] w-[74%] bg-size-[150%] bg-[position:48%_34%] overflow-hidden"
         style={gambar("sunyi", foto)}
-      />
+      >
+        <Napas />
+      </div>
       <p className="absolute bottom-[8cqi] left-[8cqi] text-[5.5cqi] leading-[1.35] font-semibold">
         {tanggal.angka.map((angka, i) => (
           <span key={i} className="block">
@@ -410,7 +459,7 @@ function PanelKomik({ posisi, foto, perbesar }) {
     return (
       <div className="relative overflow-hidden border-[1cqi] border-black contrast-[1.35] grayscale">
         <div
-          className={`absolute inset-0 ${perbesar ? "scale-160" : ""}`}
+          className={`absolute inset-0 ${gaya.panel} ${perbesar ? "scale-160" : ""}`}
           style={{
             background: `radial-gradient(#111 24%, transparent 26%) 0 0 / 1.6cqi 1.6cqi, url("${foto.url}") ${foto.posisi} / cover`,
             backgroundBlendMode: "soft-light",
@@ -419,13 +468,15 @@ function PanelKomik({ posisi, foto, perbesar }) {
       </div>
     );
   return (
-    <div
-      className="border-[1cqi] border-black contrast-[1.35] grayscale"
-      style={{
-        background: `radial-gradient(#111 24%, transparent 26%) 0 0 / 1.6cqi 1.6cqi, url("/foto/kstudio.webp") ${posisi} / 290%`,
-        backgroundBlendMode: "soft-light",
-      }}
-    />
+    <div className="relative overflow-hidden border-[1cqi] border-black contrast-[1.35] grayscale">
+      <div
+        className={`absolute inset-0 ${gaya.panel}`}
+        style={{
+          background: `radial-gradient(#111 24%, transparent 26%) 0 0 / 1.6cqi 1.6cqi, url("/foto/kstudio.webp") ${posisi} / 290%`,
+          backgroundBlendMode: "soft-light",
+        }}
+      />
+    </div>
   );
 }
 
@@ -433,7 +484,7 @@ function Komik({ a, b, tanggal, foto, foto2 }) {
   return (
     <div className="absolute inset-[3cqi] grid grid-cols-2 grid-rows-[27%_1fr_25%] gap-[2.5cqi] text-center text-black">
       <p className="col-span-2 grid place-items-center border-[1cqi] border-black bg-[#FFD400] font-[family-name:var(--font-bangers)] text-[15cqi] leading-[0.95] tracking-[0.02em] text-[#D30027]">
-        <span>
+        <span className={gaya.dentum}>
           Episode terakhir:
           <br />
           SAH!
@@ -460,9 +511,11 @@ function Rilis({ a, b, panjang, tanggal, foto }) {
   return (
     <>
       <div
-        className="absolute inset-x-[8cqi] top-[9cqi] aspect-square bg-size-[118%] bg-[position:50%_8%]"
+        className="absolute inset-x-[8cqi] top-[9cqi] aspect-square bg-size-[118%] bg-[position:50%_8%] overflow-hidden"
         style={gambar("kstudio", foto)}
-      />
+      >
+        <Napas />
+      </div>
       <div className="absolute inset-x-[8cqi] top-[101cqi] text-[#160E33]">
         <p
           className="font-[family-name:var(--font-unbounded)] leading-[1.15] font-bold tracking-[-0.03em]"
@@ -476,7 +529,7 @@ function Rilis({ a, b, panjang, tanggal, foto }) {
           Rilis {tanggal.pendek}
         </p>
         <div className="mt-[7cqi] h-[1.4cqi] bg-[#160E33]/30">
-          <div className="h-full w-[68%] bg-[#160E33]" />
+          <div className={`h-full w-[68%] bg-[#160E33] ${gaya.maju}`} />
         </div>
         <svg
           aria-hidden="true"
@@ -487,15 +540,17 @@ function Rilis({ a, b, panjang, tanggal, foto }) {
           strokeWidth="3"
         >
           <path d="M18 10v20M36 10L20 20l16 10zM142 10v20M124 10l16 10-16 10z" />
-          <circle cx="80" cy="20" r="18" />
-          <path d="M75 12v16M85 12v16" stroke="#FF8A3D" strokeWidth="4.5" />
+          <g className={gaya.detak}>
+            <circle cx="80" cy="20" r="18" />
+            <path d="M75 12v16M85 12v16" stroke="#FF8A3D" strokeWidth="4.5" />
+          </g>
         </svg>
       </div>
     </>
   );
 }
 
-function Loket({ a, b, panjang, tanggal, lubang }) {
+function Loket({ a, b, panjang, tanggal, lubang, hidup }) {
   return (
     <div className="text-[#1B1714]">
       <div className="absolute inset-x-[8cqi] top-[9cqi]">
@@ -525,8 +580,10 @@ function Loket({ a, b, panjang, tanggal, lubang }) {
         </p>
         <div
           aria-hidden="true"
-          className="mt-[7cqi] h-[22cqi] bg-[repeating-linear-gradient(90deg,#1B1714_0_3px,transparent_3px_5px,#1B1714_5px_6px,transparent_6px_10px,#1B1714_10px_15px,transparent_15px_18px)]"
-        />
+          className="relative mt-[7cqi] h-[22cqi] bg-[repeating-linear-gradient(90deg,#1B1714_0_3px,transparent_3px_5px,#1B1714_5px_6px,transparent_6px_10px,#1B1714_10px_15px,transparent_15px_18px)]"
+        >
+          {hidup && <span className={gaya.pindai} />}
+        </div>
       </div>
     </div>
   );
@@ -551,6 +608,16 @@ const ISI = {
   rilis: Rilis,
   loket: Loket,
 };
+
+// Sampul yang punya gerakan sendiri kalau diberi hidup
+// Taman Sari dan Seulanga memang selalu bergerak, jadi tidak perlu
+const SENDIRI = new Set([
+  ...Object.keys(SAMPUL_LUKIS),
+  ...Object.keys(SAMPUL_PENUH),
+]);
+export const BERGERAK = new Set(
+  Object.keys(ISI).filter((id) => !["tamansari", "seulanga"].includes(id)),
+);
 
 const LETAK = {
   atas: "justify-start",
@@ -595,7 +662,8 @@ function Gambar({ a, b, panjang, tanggal, foto, sampul }) {
 }
 
 // tema adalah objek tema. foto berisi foto unggahan, kalau kosong memakai foto
-// contoh milik temanya. hidup: sampul lukisan ikut bergerak.
+// contoh milik temanya. hidup: sampulnya bergerak.
+// langsung: bergerak tanpa pembukaan. saatSiap dipanggil begitu gerakannya mulai.
 export default function Sampul({
   tema,
   wanita,
@@ -605,13 +673,19 @@ export default function Sampul({
   lubang = "#FFFFFF",
   tokoh,
   hidup,
+  langsung,
+  saatSiap,
 }) {
   const desain = tema.desain ?? tema.id;
   const Isi = desain === "gambar" ? Gambar : (ISI[desain] ?? Bunga);
+  // Sampul yang harus memuat lukisannya dulu memberi kabar sendiri
+  useEffect(() => {
+    if (hidup && !SENDIRI.has(desain)) saatSiap?.();
+  }, [hidup, desain, saatSiap]);
   const isiFoto = foto.length ? foto : (tema.fotoContoh ?? []);
   return (
     <div
-      className="@container relative aspect-9/16 w-full overflow-hidden leading-[1.3]"
+      className={`@container relative aspect-9/16 w-full overflow-hidden leading-[1.3] ${hidup ? gaya.gerak : ""}`}
       // Sampul yang belum terlihat tidak digambar dulu, supaya katalog ringan
       style={{
         background: LATAR[desain] ?? tema.gelap,
@@ -629,6 +703,8 @@ export default function Sampul({
         lubang={lubang}
         tokoh={tokoh}
         hidup={hidup}
+        langsung={langsung}
+        saatSiap={saatSiap}
       />
     </div>
   );
