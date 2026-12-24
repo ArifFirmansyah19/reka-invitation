@@ -46,6 +46,22 @@ const ubah = (tabel, id, isi) =>
   });
 const berhasil = ({ data }) => Array.isArray(data) && data.length > 0;
 
+/* Konten Instagram */
+
+// Pasangan yang sudah menolak dari akunnya tidak bisa diubah dari sini
+export async function catatIzinFeed(_, isi) {
+  await wajibAdmin();
+  const id = teks(isi, "id");
+  if (!UUID.test(id)) return GAGAL;
+  const { data } = await dbAdmin("rpc/atur_izin_feed", {
+    metode: "POST",
+    isi: { p_undangan: id, p_boleh: true },
+  });
+  if (data === "ditolak")
+    return { galat: "Pasangan ini sudah memilih tidak mengizinkan." };
+  return data === "ok" ? selesai("Izinnya tercatat.") : GAGAL;
+}
+
 /* Unggahan */
 
 const JENIS_FILE = {

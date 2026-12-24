@@ -1,6 +1,7 @@
 "use client";
 
 import { Printer } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { motion } from "motion/react";
 import { rupiah } from "@/lib/paket";
@@ -100,21 +101,21 @@ export default function RekaBooth({ pasangan, situs }) {
               <p className="max-w-[24ch] text-xl leading-snug font-bold">
                 Scan pakai kamera HP, langsung bisa jepret.
               </p>
-              <a
+              <Link
                 href={`/demo/booth/qr?template=${encodeURIComponent(bingkai.id)}`}
                 className={`mt-1 ${TAUTAN} ${FOKUS}`}
               >
                 <Printer aria-hidden="true" size={18} />
                 Lihat poster untuk meja tamu
-              </a>
+              </Link>
             </div>
           </div>
-          <a
+          <Link
             href={coba}
             className={`self-start lg:hidden ${TOMBOL_GARIS} ${FOKUS}`}
           >
             Coba pakai kameramu
-          </a>
+          </Link>
         </div>
 
         <div className="flex flex-col items-center">

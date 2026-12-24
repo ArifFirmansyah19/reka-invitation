@@ -6,6 +6,7 @@ import { MotionConfig, motion } from "motion/react";
 import Link from "next/link";
 import { Tanya } from "@/components/Bantuan";
 import { useKatalog } from "@/components/Katalog";
+import { useMusikSitus } from "@/components/Musik";
 import { isiBantuan } from "@/lib/bantuan";
 import { posisiFoto } from "@/lib/foto";
 import { tautanWhatsApp } from "@/lib/kontak";
@@ -34,7 +35,6 @@ import {
   TOMBOL_TERANG,
   WADAH,
 } from "./gaya";
-import useMusik from "./useMusik";
 import Ringkas from "./Ringkas";
 
 const CONTOH = {
@@ -94,10 +94,14 @@ function Atas({ tema, onPilih, children }) {
 
 export default function Landing({ situs, kontak }) {
   const katalog = useKatalog();
+  // Pemutarnya dipasang di luar halaman ini, jadi lagunya tetap jalan saat
+  // pindah halaman
+  const musik = useMusikSitus();
+  const { atur } = musik;
   const [idTema, setIdTema] = useState(
     () => (katalog.tema.find((t) => t.siap) ?? katalog.tema[0]).id,
   );
-  const [lagu, setLagu] = useState(katalog.laguBawaan);
+  const [lagu, setLagu] = useState(() => musik.lagu || katalog.laguBawaan);
   const [tautanLagu, setTautanLagu] = useState("");
   const [chatTerbuka, setChatTerbuka] = useState(false);
   // Menyimpan id tema yang sedang dibuka, jadi ganti tema otomatis kembali ke sampul
@@ -116,7 +120,6 @@ export default function Landing({ situs, kontak }) {
   const idVideo = lagu.startsWith(AWALAN_YOUTUBE)
     ? lagu.slice(AWALAN_YOUTUBE.length) || idDariTautan(tautanLagu)
     : null;
-  const musik = useMusik({ lagu, idVideo, laguCadangan: tema.lagu });
   const pemutar = {
     idVideo,
     nyala: musik.nyala,
@@ -128,6 +131,10 @@ export default function Landing({ situs, kontak }) {
     idVideo && !musik.pakaiVideo
       ? cariLagu(tema.lagu).judul
       : (judulPilihan ?? "Lagu pilihanmu");
+  useEffect(() => {
+    atur({ lagu, idVideo, laguCadangan: tema.lagu, judul: judulLagu });
+  }, [atur, lagu, idVideo, tema.lagu, judulLagu]);
+
   const semuaTanya = isiBantuan(katalog).flatMap((k) => k.isi);
   const tanya = TANYA.map((id) => semuaTanya.find((t) => t.id === id)).filter(
     Boolean,
@@ -138,11 +145,7 @@ export default function Landing({ situs, kontak }) {
     <MotionConfig reducedMotion="user">
       <PitaPromo {...katalog} />
       <Atas tema={tema} onPilih={setIdTema}>
-        <CobaDulu
-          pasangan={CONTOH}
-          situs={situs}
-          onPindah={musik.berhentiDulu}
-        />
+        <CobaDulu pasangan={CONTOH} situs={situs} />
         <Katalog pasangan={CONTOH} />
         <Demo
           tema={tema}
@@ -256,32 +259,6 @@ export default function Landing({ situs, kontak }) {
           />
         </motion.div>
       )}
-
-      <button
-        type="button"
-        data-musik
-        aria-pressed={musik.nyala}
-        title={judulLagu}
-        onClick={musik.nyala ? musik.matikan : musik.cobaLagi}
-        className={`fixed bottom-4 left-4 z-30 inline-flex min-h-13 min-w-13 cursor-pointer items-center justify-center gap-2.5 rounded-full border-[1.5px] border-tinta bg-white font-bold 2xl:px-5 ${FOKUS}`}
-      >
-        <svg
-          aria-hidden="true"
-          width="20"
-          height="20"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <path d="M7 15V4l10-2v11" />
-          <circle cx="4.5" cy="15" r="2.5" />
-          <circle cx="14.5" cy="13" r="2.5" />
-        </svg>
-        <span className="max-2xl:sr-only">
-          {musik.nyala ? "Matikan musik" : "Putar musik"}
-        </span>
-      </button>
 
       <ChatAdmin terbuka={chatTerbuka} onGanti={setChatTerbuka} />
     </MotionConfig>

@@ -96,10 +96,10 @@ export default function PosterQr({
               Home
             </Link>
           )}
-          <a href={kembali} className={`${TAUTAN} ${FOKUS}`}>
+          <Link href={kembali} className={`${TAUTAN} ${FOKUS}`}>
             <ArrowLeft aria-hidden="true" size={20} />
             Kembali
-          </a>
+          </Link>
         </div>
         <h1 className="text-[32px] leading-tight font-bold tracking-[-0.03em] md:text-4xl">
           Kode QR untuk hari H

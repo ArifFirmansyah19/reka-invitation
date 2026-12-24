@@ -30,7 +30,7 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts",
     "app/admin/(panel)/products/undangan/page.jsx",
-    "app/page.jsx"
+    "app/(situs)/page.jsx"
   ],
   "exclude": ["node_modules", "supabase"]
 }

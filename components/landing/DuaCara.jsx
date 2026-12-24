@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useKatalog } from "@/components/Katalog";
 import PeragaChat from "./PeragaChat";
 import PeragaEdit from "./PeragaEdit";
@@ -59,9 +60,9 @@ export default function DuaCara({ onChat }) {
         <PeragaEdit />
         <Langkah daftar={SENDIRI} />
         <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-4">
-          <a href="/coba" className={`${TOMBOL_GELAP} ${FOKUS}`}>
+          <Link href="/coba" className={`${TOMBOL_GELAP} ${FOKUS}`}>
             Coba isi sekarang
-          </a>
+          </Link>
           <p className="font-semibold">Bisa di semua kelas.</p>
         </div>
       </div>

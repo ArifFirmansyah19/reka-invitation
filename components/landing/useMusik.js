@@ -6,6 +6,9 @@ import { AWALAN_YOUTUBE } from "@/lib/youtube";
 
 const KUNCI = "reka-musik";
 
+// Keadaan musik halaman umum, supaya bisa lanjut sepulang dari demo
+const ingatan = { nyala: false, lagu: "", detik: 0 };
+
 function bacaPilihan() {
   try {
     return sessionStorage.getItem(KUNCI);
@@ -25,9 +28,19 @@ function simpanPilihan(nilai) {
 // Satu pengatur untuk lagu Reka (MP3) dan lagu YouTube, supaya tidak pernah
 // berbunyi bersamaan. Browser menahan suara sampai halaman disentuh, jadi musik
 // mulai pada sentuhan, klik, atau ketikan pertama.
-export default function useMusik({ lagu, idVideo, laguCadangan }) {
+// otomatis: boleh mulai sendiri pada sentuhan itu. ingat: lanjut dari posisi
+// terakhir kalau pemutarnya sempat ditutup.
+export default function useMusik({
+  lagu,
+  idVideo,
+  laguCadangan,
+  otomatis = true,
+  ingat = false,
+}) {
   const audioRef = useRef(null);
-  const [nyala, setNyala] = useState(false);
+  const [nyala, setNyala] = useState(
+    () => ingat && ingatan.nyala && bacaPilihan() !== "mati",
+  );
   // Berhenti sementara, misalnya saat tamu merekam suara
   const [jeda, setJeda] = useState(false);
   // Pesan untuk tiap video yang gagal, disimpan per id
@@ -47,11 +60,19 @@ export default function useMusik({ lagu, idVideo, laguCadangan }) {
     audio.preload = "none";
     audioRef.current = audio;
     return () => {
+      if (ingat && audio.dataset.lagu) {
+        ingatan.lagu = audio.dataset.lagu;
+        ingatan.detik = audio.currentTime;
+      }
       audio.pause();
       audio.removeAttribute("src");
       audioRef.current = null;
     };
-  }, []);
+  }, [ingat]);
+
+  useEffect(() => {
+    if (ingat) ingatan.nyala = nyala;
+  }, [ingat, nyala]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -63,6 +84,17 @@ export default function useMusik({ lagu, idVideo, laguCadangan }) {
     if (audio.dataset.lagu !== idReka) {
       audio.dataset.lagu = idReka;
       audio.src = berkasLagu(idReka);
+      if (ingat && ingatan.lagu === idReka) {
+        const { detik } = ingatan;
+        audio.addEventListener(
+          "loadedmetadata",
+          () => {
+            audio.currentTime = detik;
+          },
+          { once: true },
+        );
+      }
+      if (ingat) ingatan.lagu = "";
     }
     audio.play().catch(() => {
       if (!batal) setNyala(false);
@@ -78,10 +110,10 @@ export default function useMusik({ lagu, idVideo, laguCadangan }) {
       batal = true;
       document.removeEventListener("visibilitychange", saatPindahTab);
     };
-  }, [nyala, jeda, pakaiVideo, idReka]);
+  }, [nyala, jeda, pakaiVideo, idReka, ingat]);
 
   useEffect(() => {
-    if (bacaPilihan() === "mati") return;
+    if (!otomatis || bacaPilihan() === "mati") return;
     const PEMICU = ["pointerup", "touchend", "keydown"];
     const lepasPemicu = () =>
       PEMICU.forEach((nama) => document.removeEventListener(nama, saatSentuh));
@@ -97,7 +129,7 @@ export default function useMusik({ lagu, idVideo, laguCadangan }) {
     }
     PEMICU.forEach((nama) => document.addEventListener(nama, saatSentuh));
     return lepasPemicu;
-  }, []);
+  }, [otomatis]);
 
   return {
     nyala: nyala && !jeda,

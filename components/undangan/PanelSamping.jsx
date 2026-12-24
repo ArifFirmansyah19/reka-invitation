@@ -49,11 +49,11 @@ function useGulir() {
 
 // Batang kecil yang bergerak selama lagunya berbunyi
 const Irama = () => (
-  <span aria-hidden="true" className="flex h-4.5 items-end gap-[3px]">
+  <span aria-hidden="true" className="flex h-3.5 items-end gap-[2.5px]">
     {[0, 0.35, 0.18].map((jeda) => (
       <span
         key={jeda}
-        className="h-full w-[3px] origin-bottom rounded-full bg-current motion-safe:animate-irama"
+        className="h-full w-[2.5px] origin-bottom rounded-full bg-current motion-safe:animate-irama"
         style={{ animationDelay: `${-jeda * 2}s` }}
       />
     ))}
@@ -69,12 +69,13 @@ export default function PanelSamping({ tema, musik, onFoto }) {
     const jeda = setTimeout(() => setLabel(false), 7000);
     return () => clearTimeout(jeda);
   }, []);
-  const TOMBOL = `grid size-11 cursor-pointer place-items-center rounded-full transition-colors hover:bg-current/15 active:bg-current/25 ${FOKUS_TERANG}`;
+  // Tombolnya kecil, tapi daerah sentuhnya melebar sedikit ke kiri
+  const TOMBOL = `relative grid h-9 w-8 cursor-pointer place-items-center rounded-full transition-colors hover:bg-current/15 active:bg-current/25 after:absolute after:inset-y-0 after:right-0 after:-left-2.5 ${FOKUS_TERANG}`;
   return (
     <div
       data-panel
       // Di tema "Lagi Ramai" tepi kanan bawahnya sudah berisi tombol
-      className={`sticky z-20 h-0 ${tema.susunan === "gulir" ? "top-[18svh]" : "top-[calc(50svh-74px)]"}`}
+      className={`sticky z-20 h-0 ${tema.susunan === "gulir" ? "top-[18svh]" : "top-[calc(50svh-58px)]"}`}
     >
       <motion.div
         initial={{ x: "110%" }}
@@ -88,7 +89,7 @@ export default function PanelSamping({ tema, musik, onFoto }) {
             initial={false}
             animate={label ? { x: 0, opacity: 1 } : { x: 16, opacity: 0 }}
             transition={{ duration: 0.6 }}
-            className="pointer-events-none absolute top-2 right-full rotate-180 rounded-r-lg px-1 py-2.5 text-[13px] leading-none font-bold [writing-mode:vertical-rl]"
+            className="pointer-events-none absolute top-2 right-full rotate-180 rounded-r-md px-[3px] py-2 text-[11px] leading-none font-bold [writing-mode:vertical-rl]"
             style={{ backgroundColor: tema.aksen, color: tema.gelap }}
           >
             Photobooth
@@ -97,7 +98,7 @@ export default function PanelSamping({ tema, musik, onFoto }) {
         <div
           role="group"
           aria-label="Pintasan"
-          className="relative flex flex-col rounded-l-2xl py-1.5 pr-0.5 pl-1 shadow-[0_4px_18px_rgb(0_0_0/0.35)] ring-1 ring-white/25"
+          className="relative flex flex-col rounded-l-xl py-1 pl-0.5 shadow-[0_4px_18px_rgb(0_0_0/0.35)] ring-1 ring-white/25"
           style={{ backgroundColor: tema.gelap, color: tema.aksen }}
         >
           {onFoto && (
@@ -111,7 +112,7 @@ export default function PanelSamping({ tema, musik, onFoto }) {
               }}
               className={TOMBOL}
             >
-              <Camera aria-hidden="true" size={22} />
+              <Camera aria-hidden="true" size={17} />
             </button>
           )}
           <button
@@ -123,9 +124,9 @@ export default function PanelSamping({ tema, musik, onFoto }) {
             className={TOMBOL}
           >
             {gulir ? (
-              <Pause aria-hidden="true" size={20} fill="currentColor" />
+              <Pause aria-hidden="true" size={15} fill="currentColor" />
             ) : (
-              <ArrowDown aria-hidden="true" size={22} />
+              <ArrowDown aria-hidden="true" size={17} />
             )}
           </button>
           <button
@@ -141,8 +142,8 @@ export default function PanelSamping({ tema, musik, onFoto }) {
               <Irama />
             ) : (
               <span className="relative">
-                <Music2 aria-hidden="true" size={21} />
-                <span className="absolute top-1/2 left-1/2 h-[2px] w-7 -translate-1/2 -rotate-45 rounded-full bg-current" />
+                <Music2 aria-hidden="true" size={16} />
+                <span className="absolute top-1/2 left-1/2 h-[1.5px] w-5.5 -translate-1/2 -rotate-45 rounded-full bg-current" />
               </span>
             )}
           </button>

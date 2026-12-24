@@ -146,6 +146,18 @@ export async function simpanUndanganSaya(_, isi) {
   return selesai("Undangan tersimpan.");
 }
 
+export async function izinFeedSaya(_, isi) {
+  const id = teks(isi, "id");
+  if (!UUID.test(id)) return GAGAL;
+  const { data } = await rpcSaya("atur_izin_feed", {
+    p_undangan: id,
+    p_boleh: teks(isi, "boleh") === "ya",
+  });
+  if (data !== "ok") return GAGAL;
+  revalidatePath("/admin/konten");
+  return selesai("Pilihanmu tersimpan.");
+}
+
 export async function ajukanSaya(_, isi) {
   const u = await ambilSatuSaya(teks(isi, "id"));
   if (!u) return GAGAL;

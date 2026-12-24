@@ -14,6 +14,7 @@ import {
   ajukanSaya,
   hapusUcapanSaya,
   hapusUndanganSaya,
+  izinFeedSaya,
   simpanUndanganSaya,
 } from "./aksi";
 import { langkah, statusSaya } from "./langkah";
@@ -165,6 +166,37 @@ export default function DetailSaya({ u, tema, lagu, situs, alamatFoto }) {
               )}
             </div>
           </section>
+          {!batal && (
+            <section>
+              <h2 className={JUDUL}>Tampil di Instagram Reka</h2>
+              <p className="mt-1 mb-4 text-redup">
+                {u.boleh_feed === true
+                  ? "Kamu mengizinkan. Terima kasih! Yang tampil hanya foto, nama panggilan, dan bulan acaranya."
+                  : u.boleh_feed === false
+                    ? "Kamu tidak mengizinkan. Fotomu tidak akan kami tampilkan."
+                    : "Boleh satu fotomu kami tampilkan? Yang tampil hanya foto, nama panggilan, dan bulan acaranya."}
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                {u.boleh_feed !== true && (
+                  <TombolAksi
+                    aksi={izinFeedSaya}
+                    data={{ id: u.id, boleh: "ya" }}
+                  >
+                    {u.boleh_feed === false ? "Jadi boleh" : "Boleh"}
+                  </TombolAksi>
+                )}
+                {u.boleh_feed !== false && (
+                  <TombolAksi
+                    aksi={izinFeedSaya}
+                    data={{ id: u.id, boleh: "tidak" }}
+                    gaya="teks"
+                  >
+                    {u.boleh_feed ? "Jangan tampilkan lagi" : "Tidak"}
+                  </TombolAksi>
+                )}
+              </div>
+            </section>
+          )}
           {u.keadaan === "aktif" && (
             <section>
               <h2 className={`mb-4 ${JUDUL}`}>Bagikan</h2>

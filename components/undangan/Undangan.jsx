@@ -4,6 +4,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { JENIS_BERHENTI, JENIS_BUNYI } from "@/lib/kabarMusik";
 import { rupiah } from "@/lib/paket";
 import Kelopak from "@/components/landing/Kelopak";
 import PemutarYouTube from "@/components/landing/PemutarYouTube";
@@ -97,6 +98,29 @@ export default function Undangan({
     idVideo,
     laguCadangan: tema.lagu,
   });
+  const { nyala: berbunyi, berhentiDulu } = musik;
+  // Di dalam bingkai: lagu halaman luarnya mengalah selama undangan ini
+  // berbunyi, dan lanjut lagi setelah undangannya ditutup
+  useEffect(() => {
+    if (dalamBingkai && berbunyi)
+      window.parent.postMessage(
+        { jenis: JENIS_BUNYI, bunyi: true },
+        window.location.origin,
+      );
+  }, [dalamBingkai, berbunyi]);
+  useEffect(() => {
+    if (!dalamBingkai) return;
+    const { origin } = window.location;
+    const terima = (e) => {
+      if (e.origin === origin && e.data?.jenis === JENIS_BERHENTI)
+        berhentiDulu();
+    };
+    window.addEventListener("message", terima);
+    return () => {
+      window.removeEventListener("message", terima);
+      window.parent.postMessage({ jenis: JENIS_BUNYI, bunyi: false }, origin);
+    };
+  }, [dalamBingkai, berhentiDulu]);
   const Isi = SUSUNAN[tema.susunan];
   const Pembuka = PEMBUKA[tema.susunan];
   const SampulPenuh = SAMPUL_PENUH[tema.susunan];

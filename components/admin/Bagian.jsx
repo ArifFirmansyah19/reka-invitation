@@ -25,6 +25,11 @@ export const STATUS = {
   ditolak: { nama: "Ditolak", kelas: MERAH },
   terkirim: { nama: "Sudah dikirim", kelas: HIJAU },
   belum_kirim: { nama: "Belum dikirim", kelas: KUNING },
+  // Izin menampilkan foto di Instagram Reka
+  izin: { nama: "Boleh dipakai", kelas: HIJAU },
+  tanya: { nama: "Belum menjawab", kelas: KUNING },
+  tolak: { nama: "Tidak boleh", kelas: MERAH },
+  contoh: { nama: "Contoh", kelas: ABU },
 };
 
 export const CARA = { sendiri: "Edit sendiri", admin: "Dibuatkan admin" };

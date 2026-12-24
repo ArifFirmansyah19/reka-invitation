@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import Link from "next/link";
 import KodeQr from "@/components/booth/KodeQr";
 import MiniStrip from "@/components/booth/MiniStrip";
 import { useKatalog } from "@/components/Katalog";
@@ -26,15 +26,15 @@ function Pintu({ judul, ket, alamat, situs, tombol, kelas }) {
         <p className="mt-2 font-semibold">Scan pakai kamera HP</p>
       </div>
       {tombol ? (
-        <a
+        <Link
           href={alamat}
           className={`mt-5 max-sm:w-full max-sm:px-2 max-sm:text-base ${kelas}`}
         >
           {tombol}
-        </a>
+        </Link>
       ) : (
         <TombolBuka
-          sebagai="a"
+          sebagai={Link}
           href={alamat}
           className={`mt-5 whitespace-nowrap max-sm:w-full max-sm:gap-2 max-sm:px-2 max-sm:text-sm ${kelas}`}
         />
@@ -45,18 +45,9 @@ function Pintu({ judul, ket, alamat, situs, tombol, kelas }) {
 
 // Undangan dan RekaBooth contoh yang bisa langsung dimainkan pengunjung.
 // Undangannya memakai tema paling atas di menu Tema.
-export default function CobaDulu({ pasangan, situs, onPindah }) {
+export default function CobaDulu({ pasangan, situs }) {
   const { tema: daftar, bingkai } = useKatalog();
   const tema = daftar.find((t) => t.siap) ?? daftar[0];
-
-  // Undangan contoh punya musik sendiri, jadi musik halaman ini mengalah
-  useEffect(() => {
-    const cek = () => {
-      if (document.activeElement?.id === "coba-undangan") onPindah();
-    };
-    window.addEventListener("blur", cek);
-    return () => window.removeEventListener("blur", cek);
-  }, [onPindah]);
 
   return (
     <section id="coba" className="pt-18 lg:pt-28">
@@ -68,15 +59,14 @@ export default function CobaDulu({ pasangan, situs, onPindah }) {
           className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 px-5 py-10 text-white sm:grid-cols-[auto_minmax(0,22rem)] sm:justify-center sm:gap-x-10 sm:py-12 md:px-10 lg:py-16"
           style={{ backgroundColor: tema.gelap }}
         >
-          <a
+          <Link
             href={`/demo/${tema.id}`}
             aria-label={`Buka undangan contoh ${tema.nama}`}
             className={`w-38 sm:w-64 lg:hidden ${FOKUS_TERANG}`}
           >
             <Sampul tema={tema} lubang={tema.gelap} {...pasangan} />
-          </a>
+          </Link>
           <iframe
-            id="coba-undangan"
             src={`/demo/${tema.id}?bingkai=1`}
             title={`Undangan contoh ${tema.nama}`}
             loading="lazy"
