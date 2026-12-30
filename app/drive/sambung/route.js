@@ -9,7 +9,9 @@ import { SITUS } from "@/lib/supabase";
 export async function GET(request) {
   const isi = new URL(request.url).searchParams;
   const id = isi.get("undangan") ?? "";
-  const untuk = isi.get("untuk") === "suara" ? "suara" : "booth";
+  const untuk = ["suara", "galeri"].includes(isi.get("untuk"))
+    ? isi.get("untuk")
+    : "booth";
   const { peran } = await wajibMasuk(`/user/undangan/${id}/${untuk}`);
   const dari =
     peran !== "pengguna" && isi.get("dari") === "admin" ? "admin" : "user";

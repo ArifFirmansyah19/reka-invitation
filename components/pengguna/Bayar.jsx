@@ -189,8 +189,7 @@ function Selesai({ u, baris, invoice, lunas, kontak }) {
     alamat: invoice.alamat,
   });
   const kurang = kurangIsi(u.isi).map(([nama]) => nama);
-  const perluDrive =
-    lunas && baris.find((b) => b.id === "booth" || b.id === "suara");
+  const perluDrive = lunas && baris.find((b) => b.id !== "undangan");
   return (
     <section className={`${KARTU} text-center`}>
       <Berhasil />
@@ -267,7 +266,7 @@ function Selesai({ u, baris, invoice, lunas, kontak }) {
   );
 }
 
-// untuk: "undangan", "booth", atau "suara". Tagihan tambahan tidak punya invoice
+// untuk: "undangan" atau salah satu kunci TAMBAHAN. Tagihan tambahan tidak punya invoice
 // sendiri. tagihan dan invoice hanya ada untuk undangan.
 export default function Bayar({
   u,

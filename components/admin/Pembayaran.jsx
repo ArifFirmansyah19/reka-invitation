@@ -381,6 +381,7 @@ export default function Pembayaran({
                     {TAMBAHAN[b.untuk] && `${TAMBAHAN[b.untuk].nama}, `}
                     {b.rincian.booth && "dengan RekaBooth, "}
                     {b.rincian.suara && "dengan RekaVoice, "}
+                    {b.rincian.galeri && "dengan GaleryManten, "}
                     {rupiah(b.jumlah)}, {b.tujuan}
                     {b.alasan && `. ${b.alasan}`}
                   </p>

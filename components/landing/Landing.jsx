@@ -34,6 +34,7 @@ import Hero from "./Hero";
 import Katalog from "./Katalog";
 import Kepala from "./Kepala";
 import PemutarYouTube from "./PemutarYouTube";
+import GaleryManten from "./GaleryManten";
 import RekaBooth from "./RekaBooth";
 import Testimoni from "./Testimoni";
 import UntukPengantin from "./UntukPengantin";
@@ -305,6 +306,7 @@ export default function Landing({ situs, kontak }) {
         <DuaCara onChat={() => setChatTerbuka(true)} />
         <UntukPengantin />
         <RekaBooth pasangan={CONTOH} situs={situs} />
+        <GaleryManten situs={situs} />
         <Harga />
         <section
           aria-labelledby="judul-tanya"

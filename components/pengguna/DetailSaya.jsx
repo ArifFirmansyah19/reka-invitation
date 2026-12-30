@@ -4,6 +4,7 @@ import {
   ChevronRight,
   Eye,
   LockKeyhole,
+  Images,
   Mic,
   Shuffle,
   Users,
@@ -89,6 +90,12 @@ export default function DetailSaya({
       Ikon: Mic,
       nama: "RekaVoice",
       ket: "Tamu merekam ucapannya",
+    },
+    {
+      href: `${dasar}/galeri`,
+      Ikon: Images,
+      nama: "GaleryManten",
+      ket: "Foto dari HP tamu lewat kode QR",
     },
   ];
   return (

@@ -599,7 +599,8 @@ export async function simpanPengaturan(_, isi) {
     return { galat: "Nama akun Instagram atau TikTok belum benar." };
   const booth = angka(isi, "harga_booth", 0, 100000000);
   const suara = angka(isi, "harga_suara", 0, 100000000);
-  if (booth === null || suara === null)
+  const galeri = angka(isi, "harga_galeri", 0, 100000000);
+  if ([booth, suara, galeri].includes(null))
     return { galat: "Harga tambahan ditulis angka saja." };
   const google = teks(isi, "google_client_id");
   if (google && !/^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(google))
@@ -619,6 +620,7 @@ export async function simpanPengaturan(_, isi) {
     google_client_id: google,
     harga_booth: booth,
     harga_suara: suara,
+    harga_galeri: galeri,
     instagram,
     tiktok,
   });

@@ -4,7 +4,7 @@ import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { gayaTombol } from "@/components/admin/gaya";
 
-export default function SalinLink({ tautan }) {
+export default function SalinLink({ tautan, gaya = "utama" }) {
   const [disalin, setDisalin] = useState(false);
   return (
     <button
@@ -18,7 +18,7 @@ export default function SalinLink({ tautan }) {
           window.prompt("Salin dari sini:", tautan);
         }
       }}
-      className={`gap-2 ${gayaTombol("utama")}`}
+      className={`gap-2 ${gayaTombol(gaya)}`}
     >
       {disalin ? (
         <Check aria-hidden="true" size={18} />

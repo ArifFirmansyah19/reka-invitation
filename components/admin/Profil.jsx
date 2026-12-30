@@ -1,6 +1,7 @@
 "use client";
 
 import { Camera, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import { kirimKodeSah, sahkanNomor, ubahNomor } from "@/components/akun/aksi";
 import { FOKUS } from "@/components/landing/gaya";
@@ -242,7 +243,20 @@ export default function Profil({ pengguna, berkas, waSiap }) {
         </section>
         <section>
           <h2 className={JUDUL}>Kata sandi</h2>
-          <FormSandi email={pengguna.email} />
+          {pengguna.tanpaSandi ? (
+            <>
+              <p className="mb-4 max-w-[44ch] text-pretty text-redup">
+                Kamu masuk pakai Google, jadi tidak perlu kata sandi. Mau bisa
+                masuk pakai email juga? Buat lewat kode yang kami kirim ke
+                emailmu.
+              </p>
+              <Link href="/forgot-password" className={gayaTombol("garis")}>
+                Buat kata sandi
+              </Link>
+            </>
+          ) : (
+            <FormSandi email={pengguna.email} />
+          )}
         </section>
         <section>
           <h2 className={JUDUL}>WhatsApp</h2>

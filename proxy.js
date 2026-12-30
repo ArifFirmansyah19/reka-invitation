@@ -50,5 +50,6 @@ export const config = {
     "/register",
     "/reset-password",
     "/lengkapi",
+    "/api/chat/:path*",
   ],
 };

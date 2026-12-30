@@ -4,6 +4,7 @@ import { ChevronDown, Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { TAUTAN_TEKS, FOKUS, TAUTAN, WADAH } from "@/components/landing/gaya";
+import { Kepala } from "@/components/admin/Bagian";
 import { uraiJawaban } from "@/lib/bantuan";
 
 // Alamat https:// di dalam tulisan dijadikan link
@@ -102,7 +103,8 @@ const semuaKata = (t) =>
     .join(" ")
     .toLowerCase();
 
-export default function Bantuan({ kelompok }) {
+// dalam: dibuka di akun pelanggan, jadi kepalanya mengikuti halaman lain di sana
+export default function Bantuan({ kelompok, dalam = false }) {
   const [cari, setCari] = useState("");
   // Link seperti /bantuan#belum-aktif langsung membuka jawabannya
   useEffect(() => {
@@ -117,6 +119,7 @@ export default function Bantuan({ kelompok }) {
     return () => window.removeEventListener("hashchange", buka);
   }, []);
 
+  const Isi = dalam ? "div" : "main";
   const kata = cari.toLowerCase().split(/\s+/).filter(Boolean);
   const tampil = kelompok
     .map((k) => ({
@@ -130,12 +133,18 @@ export default function Bantuan({ kelompok }) {
 
   return (
     <>
-      <div className="bg-biru-lembut">
-        <div className={`${WADAH} pt-8 pb-10 lg:pt-14 lg:pb-16`}>
-          <h1 className="text-[clamp(40px,6vw,84px)] leading-[0.95] font-extrabold tracking-[-0.05em]">
-            Ada kendala apa?
-          </h1>
-          <label className="relative mt-6 block max-w-2xl lg:mt-10">
+      <div className={dalam ? "" : "bg-biru-lembut"}>
+        <div className={dalam ? "" : `${WADAH} pt-8 pb-10 lg:pt-14 lg:pb-16`}>
+          {dalam ? (
+            <Kepala judul="Bantuan" />
+          ) : (
+            <h1 className="text-[clamp(40px,6vw,84px)] leading-[0.95] font-extrabold tracking-[-0.05em]">
+              Ada kendala apa?
+            </h1>
+          )}
+          <label
+            className={`relative block max-w-2xl ${dalam ? "" : "mt-6 lg:mt-10"}`}
+          >
             <span className="sr-only">Cari di Bantuan</span>
             <Search
               aria-hidden="true"
@@ -152,8 +161,8 @@ export default function Bantuan({ kelompok }) {
           </label>
         </div>
       </div>
-      <main
-        className={`${WADAH} grid gap-x-16 pt-8 pb-20 lg:grid-cols-[250px_1fr] lg:pt-14 lg:pb-28`}
+      <Isi
+        className={`grid gap-x-16 ${dalam ? "pt-5 lg:grid-cols-[200px_1fr] lg:pt-10" : `${WADAH} pt-8 pb-20 lg:grid-cols-[250px_1fr] lg:pt-14 lg:pb-28`}`}
       >
         <nav
           aria-label="Topik bantuan"
@@ -204,7 +213,7 @@ export default function Bantuan({ kelompok }) {
             </p>
           )}
         </div>
-      </main>
+      </Isi>
     </>
   );
 }

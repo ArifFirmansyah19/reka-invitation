@@ -11,6 +11,7 @@ import {
   TOMBOL_KECIL,
   WADAH,
 } from "@/components/landing/gaya";
+import { Kepala } from "@/components/admin/Bagian";
 import { ADEGAN } from "./AdeganPesan";
 
 const LANGKAH = [
@@ -41,7 +42,7 @@ const LANGKAH = [
   {
     id: "checkout",
     judul: "Checkout",
-    ket: "Buka Keranjang. Tambah template RekaBooth atau RekaVoice kalau mau, pakai kode promo, dan pilih invoice dikirim ke mana.",
+    ket: "Buka Keranjang. Tambah RekaBooth, RekaVoice, atau GaleryManten kalau mau, pakai kode promo, dan pilih invoice dikirim ke mana.",
     tautan: ["/user/bayar", "Buka keranjang"],
   },
   {
@@ -84,6 +85,9 @@ const LANGKAH = [
   },
 ];
 
+// Di akun pelanggan, mencoba tema dan mendaftar sudah lewat
+const LANGKAH_AKUN = LANGKAH.filter((l) => !["tema", "daftar"].includes(l.id));
+
 const ULANG = 5600;
 
 function Hp({ id, bahan }) {
@@ -124,31 +128,47 @@ function Hp({ id, bahan }) {
 }
 
 // Panduan dari membuka web sampai menerima jawaban tamu. HP: satu langkah per
-// layar. Laptop: daftar langkah di samping peraganya.
-export default function CaraPesan({ tema, bingkai, harga, hargaBooth }) {
+// layar. Laptop: daftar langkah di samping peraganya. dalam: dibuka di akun
+// pelanggan, jadi judulnya mengikuti halaman lain di sana.
+export default function CaraPesan({
+  tema,
+  bingkai,
+  harga,
+  hargaBooth,
+  dalam = false,
+}) {
+  const daftar = dalam ? LANGKAH_AKUN : LANGKAH;
   const [kini, setKini] = useState(0);
   const atas = useRef(null);
-  const l = LANGKAH[kini];
+  const l = daftar[kini];
   const bahan = { tema, bingkai, harga, hargaBooth };
   const pindah = (i) => {
     setKini(i);
     if (window.innerWidth < 1024)
       atas.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  const akhir = kini === LANGKAH.length - 1;
+  const akhir = kini === daftar.length - 1;
   return (
     <MotionConfig reducedMotion="user">
-      <main className={`${WADAH} pt-8 pb-16 leading-[1.55] lg:pt-16 lg:pb-28`}>
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <h1 className={JUDUL}>Cara pesan</h1>
-          <Link href="/?tutor=1" className={`${TAUTAN} ${FOKUS}`}>
-            <Cat aria-hidden="true" size={20} />
-            Ditemani Oyen
-          </Link>
-        </div>
+      <div
+        className={`leading-[1.55] ${dalam ? "" : `${WADAH} pt-8 pb-16 lg:pt-16 lg:pb-28`}`}
+      >
+        {dalam ? (
+          <Kepala judul="Cara pesan">
+            Dari undangan kosong sampai jawaban tamu masuk.
+          </Kepala>
+        ) : (
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+            <h1 className={JUDUL}>Cara pesan</h1>
+            <Link href="/?tutor=1" className={`${TAUTAN} ${FOKUS}`}>
+              <Cat aria-hidden="true" size={20} />
+              Ditemani Oyen
+            </Link>
+          </div>
+        )}
         <div
           ref={atas}
-          className="mt-6 grid scroll-mt-20 items-start gap-6 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16"
+          className={`grid scroll-mt-20 items-start gap-6 ${dalam ? "" : "mt-6 lg:mt-10"} lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16`}
         >
           <div className="rounded-3xl bg-kuning px-5 py-5 lg:sticky lg:top-24 lg:rounded-lg lg:py-12">
             <Hp id={l.id} bahan={bahan} />
@@ -156,7 +176,7 @@ export default function CaraPesan({ tema, bingkai, harga, hargaBooth }) {
 
           <section aria-live="polite" className="lg:hidden">
             <div aria-hidden="true" className="flex gap-1">
-              {LANGKAH.map((x, i) => (
+              {daftar.map((x, i) => (
                 <span
                   key={x.id}
                   className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${i <= kini ? "bg-ceri" : "bg-garis"}`}
@@ -164,7 +184,7 @@ export default function CaraPesan({ tema, bingkai, harga, hargaBooth }) {
               ))}
             </div>
             <p className="mt-4 text-redup">
-              Langkah {kini + 1} dari {LANGKAH.length}
+              Langkah {kini + 1} dari {daftar.length}
             </p>
             <div className="min-h-34">
               <h2 className="text-[28px] leading-tight font-bold tracking-[-0.03em]">
@@ -184,10 +204,10 @@ export default function CaraPesan({ tema, bingkai, harga, hargaBooth }) {
               </button>
               {akhir ? (
                 <Link
-                  href="/coba"
+                  href={dalam ? "/user/buat" : "/coba"}
                   className={`flex-1 ${TOMBOL_KECIL} ${FOKUS}`}
                 >
-                  Mulai coba
+                  {dalam ? "Buat undangan" : "Mulai coba"}
                 </Link>
               ) : (
                 <button
@@ -203,7 +223,7 @@ export default function CaraPesan({ tema, bingkai, harga, hargaBooth }) {
           </section>
 
           <ol>
-            {LANGKAH.map((x, i) => {
+            {daftar.map((x, i) => {
               const buka = i === kini;
               return (
                 <li key={x.id} className="border-t-[1.5px] border-garis">
@@ -236,7 +256,7 @@ export default function CaraPesan({ tema, bingkai, harga, hargaBooth }) {
             })}
           </ol>
         </div>
-      </main>
+      </div>
     </MotionConfig>
   );
 }

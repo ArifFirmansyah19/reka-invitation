@@ -4,20 +4,22 @@ import {
   ArrowLeft,
   ArrowLeftRight,
   Bell,
+  ChevronDown,
+  CircleUser,
   ExternalLink,
+  MessageCircle,
   Plus,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Lambang } from "@/components/landing/Logo";
 import { FOKUS } from "@/components/landing/gaya";
 import { jagaTautan } from "@/lib/browser";
 import FotoProfil from "./FotoProfil";
 import TombolKeluar from "./TombolKeluar";
-import { AREA, LAINNYA, aktif } from "./menu";
-
-const BARIS = `flex min-h-11 w-full items-center gap-3 rounded px-3 font-semibold hover:bg-kabut ${FOKUS}`;
+import { KABAR_CHAT, bukaSinyal } from "@/lib/sinyal";
+import { AREA, LAINNYA, aktif, obrolan, setinggiLayar } from "./menu";
 
 const NOTIF = "/admin/notifikasi";
 
@@ -42,8 +44,8 @@ const Merek = ({ href }) => (
   </Link>
 );
 
-// Menu samping di laptop
-function Samping({ area, jalur, pengguna, notif }) {
+// Menu samping di laptop. Akun dan tombol keluar ada di bar kanan atas.
+function Samping({ area, jalur, pengguna, notif, chat }) {
   return (
     <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-garis bg-white p-4 lg:flex">
       <div className="px-3 pt-2 pb-6">
@@ -57,55 +59,120 @@ function Samping({ area, jalur, pengguna, notif }) {
               {k.nama && (
                 <p className="px-3 pb-1.5 text-sm text-redup">{k.nama}</p>
               )}
-              {k.isi.map(({ href, nama, Ikon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={aktif(jalur, href) ? "page" : undefined}
-                  className={`flex min-h-10 items-center gap-3 rounded px-3 font-semibold ${FOKUS} ${
-                    aktif(jalur, href)
-                      ? "bg-ceri text-white"
-                      : "text-tinta hover:bg-kabut"
-                  }`}
-                >
-                  <Ikon aria-hidden="true" size={19} strokeWidth={2} />
-                  {nama}
-                  {href === NOTIF && <Angka n={notif} className="ml-auto" />}
-                </Link>
-              ))}
+              {k.isi
+                .filter(
+                  (m) =>
+                    m.href !== area.akun &&
+                    (m.href !== area.chat || chat !== undefined),
+                )
+                .map(({ href, nama, Ikon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={aktif(jalur, href) ? "page" : undefined}
+                    className={`flex min-h-10 items-center gap-3 rounded px-3 font-semibold ${FOKUS} ${
+                      aktif(jalur, href)
+                        ? "bg-ceri text-white"
+                        : "text-tinta hover:bg-kabut"
+                    }`}
+                  >
+                    <Ikon aria-hidden="true" size={19} strokeWidth={2} />
+                    {nama}
+                    {href === NOTIF && <Angka n={notif} className="ml-auto" />}
+                    {href === area.chat && (
+                      <Angka n={chat} className="ml-auto" />
+                    )}
+                  </Link>
+                ))}
             </div>
           ))}
       </nav>
-      <div className="border-t border-garis pt-4">
-        <Link
-          href={area.akun}
-          className={`mb-1 flex items-center gap-3 rounded px-3 py-2 hover:bg-kabut ${FOKUS}`}
-        >
-          <FotoProfil pengguna={pengguna} className="size-10" />
-          <span className="min-w-0">
-            <span className="block truncate font-semibold">
-              {pengguna.nama || pengguna.email}
-            </span>
-            <span className="block text-sm text-redup">Profil saya</span>
-          </span>
-        </Link>
-        {pengguna.peran !== "pengguna" && (
-          <Link href={area.lintas.href} className={BARIS}>
-            <ArrowLeftRight aria-hidden="true" size={19} />
-            {area.lintas.nama}
-          </Link>
-        )}
-        <Link href="/" className={BARIS}>
-          <ExternalLink aria-hidden="true" size={19} />
-          Buka website
-        </Link>
-        <TombolKeluar className={BARIS} />
-      </div>
     </aside>
   );
 }
 
-function BarAtas({ area, jalur, pengguna, notif }) {
+const PILIHAN = `flex min-h-11 w-full items-center gap-3 rounded px-3 font-semibold hover:bg-kabut ${FOKUS}`;
+
+// Bar atas di laptop. Foto dan namanya membuka menu akun.
+function BarLaptop({ area, jalur, pengguna }) {
+  const [buka, setBuka] = useState(false);
+  const ref = useRef(null);
+  const tombol = useRef(null);
+  useEffect(() => {
+    if (!buka) return;
+    const luar = (e) => !ref.current?.contains(e.target) && setBuka(false);
+    const tekan = (e) => {
+      if (e.key !== "Escape") return;
+      setBuka(false);
+      tombol.current?.focus();
+    };
+    document.addEventListener("pointerdown", luar);
+    document.addEventListener("focusin", luar);
+    document.addEventListener("keydown", tekan);
+    return () => {
+      document.removeEventListener("pointerdown", luar);
+      document.removeEventListener("focusin", luar);
+      document.removeEventListener("keydown", tekan);
+    };
+  }, [buka]);
+  const tutup = () => setBuka(false);
+  return (
+    <header className="sticky top-0 z-20 hidden h-16 items-center justify-end border-b border-garis bg-white px-8 lg:flex">
+      <div ref={ref} className="relative">
+        <button
+          ref={tombol}
+          type="button"
+          aria-expanded={buka}
+          aria-controls="menu-akun"
+          onClick={() => setBuka(!buka)}
+          className={`-mr-2 flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full py-1 pr-3 pl-1 font-semibold transition-colors hover:bg-kabut ${buka ? "bg-kabut" : ""} ${FOKUS}`}
+        >
+          <FotoProfil pengguna={pengguna} className="size-10" />
+          <span className="max-w-48 truncate">
+            {pengguna.nama || pengguna.email}
+          </span>
+          <ChevronDown
+            aria-hidden="true"
+            size={18}
+            className={`transition-transform ${buka ? "rotate-180" : ""}`}
+          />
+        </button>
+        {buka && (
+          <div
+            id="menu-akun"
+            className="absolute top-full right-0 mt-2 w-64 rounded-lg border border-garis bg-white p-2 shadow-[0_18px_40px_-16px_rgb(31_27_29/0.35)] motion-safe:animate-muncul"
+          >
+            <p className="mb-2 truncate border-b border-garis px-3 pt-1.5 pb-3 text-sm text-redup">
+              {pengguna.email}
+            </p>
+            <Link
+              href={area.akun}
+              aria-current={aktif(jalur, area.akun) ? "page" : undefined}
+              onClick={tutup}
+              className={PILIHAN}
+            >
+              <CircleUser aria-hidden="true" size={19} />
+              Akun saya
+            </Link>
+            {pengguna.peran !== "pengguna" && (
+              <Link href={area.lintas.href} onClick={tutup} className={PILIHAN}>
+                <ArrowLeftRight aria-hidden="true" size={19} />
+                {area.lintas.nama}
+              </Link>
+            )}
+            <Link href="/" onClick={tutup} className={PILIHAN}>
+              <ExternalLink aria-hidden="true" size={19} />
+              Buka website
+            </Link>
+            <TombolKeluar className={`text-ceri ${PILIHAN}`} />
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
+
+function BarAtas({ area, jalur, pengguna, notif, chat }) {
   const { judul, kembali } = area.barAtas(jalur);
   return (
     <header className="sticky top-0 z-20 bg-kabut pt-[env(safe-area-inset-top)] lg:hidden">
@@ -132,6 +199,16 @@ function BarAtas({ area, jalur, pengguna, notif }) {
         {/* Halaman Akun dan Lainnya sudah menampilkan fotonya sendiri */}
         {!kembali && ![LAINNYA, area.akun].includes(jalur) && (
           <div className="ml-auto flex items-center gap-1">
+            {chat !== undefined && (
+              <Link
+                href={area.chat}
+                aria-label={chat ? `Chat, ${chat} belum dibaca` : "Chat"}
+                className={`relative grid size-12 place-items-center rounded-full active:bg-tinta/10 ${FOKUS}`}
+              >
+                <MessageCircle aria-hidden="true" size={24} />
+                <Angka n={chat} className="absolute top-1 right-0.5" />
+              </Link>
+            )}
             {notif !== undefined && (
               <Link
                 href={NOTIF}
@@ -209,18 +286,53 @@ function MenuBawah({ area, jalur }) {
   );
 }
 
+// Angka chat yang belum dibaca, langsung berubah begitu ada pesan. Halaman chat
+// yang sedang terbuka ikut diberi tahu.
+function useChat(chat, admin) {
+  const [baru, setBaru] = useState(chat?.baru);
+  const { alamat, kunci, topik } = chat ?? {};
+  useEffect(() => {
+    if (!topik) return;
+    let batal = false;
+    let jeda;
+    const tutup = bukaSinyal({ alamat, kunci, topik }, () => {
+      window.dispatchEvent(new Event(KABAR_CHAT));
+      clearTimeout(jeda);
+      jeda = setTimeout(async () => {
+        const d = await fetch(`/api/chat/ringkas?admin=${admin ? 1 : 0}`, {
+          cache: "no-store",
+        })
+          .then((r) => r.json())
+          .catch(() => null);
+        if (!batal && d) setBaru(d.baru);
+      }, 700);
+    });
+    return () => {
+      batal = true;
+      clearTimeout(jeda);
+      tutup();
+    };
+  }, [alamat, kunci, topik, admin]);
+  return chat ? baru : undefined;
+}
+
 // Laptop: menu di samping. HP: bar atas dan menu bawah seperti aplikasi.
-// notif hanya diisi di halaman admin: jumlah kabar yang belum dibaca.
+// notif hanya diisi di halaman admin: jumlah kabar yang belum dibaca. chat:
+// sambungan dan jumlah chat baru, atau null kalau tidak punya chat.
 export default function Kerangka({
   bagian = "admin",
   pengguna,
   notif,
+  chat = null,
   children,
 }) {
   const area = AREA[bagian];
   const jalur = usePathname();
   const router = useRouter();
   const admin = notif !== undefined;
+  const chatBaru = useChat(chat, admin);
+  const penuh = setinggiLayar(jalur);
+  const tanpaMenu = obrolan(jalur);
   // Ada kabar baru, atau aplikasinya dibuka lagi: isi halamannya diperbarui
   useEffect(() => {
     if (!admin) return;
@@ -244,12 +356,31 @@ export default function Kerangka({
   }, []);
   return (
     <div data-aplikasi className="min-h-dvh lg:pl-64">
-      <Samping area={area} jalur={jalur} pengguna={pengguna} notif={notif} />
-      <BarAtas area={area} jalur={jalur} pengguna={pengguna} notif={notif} />
-      <main className="mx-auto w-full overflow-x-clip max-w-[1180px] px-4 pt-2 pb-[calc(10rem+env(safe-area-inset-bottom))] md:px-8 lg:pt-10 lg:pb-16">
+      <Samping
+        area={area}
+        jalur={jalur}
+        pengguna={pengguna}
+        notif={notif}
+        chat={chatBaru}
+      />
+      <BarLaptop area={area} jalur={jalur} pengguna={pengguna} />
+      <BarAtas
+        area={area}
+        jalur={jalur}
+        pengguna={pengguna}
+        notif={notif}
+        chat={chatBaru}
+      />
+      <main
+        className={`mx-auto w-full max-w-[1180px] overflow-x-clip px-4 md:px-8 ${
+          penuh
+            ? `pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:h-[calc(100dvh-4rem)] lg:py-7 *:h-full ${tanpaMenu ? "h-[calc(100dvh-4rem-env(safe-area-inset-top))]" : "h-[calc(100dvh-8.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]"}`
+            : "pt-2 pb-[calc(10rem+env(safe-area-inset-bottom))] lg:pt-8 lg:pb-16"
+        }`}
+      >
         {children}
       </main>
-      <MenuBawah area={area} jalur={jalur} />
+      {!tanpaMenu && <MenuBawah area={area} jalur={jalur} />}
     </div>
   );
 }

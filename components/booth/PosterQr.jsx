@@ -16,6 +16,19 @@ const KERTAS = {
   A6: "A6, untuk tiap meja makan",
 };
 
+const PRODUK = {
+  booth: [
+    "RekaBooth",
+    "Cetak dan pasang di dekat pelaminan atau meja tamu. Tamu cukup scan pakai kamera HP, lalu RekaBooth langsung terbuka.",
+    "Kodenya tetap sama walaupun alamat undangan atau templatenya kamu ganti.",
+  ],
+  galeri: [
+    "GaleryManten",
+    "Cetak dan pasang di meja tamu, meja makan, atau dekat pelaminan. Tamu scan, pilih foto, lalu fotonya masuk ke Google Drive kamu.",
+    "Kodenya tetap sama walaupun alamat undangannya kamu ganti.",
+  ],
+};
+
 const terang = (warna) =>
   [1, 3, 5].reduce((n, i) => n + parseInt(warna.slice(i, i + 2), 16), 0) > 380;
 
@@ -28,6 +41,7 @@ function unduh(blob, nama) {
 }
 
 export default function PosterQr({
+  jenis = "booth",
   desain,
   wanita,
   pria,
@@ -42,6 +56,7 @@ export default function PosterQr({
   const [kertas, setKertas] = useState("A5");
   const [galat, setGalat] = useState("");
   const nama = `${wanita} & ${pria}`;
+  const [produk, ket, tetap] = PRODUK[jenis];
 
   useEffect(() => {
     let batal = false;
@@ -50,6 +65,7 @@ export default function PosterQr({
     const huruf = (q) =>
       getComputedStyle(bahanRef.current.querySelector(q)).fontFamily;
     gambarPoster({
+      jenis,
       tautan,
       latar: desain.latar,
       // Tinta putih atau emas dipakai di bingkai gelap, tidak terbaca di poster
@@ -71,7 +87,7 @@ export default function PosterQr({
       batal = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [desain, nama, tanggal, tautan]);
+  }, [jenis, desain, nama, tanggal, tautan]);
 
   return (
     <main className="mx-auto grid max-w-5xl gap-8 px-5 py-6 md:grid-cols-[1fr_1.1fr] md:py-12 print:block print:max-w-none print:p-0">
@@ -81,7 +97,7 @@ export default function PosterQr({
         aria-hidden="true"
         className="fixed -left-[999px] print:hidden"
       >
-        <Stiker jenis={desain.desain} className="size-16" />
+        {desain.desain && <Stiker jenis={desain.desain} className="size-16" />}
         <span data-judul style={{ fontFamily: desain.font }}>
           a
         </span>
@@ -104,13 +120,10 @@ export default function PosterQr({
         <h1 className="text-[32px] leading-tight font-bold tracking-[-0.03em] md:text-4xl">
           Kode QR untuk hari H
         </h1>
-        <p className="mt-3 max-w-[48ch] text-redup">
-          Cetak dan pasang di dekat pelaminan atau meja tamu. Tamu cukup scan
-          pakai kamera HP, lalu RekaBooth {nama} langsung terbuka.
-        </p>
+        <p className="mt-3 max-w-[48ch] text-redup">{ket}</p>
         {!siap && (
           <p className="mt-4 rounded-2xl bg-kuning-muda px-4 py-3 text-kuning-tua">
-            RekaBooth-nya belum menyala. Kodenya sudah boleh dicetak, tapi baru
+            {produk} belum menerima foto. Kodenya sudah boleh dicetak, tapi baru
             bisa dipakai setelah semua langkahnya beres.
           </p>
         )}
@@ -142,7 +155,7 @@ export default function PosterQr({
           <button
             type="button"
             disabled={!poster}
-            onClick={() => unduh(poster.blob, `RekaBooth ${slug}.png`)}
+            onClick={() => unduh(poster.blob, `${produk} ${slug}.png`)}
             className={`gap-2 ${gayaTombol("garis")}`}
           >
             <Download aria-hidden="true" size={19} />
@@ -163,15 +176,14 @@ export default function PosterQr({
           {galat}
         </p>
         <p className="mt-6 max-w-[48ch] text-sm text-redup">
-          Coba scan dulu dari layar sebelum mencetak banyak. Kodenya tetap sama
-          walaupun alamat undangan atau templatenya kamu ganti.
+          Coba scan dulu dari layar sebelum mencetak banyak. {tetap}
         </p>
       </div>
       {poster ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={poster.url}
-          alt={`Poster kode QR RekaBooth ${nama}`}
+          alt={`Poster kode QR ${produk} ${nama}`}
           className="w-full rounded-2xl print:h-screen print:w-screen print:rounded-none print:object-contain"
         />
       ) : (

@@ -7,7 +7,7 @@ import { alamatBerkas } from "@/lib/supabase";
 import { TAMBAHAN } from "@/lib/tambahan";
 import Bayar from "./Bayar";
 
-// Halaman bayar untuk RekaBooth dan pesan suara
+// Halaman bayar untuk tambahan yang dipesan setelah undangannya lunas
 export default async function BayarTambahan({ untuk, id }) {
   const d = await ambilTambahan(untuk, id);
   if (!d) notFound();

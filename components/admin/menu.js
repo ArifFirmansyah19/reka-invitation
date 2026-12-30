@@ -12,6 +12,7 @@ import {
   ListChecks,
   MailOpen,
   Menu,
+  MessageCircle,
   MessageSquareQuote,
   Music,
   Palette,
@@ -32,6 +33,7 @@ export const MENU = [
     isi: [
       { href: "/admin", nama: "Ringkasan", Ikon: LayoutDashboard },
       { href: "/admin/notifikasi", nama: "Notifikasi", Ikon: Bell },
+      { href: "/admin/chat", nama: "Chat", Ikon: MessageCircle },
       { href: "/admin/pesanan", nama: "Pesanan", Ikon: ReceiptText },
       { href: "/admin/buat", nama: "Buat undangan", Ikon: SquarePen },
       { href: "/admin/undangan", nama: "Undangan", Ikon: MailOpen },
@@ -69,6 +71,11 @@ const BERANDA = ["/admin", "/user"];
 export const aktif = (jalur, href) =>
   BERANDA.includes(href) ? jalur === href : jalur.startsWith(href);
 
+// Halaman chat setinggi layar. Saat obrolannya dibuka di HP, menu bawahnya
+// disembunyikan supaya kolom tulisnya dekat dengan papan ketik.
+export const setinggiLayar = (jalur) => /^\/(user|admin)\/chat/.test(jalur);
+export const obrolan = (jalur) => /^\/(user\/chat|admin\/chat\/)/.test(jalur);
+
 // Halaman yang punya tempat sendiri di menu bawah HP. Sisanya ada di Lainnya.
 const UTAMA = ["/admin", "/admin/pesanan", "/admin/undangan"];
 export const LAINNYA = "/admin/lainnya";
@@ -89,6 +96,10 @@ function barAdmin(jalur) {
     return { judul: "RekaBooth", kembali: jalur.replace("/booth", "") };
   if (/^\/admin\/undangan\/[^/]+\/suara/.test(jalur))
     return { judul: "RekaVoice", kembali: jalur.replace("/suara", "") };
+  if (/^\/admin\/undangan\/[^/]+\/galeri/.test(jalur))
+    return { judul: "GaleryManten", kembali: jalur.replace("/galeri", "") };
+  if (jalur.startsWith("/admin/chat/"))
+    return { judul: "Chat", kembali: "/admin/chat" };
   if (jalur.startsWith("/admin/undangan/"))
     return { judul: "Detail undangan", kembali: "/admin/undangan" };
   if (jalur === "/admin/rekabooth/coba")
@@ -125,14 +136,15 @@ const MENU_PENGGUNA = [
         nama: "Keranjang",
         Ikon: ShoppingBag,
       },
+      { href: "/user/chat", nama: "Chat admin", Ikon: MessageCircle },
       {
         href: "/user/akun",
         nama: "Akun saya",
         pendek: "Akun",
         Ikon: CircleUser,
       },
-      { href: "/cara-pesan", nama: "Cara pesan", Ikon: ListChecks },
-      { href: "/bantuan", nama: "Bantuan", Ikon: CircleHelp },
+      { href: "/user/cara-pesan", nama: "Cara pesan", Ikon: ListChecks },
+      { href: "/user/bantuan", nama: "Bantuan", Ikon: CircleHelp },
     ],
   },
 ];
@@ -144,6 +156,10 @@ function barPengguna(jalur) {
       return { judul: "Bayar RekaBooth", kembali: `${satu}/booth` };
     if (jalur.endsWith("/suara/bayar"))
       return { judul: "Bayar RekaVoice", kembali: `${satu}/suara` };
+    if (jalur.endsWith("/galeri/bayar"))
+      return { judul: "Bayar GaleryManten", kembali: `${satu}/galeri` };
+    if (jalur.endsWith("/galeri"))
+      return { judul: "GaleryManten", kembali: satu };
     if (jalur.endsWith("/suara")) return { judul: "RekaVoice", kembali: satu };
     if (jalur.endsWith("/booth")) return { judul: "RekaBooth", kembali: satu };
     if (jalur.endsWith("/bayar"))
@@ -153,6 +169,11 @@ function barPengguna(jalur) {
   if (jalur === "/user/booth") return { judul: "RekaBooth", kembali: "/user" };
   if (jalur === "/user/buat")
     return { judul: "Buat undangan", kembali: "/user" };
+  if (jalur === "/user/chat") return { judul: "Chat admin", kembali: "/user" };
+  if (jalur === "/user/cara-pesan")
+    return { judul: "Cara pesan", kembali: "/user/akun" };
+  if (jalur === "/user/bantuan")
+    return { judul: "Bantuan", kembali: "/user/akun" };
   return {
     judul:
       MENU_PENGGUNA[0].isi.find((m) => aktif(jalur, m.href))?.nama ?? "Reka",
@@ -169,6 +190,7 @@ export const AREA = {
     lintas: { href: "/user", nama: "Halaman pengguna" },
     beranda: "/admin",
     akun: "/admin/profil",
+    chat: "/admin/chat",
     buat: "/admin/buat",
     menu: MENU,
     barAtas: barAdmin,
@@ -182,6 +204,7 @@ export const AREA = {
     lintas: { href: "/admin", nama: "Halaman admin" },
     beranda: "/user",
     akun: "/user/akun",
+    chat: "/user/chat",
     buat: "/user/buat",
     menu: MENU_PENGGUNA,
     barAtas: barPengguna,

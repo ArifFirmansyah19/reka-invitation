@@ -5,6 +5,7 @@ import {
   BellRing,
   DatabaseBackup,
   MailCheck,
+  MessageCircle,
   ReceiptText,
 } from "lucide-react";
 import Link from "next/link";
@@ -20,6 +21,7 @@ const IKON = {
   setujui: MailCheck,
   cadangan: DatabaseBackup,
   coba: BellRing,
+  chat: MessageCircle,
 };
 
 export default function DaftarNotif({ daftar }) {

@@ -1,4 +1,4 @@
-// Menghubungkan RekaBooth dan pesan suara ke Google Drive pelanggan. Berjalan di Supabase karena
+// Menghubungkan RekaBooth, pesan suara, dan GaleryManten ke Google Drive pelanggan. Berjalan di Supabase karena
 // memakai kunci layanan dan Client secret Google, jadi keduanya tidak pernah ada
 // di website. Dua pemakai: pemilik undangan yang menyambungkan atau memutus
 // Drive, dan tamu yang mengirim foto atau suara (tanpa login).
@@ -11,7 +11,11 @@ const IZIN = "https://www.googleapis.com/auth/drive.file";
 const API = "https://www.googleapis.com/drive/v3";
 const FOLDER = "application/vnd.google-apps.folder";
 const BERKAS_MAKS = 4 * 1024 * 1024;
-const FOLDER_SUARA = "Pesan suara";
+// Foto RekaBooth masuk ke folder utama, yang lain punya folder sendiri di dalamnya
+const ANAK: Record<string, string> = {
+  suara: "Pesan suara",
+  galeri: "Foto dari tamu",
+};
 const SUARA_MAKS = 65;
 
 const CORS = {
@@ -216,7 +220,7 @@ const rapikanNama = (teks: string) =>
 // Mengenali file dari isinya, bukan dari namanya. Hasilnya null kalau bukan JPG
 // atau rekaman WAV yang wajar.
 function kenali(isi: Uint8Array, jenis: string) {
-  if (jenis === "foto")
+  if (jenis !== "suara")
     return isi[0] === 0xff && isi[1] === 0xd8 && isi[2] === 0xff
       ? { tipe: "image/jpeg", detik: 0 }
       : null;
@@ -231,9 +235,15 @@ function kenali(isi: Uint8Array, jenis: string) {
     : null;
 }
 
+// Beberapa foto pertama sering datang bersamaan. Foldernya cukup dibuat sekali.
+const menyiapkan = new Map<string, Promise<string>>();
+
 async function tamu(req: Request, url: URL) {
+  // Untuk galeri, slug berisi kode QR-nya
   const slug = url.searchParams.get("slug") ?? "";
-  const jenis = url.searchParams.get("jenis") === "suara" ? "suara" : "foto";
+  const minta = url.searchParams.get("jenis") ?? "";
+  const jenis = Object.hasOwn(ANAK, minta) ? minta : "foto";
+  const galeri = jenis === "galeri";
   const nama = rapikanNama(url.searchParams.get("nama") ?? "");
   if (!/^[a-z0-9-]{3,60}$/.test(slug) || !nama) return jawab("isian", {}, 400);
   if (Number(req.headers.get("content-length") ?? 0) > BERKAS_MAKS)
@@ -243,35 +253,51 @@ async function tamu(req: Request, url: URL) {
   const berkas = kenali(isi, jenis);
   if (!berkas) return jawab("isian", {}, 400);
 
-  const t = await basis("rpc/drive_tamu", {
-    p_slug: slug,
-    p_nama: nama,
-    p_jenis: jenis,
-    p_detik: berkas.detik,
-  });
+  const t = galeri
+    ? await basis("rpc/drive_galeri", { p_kode: slug, p_nama: nama })
+    : await basis("rpc/drive_tamu", {
+        p_slug: slug,
+        p_nama: nama,
+        p_jenis: jenis,
+        p_detik: berkas.detik,
+      });
   if (t.hasil !== "ok") return jawab(t.hasil);
-  const suara = jenis === "suara";
   try {
     const token = await izinSementara(t.undangan, t.token);
     const kirimKe = (folder: string) =>
       kirim(token, folder, t.nama, berkas.tipe, isi);
     // Folder yang belum ada, atau dihapus pemiliknya, dibuatkan lagi
-    const siapkan = async () => {
+    const buat = async () => {
       const utama = await siapkanFolder(token, t.acara);
-      const anak = suara
-        ? await siapkanFolder(token, FOLDER_SUARA, utama)
+      const anak = ANAK[jenis]
+        ? await siapkanFolder(token, ANAK[jenis], utama)
         : null;
-      await basis("rpc/drive_folder", {
-        p_undangan: t.undangan,
-        p_folder: utama,
-        p_suara: anak,
-      });
+      if (galeri)
+        await basis("rpc/drive_folder_galeri", {
+          p_undangan: t.undangan,
+          p_folder: utama,
+          p_galeri: anak,
+        });
+      else
+        await basis("rpc/drive_folder", {
+          p_undangan: t.undangan,
+          p_folder: utama,
+          p_suara: anak,
+        });
       return anak ?? utama;
+    };
+    const siapkan = () => {
+      const kunci = `${t.undangan} ${jenis}`;
+      const sedang = menyiapkan.get(kunci);
+      if (sedang) return sedang;
+      const baru = buat().finally(() => menyiapkan.delete(kunci));
+      menyiapkan.set(kunci, baru);
+      return baru;
     };
     let hasil;
     try {
       hasil = await kirimKe(
-        (suara ? t.folder_suara : t.folder) ?? (await siapkan()),
+        (ANAK[jenis] ? t[`folder_${jenis}`] : t.folder) ?? (await siapkan()),
       );
     } catch (e) {
       if (!(e instanceof Galat) || e.status !== 404) throw e;

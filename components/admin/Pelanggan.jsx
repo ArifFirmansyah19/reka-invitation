@@ -70,6 +70,14 @@ export default function Pelanggan({ akun, pesanan }) {
                   {uraiTanggal(o.sejak).pendek}
                 </p>
                 {o.whatsapp && <p>+{o.whatsapp}</p>}
+                {o.akun && (
+                  <Link
+                    href={`/admin/chat/${o.kunci}`}
+                    className={`mr-2 ${TAUTAN} text-tinta ${FOKUS}`}
+                  >
+                    Chat di Reka
+                  </Link>
+                )}
                 {wa && (
                   <a
                     href={wa}

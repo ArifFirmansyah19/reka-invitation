@@ -172,6 +172,20 @@ export default function Pengaturan({ atur, lagu, google }) {
               className={KOLOM}
             />
           </Kolom>
+          <Kolom
+            label="Harga GaleryManten"
+            ket="Kode QR untuk mengumpulkan foto dari HP tamu, sekali bayar untuk satu undangan."
+          >
+            <input
+              name="harga_galeri"
+              type="number"
+              min={0}
+              step={1}
+              required
+              defaultValue={atur.harga_galeri}
+              className={KOLOM}
+            />
+          </Kolom>
         </section>
       </FormAksi>
 

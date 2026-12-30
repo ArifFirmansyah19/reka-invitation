@@ -4,6 +4,7 @@ import { Kepala, Status } from "@/components/admin/Bagian";
 import { DAFTAR, gayaTombol } from "@/components/admin/gaya";
 import { FOKUS } from "@/components/landing/gaya";
 import { rupiah } from "@/lib/paket";
+import { TAMBAHAN } from "@/lib/tambahan";
 import DrafLokal from "./DrafLokal";
 import GambarPesanan from "./GambarPesanan";
 
@@ -36,12 +37,12 @@ function Barang({ u, tema, alamatFoto }) {
         <p className="mt-0.5 text-redup">
           Tema {u.tema.nama}, paket {u.paket_nama}
         </p>
-        {(u.tambahan.booth || u.tambahan.suara) && (
+        {Object.keys(u.tambahan ?? {}).length > 0 && (
           <p className="text-redup">
             Dengan{" "}
-            {[u.tambahan.booth && "RekaBooth", u.tambahan.suara && "RekaVoice"]
-              .filter(Boolean)
-              .join(" dan ")}
+            {Object.keys(u.tambahan)
+              .map((id) => TAMBAHAN[id].nama)
+              .join(", ")}
           </p>
         )}
         {ditolak && (
@@ -87,7 +88,7 @@ export default function DaftarBayar({ undangan, tema, alamatFoto }) {
             <Link href="/user/buat" className={gayaTombol("utama")}>
               Pilih tema
             </Link>
-            <Link href="/cara-pesan" className={gayaTombol("garis")}>
+            <Link href="/user/cara-pesan" className={gayaTombol("garis")}>
               Lihat cara pesan
             </Link>
           </div>

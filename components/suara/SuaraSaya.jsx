@@ -8,7 +8,7 @@ import {
   LangkahBayar,
   LangkahDrive,
 } from "@/components/booth/Langkah";
-import { aturTambahan, pesanSuara } from "@/components/booth/aksi";
+import { aturTambahan, pesanTambahan } from "@/components/booth/aksi";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { rupiah } from "@/lib/paket";
 import DaftarSuara from "./DaftarSuara";
@@ -71,7 +71,11 @@ export default function SuaraSaya({
             Sesudah ini sambungkan Google Drive, bayar {rupiah(d.harga)} sekali,
             lalu bagian Titip suara muncul sendiri di undanganmu.
           </p>
-          <TombolAksi aksi={pesanSuara} data={{ id: d.id }} gaya="utama">
+          <TombolAksi
+            aksi={pesanTambahan}
+            data={{ id: d.id, untuk: "suara" }}
+            gaya="utama"
+          >
             Pesan sekarang
           </TombolAksi>
         </div>

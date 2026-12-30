@@ -7,7 +7,7 @@ import { rupiah } from "@/lib/paket";
 import { TAMBAHAN } from "@/lib/tambahan";
 import { aturTambahan, putusDrive } from "./aksi";
 
-// Langkah menyambungkan Drive dan membayar, sama untuk RekaBooth dan pesan suara
+// Langkah menyambungkan Drive dan membayar, sama untuk semua tambahan
 
 const KABAR_DRIVE = {
   ok: "Google Drive tersambung. Foldernya sudah dibuat.",
@@ -43,10 +43,9 @@ export function Langkah({ nomor, judul, beres, terkunci, children }) {
   );
 }
 
-// s: baris booth atau suara dari database, sudah termasuk keadaan Drive-nya
+// s: baris tambahannya dari database, sudah termasuk keadaan Drive-nya
 export function LangkahDrive({ nomor, untuk, d, s, admin }) {
-  const { isi } = TAMBAHAN[untuk];
-  const suara = untuk === "suara";
+  const { isi, folder } = TAMBAHAN[untuk];
   return (
     <Langkah nomor={nomor} judul="Google Drive" beres={s.tersambung}>
       {s.tersambung ? (
@@ -56,13 +55,13 @@ export function LangkahDrive({ nomor, untuk, d, s, admin }) {
             folder{" "}
             <strong>
               Pernikahan {d.pasangan}
-              {suara && ", Pesan suara"}
+              {folder && `, ${folder}`}
             </strong>
             .
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
             <a
-              href={`https://drive.google.com/drive/folders/${(suara && s.folder_suara) || s.folder}`}
+              href={`https://drive.google.com/drive/folders/${s[`folder_${untuk}`] || s.folder}`}
               target="_blank"
               rel="noreferrer"
               className={`gap-2 ${gayaTombol("garis")}`}
@@ -74,7 +73,7 @@ export function LangkahDrive({ nomor, untuk, d, s, admin }) {
               aksi={putusDrive}
               data={{ id: d.id }}
               gaya="teks"
-              yakin="Foto RekaBooth dan pesan suara berhenti masuk ke Drive ini. Yang sudah ada tidak terhapus. Lanjutkan?"
+              yakin="Foto RekaBooth, pesan suara, dan foto dari tamu berhenti masuk ke Drive ini. Yang sudah ada tidak terhapus. Lanjutkan?"
             >
               Putuskan
             </TombolAksi>

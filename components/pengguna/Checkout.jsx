@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Mail, MessageCircle, Mic, Plus } from "lucide-react";
+import { Check, Images, Mail, MessageCircle, Mic, Plus } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
@@ -134,22 +134,77 @@ const tertutup = (d, untuk) =>
       ? "Pembayarannya sedang dicek"
       : "";
 
+// Tambahan dengan satu harga untuk satu undangan
+const SATUAN = [
+  {
+    id: "suara",
+    nama: "RekaVoice",
+    ket: "Tamu merekam ucapan suara.",
+    Ikon: Mic,
+  },
+  {
+    id: "galeri",
+    nama: "GaleryManten",
+    ket: "Tamu scan QR, lalu mengirim foto dari HP mereka.",
+    Ikon: Images,
+  },
+];
+
+function Tambahan({ nama, ket, Ikon, harga, bisa, tutup, nyala, onTekan }) {
+  if (!bisa || tutup)
+    return (
+      <section className={`flex items-center gap-3.5 ${KARTU}`}>
+        <Ikon aria-hidden="true" size={24} className="shrink-0 text-redup" />
+        <div>
+          <h2 className={JUDUL}>Tambah {nama}</h2>
+          <p className="font-semibold">{tutup || "Segera hadir"}</p>
+        </div>
+      </section>
+    );
+  return (
+    <section className={KARTU}>
+      <label className="flex cursor-pointer items-center gap-3.5 rounded-lg outline-offset-4 has-focus-visible:outline-3 has-focus-visible:outline-ceri">
+        <input
+          type="checkbox"
+          checked={nyala}
+          onChange={onTekan}
+          className="sr-only"
+        />
+        <Ikon aria-hidden="true" size={24} className="shrink-0 text-ceri" />
+        <span className="min-w-0 flex-1">
+          <span className={`block ${JUDUL}`}>Tambah {nama}</span>
+          <span className="block text-redup">
+            {ket} {rupiah(harga)}
+          </span>
+        </span>
+        <Kotak nyala={nyala} />
+      </label>
+    </section>
+  );
+}
+
 export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
   const { pesanan } = u;
   const pasangan = { wanita: u.wanita, pria: u.pria, tanggal: u.tanggal_acara };
   const [booth, setBooth] = useState(() =>
     (d.booth?.pilihan ?? []).filter((id) => bingkai.some((b) => b.id === id)),
   );
-  const [suara, setSuara] = useState(Boolean(d.suara));
+  const [satuan, setSatuan] = useState(() =>
+    Object.fromEntries(SATUAN.map(({ id }) => [id, Boolean(d[id])])),
+  );
   const [ke, setKe] = useState(() =>
     d.invoice_ke.length ? d.invoice_ke : [d.whatsapp ? "wa" : "email"],
   );
   const boothTutup = tertutup(d, "booth");
-  const suaraTutup = tertutup(d, "suara");
   const hargaBooth =
     d.termasuk || boothTutup ? 0 : booth.length * d.harga_booth;
-  const hargaSuara = suara && !suaraTutup ? d.harga_suara : 0;
-  const total = pesanan.harga + (d.bisa ? hargaBooth + hargaSuara : 0);
+  const dipasang = SATUAN.filter(
+    ({ id }) => d.bisa && satuan[id] && !tertutup(d, id),
+  ).map(({ id, nama }) => [nama, d[`harga_${id}`]]);
+  const total = dipasang.reduce(
+    (jumlah, [, harga]) => jumlah + harga,
+    pesanan.harga + (d.bisa ? hargaBooth : 0),
+  );
   const hemat = pesanan.harga_normal - pesanan.harga;
   const kurang = kurangIsi(u.isi).map(([nama]) => nama);
   const tekanBooth = (id) =>
@@ -173,7 +228,7 @@ export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
     d.bisa &&
       hargaBooth > 0 && [`RekaBooth, ${booth.length} template`, hargaBooth],
     d.termasuk && booth.length > 0 && ["RekaBooth, termasuk paket", 0],
-    d.bisa && hargaSuara > 0 && ["RekaVoice", hargaSuara],
+    ...dipasang,
   ].filter(Boolean);
   const tombol = (
     <TombolAksi
@@ -181,7 +236,8 @@ export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
       data={{
         id: u.id,
         booth: d.bisa || d.termasuk ? booth.join(",") : "",
-        suara: d.bisa && suara ? "ya" : "",
+        suara: d.bisa && satuan.suara ? "ya" : "",
+        galeri: d.bisa && satuan.galeri ? "ya" : "",
         invoice: ke.join(","),
       }}
       gaya="utama"
@@ -288,47 +344,20 @@ export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
             )}
           </section>
 
-          <section className={KARTU}>
-            {d.bisa && !suaraTutup ? (
-              <label
-                className={`flex cursor-pointer items-center gap-3.5 rounded-lg outline-offset-4 has-focus-visible:outline-3 has-focus-visible:outline-ceri`}
-              >
-                <input
-                  type="checkbox"
-                  checked={suara}
-                  onChange={() => setSuara(!suara)}
-                  className="sr-only"
-                />
-                <Mic
-                  aria-hidden="true"
-                  size={24}
-                  className="shrink-0 text-ceri"
-                />
-                <span className="min-w-0 flex-1">
-                  <span className={`block ${JUDUL}`}>Tambah RekaVoice</span>
-                  <span className="block text-redup">
-                    Tamu merekam ucapan suara. {rupiah(d.harga_suara)}
-                  </span>
-                </span>
-                <Kotak nyala={suara} />
-              </label>
-            ) : (
-              <div className="flex items-center gap-3.5">
-                <Mic
-                  aria-hidden="true"
-                  size={24}
-                  className="shrink-0 text-redup"
-                />
-                <div>
-                  <h2 className={JUDUL}>Tambah RekaVoice</h2>
-                  <p className="font-semibold">
-                    {suaraTutup || "Segera hadir"}
-                  </p>
-                </div>
-              </div>
-            )}
-          </section>
-          {d.bisa && (hargaBooth > 0 || hargaSuara > 0) && (
+          {SATUAN.map((t) => (
+            <Tambahan
+              key={t.id}
+              {...t}
+              harga={d[`harga_${t.id}`]}
+              bisa={d.bisa}
+              tutup={tertutup(d, t.id)}
+              nyala={satuan[t.id]}
+              onTekan={() =>
+                setSatuan((lama) => ({ ...lama, [t.id]: !lama[t.id] }))
+              }
+            />
+          ))}
+          {d.bisa && (hargaBooth > 0 || dipasang.length > 0) && (
             <p className="px-1 text-sm text-redup">
               Setelah lunas, sambungkan Google Drive kamu sekali. Foto dan suara
               tamu tersimpan di sana.
@@ -381,7 +410,7 @@ export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
           </fieldset>
         </div>
 
-        <aside className={`lg:sticky lg:top-6 ${KARTU}`}>
+        <aside className={`lg:sticky lg:top-22 ${KARTU}`}>
           <h2 className={JUDUL}>Rincian</h2>
           <ul className="mt-3 grid gap-2">
             <AnimatePresence initial={false}>

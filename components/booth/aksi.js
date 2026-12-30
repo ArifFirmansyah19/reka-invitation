@@ -67,12 +67,27 @@ export async function putusDrive(_, isi) {
   return kode === "ok" ? selesai("Google Drive diputus.") : GAGAL;
 }
 
-export async function pesanSuara(_, isi) {
+// RekaVoice dan GaleryManten: satu harga untuk satu undangan
+export async function pesanTambahan(_, isi) {
+  const id = teks(isi, "id");
+  const untuk = teks(isi, "untuk");
+  if (!UUID.test(id) || !["suara", "galeri"].includes(untuk)) return GAGAL;
+  const { data } = await rpcSaya(`pesan_${untuk}`, { p_undangan: id });
+  if (data === "batal") return { galat: "Pesanan undangan ini dibatalkan." };
+  return data === "ok" ? selesai(`${TAMBAHAN[untuk].nama} dipasang.`) : GAGAL;
+}
+
+export async function bukaGaleri(_, isi) {
   const id = teks(isi, "id");
   if (!UUID.test(id)) return GAGAL;
-  const { data } = await rpcSaya("pesan_suara", { p_undangan: id });
-  if (data === "batal") return { galat: "Pesanan undangan ini dibatalkan." };
-  return data === "ok" ? selesai("RekaVoice dipasang.") : GAGAL;
+  const buka = teks(isi, "buka") === "ya";
+  const { data } = await rpcSaya("buka_galeri", {
+    p_undangan: id,
+    p_buka: buka,
+  });
+  return data === "ok"
+    ? selesai(buka ? "Kiriman foto dibuka." : "Kiriman foto ditutup.")
+    : GAGAL;
 }
 
 const KABAR = {

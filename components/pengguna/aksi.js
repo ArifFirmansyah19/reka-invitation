@@ -122,7 +122,7 @@ export async function naikKelas(_, isi) {
 
 const HASIL_CHECKOUT = {
   wa: "Nomor WhatsApp belum ada. Isi dulu di Akun saya, atau pilih email.",
-  belum_bisa: "RekaBooth dan RekaVoice belum bisa dipesan sekarang.",
+  belum_bisa: "Tambahan belum bisa dipesan sekarang.",
   bingkai: "Ada template yang sudah tidak tersedia. Pilih yang lain.",
   banyak: "Paling banyak 10 template.",
   menunggu: "Pembayaran RekaBooth sedang dicek, jadi belum bisa diubah.",
@@ -141,6 +141,7 @@ export async function lanjutBayar(_, isi) {
     p_undangan: id,
     p_booth: pecah("booth"),
     p_suara: teks(isi, "suara") === "ya",
+    p_galeri: teks(isi, "galeri") === "ya",
     p_invoice: pecah("invoice"),
   });
   if (data !== "ok")

@@ -14,6 +14,7 @@ export default function robots() {
             "/coba/layar",
             "/booth",
             "/b/",
+            "/g/",
             "/qr",
           ],
         }

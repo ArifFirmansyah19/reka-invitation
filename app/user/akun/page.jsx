@@ -2,6 +2,8 @@ import {
   CircleHelp,
   ExternalLink,
   LayoutDashboard,
+  ListChecks,
+  MessageCircle,
   Smartphone,
 } from "lucide-react";
 import Link from "next/link";
@@ -28,7 +30,17 @@ export default async function Halaman() {
             Buka halaman admin
           </Link>
         )}
-        <Link href="/bantuan" className={BARIS}>
+        {peran === "pengguna" && (
+          <Link href="/user/chat" className={BARIS}>
+            <MessageCircle aria-hidden="true" size={20} />
+            Chat admin
+          </Link>
+        )}
+        <Link href="/user/cara-pesan" className={BARIS}>
+          <ListChecks aria-hidden="true" size={20} />
+          Cara pesan
+        </Link>
+        <Link href="/user/bantuan" className={BARIS}>
           <CircleHelp aria-hidden="true" size={20} />
           Bantuan
         </Link>

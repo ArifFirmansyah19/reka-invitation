@@ -137,6 +137,12 @@ export default function DetailUndangan({ u, tema, lagu, situs, alamatFoto }) {
           RekaVoice
         </Link>
         <Link
+          href={`/admin/undangan/${u.id}/galeri`}
+          className={gayaTombol("garis")}
+        >
+          GaleryManten
+        </Link>
+        <Link
           href={`/admin/pesanan/${pesanan.nomor}`}
           className={gayaTombol("garis")}
         >
