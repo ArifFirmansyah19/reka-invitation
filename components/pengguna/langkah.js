@@ -4,12 +4,20 @@ export function langkah(u) {
   const atur = `/user/undangan/${u.id}`;
   if (u.status_pesanan === "batal")
     return { ket: "Pesanan ini dibatalkan.", href: atur, tombol: "Lihat" };
+  const admin = u.cara === "admin";
   if (!u.lunas_pada) {
+    if (admin && !u.data_dikirim_pada)
+      return {
+        ket: "Isi datanya dulu, lalu kirim ke admin.",
+        href: `${atur}#isi-data`,
+        tombol: "Isi data",
+        penting: true,
+      };
     if (u.bayar === "menunggu")
       return {
         ket: "Bukti bayar sedang dicek admin.",
         href: atur,
-        tombol: "Lengkapi isi",
+        tombol: admin ? "Lihat" : "Lengkapi isi",
       };
     if (u.bayar === "ditolak")
       return {
@@ -18,9 +26,11 @@ export function langkah(u) {
         tombol: "Kirim ulang bukti",
         penting: true,
       };
-    return u.keadaan === "menunggu"
+    return admin || u.keadaan === "menunggu"
       ? {
-          ket: "Isinya sudah siap. Tinggal checkout.",
+          ket: admin
+            ? "Datamu sudah masuk ke admin. Tinggal checkout."
+            : "Isinya sudah siap. Tinggal checkout.",
           href: `${atur}/bayar`,
           tombol: "Checkout",
           penting: true,
@@ -57,7 +67,7 @@ export function langkah(u) {
       href: atur,
       tombol: "Lihat",
     };
-  return u.cara === "admin"
+  return admin
     ? {
         ket: "Sudah lunas. Admin sedang mengerjakannya.",
         href: atur,
@@ -82,12 +92,25 @@ const WAJIB = [
   ["foto utama", "foto", (isi) => isi.foto?.utama?.url],
 ];
 
-const sebut = (daftar) =>
+export const sebut = (daftar) =>
   daftar.length < 2
     ? daftar.join("")
     : `${daftar.slice(0, -1).join(", ")} dan ${daftar.at(-1)}`;
 
 export const kurangIsi = (isi) => WAJIB.filter(([, , ada]) => !ada(isi));
+
+// Yang dibutuhkan admin supaya bisa menyusun tanpa bertanya lagi. Sama dengan
+// yang diperiksa database di kirim_data_admin.
+const DATA_ADMIN = [
+  ["nama lengkap mempelai wanita", (isi) => isi.wanita?.lengkap],
+  ["nama lengkap mempelai pria", (isi) => isi.pria?.lengkap],
+  ["jam acara", (isi) => isi.acara?.some((a) => a.mulai)],
+  ["nama tempat", (isi) => isi.tempat?.nama],
+  ["alamat tempat", (isi) => isi.tempat?.alamat],
+  ["foto utama", (isi) => isi.foto?.utama?.url],
+];
+export const kurangData = (isi) =>
+  DATA_ADMIN.filter(([, ada]) => !ada(isi)).map(([nama]) => nama);
 
 // Empat langkah di halaman undangan: isi, bayar, tayangkan, sebar. kini adalah
 // langkah yang sedang dikerjakan. null kalau undangannya tidak jalan lagi.
@@ -103,13 +126,14 @@ export function panduan(u) {
   const dicek = !lunas && bukti === "menunggu";
   const admin = pesanan.cara === "admin";
   const tayang = u.keadaan === "aktif";
-  // Kalau dibuatkan admin, bayar dulu, baru undangannya disusun
-  const [ISI, BAYAR] = admin ? [1, 0] : [0, 1];
+  // Kalau dibuatkan admin: datanya dikirim, dibayar, lalu undangannya disusun
+  const [ISI, BAYAR] = [0, 1];
+  const terkirim = lunas || Boolean(pesanan.data_dikirim_pada);
   const nama = admin
-    ? ["Bayar", "Disusun", "Tayangkan", "Sebar"]
+    ? ["Isi data", "Bayar", "Disusun", "Sebar"]
     : ["Isi", "Bayar", "Tayangkan", "Sebar"];
   const selesai = admin
-    ? [lunas, lunas && terisi, tayang, false]
+    ? [terkirim, lunas, tayang, false]
     : [terisi, lunas, tayang, false];
   const hasil = (kini, sisa) => ({
     nama,
@@ -125,6 +149,13 @@ export function panduan(u) {
       ket: "Tambahkan nama tamu, lalu kirim lewat WhatsApp. Tiap tamu mendapat link dengan namanya sendiri.",
       href: `/user/tamu?undangan=${u.id}`,
       tombol: "Kirim ke tamu",
+    });
+  if (admin && !terkirim)
+    return hasil(ISI, {
+      judul: "Isi datanya, admin yang menyusun",
+      ket: "Nama, acara, dan foto cukup diisi sekali di bawah. Setelah itu kirim ke WhatsApp admin.",
+      href: "#isi-data",
+      tombol: "Isi data",
     });
   if (!terisi && !admin)
     return hasil(ISI, {
@@ -145,15 +176,15 @@ export function panduan(u) {
         bukti === "ditolak"
           ? `Bukti sebelumnya ditolak. ${u.pembayaran[0].alasan ?? ""}`.trim()
           : admin
-            ? "Admin menghubungimu lewat WhatsApp untuk meminta data dan foto."
+            ? "Datamu sudah masuk. Admin mulai menyusun setelah pembayaranmu diterima."
             : "Isinya sudah lengkap. Setelah lunas, undanganmu bisa ditayangkan.",
       href: `${alamat}/bayar`,
       tombol: bukti === "ditolak" ? "Kirim ulang bukti" : "Checkout",
     });
-  if (!terisi)
-    return hasil(ISI, {
+  if (admin && u.keadaan === "draf")
+    return hasil(2, {
       judul: "Admin sedang menyusun undanganmu",
-      ket: "Admin menghubungimu lewat WhatsApp kalau ada data yang kurang.",
+      ket: "Tidak ada yang perlu kamu lakukan sekarang. Admin mengabarimu lewat WhatsApp kalau sudah bisa dicek.",
     });
   if (u.keadaan === "menunggu")
     return hasil(2, {

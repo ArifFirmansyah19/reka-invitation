@@ -73,7 +73,7 @@ export default function BuatUndangan({ tema, paket, awalTema, whatsapp }) {
     >
       <FormAksi
         aksi={pesanUndangan}
-        tombol="Buat undangan"
+        tombol={caraJadi === "admin" ? "Lanjut isi data" : "Buat undangan"}
         siapkan={() => draf && tandaiDraf()}
         className="max-w-4xl"
       >
@@ -162,7 +162,7 @@ export default function BuatUndangan({ tema, paket, awalTema, whatsapp }) {
                 <span className="block font-bold">Dibuatkan admin</span>
                 <span className="text-redup">
                   {bisaAdmin
-                    ? `Admin menghubungimu lewat WhatsApp untuk minta datanya. Termasuk ${kelas.revisi} kali revisi.`
+                    ? `Kamu isi datanya sekali, admin yang menyusun. Termasuk ${kelas.revisi} kali revisi.`
                     : `Pilih tema paket ${kelasAdmin} untuk ini.`}
                 </span>
               </span>
@@ -193,7 +193,9 @@ export default function BuatUndangan({ tema, paket, awalTema, whatsapp }) {
           )}
         </fieldset>
         <p className="mt-7 text-redup">
-          Setelah ini masuk ke Keranjang. Checkoutnya kapan saja.
+          {caraJadi === "admin"
+            ? "Setelah ini, isi nama lengkap, acara, dan foto. Kalau sudah lengkap, kirim ke WhatsApp admin."
+            : "Setelah ini masuk ke Keranjang. Checkoutnya kapan saja."}
         </p>
       </FormAksi>
     </PilihTemplate>

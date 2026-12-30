@@ -87,6 +87,13 @@ export default function DetailPesanan({ p, pemilik }) {
             )}
           </Baris>
           <Baris nama="Cara membuat">{CARA[p.cara]}</Baris>
+          {p.cara === "admin" && p.pengguna_id && (
+            <Baris nama="Data pelanggan">
+              {p.data_dikirim_pada
+                ? `Lengkap, dikirim ${uraiTanggal(hariJakarta(p.data_dikirim_pada)).pendek}`
+                : "Belum dikirim"}
+            </Baris>
+          )}
           {u && (
             <Baris nama="Tanggal acara">
               {uraiTanggal(u.tanggal_acara).panjang}{" "}

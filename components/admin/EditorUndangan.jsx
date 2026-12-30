@@ -159,6 +159,7 @@ function Orang({ judul, nama, panggilan, isi, onUbah }) {
 }
 
 // pakaiDraf: undangan yang masih kosong diisi dari draf halaman coba.
+// untukAdmin: datanya dikirim ke admin, bukan disusun sendiri.
 // onCoba diisi halaman coba. Bagian tema dan alamat undangan tidak ditampilkan.
 export default function EditorUndangan({
   aksi,
@@ -169,7 +170,10 @@ export default function EditorUndangan({
   alamatFoto,
   onCoba,
   pakaiDraf,
+  untukAdmin = false,
+  onBerhasil,
 }) {
+  const namaTombol = untukAdmin ? "Kirim ke admin" : "Simpan undangan";
   const unggahFotoUndangan = useUnggahFoto();
   const awal = undangan.isi;
   const [isi, setIsi] = useState(() => ({
@@ -264,8 +268,8 @@ export default function EditorUndangan({
       setMengunggah(false);
       setDariDraf(
         gagal
-          ? `Isian dari Coba isi sudah masuk, tapi ${gagal} foto belum terunggah. Tambahkan lagi di bagian Foto, lalu tekan Simpan undangan.`
-          : "Isian dari Coba isi sudah masuk. Periksa dulu, lalu tekan Simpan undangan di bawah.",
+          ? `Isian dari Coba isi sudah masuk, tapi ${gagal} foto belum terunggah. Tambahkan lagi di bagian Foto, lalu tekan ${namaTombol}.`
+          : `Isian dari Coba isi sudah masuk. Periksa dulu, lalu tekan ${namaTombol} di bawah.`,
       );
     });
     // Cukup sekali saat halaman dibuka
@@ -300,7 +304,7 @@ export default function EditorUndangan({
     setKabar("Menyiapkan foto galeri.");
     let pesan = onCoba
       ? "Foto siap."
-      : "Foto siap. Jangan lupa tekan Simpan undangan.";
+      : `Foto siap. Jangan lupa tekan ${namaTombol}.`;
     for (const f of file) {
       try {
         const { foto, tampil: url } = await unggahFotoUndangan(f);
@@ -324,9 +328,11 @@ export default function EditorUndangan({
         ? { onCoba }
         : {
             aksi,
-            tombol: "Simpan undangan",
+            tombol: namaTombol,
+            samping: untukAdmin ? ["simpan", "Simpan dulu"] : undefined,
             terkunci: mengunggah,
-            onBerhasil: () => {
+            onBerhasil: (hasil) => {
+              onBerhasil?.(hasil);
               if (!dariDraf) return;
               hapusDraf();
               setDariDraf("");
@@ -367,21 +373,25 @@ export default function EditorUndangan({
                 defaultValue={laguDraf ?? undangan.lagu_id ?? ""}
               />
             </Kolom>
-            <Kolom
-              label="Alamat undangan"
-              ket="Huruf kecil, angka, dan tanda hubung. Jangan diubah setelah dibagikan."
-              className="sm:col-span-2"
-            >
-              <input
-                name="slug"
-                required
-                minLength={3}
-                maxLength={60}
-                pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                defaultValue={undangan.slug}
-                className={KOLOM}
-              />
-            </Kolom>
+            {untukAdmin ? (
+              <input type="hidden" name="slug" value={undangan.slug} />
+            ) : (
+              <Kolom
+                label="Alamat undangan"
+                ket="Huruf kecil, angka, dan tanda hubung. Jangan diubah setelah dibagikan."
+                className="sm:col-span-2"
+              >
+                <input
+                  name="slug"
+                  required
+                  minLength={3}
+                  maxLength={60}
+                  pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                  defaultValue={undangan.slug}
+                  className={KOLOM}
+                />
+              </Kolom>
+            )}
           </section>
         </>
       )}

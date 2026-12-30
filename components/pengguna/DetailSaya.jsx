@@ -26,6 +26,7 @@ import {
   kirimTestimoni,
   simpanUndanganSaya,
 } from "./aksi";
+import DataAdmin from "./DataAdmin";
 import { langkah, panduan, statusSaya } from "./langkah";
 import Panduan from "./Panduan";
 
@@ -39,6 +40,7 @@ export default function DetailSaya({
   alamatFoto,
   testimoni,
   kontak = [],
+  kirimData = [],
 }) {
   const { pesanan } = u;
   const lunas = Boolean(pesanan.lunas_pada);
@@ -57,9 +59,18 @@ export default function DetailSaya({
     lunas_pada: pesanan.lunas_pada,
     status_pesanan: pesanan.status,
     cara: pesanan.cara,
+    data_dikirim_pada: pesanan.data_dikirim_pada,
     bayar: bukti,
   });
   const pandu = panduan(u);
+  const dibuatkan = pesanan.cara === "admin";
+  const formulir = {
+    undangan: u,
+    tema,
+    lagu,
+    batasFoto: pesanan.batas_foto,
+    alamatFoto,
+  };
   const LAINNYA = [
     {
       href: `/user/tamu?undangan=${u.id}`,
@@ -125,7 +136,7 @@ export default function DetailSaya({
       </div>
 
       <div className="grid gap-x-14 gap-y-10 xl:grid-cols-[1.7fr_1fr]">
-        <div className="max-xl:order-last">
+        <div className={dibuatkan ? "" : "max-xl:order-last"}>
           {!batal && terkunci && (
             <section className="rounded-2xl bg-white p-5 lg:rounded lg:border lg:border-garis lg:p-6">
               <h2 className={`flex items-center gap-2.5 ${JUDUL}`}>
@@ -154,15 +165,14 @@ export default function DetailSaya({
               </div>
             </section>
           )}
-          {!batal && !terkunci && (
-            <EditorUndangan
-              aksi={simpanUndanganSaya}
-              pakaiDraf
-              undangan={u}
-              tema={tema}
-              lagu={lagu}
-              batasFoto={pesanan.batas_foto}
-              alamatFoto={alamatFoto}
+          {!batal && !terkunci && !dibuatkan && (
+            <EditorUndangan {...formulir} aksi={simpanUndanganSaya} pakaiDraf />
+          )}
+          {!batal && !terkunci && dibuatkan && (
+            <DataAdmin
+              {...formulir}
+              lunas={lunas}
+              kirim={lunas || pesanan.data_dikirim_pada ? kirimData : null}
             />
           )}
           {!lunas && bukti !== "menunggu" && (

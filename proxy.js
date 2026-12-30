@@ -1,17 +1,26 @@
 import { NextResponse } from "next/server";
 import {
   COOKIE_AKSES,
+  COOKIE_AKUN,
   COOKIE_SEGAR,
   hapusSesi,
   panggil,
   simpanSesi,
+  tandaiAkun,
 } from "@/lib/supabase";
 
 // Memperpanjang sesi yang hampir habis sebelum halaman dibuka, supaya pengguna
 // tidak tiba-tiba keluar. Pemeriksaan izinnya ada di layout masing-masing.
 export async function proxy(request) {
   const segar = request.cookies.get(COOKIE_SEGAR)?.value;
-  if (request.cookies.has(COOKIE_AKSES) || !segar) return NextResponse.next();
+  const akses = request.cookies.get(COOKIE_AKSES)?.value;
+  if (akses || !segar) {
+    const jawaban = NextResponse.next();
+    // Yang sudah masuk sebelum tanda akun ini ada
+    if (akses && !request.cookies.has(COOKIE_AKUN))
+      tandaiAkun(jawaban.cookies, akses);
+    return jawaban;
+  }
 
   const { data, kode } = await panggil("/token?grant_type=refresh_token", {
     isi: { refresh_token: segar },

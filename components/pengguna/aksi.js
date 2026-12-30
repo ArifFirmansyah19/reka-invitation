@@ -15,9 +15,13 @@ import {
   nomorWa,
   teks,
 } from "@/lib/isian";
+import { ambilKatalog } from "@/lib/katalog";
+import { tautanWhatsApp } from "@/lib/kontak";
 import { ambilSatuSaya, dbSaya, rpcSaya, tokenSaya } from "@/lib/pengguna";
-import { hapusBerkas } from "@/lib/supabase";
+import { pesanData } from "@/lib/pesanAdmin";
+import { SITUS_TAMU, hapusBerkas } from "@/lib/supabase";
 import { TAMBAHAN } from "@/lib/tambahan";
+import { kurangData, sebut } from "./langkah";
 
 // Aksi pemilik undangan. Harga, status, dan kepemilikan ditentukan database,
 // bukan dari isian di sini.
@@ -51,7 +55,7 @@ export async function pesanUndangan(_, isi) {
     };
   if (!data) return { galat: "Undangan belum dibuat. Coba lagi." };
   revalidatePath("/user", "layout");
-  redirect(`/user/undangan/${data}`);
+  redirect(`/user/undangan/${data}${p.cara === "admin" ? "#isi-data" : ""}`);
 }
 
 const GALAT_SIMPAN = {
@@ -163,7 +167,7 @@ export async function pakaiKode(_, isi) {
   return selesai("Kode terpasang.");
 }
 
-export async function simpanUndanganSaya(_, isi) {
+async function simpanIsi(isi) {
   const id = teks(isi, "id");
   const lama = await ambilSatuSaya(id);
   if (!lama) return GAGAL;
@@ -176,7 +180,43 @@ export async function simpanUndanganSaya(_, isi) {
   if (data !== "ok") return GALAT_SIMPAN[data ?? pesan] ?? GAGAL;
   const buangan = fotoBuangan(lama.isi, baris.isi);
   if (buangan.length) await hapusBerkas("undangan", buangan, await tokenSaya());
-  return selesai("Undangan tersimpan.");
+  return { u: { ...lama, ...baris } };
+}
+
+export async function simpanUndanganSaya(_, isi) {
+  const { galat } = await simpanIsi(isi);
+  return galat ? { galat } : selesai("Undangan tersimpan.");
+}
+
+// Dibuatkan admin: datanya disimpan, dicek lengkapnya, lalu dibuatkan pesan
+// WhatsApp untuk admin utama. Admin juga mendapat notifikasi di Reka.
+export async function kirimDataAdmin(_, isi) {
+  const { u, galat } = await simpanIsi(isi);
+  if (galat) return { galat };
+  if (teks(isi, "simpan") === "ya")
+    return selesai("Tersimpan. Lanjutkan kapan saja.");
+  const kurang = kurangData(u.isi);
+  if (kurang.length) {
+    revalidatePath("/user", "layout");
+    return {
+      galat: `Sudah disimpan, tapi belum lengkap. Isi dulu ${sebut(kurang)}.`,
+    };
+  }
+  const { data } = await rpcSaya("kirim_data_admin", { p_undangan: u.id });
+  if (data !== "ok") return GAGAL;
+  revalidatePath("/admin", "layout");
+  const { admin, tema } = await ambilKatalog();
+  return {
+    ...selesai("Data terkirim."),
+    wa: tautanWhatsApp(
+      admin.find((a) => a.whatsapp)?.whatsapp,
+      pesanData({
+        u,
+        tema: tema.find((t) => t.id === u.tema_id)?.nama ?? u.tema.nama,
+        situs: SITUS_TAMU,
+      }),
+    ),
+  };
 }
 
 export async function izinFeedSaya(_, isi) {

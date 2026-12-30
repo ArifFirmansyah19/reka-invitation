@@ -43,7 +43,7 @@ function Tombol({ children, menunggu }) {
     <button
       type="submit"
       disabled={pending}
-      className={`w-full pendek:min-h-12 disabled:cursor-wait disabled:opacity-70 max-lg:min-h-13 max-lg:bg-(--pokok) max-lg:duration-1000 max-lg:hover:bg-(--pokok) ${TOMBOL_UTAMA} ${FOKUS}`}
+      className={`w-full pendek:min-h-12 disabled:cursor-wait disabled:opacity-70 ${TOMBOL_UTAMA} ${FOKUS}`}
     >
       {pending ? menunggu : children}
     </button>
@@ -93,13 +93,16 @@ function IkonMata({ dicoret }) {
   );
 }
 
-function KolomSandi({ label = "Kata sandi", ket, ...sisa }) {
+function KolomSandi({ label = "Kata sandi", ket, samping, ...sisa }) {
   const [terlihat, setTerlihat] = useState(false);
   return (
     <div className="flex flex-col gap-1.5 pendek:gap-0.5">
-      <label htmlFor="sandi" className="font-semibold">
-        {label}
-      </label>
+      <div className="flex items-baseline justify-between gap-4">
+        <label htmlFor="sandi" className="font-semibold">
+          {label}
+        </label>
+        {samping}
+      </div>
       <div className="relative">
         <input
           id="sandi"
@@ -137,7 +140,7 @@ function TombolGoogle() {
       name="penyedia"
       value="google"
       disabled={pending}
-      className={`inline-flex min-h-14 pendek:min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded max-lg:rounded-xl border-[1.5px] border-tinta bg-white px-4 text-lg font-bold transition-colors hover:bg-kabut disabled:cursor-wait disabled:opacity-60 ${FOKUS}`}
+      className={`inline-flex min-h-14 pendek:min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded max-lg:rounded-xl border-[1.5px] border-tepi bg-white px-4 text-lg font-bold transition-colors hover:bg-kabut disabled:cursor-wait disabled:opacity-60 ${FOKUS}`}
     >
       <IkonGoogle />
       {pending ? "Membuka Google" : "Lanjut dengan Google"}
@@ -179,14 +182,26 @@ function Penyedia({ lanjut, atau }) {
 const denganLanjut = (jalur, lanjut) =>
   lanjut ? `${jalur}?lanjut=${encodeURIComponent(lanjut)}` : jalur;
 
+const Pindah = ({ tanya, href, nama }) => (
+  <p className="mt-2 text-center">
+    {tanya}{" "}
+    <Link
+      href={href}
+      className={`inline-block px-1 py-2.5 ${TAUTAN_TEKS} ${FOKUS}`}
+    >
+      {nama}
+    </Link>
+  </p>
+);
+
 // google: tombolnya hanya tampil kalau masuk dengan Google sudah diaktifkan
 export function FormMasuk({ lanjut, pesan, google }) {
   const [hasil, kirim] = useActionState(masuk, {});
   return (
     <Halaman
-      tema="bali"
-      judul="Masuk ke Reka."
-      ket="Lanjut edit undanganmu, atau cek siapa saja yang akan datang."
+      warna="kuning"
+      judul="Halo lagi!"
+      ket="Masuk untuk melanjutkan undanganmu."
     >
       {PESAN[pesan] && !hasil.galat && (
         <div className="mb-4">
@@ -207,24 +222,25 @@ export function FormMasuk({ lanjut, pesan, google }) {
           required
           defaultValue={hasil.nilai?.kontak}
         />
-        <KolomSandi autoComplete="current-password" />
+        <KolomSandi
+          autoComplete="current-password"
+          samping={
+            <Link
+              href="/forgot-password"
+              className={`-my-3 py-3 ${TAUTAN_TEKS} ${FOKUS}`}
+            >
+              Lupa kata sandi?
+            </Link>
+          }
+        />
         {hasil.galat && <Kotak galat>{hasil.galat}</Kotak>}
         <Tombol menunggu="Memeriksa">Masuk</Tombol>
       </form>
-      <div className="mt-3 pendek:mt-1.5 flex flex-wrap items-center justify-between gap-x-6">
-        <p>
-          Belum punya akun?{" "}
-          <Link
-            href={denganLanjut("/register", lanjut)}
-            className={`${TAUTAN} ${FOKUS}`}
-          >
-            Daftar
-          </Link>
-        </p>
-        <Link href="/forgot-password" className={`${TAUTAN} ${FOKUS}`}>
-          Lupa kata sandi
-        </Link>
-      </div>
+      <Pindah
+        tanya="Belum punya akun?"
+        href={denganLanjut("/register", lanjut)}
+        nama="Daftar"
+      />
     </Halaman>
   );
 }
@@ -232,7 +248,7 @@ export function FormMasuk({ lanjut, pesan, google }) {
 function CekEmail({ email, lanjut }) {
   const [hasil, kirim] = useActionState(kirimUlang, {});
   return (
-    <Halaman tema="bunga" judul="Cek emailmu.">
+    <Halaman warna="ceri" judul="Cek emailmu.">
       <p className="text-[17px]">
         Kami mengirim link konfirmasi ke{" "}
         <strong className="wrap-anywhere">{email}</strong>. Klik linknya, lalu
@@ -267,9 +283,9 @@ export function FormDaftar({ lanjut, google }) {
 
   return (
     <Halaman
-      tema="bunga"
-      judul="Buat akun dulu."
-      ket="Gratis. Bayar nanti, saat undangannya siap disebar."
+      warna="ceri"
+      judul="Yuk, mulai!"
+      ket="Daftarnya gratis. Bayar nanti, saat undangannya siap disebar."
     >
       {google && <Penyedia lanjut={lanjut} atau="atau pakai email" />}
       <form action={kirim} className="flex flex-col gap-4 pendek:gap-3">
@@ -313,15 +329,11 @@ export function FormDaftar({ lanjut, google }) {
           Reka.
         </p>
       </form>
-      <p className="mt-3 pendek:mt-1.5">
-        Sudah punya akun?{" "}
-        <Link
-          href={denganLanjut("/login", lanjut)}
-          className={`${TAUTAN} ${FOKUS}`}
-        >
-          Masuk
-        </Link>
-      </p>
+      <Pindah
+        tanya="Sudah punya akun?"
+        href={denganLanjut("/login", lanjut)}
+        nama="Masuk"
+      />
     </Halaman>
   );
 }
@@ -377,7 +389,8 @@ export function FormLupa({ pesan, waSiap }) {
   const isiKode = hasil.terkirim && ulang !== hasil;
   return (
     <Halaman
-      tema="sunyi"
+      warna="biru"
+      longgar
       judul={isiKode ? "Masukkan kodenya." : "Lupa kata sandi?"}
       ket={isiKode ? null : "Kami kirim kode untuk membuat kata sandi baru."}
     >
@@ -449,15 +462,15 @@ export function FormLupa({ pesan, waSiap }) {
 // Satu langkah setelah masuk pertama kali, misalnya lewat Google
 export function FormNomor({ lanjut, nama }) {
   const [hasil, kirim] = useActionState(lengkapiNomor, {});
+  const depan = nama?.trim().split(" ")[0] ?? "";
+  const sapa = depan && depan[0].toUpperCase() + depan.slice(1);
   return (
     <Halaman
-      tema="siger"
-      judul={nama ? `Halo, ${nama.split(" ")[0]}.` : "Satu langkah lagi."}
-      ket="Tulis nomor WhatsApp kamu, supaya admin mudah menghubungi dan membantu."
+      warna="hijau"
+      longgar
+      judul={sapa ? `Halo, ${sapa}!` : "Satu langkah lagi."}
+      ket="Tulis nomor WhatsApp kamu, supaya admin mudah membantu. Cukup sekali ini."
     >
-      <p className="mb-4 text-[17px] lg:hidden">
-        Tulis nomor WhatsApp kamu, supaya admin mudah membantu.
-      </p>
       <form action={kirim} className="flex flex-col gap-4 pendek:gap-3">
         <input type="hidden" name="lanjut" value={lanjut} />
         <KolomWa defaultValue={hasil.nilai?.whatsapp} />
@@ -471,7 +484,7 @@ export function FormNomor({ lanjut, nama }) {
 export function FormSandiBaru() {
   const [hasil, kirim] = useActionState(gantiSandi, {});
   return (
-    <Halaman tema="rimba" judul="Buat kata sandi baru.">
+    <Halaman warna="biru" longgar judul="Buat kata sandi baru.">
       <form action={kirim} className="flex flex-col gap-4 pendek:gap-3">
         <KolomSandi
           label="Kata sandi baru"

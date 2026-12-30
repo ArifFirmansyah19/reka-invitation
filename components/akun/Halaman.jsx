@@ -4,112 +4,140 @@ import { House } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import Kelopak from "@/components/landing/Kelopak";
 import { Lambang } from "@/components/landing/Logo";
 import { FOKUS } from "@/components/landing/gaya";
-import { TEMA } from "@/lib/tema";
 
-const JEDA = 6000;
+const JEDA = 2600;
 
-// Di HP formulirnya putih. Judul, tombol, dan bagian bawah foto memakai hijau
-// atau hitam, dipilih yang paling cocok dengan fotonya.
-const HIJAU = "var(--color-hijau-gelap)";
-const HITAM = "var(--color-tinta)";
-const WARNA = {
-  bali: HIJAU,
-  bunga: HITAM,
-  rimba: HIJAU,
-  rilis: HITAM,
-  siger: HIJAU,
-  sunyi: HITAM,
+// Nama foto dan posisi wajahnya di jendela yang sempit. Tiga yang pertama tampil
+// duluan, pasangannya ada tiga urutan setelahnya.
+const FOTO = [
+  ["kendari", "42% 40%"],
+  ["bali", "50% 30%"],
+  ["siger", "52% 60%"],
+  ["bunga", "42% 12%"],
+  ["santai", "62% 10%"],
+  ["rimba", "62% 70%"],
+];
+const LATAR = {
+  kuning: "bg-kuning",
+  ceri: "bg-ceri-lembut",
+  hijau: "bg-hijau-lembut",
+  biru: "bg-biru-lembut",
 };
-const GADING = "#F4EBD9";
-
-// Satu tema untuk tiap foto, supaya tidak ada foto yang muncul dua kali
-const GILIRAN = ["bali", "bunga", "rimba", "rilis", "siger", "sunyi"];
 
 // Gambar baru muncul di atas yang lama, jadi tidak ada kedipan di tengahnya
 const GANTI = {
   initial: { opacity: 0, zIndex: 1 },
-  animate: { opacity: 1, zIndex: 1, transition: { duration: 1.1 } },
-  exit: { opacity: 0, zIndex: 0, transition: { delay: 1.1, duration: 0.1 } },
+  animate: { opacity: 1, zIndex: 1, transition: { duration: 0.9 } },
+  exit: { opacity: 0, zIndex: 0, transition: { delay: 0.9, duration: 0.1 } },
 };
 
-function useGiliran(idAwal) {
-  const [urutan, setUrutan] = useState(() =>
-    Math.max(0, GILIRAN.indexOf(idAwal)),
-  );
+// Bergiliran, satu jendela menukar fotonya dengan jendela pasangannya
+function useTukar() {
+  const [langkah, setLangkah] = useState(0);
   const tanpaGerak = useReducedMotion();
   useEffect(() => {
     if (tanpaGerak) return;
     const jeda = setInterval(() => {
-      if (!document.hidden) setUrutan((n) => (n + 1) % GILIRAN.length);
+      if (!document.hidden) setLangkah((n) => (n + 1) % 6);
     }, JEDA);
     return () => clearInterval(jeda);
   }, [tanpaGerak]);
-  return TEMA.findIndex((t) => t.id === GILIRAN[urutan]);
+  return (i) => Math.floor((langkah + 2 - i) / 3) % 2;
 }
 
-// Kerangka halaman masuk, daftar, dan lupa sandi. Laptop: formulir di kiri,
-// foto pengantin di kanan. HP: foto di atas, formulir di bawahnya. Fotonya berganti
-// tiap beberapa detik.
-export default function Halaman({ tema: idTema, judul, ket, children }) {
-  const posisi = useGiliran(idTema);
-  const tema = TEMA[posisi];
-  const foto = tema.foto.split(" ")[0];
-
+function Jendela({ urutan, tunda, className }) {
+  const [nama, posisi] = FOTO[urutan];
   return (
     <div
-      className="min-h-dvh leading-[1.55] lg:grid lg:grid-cols-[1.1fr_1fr]"
-      style={{ "--pokok": WARNA[tema.id] }}
+      className={`relative min-w-0 flex-1 overflow-hidden rounded-t-full bg-white/60 [animation-fill-mode:backwards] motion-safe:animate-tumbuh ${className}`}
+      style={{ animationDelay: `${tunda}ms` }}
     >
-      <div className="flex min-h-dvh flex-col bg-(--pokok) max-lg:transition-colors max-lg:duration-1000 lg:bg-transparent lg:px-15 lg:py-4 lg:pendek:py-3">
-        <div className="relative flex min-h-58 max-lg:pendek:min-h-44 flex-1 flex-col justify-between lg:block lg:min-h-0 lg:flex-none">
-          {/* Foto menjorok sedikit ke bawah lengkungan formulir */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 -bottom-8 overflow-hidden lg:hidden"
-          >
-            <AnimatePresence initial={false}>
-              <motion.div
-                key={tema.id}
-                {...GANTI}
-                className="absolute inset-0"
-                style={{ background: `${foto} ${tema.wajah} / cover` }}
-              />
-            </AnimatePresence>
-            <div className="absolute inset-0 z-2 bg-linear-to-b from-black/45 via-transparent via-28% to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 z-2 h-32 bg-linear-to-t from-(--pokok) from-25% to-transparent max-lg:transition-colors max-lg:duration-1000" />
-            <div className="absolute inset-0 z-3">
-              <Kelopak warna={tema.kelopak ?? GADING} />
-            </div>
-          </div>
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={nama}
+          {...GANTI}
+          className="absolute inset-0"
+          style={{ background: `url("/foto/${nama}.webp") ${posisi} / cover` }}
+        />
+      </AnimatePresence>
+    </div>
+  );
+}
 
-          <header className="relative z-4 flex items-center justify-between px-5 py-4 text-white md:px-10 lg:p-0 lg:text-tinta">
+// Satu baris berisi tiga jendela lengkung, yang tengah lebih tinggi
+function Deret({ tukar, bawah = false, className = "" }) {
+  return (
+    <div className={`flex min-h-0 items-end gap-2.5 lg:gap-4 ${className}`}>
+      {[0, 1, 2].map((i) => (
+        <Jendela
+          key={i}
+          urutan={(i + (bawah ? 3 : 0) + tukar(i) * 3) % 6}
+          tunda={(bawah ? 240 : 0) + i * 90}
+          className={i === 1 ? "h-full" : "h-[86%]"}
+        />
+      ))}
+    </div>
+  );
+}
+
+// Kerangka halaman masuk, daftar, isi nomor, dan lupa sandi. Fotonya berdiri di
+// atas tepi formulir, terpisah dari logo dan tombol. Laptop: formulir di kiri,
+// jendelanya di kanan. longgar: formulirnya pendek, jadi HP mendapat dua baris.
+export default function Halaman({
+  warna = "kuning",
+  longgar = false,
+  judul,
+  ket,
+  children,
+}) {
+  const tukar = useTukar();
+  const latar = LATAR[warna];
+  return (
+    <div className="min-h-dvh leading-[1.55] lg:grid lg:grid-cols-[1.1fr_1fr]">
+      <div className="flex min-h-dvh flex-col lg:px-15 lg:py-4 lg:pendek:py-3">
+        <div
+          className={`flex flex-1 flex-col px-5 md:px-10 lg:block lg:flex-none lg:bg-transparent! lg:px-0 ${latar}`}
+        >
+          <header className="flex items-center justify-between py-3.5 lg:p-0">
             <Link
               href="/"
               aria-label="Reka Invitation, beranda"
               className={`inline-flex items-center gap-2.5 text-[26px] font-extrabold tracking-[-0.04em] ${FOKUS}`}
             >
-              <Lambang className="size-10 rounded-[11px] ring-[1.5px] ring-white/70 lg:ring-0" />
+              <Lambang className="size-10 rounded-[11px]" />
               Reka
             </Link>
             <Link
               href="/"
-              className={`inline-flex min-h-11 items-center gap-2 rounded max-lg:rounded-xl bg-white px-4 font-bold text-tinta transition-colors hover:bg-kabut lg:bg-tinta/8 lg:hover:bg-tinta lg:hover:text-white ${FOKUS}`}
+              className={`inline-flex min-h-11 items-center gap-2 rounded bg-white px-4 font-bold text-tinta transition-colors hover:bg-kabut max-lg:rounded-xl lg:bg-tinta/8 lg:hover:bg-tinta lg:hover:text-white ${FOKUS}`}
             >
               <House aria-hidden="true" size={18} />
               Home
             </Link>
           </header>
+          <div
+            aria-hidden="true"
+            className="relative mx-auto min-h-34 w-full max-w-130 flex-1 @container lg:hidden"
+          >
+            <div className="absolute inset-0 flex flex-col justify-end gap-2.5 pt-1">
+              <Deret
+                tukar={tukar}
+                bawah
+                className={`hidden flex-1 ${longgar ? "[@media(min-height:740px)]:flex" : ""}`}
+              />
+              <Deret tukar={tukar} className="max-h-[80cqw] flex-1" />
+            </div>
+          </div>
         </div>
 
-        <main className="relative z-5 mx-auto w-full rounded-t-[28px] bg-white px-5 pt-6 pb-5 md:mb-10 md:max-w-130 md:rounded-[28px] md:px-8 lg:mb-0 lg:flex lg:max-w-115 lg:flex-1 lg:flex-col lg:justify-center lg:rounded-none lg:bg-transparent lg:px-0 lg:py-4 lg:pendek:py-0">
-          <h1 className="text-[34px] leading-[1.05] font-extrabold tracking-[-0.045em] max-lg:transition-colors max-lg:duration-1000 max-lg:text-(--pokok) lg:text-[clamp(40px,4.2vw,60px)] lg:pendek:text-[38px]">
+        <main className="mx-auto w-full bg-white px-5 pt-5.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:max-w-130 md:px-8 lg:flex lg:max-w-115 lg:flex-1 lg:flex-col lg:justify-center lg:bg-transparent lg:px-0 lg:py-4 lg:pendek:py-0">
+          <h1 className="text-[34px] leading-[1.05] font-extrabold tracking-[-0.045em] lg:text-[clamp(40px,4.2vw,60px)] lg:pendek:text-[38px]">
             {judul}
           </h1>
           {ket && (
-            <p className="mt-2 hidden text-tinta/75 lg:block lg:text-[17px] pendek:mt-1 pendek:text-base">
+            <p className="mt-1.5 text-pretty text-redup lg:mt-2 lg:text-[17px] lg:pendek:mt-1 lg:pendek:text-base">
               {ket}
             </p>
           )}
@@ -119,19 +147,11 @@ export default function Halaman({ tema: idTema, judul, ket, children }) {
 
       <div
         aria-hidden="true"
-        className="sticky top-0 hidden h-dvh overflow-hidden lg:block"
-        style={{ backgroundColor: tema.gelap }}
+        className={`sticky top-0 hidden h-dvh px-[8%] pt-[7dvh] lg:block ${latar}`}
       >
-        <AnimatePresence initial={false}>
-          <motion.div
-            key={tema.id}
-            {...GANTI}
-            className="absolute inset-0"
-            style={{ background: `${foto} ${tema.wajah} / cover` }}
-          />
-        </AnimatePresence>
-        <div className="absolute inset-0 z-3">
-          <Kelopak warna={tema.kelopak ?? GADING} />
+        <div className="mx-auto flex h-full max-w-170 flex-col gap-4">
+          <Deret tukar={tukar} bawah className="flex-1" />
+          <Deret tukar={tukar} className="flex-1" />
         </div>
       </div>
     </div>

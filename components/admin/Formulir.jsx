@@ -41,10 +41,12 @@ function Kabar({ hasil }) {
   );
 }
 
-// Isian tidak dikosongkan kalau penyimpanan gagal
+// Isian tidak dikosongkan kalau penyimpanan gagal. samping: [nama, tulisan]
+// tombol kedua, terkirim sebagai isian bernama itu dengan nilai "ya".
 export function FormAksi({
   aksi,
   tombol,
+  samping,
   siapkan,
   onBerhasil,
   children,
@@ -53,7 +55,7 @@ export function FormAksi({
 }) {
   const [hasil, kirim, menunggu] = useActionState(async (lama, isi) => {
     const baru = await aksi(lama, isi);
-    if (baru?.pesan) onBerhasil?.();
+    if (baru?.pesan) onBerhasil?.(baru);
     return baru;
   }, null);
   return (
@@ -61,6 +63,8 @@ export function FormAksi({
       onSubmit={(e) => {
         e.preventDefault();
         const isi = new FormData(e.currentTarget);
+        const ditekan = e.nativeEvent.submitter;
+        if (ditekan?.name) isi.set(ditekan.name, ditekan.value);
         siapkan?.(isi);
         startTransition(() => kirim(isi));
       }}
@@ -75,6 +79,17 @@ export function FormAksi({
         >
           {menunggu ? "Menyimpan" : tombol}
         </button>
+        {samping && (
+          <button
+            type="submit"
+            name={samping[0]}
+            value="ya"
+            disabled={menunggu || terkunci}
+            className={`max-lg:w-full ${gayaTombol("garis")}`}
+          >
+            {samping[1]}
+          </button>
+        )}
         <Kabar hasil={hasil} />
       </div>
     </form>

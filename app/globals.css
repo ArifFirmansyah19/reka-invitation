@@ -58,6 +58,7 @@
   --animate-jalan: jalan 40s linear infinite;
   --animate-muncul: muncul 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-naik: naik 0.32s cubic-bezier(0.2, 0, 0, 1);
+  --animate-tumbuh: tumbuh 0.7s cubic-bezier(0.2, 0.9, 0.25, 1);
 
   @keyframes irama {
     from {
@@ -100,6 +101,16 @@
     from {
       opacity: 0;
       transform: translateY(6px);
+    }
+  }
+  /* Jendela foto di halaman masuk, tumbuh dari bawah */
+  @keyframes tumbuh {
+    from {
+      clip-path: inset(100% 0 0 0 round 999px 999px 0 0);
+      translate: 0 24px;
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 999px 999px 0 0);
     }
   }
   @keyframes naik {
