@@ -16,7 +16,11 @@ export default async function Halaman() {
   return (
     <>
       <Pengaturan atur={atur} lagu={lagu} google={google} />
-      <LogoBank logo={atur.logo_bank} alamat={alamatBerkas("undangan", "")} />
+      <LogoBank
+        logo={atur.logo_bank}
+        atur={atur.bank_atur}
+        alamat={alamatBerkas("undangan", "")}
+      />
     </>
   );
 }

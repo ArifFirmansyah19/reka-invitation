@@ -32,6 +32,7 @@ import {
   ukuranNama,
   useHati,
 } from "./Sosial";
+import Susun, { useJudul } from "./Susun";
 
 const NADA = {
   tombol: "bg-[#FFD23F] text-[#1B0F2B]",
@@ -323,22 +324,26 @@ function GeserFoto({ foto }) {
 }
 
 // Lembar yang naik dari bawah, dipakai untuk bagian yang isinya panjang
-const Lembar = ({ id, judul, warna, children }) => (
-  <motion.section
-    id={id}
-    initial={{ y: 60 }}
-    whileInView={{ y: 0 }}
-    viewport={{ once: true, amount: 0.1 }}
-    transition={{ duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }}
-    className="px-5 pt-4 pb-13"
-    style={{ backgroundColor: warna }}
-  >
-    <h2 className="mt-8 mb-6 text-[32px] leading-[1.1] font-extrabold tracking-[-0.04em]">
-      {judul}
-    </h2>
-    {children}
-  </motion.section>
-);
+const LEMBAR = "relative snap-start";
+function Lembar({ id, judul, warna, children }) {
+  const tulisan = useJudul(judul);
+  return (
+    <motion.section
+      id={id}
+      initial={{ y: 60 }}
+      whileInView={{ y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }}
+      className="px-5 pt-4 pb-13"
+      style={{ backgroundColor: warna }}
+    >
+      <h2 className="mt-8 mb-6 text-[32px] leading-[1.1] font-extrabold tracking-[-0.04em]">
+        {tulisan}
+      </h2>
+      {children}
+    </motion.section>
+  );
+}
 
 // Dipakai tema dengan susunan "gulir": undangannya digulir seperti video
 // pendek, satu layar satu momen
@@ -351,7 +356,7 @@ export default function Gulir({
   pemutar,
   titipSuara,
 }) {
-  const { wanita, pria, kutipan, cerita } = data;
+  const { wanita, pria, kutipan, cerita, susun = {} } = data;
   const foto = pengambilFoto(tema);
   const album = semuaFoto(tema);
   const akun = akunPasangan(wanita.panggilan, pria.panggilan);
@@ -382,8 +387,14 @@ export default function Gulir({
         <Akun foto={tema.foto} nama={akun} />
         <h1>{nama(62)}</h1>
         <p className="mt-3.5 text-lg leading-snug">
-          Halo <strong className="wrap-anywhere">{tamu}</strong>, tonton sampai
-          akhir ya. {uraiTanggal(data.tanggal).panjang}.
+          {susun.salam ?? "Halo"}{" "}
+          <strong className="wrap-anywhere">{tamu}</strong>,{" "}
+          <span
+            className={susun.pembuka ? "mt-1 block whitespace-pre-line" : ""}
+          >
+            {susun.pembuka ?? "tonton sampai akhir ya."}
+          </span>{" "}
+          {uraiTanggal(data.tanggal).panjang}.
         </p>
         <p className="mt-1.5 font-bold wrap-anywhere text-[#FFD23F]">{tagar}</p>
         <p className="mt-5 flex items-center gap-2 font-semibold">
@@ -396,104 +407,135 @@ export default function Gulir({
         </p>
       </Tayangan>
       {pemutar}
-      {kutipan?.teks && (
-        <Tayangan foto={foto(0)} hati label="Kutipan">
-          <blockquote>
-            <p
-              className={`leading-[1.62] ${kutipan.teks.length > 150 ? "text-xl" : "text-[25px]"}`}
+      <Susun
+        tema={tema}
+        data={data}
+        isi={{
+          kutipan: kutipan?.teks && (
+            <Tayangan foto={foto(0)} hati label="Kutipan">
+              <blockquote>
+                <p
+                  className={`leading-[1.62] ${kutipan.teks.length > 150 ? "text-xl" : "text-[25px]"}`}
+                >
+                  <Tempel>{kutipan.teks}</Tempel>
+                </p>
+                {kutipan.sumber && (
+                  <footer className="mt-4 text-lg font-semibold">
+                    {kutipan.sumber}
+                  </footer>
+                )}
+              </blockquote>
+            </Tayangan>
+          ),
+          mempelai: (
+            <>
+              {" "}
+              <Orang
+                orang={wanita}
+                foto={tema.mempelai[0] ?? foto(1)}
+                sapaan="Mempelai wanita"
+              />
+              <Orang
+                orang={pria}
+                foto={tema.mempelai[1] ?? foto(2)}
+                sapaan="Mempelai pria"
+              />
+            </>
+          ),
+          cerita: cerita.map((c, i) => (
+            <Tayangan
+              key={i}
+              foto={foto(i + 3)}
+              hati
+              padat={c.isi.length > 220}
+              label={`Cerita bagian ${i + 1}`}
             >
-              <Tempel>{kutipan.teks}</Tempel>
-            </p>
-            {kutipan.sumber && (
-              <footer className="mt-4 text-lg font-semibold">
-                {kutipan.sumber}
-              </footer>
-            )}
-          </blockquote>
-        </Tayangan>
-      )}
-      <Orang
-        orang={wanita}
-        foto={tema.mempelai[0] ?? foto(1)}
-        sapaan="Mempelai wanita"
+              <p className="flex flex-wrap items-center gap-2.5">
+                <Tempel className="text-[15px]">
+                  Bagian {i + 1} dari {cerita.length}
+                </Tempel>
+                <strong>{c.waktu}</strong>
+              </p>
+              <h2 className="mt-3 text-[min(32px,8vw)] leading-[1.08] font-extrabold tracking-[-0.04em] text-balance">
+                {c.judul}
+              </h2>
+              <p
+                className={`mt-2.5 ${c.isi.length > 220 ? "text-[15px] leading-normal" : "text-lg leading-snug"}`}
+              >
+                {c.isi}
+              </p>
+            </Tayangan>
+          )),
+          mundur: <Mundur data={data} />,
+          acara: kelompokAcara(data).map((k, i) => (
+            <Lokasi
+              key={k.kunci}
+              id={i ? undefined : "acara"}
+              data={data}
+              k={k}
+              foto={foto(i)}
+            />
+          )),
+          galeri: album.length > 1 && <GeserFoto foto={album} />,
+          ...Object.fromEntries(
+            bagianTambahan({ data, booth, nada: NADA }).map((b) => [
+              b.id,
+              <div key={b.id} className={LEMBAR}>
+                {" "}
+                <Lembar
+                  id={b.id}
+                  judul={b.judul}
+                  warna={b.id === "booth" ? "#6B3FA0" : undefined}
+                >
+                  {b.isi}
+                  {b.warna?.length > 0 && (
+                    <ul
+                      aria-label="Pilihan warna"
+                      className="mt-6 flex h-28 gap-2"
+                    >
+                      {b.warna.map((w, i) => (
+                        <li
+                          key={i}
+                          aria-label={`Warna ${i + 1}`}
+                          className="flex-1 rounded-2xl"
+                          style={{ backgroundColor: w }}
+                        />
+                      ))}
+                    </ul>
+                  )}
+                </Lembar>
+              </div>,
+            ]),
+          ),
+          ucapan: (
+            <div className={LEMBAR}>
+              {" "}
+              <Lembar id="ucapan" judul="Tulis komentarmu" warna="#2A1A40">
+                <KolomUcapan data={data} slug={slug} nada={NADA} />
+              </Lembar>
+            </div>
+          ),
+          suara: titipSuara && (
+            <div className={LEMBAR}>
+              {" "}
+              <div className="[&_h2]:text-[32px]! [&_h2]:font-extrabold! [&_h2]:tracking-[-0.04em] [&_h2]:text-white! [&_section]:px-5!">
+                {titipSuara}
+              </div>
+            </div>
+          ),
+          hadiah: data.amplop?.length > 0 && (
+            <div className={LEMBAR}>
+              <Lembar id="hadiah" judul="Kirim hadiah" warna="#2A1A40">
+                <DaftarHadiah data={data} nada={NADA} />
+              </Lembar>
+            </div>
+          ),
+        }}
       />
-      <Orang
-        orang={pria}
-        foto={tema.mempelai[1] ?? foto(2)}
-        sapaan="Mempelai pria"
-      />
-      {cerita.map((c, i) => (
-        <Tayangan
-          key={i}
-          foto={foto(i + 3)}
-          hati
-          padat={c.isi.length > 220}
-          label={`Cerita bagian ${i + 1}`}
-        >
-          <p className="flex flex-wrap items-center gap-2.5">
-            <Tempel className="text-[15px]">
-              Bagian {i + 1} dari {cerita.length}
-            </Tempel>
-            <strong>{c.waktu}</strong>
-          </p>
-          <h2 className="mt-3 text-[min(32px,8vw)] leading-[1.08] font-extrabold tracking-[-0.04em] text-balance">
-            {c.judul}
-          </h2>
-          <p
-            className={`mt-2.5 ${c.isi.length > 220 ? "text-[15px] leading-normal" : "text-lg leading-snug"}`}
-          >
-            {c.isi}
-          </p>
-        </Tayangan>
-      ))}
-      <Mundur data={data} />
-      {kelompokAcara(data).map((k, i) => (
-        <Lokasi
-          key={k.kunci}
-          id={i ? undefined : "acara"}
-          data={data}
-          k={k}
-          foto={foto(i)}
-        />
-      ))}
-      {album.length > 1 && <GeserFoto foto={album} />}
-      <div className="relative snap-start">
-        <Lembar id="ucapan" judul="Tulis komentarmu" warna="#2A1A40">
-          <KolomUcapan data={data} slug={slug} nada={NADA} />
-        </Lembar>
-        <div className="[&_h2]:text-[32px]! [&_h2]:font-extrabold! [&_h2]:tracking-[-0.04em] [&_h2]:text-white! [&_section]:px-5!">
-          {titipSuara}
-        </div>
-        {bagianTambahan({ data, booth, nada: NADA }).map((b) => (
-          <Lembar
-            key={b.id}
-            id={b.id}
-            judul={b.judul}
-            warna={b.id === "booth" ? "#6B3FA0" : undefined}
-          >
-            {b.isi}
-            {b.warna?.length > 0 && (
-              <ul aria-label="Pilihan warna" className="mt-6 flex h-28 gap-2">
-                {b.warna.map((w, i) => (
-                  <li
-                    key={i}
-                    aria-label={`Warna ${i + 1}`}
-                    className="flex-1 rounded-2xl"
-                    style={{ backgroundColor: w }}
-                  />
-                ))}
-              </ul>
-            )}
-          </Lembar>
-        ))}
-        {data.amplop?.length > 0 && (
-          <Lembar id="hadiah" judul="Kirim hadiah" warna="#2A1A40">
-            <DaftarHadiah data={data} nada={NADA} />
-          </Lembar>
-        )}
-      </div>
       <Tayangan foto={tema.foto} label="Penutup">
-        <p className="text-lg">Terima kasih sudah menonton sampai habis.</p>
+        <p className="text-lg whitespace-pre-line">
+          {susun.penutup ?? "Terima kasih sudah menonton sampai habis."}
+        </p>
         <p className="mt-2">{nama(56)}</p>
         <a
           href="/"

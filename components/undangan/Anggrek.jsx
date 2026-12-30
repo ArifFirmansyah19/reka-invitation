@@ -5,19 +5,19 @@ import { motion } from "motion/react";
 import { LuruhAnggrek, gaya } from "@/components/landing/GerakSampul";
 import { uraiTanggal } from "@/lib/tanggal";
 import {
-  Acara,
-  AjakBooth,
-  Amplop,
   Busana,
   Cerita,
   HitungMundur,
   Instagram,
   Kutipan,
   Penutup,
+  Sapaan,
   Siaran,
   Turut,
   Ucapan,
 } from "./Bagian";
+import { bagianBiasa } from "./Rangkai";
+import Susun from "./Susun";
 
 const ANGGREK = "#6B2337";
 // Bagian bertulisan dirapatkan, supaya tidak ada ruang kosong yang panjang
@@ -138,7 +138,7 @@ export default function Anggrek({
       <section className="relative flex min-h-svh flex-col items-center px-6 pt-32 pb-14 text-center">
         <LuruhAnggrek />
         <motion.p {...muncul(0.5)} className="max-w-[24ch] text-balance">
-          Halo {tamu}, kami mengundangmu ke hari pernikahan kami.
+          <Sapaan data={data} tamu={tamu} />
         </motion.p>
         <Lengkung
           foto={asli.foto}
@@ -175,61 +175,95 @@ export default function Anggrek({
         />
       </section>
       {pemutar}
-      <HitungMundur tema={tema} data={data} />
-      <div className="[&_blockquote]:text-center">
-        <Kutipan tema={tema} data={data} />
-      </div>
-      <section className="relative flex flex-col gap-20 px-6 pt-10 pb-20">
-        <Mempelai tema={asli} orang={wanita} foto={asli.mempelai[0]} />
-        <Mempelai tema={asli} orang={pria} foto={asli.mempelai[1]} kanan />
-      </section>
-      <Acara tema={tema} data={data} />
-      <div className={`relative pt-16 ${RAPAT}`}>
-        <Rangkai nama="lengkung" className="-top-10 -left-[20%] w-[66%]" />
-        <Turut tema={tema} data={data} />
-      </div>
-      <div className={RAPAT}>
-        <Busana tema={tema} data={data} />
-        {data.cerita.length > 0 && <Cerita tema={tema} data={data} />}
-      </div>
-      <section
-        aria-label="Galeri foto"
-        className="relative grid grid-cols-2 gap-x-3 gap-y-3 px-6 pt-8 pb-10"
-      >
-        <motion.div
-          {...muncul()}
-          role="img"
-          aria-label="Foto 1"
-          className="col-span-2 aspect-4/5 rounded-t-full"
-          style={{ background: besar }}
-        />
-        {galeri.map((gambar, i) => (
-          <motion.div
-            key={gambar}
-            {...muncul((i % 2) * 0.12)}
-            role="img"
-            aria-label={`Foto ${i + 2}`}
-            className={
-              galeri.length % 2 && i === galeri.length - 1
-                ? "col-span-2 aspect-4/3"
-                : "aspect-3/4"
-            }
-            style={{ background: gambar }}
-          />
-        ))}
-        <Rangkai
-          nama="lengkung"
-          balik
-          className="top-0 -right-[22%] w-[62%] -scale-x-100"
-        />
-      </section>
-      {booth && <AjakBooth tema={tema} href={booth} />}
-      <div className={RAPAT}>
-        <Ucapan tema={tema} data={data} slug={slug} />
-        {titipSuara && cloneElement(titipSuara, { tema })}
-        <Siaran tema={tema} data={data} />
-      </div>
-      <Amplop tema={tema} data={data} />
+      <Susun
+        tema={tema}
+        data={data}
+        isi={{
+          ...bagianBiasa({ tema, data, slug, booth, titipSuara: null }),
+          mundur: <HitungMundur tema={tema} data={data} />,
+          kutipan: (
+            <div className="[&_blockquote]:text-center">
+              <Kutipan tema={tema} data={data} />
+            </div>
+          ),
+          mempelai: (
+            <section className="relative flex flex-col gap-20 px-6 pt-10 pb-20">
+              <Mempelai tema={asli} orang={wanita} foto={asli.mempelai[0]} />
+              <Mempelai
+                tema={asli}
+                orang={pria}
+                foto={asli.mempelai[1]}
+                kanan
+              />
+            </section>
+          ),
+          turut: (
+            <div className={`relative pt-16 ${RAPAT}`}>
+              <Rangkai
+                nama="lengkung"
+                className="-top-10 -left-[20%] w-[66%]"
+              />
+              <Turut tema={tema} data={data} />
+            </div>
+          ),
+          busana: (
+            <div className={RAPAT}>
+              <Busana tema={tema} data={data} />
+            </div>
+          ),
+          cerita: data.cerita.length > 0 && (
+            <div className={RAPAT}>
+              <Cerita tema={tema} data={data} />
+            </div>
+          ),
+          galeri: (
+            <section
+              aria-label="Galeri foto"
+              className="relative grid grid-cols-2 gap-x-3 gap-y-3 px-6 pt-8 pb-10"
+            >
+              <motion.div
+                {...muncul()}
+                role="img"
+                aria-label="Foto 1"
+                className="col-span-2 aspect-4/5 rounded-t-full"
+                style={{ background: besar }}
+              />
+              {galeri.map((gambar, i) => (
+                <motion.div
+                  key={gambar}
+                  {...muncul((i % 2) * 0.12)}
+                  role="img"
+                  aria-label={`Foto ${i + 2}`}
+                  className={
+                    galeri.length % 2 && i === galeri.length - 1
+                      ? "col-span-2 aspect-4/3"
+                      : "aspect-3/4"
+                  }
+                  style={{ background: gambar }}
+                />
+              ))}
+              <Rangkai
+                nama="lengkung"
+                balik
+                className="top-0 -right-[22%] w-[62%] -scale-x-100"
+              />
+            </section>
+          ),
+          ucapan: (
+            <div className={RAPAT}>
+              <Ucapan tema={tema} data={data} slug={slug} />
+            </div>
+          ),
+          suara: titipSuara && (
+            <div className={RAPAT}>{cloneElement(titipSuara, { tema })}</div>
+          ),
+          siaran: (
+            <div className={RAPAT}>
+              <Siaran tema={tema} data={data} />
+            </div>
+          ),
+        }}
+      />
       <div className="relative">
         <LuruhAnggrek jumlah={3} />
         <Rangkai nama="lengkung" className="-top-12 -left-[14%] w-[64%]" />

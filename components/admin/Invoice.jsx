@@ -48,7 +48,7 @@ export default function Invoice({ pesanan, no, paket, caraBayar }) {
               </Link>
             )}
           </div>
-          <div className="rounded border border-garis p-5 max-lg:rounded-2xl max-lg:border-0 max-lg:bg-white md:p-8">
+          <div className="rounded bg-kabut px-4 py-8 [--meja:var(--color-kabut)] max-lg:rounded-2xl max-lg:px-0 max-lg:py-0 md:px-8 md:py-12">
             <LembarInvoice
               p={p ?? contoh(paket[0])}
               caraBayar={caraBayar}

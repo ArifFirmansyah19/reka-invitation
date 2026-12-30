@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Undangan from "@/components/undangan/Undangan";
-
-export const PESAN = "reka-coba";
+import { PESAN } from "./pesan";
 
 // Undangan di dalam bingkai HP halaman coba. Isinya dikirim halaman coba setiap
 // ada yang berubah, tanpa lewat server.
@@ -25,6 +24,26 @@ export default function Layar({ kontak }) {
     );
     return () => window.removeEventListener("message", terima);
   }, []);
+  // Mode Susun: gulir ke bagian yang baru disentuh di daftarnya
+  const sorot = bahan?.sorot;
+  useEffect(() => {
+    if (!sorot) return;
+    const jeda = setTimeout(() => {
+      const halus = matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth";
+      const tuju = document.querySelector(
+        `[data-bagian="${CSS.escape(sorot.id)}"] > *`,
+      );
+      if (tuju) tuju.scrollIntoView({ block: "start", behavior: halus });
+      else if (sorot.id === "pembuka" || sorot.id === "penutup")
+        window.scrollTo({
+          top: sorot.id === "pembuka" ? 0 : document.body.scrollHeight,
+          behavior: halus,
+        });
+    }, 120);
+    return () => clearTimeout(jeda);
+  }, [sorot?.id, sorot?.kali]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!bahan) return null;
   return (
     <Undangan
@@ -34,6 +53,8 @@ export default function Layar({ kontak }) {
       data={bahan.data}
       tamu={bahan.tamu}
       kontak={kontak}
+      langsung={bahan.langsung}
+      booth={bahan.booth}
       dalamBingkai
     />
   );

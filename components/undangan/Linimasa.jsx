@@ -4,6 +4,7 @@ import { CalendarPlus, MapPin, MessageCircle, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { FOKUS, FOKUS_TERANG } from "@/components/landing/gaya";
+import { disembunyikan } from "@/lib/susun";
 import { uraiTanggal } from "@/lib/tanggal";
 import {
   Instagram,
@@ -26,6 +27,7 @@ import {
   semuaFoto,
   useHati,
 } from "./Sosial";
+import Susun, { useJudul } from "./Susun";
 
 const NADA = {
   tombol: "bg-[#0B4F46] text-white",
@@ -286,17 +288,20 @@ function Mundur({ data }) {
   );
 }
 
-const Blok = ({ id, judul, children }) => (
-  <section
-    id={id}
-    className="scroll-mt-2 border-t border-[#1D1B16]/12 px-4 pt-9 pb-11"
-  >
-    <h2 className="mb-5 text-[28px] leading-[1.1] font-extrabold tracking-[-0.04em] text-[#0B4F46]">
-      {judul}
-    </h2>
-    {children}
-  </section>
-);
+function Blok({ id, judul, children }) {
+  const tulisan = useJudul(judul);
+  return (
+    <section
+      id={id}
+      className="scroll-mt-2 border-t border-[#1D1B16]/12 px-4 pt-9 pb-11"
+    >
+      <h2 className="mb-5 text-[28px] leading-[1.1] font-extrabold tracking-[-0.04em] text-[#0B4F46]">
+        {tulisan}
+      </h2>
+      {children}
+    </section>
+  );
+}
 
 // Dipakai tema dengan susunan "linimasa": undangannya adalah halaman akun
 // berdua, tiap bagiannya satu unggahan, dan ceritanya jadi sorotan
@@ -310,7 +315,7 @@ export default function Linimasa({
   titipSuara,
 }) {
   const [lihat, setLihat] = useState(null);
-  const { wanita, pria, kutipan, cerita } = data;
+  const { wanita, pria, kutipan, cerita, susun = {} } = data;
   const foto = pengambilFoto(tema);
   const album = semuaFoto(tema);
   const akun = akunPasangan(wanita.panggilan, pria.panggilan);
@@ -340,13 +345,15 @@ export default function Linimasa({
               >
                 Lokasi
               </button>
-              <button
-                type="button"
-                onClick={() => ke("ucapan")}
-                className={HIJAU}
-              >
-                Ucapan
-              </button>
+              {!disembunyikan(susun, "ucapan") && (
+                <button
+                  type="button"
+                  onClick={() => ke("ucapan")}
+                  className={HIJAU}
+                >
+                  Ucapan
+                </button>
+              )}
             </div>
           </div>
           <h1 className="mt-4 leading-[1.05] font-extrabold tracking-[-0.045em]">
@@ -354,9 +361,14 @@ export default function Linimasa({
           </h1>
           <p className="mt-1 truncate text-[#1D1B16]/70">@{akun}</p>
           <p className="mt-3.5 text-lg leading-snug">
-            Halo <strong className="wrap-anywhere">{tamu}</strong>, unggahan
-            yang ini jangan dilewatkan. Kami menikah{" "}
-            <strong>{uraiTanggal(data.tanggal).panjang}</strong>.
+            {susun.salam ?? "Halo"}{" "}
+            <strong className="wrap-anywhere">{tamu}</strong>,{" "}
+            <span
+              className={susun.pembuka ? "mt-1 block whitespace-pre-line" : ""}
+            >
+              {susun.pembuka ?? "unggahan yang ini jangan dilewatkan."}
+            </span>{" "}
+            Kami menikah <strong>{uraiTanggal(data.tanggal).panjang}</strong>.
           </p>
         </div>
         <Mundur data={data} />
@@ -385,137 +397,146 @@ export default function Linimasa({
       </header>
       {pemutar}
 
-      {[
-        [wanita, tema.mempelai[0] ?? foto(2), "Mempelai wanita"],
-        [pria, tema.mempelai[1] ?? foto(3), "Mempelai pria"],
-      ].map(([orang, gambar, sapaan]) => (
-        <Unggahan
-          key={sapaan}
-          {...unggahan}
-          tempat={sapaan}
-          media={
-            <div
-              role="img"
-              aria-label={`Foto ${orang.panggilan}`}
-              className="aspect-4/5"
-              style={{ background: gambar }}
-            />
-          }
-        >
-          <h2 className="text-2xl leading-[1.15] font-extrabold tracking-[-0.03em] text-balance">
-            {orang.lengkap}
-          </h2>
-          {orang.keluarga && <p className="mt-1.5">{orang.keluarga}</p>}
-          <Instagram
-            nama={orang.instagram}
-            className="text-[#0B4F46] no-underline!"
-          />
-        </Unggahan>
-      ))}
-
-      {kelompokAcara(data).map((k, i) => (
-        <Unggahan
-          key={k.kunci}
-          id={i ? undefined : "acara"}
-          {...unggahan}
-          tempat={k.tempat.nama}
-          media={<PosterAcara data={data} k={k} />}
-        >
-          <p className="text-xl leading-snug font-extrabold">{k.tempat.nama}</p>
-          {k.tempat.alamat && <p className="mt-1">{k.tempat.alamat}</p>}
-          <div className="mt-5 flex flex-wrap gap-2.5">
-            <a
-              href={tautanPeta(k.tempat)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={HIJAU}
-            >
-              Buka peta
-            </a>
-            <a
-              href={tautanKalender(data, k)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={PUCAT}
-            >
-              <CalendarPlus aria-hidden="true" size={19} />
-              Simpan
-            </a>
-          </div>
-        </Unggahan>
-      ))}
-
-      {kutipan?.teks && (
-        <Unggahan
-          {...unggahan}
-          media={
-            <blockquote className="grid min-h-[100vw] content-center bg-[#F08A5D] px-7 py-12 text-[#1D1B16] sm:min-h-120">
-              <p
-                className={`leading-[1.2] font-extrabold tracking-[-0.035em] text-balance ${kutipan.teks.length > 170 ? "text-2xl" : "text-[32px]"}`}
-              >
-                {kutipan.teks}
-              </p>
-            </blockquote>
-          }
-        >
-          <p className="text-lg font-semibold">{kutipan.sumber || akun}</p>
-        </Unggahan>
-      )}
-
-      {album.length > 1 && (
-        <section
-          aria-label="Galeri foto"
-          className="grid grid-cols-3 gap-0.5 border-t border-[#1D1B16]/12 pt-0.5"
-        >
-          {album.map((f, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={`Buka foto ${i + 1}`}
-              onClick={() =>
-                setLihat({ isi: album.map((x) => ({ foto: x })), awal: i })
+      <Susun
+        tema={tema}
+        data={data}
+        isi={{
+          mempelai: [
+            [wanita, tema.mempelai[0] ?? foto(2), "Mempelai wanita"],
+            [pria, tema.mempelai[1] ?? foto(3), "Mempelai pria"],
+          ].map(([orang, gambar, sapaan]) => (
+            <Unggahan
+              key={sapaan}
+              {...unggahan}
+              tempat={sapaan}
+              media={
+                <div
+                  role="img"
+                  aria-label={`Foto ${orang.panggilan}`}
+                  className="aspect-4/5"
+                  style={{ background: gambar }}
+                />
               }
-              className={`cursor-pointer -outline-offset-4 focus-visible:outline-3 focus-visible:outline-white ${i % 6 === 0 ? "col-span-2 row-span-2 aspect-square" : "aspect-square"}`}
-              style={{ background: f }}
-            />
-          ))}
-        </section>
-      )}
-
-      <Blok id="ucapan" judul="Tulis ucapan">
-        <KolomUcapan data={data} slug={slug} nada={NADA} />
-      </Blok>
-      {titipSuara && (
-        <div className="bg-[#0B4F46] text-white [&_h2]:text-[28px]! [&_h2]:font-extrabold! [&_h2]:tracking-[-0.04em] [&_section]:px-4! [&_section]:py-11!">
-          {titipSuara}
-        </div>
-      )}
-      {bagianTambahan({ data, booth, nada: NADA }).map((b) => (
-        <Blok key={b.id} id={b.id} judul={b.judul}>
-          {b.isi}
-          {b.warna?.length > 0 && (
-            <ul aria-label="Pilihan warna" className="mt-5 flex gap-3">
-              {b.warna.map((w, i) => (
-                <li
+            >
+              <h2 className="text-2xl leading-[1.15] font-extrabold tracking-[-0.03em] text-balance">
+                {orang.lengkap}
+              </h2>
+              {orang.keluarga && <p className="mt-1.5">{orang.keluarga}</p>}
+              <Instagram
+                nama={orang.instagram}
+                className="text-[#0B4F46] no-underline!"
+              />
+            </Unggahan>
+          )),
+          acara: kelompokAcara(data).map((k, i) => (
+            <Unggahan
+              key={k.kunci}
+              id={i ? undefined : "acara"}
+              {...unggahan}
+              tempat={k.tempat.nama}
+              media={<PosterAcara data={data} k={k} />}
+            >
+              <p className="text-xl leading-snug font-extrabold">
+                {k.tempat.nama}
+              </p>
+              {k.tempat.alamat && <p className="mt-1">{k.tempat.alamat}</p>}
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <a
+                  href={tautanPeta(k.tempat)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={HIJAU}
+                >
+                  Buka peta
+                </a>
+                <a
+                  href={tautanKalender(data, k)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={PUCAT}
+                >
+                  <CalendarPlus aria-hidden="true" size={19} />
+                  Simpan
+                </a>
+              </div>
+            </Unggahan>
+          )),
+          kutipan: kutipan?.teks && (
+            <Unggahan
+              {...unggahan}
+              media={
+                <blockquote className="grid min-h-[100vw] content-center bg-[#F08A5D] px-7 py-12 text-[#1D1B16] sm:min-h-120">
+                  <p
+                    className={`leading-[1.2] font-extrabold tracking-[-0.035em] text-balance ${kutipan.teks.length > 170 ? "text-2xl" : "text-[32px]"}`}
+                  >
+                    {kutipan.teks}
+                  </p>
+                </blockquote>
+              }
+            >
+              <p className="text-lg font-semibold">{kutipan.sumber || akun}</p>
+            </Unggahan>
+          ),
+          galeri: album.length > 1 && (
+            <section
+              aria-label="Galeri foto"
+              className="grid grid-cols-3 gap-0.5 border-t border-[#1D1B16]/12 pt-0.5"
+            >
+              {album.map((f, i) => (
+                <button
                   key={i}
-                  aria-label={`Warna ${i + 1}`}
-                  className="aspect-square max-w-19 flex-1 rounded-full border border-[#1D1B16]/15"
-                  style={{ backgroundColor: w }}
+                  type="button"
+                  aria-label={`Buka foto ${i + 1}`}
+                  onClick={() =>
+                    setLihat({ isi: album.map((x) => ({ foto: x })), awal: i })
+                  }
+                  className={`cursor-pointer -outline-offset-4 focus-visible:outline-3 focus-visible:outline-white ${i % 6 === 0 ? "col-span-2 row-span-2 aspect-square" : "aspect-square"}`}
+                  style={{ background: f }}
                 />
               ))}
-            </ul>
-          )}
-        </Blok>
-      ))}
-      {data.amplop?.length > 0 && (
-        <Blok id="hadiah" judul="Tanda kasih">
-          <DaftarHadiah data={data} nada={NADA} />
-        </Blok>
-      )}
+            </section>
+          ),
+          ucapan: (
+            <Blok id="ucapan" judul="Tulis ucapan">
+              <KolomUcapan data={data} slug={slug} nada={NADA} />
+            </Blok>
+          ),
+          suara: titipSuara && (
+            <div className="bg-[#0B4F46] text-white [&_h2]:text-[28px]! [&_h2]:font-extrabold! [&_h2]:tracking-[-0.04em] [&_section]:px-4! [&_section]:py-11!">
+              {titipSuara}
+            </div>
+          ),
+          ...Object.fromEntries(
+            bagianTambahan({ data, booth, nada: NADA }).map((b) => [
+              b.id,
+              <Blok key={b.id} id={b.id} judul={b.judul}>
+                {b.isi}
+                {b.warna?.length > 0 && (
+                  <ul aria-label="Pilihan warna" className="mt-5 flex gap-3">
+                    {b.warna.map((w, i) => (
+                      <li
+                        key={i}
+                        aria-label={`Warna ${i + 1}`}
+                        className="aspect-square max-w-19 flex-1 rounded-full border border-[#1D1B16]/15"
+                        style={{ backgroundColor: w }}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </Blok>,
+            ]),
+          ),
+          hadiah: data.amplop?.length > 0 && (
+            <Blok id="hadiah" judul="Tanda kasih">
+              <DaftarHadiah data={data} nada={NADA} />
+            </Blok>
+          ),
+        }}
+      />
       <footer className="bg-[#0B4F46] px-6 pt-16 pb-32 text-center text-white">
         <Bulatan foto={tema.foto} className="mx-auto size-30" />
-        <p className="mx-auto mt-6 max-w-[28ch] text-lg text-balance">
-          Terima kasih sudah mengikuti cerita kami.
+        <p className="mx-auto mt-6 max-w-[28ch] text-lg whitespace-pre-line text-balance">
+          {susun.penutup ?? "Terima kasih sudah mengikuti cerita kami."}
         </p>
         <p className="mt-2 leading-[1.1] font-extrabold tracking-[-0.045em] text-[#F6C445]">
           <NamaBerdua data={data} maks={42} />

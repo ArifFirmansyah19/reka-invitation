@@ -28,6 +28,7 @@ import {
 import Rumoh, { Bingkai, Luruh, NamaCahaya, Sudut } from "./Rumoh";
 import gaya from "./Rumoh.module.css";
 import TombolBuka from "./TombolBuka";
+import Susun from "./Susun";
 
 // Lama adegan masuk lewat pintu rumah, dalam detik
 const MASUK = 3.08;
@@ -555,7 +556,7 @@ export default function Seulanga({
   titipSuara,
   logo,
 }) {
-  const { wanita, pria, kutipan } = data;
+  const { wanita, pria, kutipan, susun = {} } = data;
   const satu = (i, ...bagian) =>
     tema.mempelai[i] ?? tema.galeri[i] ?? potongan(tema.foto, ...bagian);
   return (
@@ -593,66 +594,79 @@ export default function Seulanga({
           </p>
         </div>
       </section>
-      {/* Tidak ditampilkan dua kali kalau pasangannya sudah mengutip ayat ini */}
-      {!/\bar[- ]?ru+m\b/i.test(kutipan?.sumber ?? "") && <Ayat />}
-      <section
-        aria-label="Kedua mempelai"
-        className={`relative overflow-clip px-6 pt-10 pb-10 ${gaya.hidup}`}
-      >
-        <Taman>
-          <Luruh jumlah={6} lambat={2.4} />
-        </Taman>
-        <motion.div {...muncul()} className="relative text-center">
-          <h2 className="font-[family-name:var(--font-garamond)] text-[min(29px,7.4vw)] leading-tight whitespace-nowrap font-semibold text-[#F0DCAE]">
-            Assalamualaikum Wr. Wb.
-          </h2>
-          <p className="mx-auto mt-4 max-w-[36ch] text-balance">
-            Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang
-            Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:
-          </p>
-        </motion.div>
-        <div className="relative mt-12">
-          <Orang tema={tema} foto={satu(0, 50, 0, 106)} orang={wanita} />
-          <motion.p
-            {...muncul()}
-            aria-hidden="true"
-            className="my-8 text-center text-[64px] leading-none"
-            style={{ fontFamily: tema.font, color: tema.aksen }}
-          >
-            &amp;
-          </motion.p>
-          <Orang tema={tema} foto={satu(1, 50, 30, 118)} orang={pria} />
-        </div>
-      </section>
       {pemutar}
-      <MenujuHari tema={tema} data={data} />
-      <HalamanAcara tema={tema} data={data} />
-      <GaleriSeulanga tema={tema} />
-      <Kisah tema={tema} data={data} />
-      <LoveGift tema={tema} data={data} logo={logo} />
-      <Buku tema={tema} data={data} slug={slug} />
-      <div className="[&_h2]:text-center [&_h2]:text-[48px] [&_h2]:leading-none [&_p]:mx-auto [&_p]:text-center [&_p]:text-balance [&_section]:py-8 [&_section>div]:justify-center [&_section>div_p]:mx-0">
-        {titipSuara}
-      </div>
-      {/* Bagian tambahan, hanya tampil kalau pasangannya mengisi */}
-      {booth && <AjakFoto tema={tema} href={booth} />}
-      <Siaran tema={tema} data={data} />
-      <WarnaBusana tema={tema} data={data} />
-      <Undang tema={tema} data={data} />
-      {kutipan?.teks && (
-        <blockquote className="px-8 pt-14 pb-16 text-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/tema/seulanga/bunga.svg"
-            alt=""
-            className="mx-auto w-16 motion-safe:animate-ayun"
-          />
-          <p className="mt-6 font-[family-name:var(--font-garamond)] text-[27px] leading-[1.25] font-semibold text-balance text-[#F0DCAE]">
-            {kutipan.teks}
-          </p>
-          {kutipan.sumber && <footer className="mt-4">{kutipan.sumber}</footer>}
-        </blockquote>
-      )}
+      <Susun
+        tema={tema}
+        data={data}
+        isi={{
+          // Tidak ditampilkan dua kali kalau pasangannya sudah mengutip ayat ini
+          ayat: !/\bar[- ]?ru+m\b/i.test(kutipan?.sumber ?? "") && <Ayat />,
+          mempelai: (
+            <section
+              aria-label="Kedua mempelai"
+              className={`relative overflow-clip px-6 pt-10 pb-10 ${gaya.hidup}`}
+            >
+              <Taman>
+                <Luruh jumlah={6} lambat={2.4} />
+              </Taman>
+              <motion.div {...muncul()} className="relative text-center">
+                <h2
+                  className={`font-[family-name:var(--font-garamond)] text-[min(29px,7.4vw)] leading-tight font-semibold text-[#F0DCAE] ${susun.salam ? "text-balance" : "whitespace-nowrap"}`}
+                >
+                  {susun.salam ?? "Assalamualaikum Wr. Wb."}
+                </h2>
+                <p className="mx-auto mt-4 max-w-[36ch] whitespace-pre-line text-balance">
+                  {susun.pembuka ??
+                    "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:"}
+                </p>
+              </motion.div>
+              <div className="relative mt-12">
+                <Orang tema={tema} foto={satu(0, 50, 0, 106)} orang={wanita} />
+                <motion.p
+                  {...muncul()}
+                  aria-hidden="true"
+                  className="my-8 text-center text-[64px] leading-none"
+                  style={{ fontFamily: tema.font, color: tema.aksen }}
+                >
+                  &amp;
+                </motion.p>
+                <Orang tema={tema} foto={satu(1, 50, 30, 118)} orang={pria} />
+              </div>
+            </section>
+          ),
+          mundur: <MenujuHari tema={tema} data={data} />,
+          acara: <HalamanAcara tema={tema} data={data} />,
+          galeri: <GaleriSeulanga tema={tema} />,
+          cerita: <Kisah tema={tema} data={data} />,
+          hadiah: <LoveGift tema={tema} data={data} logo={logo} />,
+          ucapan: <Buku tema={tema} data={data} slug={slug} />,
+          suara: titipSuara && (
+            <div className="[&_h2]:text-center [&_h2]:text-[48px] [&_h2]:leading-none [&_p]:mx-auto [&_p]:text-center [&_p]:text-balance [&_section]:py-8 [&_section>div]:justify-center [&_section>div_p]:mx-0">
+              {titipSuara}
+            </div>
+          ),
+          booth: booth && <AjakFoto tema={tema} href={booth} />,
+          siaran: <Siaran tema={tema} data={data} />,
+          busana: <WarnaBusana tema={tema} data={data} />,
+          turut: <Undang tema={tema} data={data} />,
+          kutipan: kutipan?.teks && (
+            <blockquote className="px-8 pt-14 pb-16 text-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/tema/seulanga/bunga.svg"
+                alt=""
+                className="mx-auto w-16 motion-safe:animate-ayun"
+              />
+              <p className="mt-6 font-[family-name:var(--font-garamond)] text-[27px] leading-[1.25] font-semibold text-balance text-[#F0DCAE]">
+                {kutipan.teks}
+              </p>
+              {kutipan.sumber && (
+                <footer className="mt-4">{kutipan.sumber}</footer>
+              )}
+            </blockquote>
+          ),
+        }}
+      />
       <motion.div {...muncul()} className="px-6 pt-10 pb-14 text-center">
         <div
           aria-hidden="true"
@@ -661,15 +675,20 @@ export default function Seulanga({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/tema/seulanga/bunga.svg" alt="" className="w-7" />
         </div>
-        <p className="mx-auto max-w-[34ch] font-[family-name:var(--font-garamond)] text-[18px] leading-[1.55] font-semibold text-balance text-[#EADDC3]">
-          <span
-            className="mb-1.5 block text-[38px] leading-none font-normal"
-            style={{ fontFamily: tema.font, color: tema.aksen }}
-          >
-            Suatu kebahagiaan
-          </span>{" "}
-          dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir
-          dan memberikan doa restu kepada kami.
+        <p className="mx-auto max-w-[34ch] font-[family-name:var(--font-garamond)] text-[18px] leading-[1.55] whitespace-pre-line font-semibold text-balance text-[#EADDC3]">
+          {susun.penutup ?? (
+            <>
+              {" "}
+              <span
+                className="mb-1.5 block text-[38px] leading-none font-normal"
+                style={{ fontFamily: tema.font, color: tema.aksen }}
+              >
+                Suatu kebahagiaan
+              </span>{" "}
+              dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan
+              hadir dan memberikan doa restu kepada kami.
+            </>
+          )}
         </p>
       </motion.div>
       <section className="relative aspect-9/16 w-full [mask-image:linear-gradient(transparent,#000_80px,#000_90%,transparent)]">

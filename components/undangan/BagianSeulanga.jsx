@@ -8,6 +8,7 @@ import { FOKUS_TERANG } from "@/components/landing/gaya";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { useUcapan } from "./Bagian";
 import { Luruh, Sudut } from "./Rumoh";
+import { useJudul } from "./Susun";
 import gaya from "./Rumoh.module.css";
 
 // Bilah wajik, sama dengan ukiran di tepi bingkai fotonya
@@ -57,13 +58,14 @@ const EMAS = `${TOMBOL} bg-[#CDB080] text-[#1F120C]`;
 const GARIS = `${TOMBOL} border-[1.5px] border-[#CDB080]/60 text-[#F3E6CB]`;
 
 export function Judul({ tema, children }) {
+  const judul = useJudul(children);
   return (
     <motion.h2
       {...muncul()}
       className="relative text-center text-[48px] leading-none text-balance"
       style={{ fontFamily: tema.font, color: tema.aksen }}
     >
-      {children}
+      {judul}
     </motion.h2>
   );
 }

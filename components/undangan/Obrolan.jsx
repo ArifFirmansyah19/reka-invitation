@@ -13,6 +13,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { FOKUS, FOKUS_TERANG } from "@/components/landing/gaya";
+import { disembunyikan } from "@/lib/susun";
 import { uraiTanggal } from "@/lib/tanggal";
 import {
   Instagram,
@@ -32,6 +33,7 @@ import {
   semuaFoto,
   ukuranNama,
 } from "./Sosial";
+import Susun, { useJudul } from "./Susun";
 
 const NADA = {
   tombol: "bg-[#5A3FC0] text-white",
@@ -55,11 +57,14 @@ const CORETAN = `url("data:image/svg+xml,${encodeURIComponent(
 
 const WARNA = { wanita: "#B3304F", pria: "#1D675C" };
 
-const Keterangan = ({ children }) => (
-  <p className="mx-auto my-3 w-fit max-w-[88%] rounded-full bg-[#3B2A7E] px-4 py-1.5 text-center text-[15px] leading-snug font-semibold text-balance text-white">
-    {children}
-  </p>
-);
+function Keterangan({ children }) {
+  const tulisan = useJudul(children);
+  return (
+    <p className="mx-auto my-3 w-fit max-w-[88%] rounded-full bg-[#3B2A7E] px-4 py-1.5 text-center text-[15px] leading-snug font-semibold text-balance text-white">
+      {tulisan}
+    </p>
+  );
+}
 
 const Mengetik = () => (
   <span aria-hidden="true" className="flex gap-1.5 px-4 py-4">
@@ -215,17 +220,20 @@ function Sematan({ data }) {
   );
 }
 
-const Lembar = ({ id, judul, children }) => (
-  <section
-    id={id}
-    className="mt-6 scroll-mt-34 rounded-3xl bg-white px-5 pt-6 pb-7"
-  >
-    <h2 className="mb-5 text-[26px] leading-[1.1] font-extrabold tracking-[-0.035em]">
-      {judul}
-    </h2>
-    {children}
-  </section>
-);
+function Lembar({ id, judul, children }) {
+  const tulisan = useJudul(judul);
+  return (
+    <section
+      id={id}
+      className="mt-6 scroll-mt-34 rounded-3xl bg-white px-5 pt-6 pb-7"
+    >
+      <h2 className="mb-5 text-[26px] leading-[1.1] font-extrabold tracking-[-0.035em]">
+        {tulisan}
+      </h2>
+      {children}
+    </section>
+  );
+}
 
 // Dipakai tema dengan susunan "obrolan": kabar nikah disampaikan lewat obrolan
 // grup, tiap isinya satu pesan dari kedua mempelai
@@ -241,7 +249,7 @@ export default function Obrolan({
   pakai,
 }) {
   const [lihat, setLihat] = useState(null);
-  const { wanita, pria, kutipan, cerita } = data;
+  const { wanita, pria, kutipan, cerita, susun = {} } = data;
   const foto = pengambilFoto(tema);
   const album = semuaFoto(tema);
   const grup = `Nikahan ${wanita.panggilan} & ${pria.panggilan}`;
@@ -298,11 +306,14 @@ export default function Obrolan({
           {wanita.panggilan} menambahkan {tamu}
         </Keterangan>
         <Balon dari="wanita" data={data}>
-          Halo <strong className="wrap-anywhere">{tamu}</strong>! Akhirnya masuk
-          grup juga.
+          {susun.salam ?? "Halo"}{" "}
+          <strong className="wrap-anywhere">{tamu}</strong>! Akhirnya masuk grup
+          juga.
         </Balon>
         <Balon dari="wanita" data={data} lanjut>
-          Kami berdua mau kasih kabar.
+          <span className="whitespace-pre-line">
+            {susun.pembuka ?? "Kami berdua mau kasih kabar."}
+          </span>
         </Balon>
         <Balon dari="pria" data={data} rapat lebar>
           <div
@@ -320,189 +331,208 @@ export default function Obrolan({
         </Balon>
         <Balon saya>Wah, selamat ya! Ceritain dong.</Balon>
 
-        <Keterangan>Kenalan dulu</Keterangan>
-        <Balon dari="wanita" data={data} rapat lebar>
-          <Kontak orang={wanita} foto={tema.mempelai[0] ?? foto(0)} />
-        </Balon>
-        <Balon dari="pria" data={data} rapat lebar>
-          <Kontak orang={pria} foto={tema.mempelai[1] ?? foto(1)} />
-        </Balon>
-
-        {cerita.length > 0 && (
-          <>
-            <Keterangan>Cerita kami</Keterangan>
-            {cerita.map((c, i) => (
-              <Balon key={i} dari={i % 2 ? "pria" : "wanita"} data={data}>
-                {c.waktu && (
-                  <span className="mb-1.5 inline-block rounded-full bg-[#F9D9C6] px-3 py-0.5 text-[15px] font-bold">
-                    {c.waktu}
-                  </span>
-                )}
-                {c.judul && (
-                  <h3 className="text-lg leading-snug font-extrabold">
-                    {c.judul}
-                  </h3>
-                )}
-                {c.isi && <p className="mt-1">{c.isi}</p>}
-              </Balon>
-            ))}
-            <Balon saya>Ya ampun, lucu banget ceritanya.</Balon>
-          </>
-        )}
-
-        {kutipan?.teks && (
-          <Balon dari="pria" data={data}>
-            <p className="mb-1 flex items-center gap-1.5 text-[15px] text-[#2A1C3D]/75">
-              <Forward aria-hidden="true" size={16} />
-              Diteruskan
-            </p>
-            <blockquote>
-              <p className="text-lg leading-snug font-semibold">
-                {kutipan.teks}
-              </p>
-              {kutipan.sumber && (
-                <footer className="mt-1.5 text-[15px]">{kutipan.sumber}</footer>
-              )}
-            </blockquote>
-          </Balon>
-        )}
-
-        <div id="acara" className="scroll-mt-32">
-          <Keterangan>Waktu dan tempat</Keterangan>
-          {kelompokAcara(data).map((k, i) => (
-            <Balon
-              key={k.kunci}
-              dari={i % 2 ? "pria" : "wanita"}
-              data={data}
-              rapat
-              lebar
-            >
-              <Peta />
-              <div className="px-2.5 pt-3.5 pb-2.5">
-                <p className="text-[22px] leading-[1.15] font-extrabold tracking-[-0.03em]">
-                  {uraiTanggal(k.tanggal).panjang}
-                </p>
-                <dl className="mt-3 border-b border-[#2A1C3D]/15">
-                  {k.acara.map((a, n) => (
-                    <div
-                      key={n}
-                      className="flex items-baseline justify-between gap-3 border-t border-[#2A1C3D]/15 py-2.5"
-                    >
-                      <dt className="font-bold">{a.nama}</dt>
-                      <dd className="shrink-0 tabular-nums">
-                        {a.mulai}
-                        {a.selesai && ` sampai ${a.selesai}`}{" "}
-                        {data.zona ?? "WIB"}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-                <p className="mt-3.5 text-lg leading-snug font-extrabold">
-                  {k.tempat.nama}
-                </p>
-                {k.tempat.alamat && (
-                  <p className="mt-0.5 leading-snug">{k.tempat.alamat}</p>
-                )}
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <a
-                    href={tautanPeta(k.tempat)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={UNGU}
-                  >
-                    <MapPin aria-hidden="true" size={18} />
-                    Buka peta
-                  </a>
-                  <a
-                    href={tautanKalender(data, k)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={PUCAT}
-                  >
-                    <CalendarPlus aria-hidden="true" size={18} />
-                    Simpan
-                  </a>
-                </div>
-              </div>
-            </Balon>
-          ))}
-        </div>
-
-        {busana && (
-          <Balon dari="wanita" data={data}>
-            {data.busana.catatan || "Bajunya pakai warna senada ini, ya."}
-            {busana.warna.length > 0 && (
-              <ul aria-label="Pilihan warna" className="mt-3 mb-1 flex gap-2">
-                {busana.warna.map((w, i) => (
-                  <li
-                    key={i}
-                    aria-label={`Warna ${i + 1}`}
-                    className="size-11 rounded-full border border-[#2A1C3D]/15"
-                    style={{ backgroundColor: w }}
-                  />
+        <Susun
+          tema={tema}
+          data={data}
+          isi={{
+            mempelai: (
+              <>
+                {" "}
+                <Keterangan>Kenalan dulu</Keterangan>
+                <Balon dari="wanita" data={data} rapat lebar>
+                  <Kontak orang={wanita} foto={tema.mempelai[0] ?? foto(0)} />
+                </Balon>
+                <Balon dari="pria" data={data} rapat lebar>
+                  <Kontak orang={pria} foto={tema.mempelai[1] ?? foto(1)} />
+                </Balon>
+              </>
+            ),
+            cerita: cerita.length > 0 && (
+              <>
+                <Keterangan>Cerita kami</Keterangan>
+                {cerita.map((c, i) => (
+                  <Balon key={i} dari={i % 2 ? "pria" : "wanita"} data={data}>
+                    {c.waktu && (
+                      <span className="mb-1.5 inline-block rounded-full bg-[#F9D9C6] px-3 py-0.5 text-[15px] font-bold">
+                        {c.waktu}
+                      </span>
+                    )}
+                    {c.judul && (
+                      <h3 className="text-lg leading-snug font-extrabold">
+                        {c.judul}
+                      </h3>
+                    )}
+                    {c.isi && <p className="mt-1">{c.isi}</p>}
+                  </Balon>
                 ))}
-              </ul>
-            )}
-          </Balon>
-        )}
-        {album.length > 1 && (
-          <Balon dari="pria" data={data} rapat lebar>
-            <Album
-              foto={album}
-              onBuka={(awal) =>
-                setLihat({ isi: album.map((f) => ({ foto: f })), awal })
-              }
-            />
-          </Balon>
-        )}
-        {siaran && (
-          <Balon dari="wanita" data={data}>
-            <p>Yang belum bisa datang, nonton dari rumah saja.</p>
-            <a
-              href={data.siaran}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`mt-3 mb-1 ${UNGU}`}
-            >
-              Buka siaran
-            </a>
-          </Balon>
-        )}
-        {ajakFoto && (
-          <Balon dari="pria" data={data}>
-            {ajakFoto.isi}
-          </Balon>
-        )}
-
-        <Lembar id="ucapan" judul="Balas di grup">
-          <KolomUcapan data={data} slug={slug} nada={NADA} />
-        </Lembar>
-        {titipSuara && (
-          <div className="mt-4 overflow-clip rounded-3xl bg-[#3B2A7E] text-white [&_h2]:text-[26px]! [&_h2]:font-extrabold! [&_h2]:tracking-[-0.035em] [&_section]:px-5! [&_section]:py-7!">
-            {titipSuara}
-          </div>
-        )}
-        {data.amplop?.length > 0 && (
-          <>
-            <Balon dari="wanita" data={data}>
-              Banyak yang tanya soal hadiah, jadi kami taruh di sini.
-            </Balon>
-            <Lembar id="hadiah" judul="Tanda kasih">
-              <DaftarHadiah data={data} nada={NADA} />
-            </Lembar>
-          </>
-        )}
-        {data.turut?.length > 0 && (
-          <Lembar id="turut" judul="Turut mengundang">
-            {ambil("turut").isi}
-          </Lembar>
-        )}
+                <Balon saya>Ya ampun, lucu banget ceritanya.</Balon>
+              </>
+            ),
+            kutipan: kutipan?.teks && (
+              <Balon dari="pria" data={data}>
+                <p className="mb-1 flex items-center gap-1.5 text-[15px] text-[#2A1C3D]/75">
+                  <Forward aria-hidden="true" size={16} />
+                  Diteruskan
+                </p>
+                <blockquote>
+                  <p className="text-lg leading-snug font-semibold">
+                    {kutipan.teks}
+                  </p>
+                  {kutipan.sumber && (
+                    <footer className="mt-1.5 text-[15px]">
+                      {kutipan.sumber}
+                    </footer>
+                  )}
+                </blockquote>
+              </Balon>
+            ),
+            acara: (
+              <div id="acara" className="scroll-mt-32">
+                <Keterangan>Waktu dan tempat</Keterangan>
+                {kelompokAcara(data).map((k, i) => (
+                  <Balon
+                    key={k.kunci}
+                    dari={i % 2 ? "pria" : "wanita"}
+                    data={data}
+                    rapat
+                    lebar
+                  >
+                    <Peta />
+                    <div className="px-2.5 pt-3.5 pb-2.5">
+                      <p className="text-[22px] leading-[1.15] font-extrabold tracking-[-0.03em]">
+                        {uraiTanggal(k.tanggal).panjang}
+                      </p>
+                      <dl className="mt-3 border-b border-[#2A1C3D]/15">
+                        {k.acara.map((a, n) => (
+                          <div
+                            key={n}
+                            className="flex items-baseline justify-between gap-3 border-t border-[#2A1C3D]/15 py-2.5"
+                          >
+                            <dt className="font-bold">{a.nama}</dt>
+                            <dd className="shrink-0 tabular-nums">
+                              {a.mulai}
+                              {a.selesai && ` sampai ${a.selesai}`}{" "}
+                              {data.zona ?? "WIB"}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <p className="mt-3.5 text-lg leading-snug font-extrabold">
+                        {k.tempat.nama}
+                      </p>
+                      {k.tempat.alamat && (
+                        <p className="mt-0.5 leading-snug">{k.tempat.alamat}</p>
+                      )}
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <a
+                          href={tautanPeta(k.tempat)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={UNGU}
+                        >
+                          <MapPin aria-hidden="true" size={18} />
+                          Buka peta
+                        </a>
+                        <a
+                          href={tautanKalender(data, k)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={PUCAT}
+                        >
+                          <CalendarPlus aria-hidden="true" size={18} />
+                          Simpan
+                        </a>
+                      </div>
+                    </div>
+                  </Balon>
+                ))}
+              </div>
+            ),
+            busana: busana && (
+              <Balon dari="wanita" data={data}>
+                {data.busana.catatan || "Bajunya pakai warna senada ini, ya."}
+                {busana.warna.length > 0 && (
+                  <ul
+                    aria-label="Pilihan warna"
+                    className="mt-3 mb-1 flex gap-2"
+                  >
+                    {busana.warna.map((w, i) => (
+                      <li
+                        key={i}
+                        aria-label={`Warna ${i + 1}`}
+                        className="size-11 rounded-full border border-[#2A1C3D]/15"
+                        style={{ backgroundColor: w }}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </Balon>
+            ),
+            galeri: album.length > 1 && (
+              <Balon dari="pria" data={data} rapat lebar>
+                <Album
+                  foto={album}
+                  onBuka={(awal) =>
+                    setLihat({ isi: album.map((f) => ({ foto: f })), awal })
+                  }
+                />
+              </Balon>
+            ),
+            siaran: siaran && (
+              <Balon dari="wanita" data={data}>
+                <p>Yang belum bisa datang, nonton dari rumah saja.</p>
+                <a
+                  href={data.siaran}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`mt-3 mb-1 ${UNGU}`}
+                >
+                  Buka siaran
+                </a>
+              </Balon>
+            ),
+            booth: ajakFoto && (
+              <Balon dari="pria" data={data}>
+                {ajakFoto.isi}
+              </Balon>
+            ),
+            ucapan: (
+              <Lembar id="ucapan" judul="Balas di grup">
+                <KolomUcapan data={data} slug={slug} nada={NADA} />
+              </Lembar>
+            ),
+            suara: titipSuara && (
+              <div className="mt-4 overflow-clip rounded-3xl bg-[#3B2A7E] text-white [&_h2]:text-[26px]! [&_h2]:font-extrabold! [&_h2]:tracking-[-0.035em] [&_section]:px-5! [&_section]:py-7!">
+                {titipSuara}
+              </div>
+            ),
+            hadiah: data.amplop?.length > 0 && (
+              <>
+                <Balon dari="wanita" data={data}>
+                  Banyak yang tanya soal hadiah, jadi kami taruh di sini.
+                </Balon>
+                <Lembar id="hadiah" judul="Tanda kasih">
+                  <DaftarHadiah data={data} nada={NADA} />
+                </Lembar>
+              </>
+            ),
+            turut: data.turut?.length > 0 && (
+              <Lembar id="turut" judul="Turut mengundang">
+                {ambil("turut").isi}
+              </Lembar>
+            ),
+          }}
+        />
         <Balon dari="wanita" data={data}>
-          Terima kasih ya, sampai jumpa di sana!
+          <span className="whitespace-pre-line">
+            {susun.penutup ?? "Terima kasih ya, sampai jumpa di sana!"}
+          </span>
         </Balon>
-        <Balon dari="pria" data={data}>
-          Jangan lupa makan yang banyak.
-        </Balon>
+        {!susun.penutup && (
+          <Balon dari="pria" data={data}>
+            Jangan lupa makan yang banyak.
+          </Balon>
+        )}
         <a
           href="/"
           target="_top"
@@ -514,16 +544,18 @@ export default function Obrolan({
 
       <div className="sticky bottom-3 z-10 flex h-0 flex-col items-end justify-end gap-2.5 px-3">
         {pakai}
-        <button
-          type="button"
-          onClick={() => ke("ucapan")}
-          className={`flex min-h-14 w-full shrink-0 cursor-pointer items-center justify-between rounded-full bg-white pr-1.5 pl-5 text-left text-[#2A1C3D]/80 shadow-[0_6px_22px_rgb(42_28_61/0.28)] ${FOKUS}`}
-        >
-          Balas undangan
-          <span className="grid size-11 place-items-center rounded-full bg-[#5A3FC0] text-white">
-            <Send aria-hidden="true" size={19} />
-          </span>
-        </button>
+        {!disembunyikan(susun, "ucapan") && (
+          <button
+            type="button"
+            onClick={() => ke("ucapan")}
+            className={`flex min-h-14 w-full shrink-0 cursor-pointer items-center justify-between rounded-full bg-white pr-1.5 pl-5 text-left text-[#2A1C3D]/80 shadow-[0_6px_22px_rgb(42_28_61/0.28)] ${FOKUS}`}
+          >
+            Balas undangan
+            <span className="grid size-11 place-items-center rounded-full bg-[#5A3FC0] text-white">
+              <Send aria-hidden="true" size={19} />
+            </span>
+          </button>
+        )}
       </div>
       <AnimatePresence>
         {lihat && <Penampil {...lihat} onTutup={() => setLihat(null)} />}

@@ -3,30 +3,33 @@
 import { ChevronDown, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FOKUS } from "@/components/landing/gaya";
-import { BANK, KELOMPOK_BANK, cariBank } from "@/lib/bank";
+import { BANK, KELOMPOK_BANK, logoBank } from "@/lib/bank";
 import { Jendela } from "./Formulir";
 import { KOLOM, gayaTombol } from "./gaya";
 
 // Diambil sekali saja, lalu dipakai semua baris rekening
+const KOSONG = { logo: {}, tambah: [], sembunyi: [] };
 let permintaan;
-const ambilLogo = () =>
+const ambilDaftar = () =>
   (permintaan ??= fetch("/api/logo-bank")
     .then((r) => (r.ok ? r.json() : {}))
-    .catch(() => ({})));
+    .then((isi) => ({ ...KOSONG, ...isi }))
+    .catch(() => KOSONG));
 
 const Logo = ({ src, nama, className }) => (
   // eslint-disable-next-line @next/next/no-img-element
   <img src={src} alt={nama} loading="lazy" className={className} />
 );
 
-function Daftar({ nilai, logo, onPilih, onTutup }) {
+function Daftar({ nilai, isi: { logo, tambah, sembunyi }, onPilih, onTutup }) {
   const [cari, setCari] = useState("");
   const kata = cari.trim().toLowerCase();
-  const cocok = kata
-    ? BANK.filter(
-        (b) => b.nama.toLowerCase().includes(kata) || b.pola.test(cari),
-      )
-    : BANK;
+  const cocok = [
+    ...BANK.filter((b) => !sembunyi.includes(b.id)),
+    ...tambah,
+  ].filter(
+    (b) => !kata || b.nama.toLowerCase().includes(kata) || b.pola?.test(cari),
+  );
   return (
     <Jendela judul="Bank atau dompet digital" onTutup={onTutup}>
       <label className="relative mb-5 block">
@@ -62,9 +65,9 @@ function Daftar({ nilai, logo, onPilih, onTutup }) {
                       onClick={() => onPilih(b.nama)}
                       className={`grid h-18 w-full cursor-pointer place-items-center rounded-xl border bg-white p-2.5 text-center text-sm leading-tight font-semibold transition-colors hover:border-ceri active:scale-[0.97] lg:rounded ${nilai === b.nama ? "border-ceri ring-2 ring-ceri" : "border-garis"} ${FOKUS}`}
                     >
-                      {logo[b.id] ? (
+                      {logoBank(logo, b.nama) ? (
                         <Logo
-                          src={logo[b.id]}
+                          src={logoBank(logo, b.nama)}
                           nama={b.nama}
                           className="max-h-10 max-w-full object-contain"
                         />
@@ -99,15 +102,15 @@ function Daftar({ nilai, logo, onPilih, onTutup }) {
 // Memilih bank atau dompet berlogo. Yang tidak ada di daftar bisa ditulis.
 export default function PilihBank({ nilai, onPilih }) {
   const [buka, setBuka] = useState(false);
-  const [logo, setLogo] = useState({});
+  const [isi, setIsi] = useState(KOSONG);
   useEffect(() => {
     let batal = false;
-    ambilLogo().then((isi) => !batal && setLogo(isi));
+    ambilDaftar().then((baru) => !batal && setIsi(baru));
     return () => {
       batal = true;
     };
   }, []);
-  const src = nilai && logo[cariBank(nilai)?.id];
+  const src = nilai && logoBank(isi.logo, nilai);
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <span className="font-semibold">Bank atau dompet digital</span>
@@ -139,7 +142,7 @@ export default function PilihBank({ nilai, onPilih }) {
       {buka && (
         <Daftar
           nilai={nilai}
-          logo={logo}
+          isi={isi}
           onPilih={(nama) => {
             onPilih(nama);
             setBuka(false);

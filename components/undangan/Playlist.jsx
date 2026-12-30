@@ -10,6 +10,7 @@ import {
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
+import { susunDaftar, tandaSusun } from "@/lib/susun";
 import { uraiTanggal } from "@/lib/tanggal";
 import {
   Instagram,
@@ -28,6 +29,7 @@ import {
   pengambilFoto,
   semuaFoto,
 } from "./Sosial";
+import { SatuBagian } from "./Susun";
 
 const NADA = {
   tombol: "bg-[#FFC58A] text-[#3A1420]",
@@ -108,13 +110,18 @@ function Pembuka({ tema, data, tamu, nyala }) {
         />
       </div>
       <p className="mt-9 text-lg">
-        Diputar khusus untuk{" "}
+        {data.susun?.salam ?? "Diputar khusus untuk"}{" "}
         <strong className="text-[#FFC58A] wrap-anywhere">{tamu}</strong>
       </p>
       <h1 className="mt-1 leading-[1.05] font-extrabold tracking-[-0.045em] text-balance">
         <NamaBerdua data={data} maks={52} />
       </h1>
       <p className="mt-3 text-lg">{uraiTanggal(data.tanggal).panjang}</p>
+      {data.susun?.pembuka && (
+        <p className="mt-3 max-w-[34ch] whitespace-pre-line">
+          {data.susun.pembuka}
+        </p>
+      )}
       <div
         role="timer"
         aria-label="Hitung mundur"
@@ -479,7 +486,8 @@ function Pemutar({ tema, data, musik, lagu, aktif, kemajuan, pakai }) {
 }
 
 // Bagian yang sedang ada di tengah layar
-function useAktif(ref) {
+// tanda berubah kalau daftar lagunya bertambah atau berkurang
+function useAktif(ref, tanda) {
   const [aktif, setAktif] = useState("");
   useEffect(() => {
     const pantau = new IntersectionObserver(
@@ -493,7 +501,7 @@ function useAktif(ref) {
       .querySelectorAll("[data-lagu]")
       .forEach((el) => pantau.observe(el));
     return () => pantau.disconnect();
-  }, [ref]);
+  }, [ref, tanda]);
   return aktif;
 }
 
@@ -511,17 +519,17 @@ export default function Playlist({
   pakai,
 }) {
   const ref = useRef(null);
-  const aktif = useAktif(ref);
+  const aktif = useAktif(ref, tandaSusun(data.susun));
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end end"],
   });
-  const { wanita, pria, kutipan, cerita } = data;
+  const { wanita, pria, kutipan, cerita, susun = {} } = data;
   const foto = pengambilFoto(tema);
   const album = semuaFoto(tema);
   const { nyala } = musik;
 
-  const isi = [
+  const semua = [
     {
       id: "mempelai",
       judul: "Kenalan dulu",
@@ -574,6 +582,7 @@ export default function Playlist({
       isi: <DaftarHadiah data={data} nada={NADA} />,
     },
   ].filter(Boolean);
+  const isi = susunDaftar(semua, tema.susunan, susun);
   const lagu = [...isi, { id: "penutup", judul: "Sampai jumpa" }];
 
   return (
@@ -592,12 +601,16 @@ export default function Playlist({
               style={{ "--nomor": `"${i + 1}"` }}
               className="[&_h2]:font-extrabold! [&_h2]:tracking-[-0.04em] [&_h2]:text-[#FFF1E4]! [&_h2]:before:mr-3 [&_h2]:before:text-lg [&_h2]:before:tracking-normal [&_h2]:before:opacity-70 [&_h2]:before:content-(--nomor)"
             >
-              {b.langsung}
+              <SatuBagian id={b.id} judul={b.judul}>
+                {b.langsung}
+              </SatuBagian>
             </div>
           ) : (
-            <Lagu key={b.id} {...b} nomor={i + 1}>
-              {b.isi}
-            </Lagu>
+            <SatuBagian key={b.id} id={b.id}>
+              <Lagu {...b} nomor={i + 1}>
+                {b.isi}
+              </Lagu>
+            </SatuBagian>
           ),
         )}
         <section
@@ -611,8 +624,8 @@ export default function Playlist({
             nyala={nyala}
             className="mx-auto w-[78%] max-w-78 shadow-[0_20px_50px_rgb(10_4_10/0.5)]"
           />
-          <p className="mx-auto mt-10 max-w-[28ch] text-lg text-balance">
-            Terima kasih sudah jadi bagian dari lagu kami.
+          <p className="mx-auto mt-10 max-w-[28ch] text-lg whitespace-pre-line text-balance">
+            {susun.penutup ?? "Terima kasih sudah jadi bagian dari lagu kami."}
           </p>
           <p className="mt-3 leading-[1.1] font-extrabold tracking-[-0.045em] text-[#FFC58A]">
             <NamaBerdua data={data} maks={44} />

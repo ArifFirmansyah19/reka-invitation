@@ -38,8 +38,9 @@ export default async function Invoice({ params }) {
   ]);
   if (!p) notFound();
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10 print:max-w-none print:p-0">
-      <div className="mb-10 print:hidden">
+    <main className="min-h-dvh bg-kabut px-4 py-8 [--meja:var(--color-kabut)] md:py-12 print:min-h-0 print:bg-white print:p-0">
+      <style>{`@page{size:A4;margin:14mm}`}</style>
+      <div className="mb-8 flex justify-center print:hidden">
         <TombolCetak />
       </div>
       <LembarInvoice

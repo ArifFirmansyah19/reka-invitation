@@ -85,7 +85,14 @@ function Penayangan({ u, lunas }) {
   );
 }
 
-export default function DetailUndangan({ u, tema, lagu, situs, alamatFoto }) {
+export default function DetailUndangan({
+  u,
+  tema,
+  lagu,
+  desain,
+  situs,
+  alamatFoto,
+}) {
   const { ringkas, pesanan } = u;
   return (
     <>
@@ -157,6 +164,7 @@ export default function DetailUndangan({ u, tema, lagu, situs, alamatFoto }) {
             undangan={u}
             tema={tema}
             lagu={lagu}
+            desain={desain}
             batasFoto={pesanan.batas_foto}
             alamatFoto={alamatFoto}
           />

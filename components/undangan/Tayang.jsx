@@ -4,6 +4,7 @@ import { CalendarPlus, MapPin, Pause, Play } from "lucide-react";
 import { AnimatePresence, motion, useScroll } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { FOKUS, FOKUS_TERANG } from "@/components/landing/gaya";
+import { disembunyikan, susunDaftar, tandaSusun } from "@/lib/susun";
 import { uraiTanggal } from "@/lib/tanggal";
 import {
   Instagram,
@@ -23,6 +24,7 @@ import {
   pengambilFoto,
   semuaFoto,
 } from "./Sosial";
+import { SatuBagian } from "./Susun";
 
 const NADA = {
   tombol: "bg-[#2A3BD8] text-white",
@@ -284,7 +286,8 @@ export default function Tayang({
   const ref = useRef(null);
   const [aktif, setAktif] = useState("");
   const [lihat, setLihat] = useState(null);
-  const { wanita, pria, kutipan, cerita } = data;
+  const { wanita, pria, kutipan, cerita, susun = {} } = data;
+  const tanda = tandaSusun(susun);
   const foto = pengambilFoto(tema);
   const album = semuaFoto(tema);
 
@@ -300,11 +303,11 @@ export default function Tayang({
       .querySelectorAll("[data-babak]")
       .forEach((el) => pantau.observe(el));
     return () => pantau.disconnect();
-  }, []);
+  }, [tanda]);
 
-  const babak = [
+  const semua = [
     {
-      id: "pemeran",
+      id: "mempelai",
       judul: "Pemeran utama",
       isi: (
         <div className="grid grid-cols-2 gap-4">
@@ -387,6 +390,7 @@ export default function Tayang({
       isi: <DaftarHadiah data={data} nada={NADA} />,
     },
   ].filter(Boolean);
+  const babak = susunDaftar(semua, tema.susunan, susun);
 
   const adegan = [
     { id: "awal", judul: "Pembuka", foto: tema.foto },
@@ -411,9 +415,11 @@ export default function Tayang({
           Tayang perdana {uraiTanggal(data.tanggal).panjang}
         </p>
         <div className="mt-5 flex flex-wrap gap-2.5">
-          <button type="button" onClick={() => ke("ucapan")} className={BIRU}>
-            Aku hadir
-          </button>
+          {!disembunyikan(susun, "ucapan") && (
+            <button type="button" onClick={() => ke("ucapan")} className={BIRU}>
+              Aku hadir
+            </button>
+          )}
           <button type="button" onClick={() => ke("acara")} className={PUCAT}>
             Lokasi
           </button>
@@ -421,9 +427,14 @@ export default function Tayang({
         <Perdana data={data} />
         <div className="mt-4 rounded-2xl bg-[#DDE2F5] px-5 py-4.5">
           <p>
-            Halo <strong className="wrap-anywhere">{tamu}</strong>, kursimu
-            sudah kami siapkan. Tonton dulu ceritanya, lalu datang langsung ke
-            lokasi.
+            {susun.salam ?? "Halo"}{" "}
+            <strong className="wrap-anywhere">{tamu}</strong>,{" "}
+            <span
+              className={susun.pembuka ? "mt-1 block whitespace-pre-line" : ""}
+            >
+              {susun.pembuka ??
+                "kursimu sudah kami siapkan. Tonton dulu ceritanya, lalu datang langsung ke lokasi."}
+            </span>
           </p>
           {kutipan?.teks && (
             <blockquote className="mt-4 border-t border-[#12183A]/20 pt-4">
@@ -445,12 +456,14 @@ export default function Tayang({
             data-babak
             className="bg-[#12183A] text-white [&_h2]:text-[30px]! [&_h2]:font-extrabold! [&_h2]:tracking-[-0.04em] [&_h2]:text-white! [&_section]:px-5! [&_section]:py-12!"
           >
-            {b.langsung}
+            <SatuBagian id={b.id} judul={b.judul}>
+              {b.langsung}
+            </SatuBagian>
           </div>
         ) : (
-          <Babak key={b.id} {...b}>
-            {b.isi}
-          </Babak>
+          <SatuBagian key={b.id} id={b.id}>
+            <Babak {...b}>{b.isi}</Babak>
+          </SatuBagian>
         ),
       )}
       <section
@@ -458,7 +471,9 @@ export default function Tayang({
         data-babak
         className="bg-[#2A3BD8] px-5 pt-18 pb-32 text-center text-white"
       >
-        <p className="text-lg">Terima kasih sudah menonton sampai akhir.</p>
+        <p className="mx-auto max-w-[34ch] text-lg whitespace-pre-line">
+          {susun.penutup ?? "Terima kasih sudah menonton sampai akhir."}
+        </p>
         <p className="mt-3 leading-[1.08] font-extrabold tracking-[-0.045em]">
           <NamaBerdua data={data} maks={46} />
         </p>

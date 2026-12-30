@@ -32,7 +32,7 @@ import {
 } from "@/lib/draf";
 import { siapkanFoto } from "@/lib/foto";
 import { untukSampul } from "@/lib/useDraf";
-import { PESAN } from "./Layar";
+import { PESAN } from "./pesan";
 import SemuaHasil from "./SemuaHasil";
 import SimpanDraf from "./SimpanDraf";
 import Ringkas from "@/components/landing/Ringkas";
@@ -49,6 +49,12 @@ const CARA = [
     nama: "Isi lengkap",
     hp: "Semua isinya.",
     ket: "Semua isinya bisa diubah, sama seperti setelah memesan.",
+  },
+  {
+    id: "susun",
+    nama: "Mode Susun",
+    hp: "Atur urutannya.",
+    ket: "Geser urutan bagiannya, ganti judul dan kata-katanya.",
   },
 ];
 
@@ -260,11 +266,11 @@ export default function Coba({
               <legend className="mb-2 font-semibold">
                 Mau isi seberapa banyak?
               </legend>
-              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <div className="grid grid-cols-3 gap-2 sm:gap-4">
                 {CARA.map((c) => (
                   <label
                     key={c.id}
-                    className="cursor-pointer rounded max-lg:rounded-xl border-[1.5px] border-garis p-3.5 transition-colors hover:border-tinta has-checked:border-tinta has-checked:bg-tinta has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ceri sm:p-4.5"
+                    className="cursor-pointer rounded max-lg:rounded-xl border-[1.5px] border-garis p-2.5 transition-colors hover:border-tinta has-checked:border-tinta has-checked:bg-tinta has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ceri sm:p-4.5"
                   >
                     <input
                       type="radio"
@@ -274,7 +280,9 @@ export default function Coba({
                       onChange={() => setCara(c.id)}
                       className="sr-only"
                     />
-                    <span className="block text-lg font-bold">{c.nama}</span>
+                    <span className="block leading-tight font-bold sm:text-lg">
+                      {c.nama}
+                    </span>
                     <span className="mt-0.5 block text-sm leading-snug">
                       <Ringkas hp={c.hp}>{c.ket}</Ringkas>
                     </span>
@@ -293,6 +301,8 @@ export default function Coba({
                   batasFoto={batasFoto}
                   alamatFoto=""
                   onCoba={ubah}
+                  desain={[tema]}
+                  mode={cara === "susun" ? "susun" : "isi"}
                 />
               )}
             </div>

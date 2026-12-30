@@ -11,23 +11,10 @@ import PemutarYouTube from "@/components/landing/PemutarYouTube";
 import Sampul from "@/components/landing/Sampul";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
 import useMusik from "@/components/landing/useMusik";
+import { sembunyikanIsi } from "@/lib/susun";
 import { AWALAN_YOUTUBE } from "@/lib/youtube";
 import { uraiTanggal } from "@/lib/tanggal";
-import {
-  Acara,
-  AjakBooth,
-  Amplop,
-  Busana,
-  Cerita,
-  Galeri,
-  HitungMundur,
-  Kutipan,
-  Mempelai,
-  Penutup,
-  Siaran,
-  Turut,
-  Ucapan,
-} from "./Bagian";
+import { HitungMundur, Kutipan, Mempelai, Penutup, Sapaan } from "./Bagian";
 import Anggrek from "./Anggrek";
 import { HubungiReka } from "./BagianSeulanga";
 import Gulir from "./Gulir";
@@ -37,8 +24,10 @@ import Obrolan from "./Obrolan";
 import PanelSamping from "./PanelSamping";
 import Penuh from "./Penuh";
 import Playlist from "./Playlist";
+import { bagianBiasa } from "./Rangkai";
 import Regol, { BukaRegol } from "./Regol";
 import Seulanga, { SampulSeulanga } from "./Seulanga";
+import Susun from "./Susun";
 import TamanSari, { BukaTaman } from "./TamanSari";
 import Tayang from "./Tayang";
 import Temaram, { SampulTemaram } from "./Temaram";
@@ -77,20 +66,23 @@ const KAKI = { seulanga: HubungiReka };
 
 // booth berisi link RekaBooth kalau pasangannya memakainya.
 // suara berisi alamat kirim pesan suara, juga kalau dipakai.
+// langsung melewati sampul, dipakai pratinjau di Mode Susun.
 // kontak berisi kontak Reka untuk bagian paling bawah.
 // slug diisi untuk undangan asli yang dibuka tamu. pratinjau untuk admin.
 export default function Undangan({
   tema,
-  data,
+  data: asli,
   tamu,
   dalamBingkai,
+  langsung = false,
   slug,
   pratinjau,
   booth,
   suara,
   kontak,
 }) {
-  const [terbuka, setTerbuka] = useState(false);
+  const [terbuka, setTerbuka] = useState(langsung);
+  const data = sembunyikanIsi(asli);
   const [berfoto, setBerfoto] = useState(false);
   const idVideo = tema.nilaiLagu.startsWith(AWALAN_YOUTUBE)
     ? tema.nilaiLagu.slice(AWALAN_YOUTUBE.length)
@@ -258,7 +250,9 @@ export default function Undangan({
               {pemutar}
               <div className="relative px-6 pt-12 pb-16 text-center">
                 {tema.kelopak && <Kelopak warna={tema.kelopak} />}
-                <p>Halo {tamu}, kami mengundangmu ke hari pernikahan kami.</p>
+                <p>
+                  <Sapaan data={data} tamu={tamu} />
+                </p>
                 <h1
                   className="mt-7 leading-[1.15]"
                   style={{ ...gayaNama, fontSize: tema.ukuranNama * 1.25 }}
@@ -267,25 +261,22 @@ export default function Undangan({
                 </h1>
                 <p className="mt-4 text-lg font-semibold">{tanggal.panjang}</p>
               </div>
-              <HitungMundur tema={tema} data={data} />
-              <Kutipan tema={tema} data={data} />
-              <Mempelai tema={tema} data={data} />
-              <Acara tema={tema} data={data} />
-              <Turut tema={tema} data={data} />
-              <Busana tema={tema} data={data} />
-              {data.cerita.length > 0 && <Cerita tema={tema} data={data} />}
-              <Galeri tema={tema} />
-              {booth && <AjakBooth tema={tema} href={booth} />}
-              <Ucapan tema={tema} data={data} slug={slug} />
-              {titipSuara}
-              <Siaran tema={tema} data={data} />
-              <Amplop tema={tema} data={data} />
+              <Susun
+                tema={tema}
+                data={data}
+                isi={{
+                  mundur: <HitungMundur tema={tema} data={data} />,
+                  kutipan: <Kutipan tema={tema} data={data} />,
+                  mempelai: <Mempelai tema={tema} data={data} />,
+                  ...bagianBiasa({ tema, data, slug, booth, titipSuara }),
+                }}
+              />
               <Penutup tema={tema} data={data} />
             </>
           )}
 
-          {terbuka && Pembuka && <Pembuka tema={tema} />}
-          {SampulPenuh && (
+          {terbuka && Pembuka && !langsung && <Pembuka tema={tema} />}
+          {SampulPenuh && !langsung && (
             <SampulPenuh
               tema={tema}
               data={data}

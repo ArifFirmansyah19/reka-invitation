@@ -4,19 +4,9 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
 import { uraiTanggal } from "@/lib/tanggal";
-import {
-  Acara,
-  AjakBooth,
-  Amplop,
-  Busana,
-  Cerita,
-  Instagram,
-  Siaran,
-  Turut,
-  Ucapan,
-  tautanKalender,
-  useSisaWaktu,
-} from "./Bagian";
+import { Instagram, Sapaan, tautanKalender, useSisaWaktu } from "./Bagian";
+import { bagianBiasa } from "./Rangkai";
+import Susun from "./Susun";
 
 // Satu kuntum melati dan benangnya, diulang ke bawah menjadi untaian
 const MELATI = `url("data:image/svg+xml,${encodeURIComponent(
@@ -172,8 +162,9 @@ export default function Penuh({
       &amp; {pria.panggilan}
     </>
   );
+  // Bagian yang sama dengan tema lain digeser supaya tidak tertutup melati
   return (
-    <div ref={ref} className="relative [&>section]:scroll-mt-0">
+    <div ref={ref} className="relative [&_section]:scroll-mt-0">
       <motion.div
         className="pointer-events-none absolute inset-y-0 left-2.5 z-10"
         style={{ clipPath: potong }}
@@ -183,7 +174,7 @@ export default function Penuh({
 
       <Layar tema={tema} foto={tema.foto}>
         <p className="max-w-[26ch] text-lg">
-          Halo {tamu}, kami mengundangmu ke hari pernikahan kami.
+          <Sapaan data={data} tamu={tamu} />
         </p>
         <h1
           className="mt-4 leading-[0.98]"
@@ -200,56 +191,66 @@ export default function Penuh({
         </p>
       </Layar>
       {pemutar}
-      {kutipan?.teks && (
-        <Layar tema={tema} foto={pilih([50, 100, 135], galeri[0])} atas>
-          <blockquote>
-            <p
-              className="text-[27px] leading-[1.28] text-balance"
-              style={{ fontFamily: tema.font, color: tema.aksen }}
-            >
-              {kutipan.teks}
-            </p>
-            {kutipan.sumber && (
-              <footer className="mt-4">{kutipan.sumber}</footer>
-            )}
-          </blockquote>
-        </Layar>
-      )}
-      <Orang
+      <Susun
         tema={tema}
-        foto={pilih([50, 0, 104], tema.mempelai[0], galeri[1])}
-        orang={wanita}
-        sapaan="Mempelai wanita"
-      />
-      <Orang
-        tema={tema}
-        foto={pilih([50, 30, 116], tema.mempelai[1], galeri[2])}
-        orang={pria}
-        sapaan="Mempelai pria"
-      />
-      <Mundur
-        tema={tema}
-        foto={pilih([50, 60, 125], galeri[1], galeri[0])}
         data={data}
+        isi={{
+          ...Object.fromEntries(
+            Object.entries(
+              bagianBiasa({ tema, data, slug, booth, titipSuara }),
+            ).map(([id, isi]) => [
+              id,
+              isi && <div className="[&_section]:pl-15">{isi}</div>,
+            ]),
+          ),
+          kutipan: kutipan?.teks && (
+            <Layar tema={tema} foto={pilih([50, 100, 135], galeri[0])} atas>
+              <blockquote>
+                <p
+                  className="text-[27px] leading-[1.28] text-balance"
+                  style={{ fontFamily: tema.font, color: tema.aksen }}
+                >
+                  {kutipan.teks}
+                </p>
+                {kutipan.sumber && (
+                  <footer className="mt-4">{kutipan.sumber}</footer>
+                )}
+              </blockquote>
+            </Layar>
+          ),
+          mempelai: (
+            <>
+              {" "}
+              <Orang
+                tema={tema}
+                foto={pilih([50, 0, 104], tema.mempelai[0], galeri[1])}
+                orang={wanita}
+                sapaan="Mempelai wanita"
+              />
+              <Orang
+                tema={tema}
+                foto={pilih([50, 30, 116], tema.mempelai[1], galeri[2])}
+                orang={pria}
+                sapaan="Mempelai pria"
+              />
+            </>
+          ),
+          mundur: (
+            <Mundur
+              tema={tema}
+              foto={pilih([50, 60, 125], galeri[1], galeri[0])}
+              data={data}
+            />
+          ),
+          galeri: galeri.length > 0 && (
+            <GaleriGeser foto={[tema.foto, ...galeri]} />
+          ),
+        }}
       />
-      {/* Bagian yang sama dengan tema lain, digeser supaya tidak tertutup melati */}
-      <div className="[&_section]:pl-15">
-        <Acara tema={tema} data={data} />
-        <Turut tema={tema} data={data} />
-        <Busana tema={tema} data={data} />
-        {data.cerita.length > 0 && <Cerita tema={tema} data={data} />}
-      </div>
-      {galeri.length > 0 && <GaleriGeser foto={[tema.foto, ...galeri]} />}
-      <div className="[&_section]:pl-15">
-        {booth && <AjakBooth tema={tema} href={booth} />}
-        <Ucapan tema={tema} data={data} slug={slug} />
-        {titipSuara}
-        <Siaran tema={tema} data={data} />
-        <Amplop tema={tema} data={data} />
-      </div>
       <Layar tema={tema} foto={tema.foto}>
-        <p className="max-w-[26ch] text-lg">
-          Terima kasih sudah jadi bagian dari cerita kami.
+        <p className="max-w-[26ch] text-lg whitespace-pre-line">
+          {data.susun?.penutup ??
+            "Terima kasih sudah jadi bagian dari cerita kami."}
         </p>
         <p
           className="mt-4 text-[50px] leading-[0.98]"

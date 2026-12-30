@@ -4,18 +4,20 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FOKUS, FOKUS_TERANG } from "@/components/landing/gaya";
 import { uraiTanggal } from "@/lib/tanggal";
+import { useJudul } from "./Susun";
 import { kirimUcapan } from "./aksi";
 
 export const JARAK = "px-6 py-16";
 export const TOMBOL = `inline-flex min-h-12 cursor-pointer items-center justify-center rounded border-[1.5px] border-current px-5 font-bold ${FOKUS_TERANG}`;
 
 export function Judul({ tema, children, gelap = false }) {
+  const judul = useJudul(children);
   return (
     <h2
       className="text-[34px] leading-[1.15]"
       style={{ fontFamily: tema.font, color: gelap ? tema.gelap : tema.aksen }}
     >
-      {children}
+      {judul}
     </h2>
   );
 }
@@ -63,6 +65,23 @@ export function tautanKalender(data, kelompok = kelompokAcara(data)[0]) {
     location: lokasi(tempat),
   });
   return `https://calendar.google.com/calendar/render?${isian}`;
+}
+
+// Sapaan pertama di bawah sampul. Salam dan kalimatnya bisa diganti pengantin.
+export function Sapaan({ data, tamu }) {
+  const { salam = "Halo", pembuka } = data.susun ?? {};
+  if (!pembuka)
+    return (
+      <>
+        {salam} {tamu}, kami mengundangmu ke hari pernikahan kami.
+      </>
+    );
+  return (
+    <>
+      {salam} {tamu},
+      <span className="mt-2 block whitespace-pre-line">{pembuka}</span>
+    </>
+  );
 }
 
 // Sisa waktu menuju acara pertama, diperbarui tiap detik
@@ -514,7 +533,10 @@ export function Amplop({ tema, data }) {
 export function Penutup({ tema, data }) {
   return (
     <section className="px-6 pt-20 pb-28 text-center">
-      <p>Terima kasih sudah jadi bagian dari cerita kami.</p>
+      <p className="mx-auto max-w-[34ch] whitespace-pre-line">
+        {data.susun?.penutup ??
+          "Terima kasih sudah jadi bagian dari cerita kami."}
+      </p>
       <div className="mt-5">
         <Judul tema={tema}>
           {data.wanita.panggilan} &amp; {data.pria.panggilan}

@@ -4,7 +4,7 @@ import { Check, ChevronDown, Copy } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
-import { cariBank } from "@/lib/bank";
+import { cariBank, logoBank } from "@/lib/bank";
 import { useSalin } from "./Bagian";
 import { Judul, muncul } from "./BagianSeulanga";
 import gaya from "./Rumoh.module.css";
@@ -46,7 +46,7 @@ function Kepala({ nama, logo }) {
 // memperlihatkan nama banknya, seperti isi dompet.
 function Kartu({ a, logo, lipat, buka, onBuka, onSalin, disalin }) {
   const c = cariBank(a.bank) ?? LAIN;
-  const kepala = <Kepala nama={a.bank} logo={logo?.[c.id]} />;
+  const kepala = <Kepala nama={a.bank} logo={logoBank(logo, a.bank)} />;
   const KEPALA = "flex h-15 w-full items-center justify-between gap-3 px-5";
   return (
     <div

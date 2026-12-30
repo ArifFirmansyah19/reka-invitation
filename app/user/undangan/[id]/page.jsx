@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import DetailSaya from "@/components/pengguna/DetailSaya";
 import { UUID } from "@/lib/isian";
-import { ambilKatalog } from "@/lib/katalog";
+import { ambilKatalog, desainPilihan } from "@/lib/katalog";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { ambilSatuSaya, dbSaya } from "@/lib/pengguna";
 import { pesanData } from "@/lib/pesanAdmin";
@@ -11,7 +11,7 @@ export const metadata = { title: "Atur undangan, Reka" };
 
 export default async function Halaman({ params }) {
   const { id } = await params;
-  const [u, tema, lagu, testimoni, { admin }] = await Promise.all([
+  const [u, tema, lagu, testimoni, katalog] = await Promise.all([
     ambilSatuSaya(id),
     dbSaya(
       "tema?select=id,nama,paket(nama)&aktif=is.true&siap=is.true&dihapus_pada=is.null&order=urutan",
@@ -23,6 +23,7 @@ export default async function Halaman({ params }) {
     ambilKatalog(),
   ]);
   if (!u) notFound();
+  const { admin } = katalog;
   const revisi = `Halo, saya mau revisi undangan ${u.pasangan}, pesanan nomor ${u.pesanan.nomor}. Yang perlu diubah: `;
   const kontak = (pesan) =>
     admin
@@ -45,6 +46,7 @@ export default async function Halaman({ params }) {
         id: t.id,
         nama: t.paket ? `${t.nama} (${t.paket.nama})` : t.nama,
       }))}
+      desain={desainPilihan(katalog.tema, u)}
       lagu={dengan(lagu.data ?? [], u.lagu)}
       situs={SITUS_TAMU}
       alamatFoto={alamatBerkas("undangan", "")}

@@ -4,20 +4,10 @@ import { motion, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef } from "react";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
 import { uraiTanggal } from "@/lib/tanggal";
-import {
-  Acara,
-  AjakBooth,
-  Amplop,
-  Busana,
-  Cerita,
-  Galeri,
-  HitungMundur,
-  Instagram,
-  Siaran,
-  Turut,
-  Ucapan,
-} from "./Bagian";
+import { HitungMundur, Instagram } from "./Bagian";
 import { UntaianMelati, potongan } from "./Penuh";
+import { bagianBiasa } from "./Rangkai";
+import Susun from "./Susun";
 
 const ASET = "/tema/kayon";
 const Gambar = ({ nama, ...sisa }) => (
@@ -124,7 +114,7 @@ const UNTAIAN = [
 ];
 
 // Tanda pertunjukan selesai: dua gunungan bertemu di tengah saat digulir
-function Tancep({ tema, wanita, pria }) {
+function Tancep({ tema, wanita, pria, penutup }) {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -146,8 +136,8 @@ function Tancep({ tema, wanita, pria }) {
       className="relative overflow-clip px-6 pt-20 pb-[min(112vw,540px)] text-center"
     >
       <p className="text-lg">Matur nuwun</p>
-      <p className="mx-auto mt-1 max-w-[28ch] text-balance">
-        Terima kasih sudah ikut mendoakan kami.
+      <p className="mx-auto mt-1 max-w-[28ch] whitespace-pre-line text-balance">
+        {penutup ?? "Terima kasih sudah ikut mendoakan kami."}
       </p>
       <p
         className="mt-5 text-[52px] leading-[0.98]"
@@ -194,7 +184,7 @@ export default function Kayon({
   pemutar,
   titipSuara,
 }) {
-  const { wanita, pria, kutipan } = data;
+  const { wanita, pria, kutipan, susun = {} } = data;
   const huruf = { fontFamily: tema.font, color: tema.aksen };
   const satu = (i, ...bagian) =>
     tema.mempelai[i] ?? tema.galeri[i] ?? potongan(tema.foto, ...bagian);
@@ -226,7 +216,7 @@ export default function Kayon({
           </motion.div>
         ))}
         <div className="relative">
-          <p className="text-lg">Sugeng rawuh,</p>
+          <p className="text-lg">{susun.salam ?? "Sugeng rawuh"},</p>
           <p className="mx-auto max-w-[18ch] text-xl font-bold text-balance">
             {tamu}
           </p>
@@ -246,44 +236,45 @@ export default function Kayon({
           <p className="mt-4 text-lg font-semibold">
             {uraiTanggal(data.tanggal).panjang}
           </p>
-          <p className="mx-auto mt-2 max-w-[30ch] text-balance">
-            Kami mengundangmu ke hari pernikahan kami.
+          <p className="mx-auto mt-2 max-w-[30ch] whitespace-pre-line text-balance">
+            {susun.pembuka ?? "Kami mengundangmu ke hari pernikahan kami."}
           </p>
         </div>
       </section>
       {pemutar}
-      <HitungMundur tema={tema} data={data} />
-      {kutipan?.teks && (
-        <blockquote className="px-8 pt-18 pb-4 text-center">
-          <Sela warna={tema.aksen} />
-          <p
-            className="mt-8 text-[28px] leading-[1.22] text-balance"
-            style={huruf}
-          >
-            {kutipan.teks}
-          </p>
-          {kutipan.sumber && <footer className="mt-4">{kutipan.sumber}</footer>}
-        </blockquote>
-      )}
-      <section
-        aria-label="Kedua mempelai"
-        className="flex flex-col gap-14 px-6 py-16"
-      >
-        <Orang tema={tema} foto={satu(0, 50, 0, 106)} orang={wanita} />
-        <Sela warna={tema.aksen} />
-        <Orang tema={tema} foto={satu(1, 50, 30, 118)} orang={pria} />
-      </section>
-      <Acara tema={tema} data={data} />
-      <Turut tema={tema} data={data} />
-      <Busana tema={tema} data={data} />
-      {data.cerita.length > 0 && <Cerita tema={tema} data={data} />}
-      <Galeri tema={tema} />
-      {booth && <AjakBooth tema={tema} href={booth} />}
-      <Ucapan tema={tema} data={data} slug={slug} />
-      {titipSuara}
-      <Siaran tema={tema} data={data} />
-      <Amplop tema={tema} data={data} />
-      <Tancep tema={tema} wanita={wanita} pria={pria} />
+      <Susun
+        tema={tema}
+        data={data}
+        isi={{
+          mundur: <HitungMundur tema={tema} data={data} />,
+          kutipan: kutipan?.teks && (
+            <blockquote className="px-8 pt-18 pb-4 text-center">
+              <Sela warna={tema.aksen} />
+              <p
+                className="mt-8 text-[28px] leading-[1.22] text-balance"
+                style={huruf}
+              >
+                {kutipan.teks}
+              </p>
+              {kutipan.sumber && (
+                <footer className="mt-4">{kutipan.sumber}</footer>
+              )}
+            </blockquote>
+          ),
+          mempelai: (
+            <section
+              aria-label="Kedua mempelai"
+              className="flex flex-col gap-14 px-6 py-16"
+            >
+              <Orang tema={tema} foto={satu(0, 50, 0, 106)} orang={wanita} />
+              <Sela warna={tema.aksen} />
+              <Orang tema={tema} foto={satu(1, 50, 30, 118)} orang={pria} />
+            </section>
+          ),
+          ...bagianBiasa({ tema, data, slug, booth, titipSuara }),
+        }}
+      />
+      <Tancep tema={tema} wanita={wanita} pria={pria} penutup={susun.penutup} />
     </div>
   );
 }

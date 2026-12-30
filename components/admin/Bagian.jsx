@@ -29,6 +29,9 @@ export const STATUS = {
   izin: { nama: "Boleh dipakai", kelas: HIJAU },
   tanya: { nama: "Belum menjawab", kelas: KUNING },
   tolak: { nama: "Tidak boleh", kelas: MERAH },
+  // GaleryManten
+  terima: { nama: "Menerima foto", kelas: HIJAU },
+  tutup: { nama: "Belum menerima", kelas: ABU },
   // Testimoni
   tampil: { nama: "Tampil", kelas: HIJAU },
   sembunyi: { nama: "Disembunyikan", kelas: ABU },

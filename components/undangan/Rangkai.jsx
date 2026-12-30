@@ -10,20 +10,16 @@ import {
   Ucapan,
 } from "./Bagian";
 
-// Bagian dari acara sampai amplop, sama untuk semua tema bersusunan khusus
-export default function Rangkai({ tema, data, slug, booth, titipSuara }) {
-  return (
-    <>
-      <Acara tema={tema} data={data} />
-      <Turut tema={tema} data={data} />
-      <Busana tema={tema} data={data} />
-      {data.cerita.length > 0 && <Cerita tema={tema} data={data} />}
-      <Galeri tema={tema} />
-      {booth && <AjakBooth tema={tema} href={booth} />}
-      <Ucapan tema={tema} data={data} slug={slug} />
-      {titipSuara}
-      <Siaran tema={tema} data={data} />
-      <Amplop tema={tema} data={data} />
-    </>
-  );
-}
+// Bagian dari acara sampai amplop yang sama untuk banyak tema, untuk <Susun>
+export const bagianBiasa = ({ tema, data, slug, booth, titipSuara }) => ({
+  acara: <Acara tema={tema} data={data} />,
+  turut: <Turut tema={tema} data={data} />,
+  busana: <Busana tema={tema} data={data} />,
+  cerita: data.cerita.length > 0 && <Cerita tema={tema} data={data} />,
+  galeri: <Galeri tema={tema} />,
+  booth: booth && <AjakBooth tema={tema} href={booth} />,
+  ucapan: <Ucapan tema={tema} data={data} slug={slug} />,
+  suara: titipSuara,
+  siaran: <Siaran tema={tema} data={data} />,
+  hadiah: <Amplop tema={tema} data={data} />,
+});

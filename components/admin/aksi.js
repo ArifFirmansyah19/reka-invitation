@@ -30,7 +30,7 @@ import {
   simpanSesi,
   tautanRahasia,
 } from "@/lib/supabase";
-import { BANK } from "@/lib/bank";
+import { BANK, KELOMPOK_BANK } from "@/lib/bank";
 import { bacaSosial } from "@/lib/sosial";
 import { TOPIK } from "@/lib/bantuan";
 import { BINGKAI, KELOMPOK } from "@/lib/bingkai";
@@ -629,20 +629,91 @@ export async function simpanPengaturan(_, isi) {
   return selesai("Pengaturan tersimpan.", true);
 }
 
+const bacaBank = async () =>
+  (await dbAdmin("pengaturan?select=logo_bank,bank_atur&id=eq.1")).data?.[0];
+
 // berkas null berarti logonya dihapus
 export async function simpanLogoBank(bank, berkas) {
   await wajibPemilik();
-  const dikenal = bank === "qris" || BANK.some((b) => b.id === bank);
-  if (!dikenal || (berkas !== null && !FOTO.test(berkas))) return GAGAL;
-  const { data } = await dbAdmin("pengaturan?select=logo_bank&id=eq.1");
-  if (!data?.[0]) return GAGAL;
-  const { [bank]: lama, ...lainnya } = data[0].logo_bank;
+  const atur = await bacaBank();
+  const dikenal =
+    bank === "qris" ||
+    [...BANK, ...(atur?.bank_atur.tambah ?? [])].some((b) => b.id === bank);
+  if (!atur || !dikenal || (berkas !== null && !FOTO.test(berkas)))
+    return GAGAL;
+  const { [bank]: lama, ...lainnya } = atur.logo_bank;
   const hasil = await ubah("pengaturan", "1", {
     logo_bank: berkas ? { ...lainnya, [bank]: berkas } : lainnya,
   });
   if (!berhasil(hasil)) return GAGAL;
   if (lama) await hapusBerkas("undangan", [lama], await tokenAdmin());
   return selesai("Logo tersimpan.", true);
+}
+
+const MAKS_BANK = 60;
+
+export async function tambahBank(nama, jenis, berkas) {
+  await wajibPemilik();
+  const tulis = String(nama ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 40);
+  if (!tulis) return { galat: "Nama bank belum diisi." };
+  if (!KELOMPOK_BANK.some(([id]) => id === jenis)) return GAGAL;
+  if (berkas !== null && !FOTO.test(berkas)) return GAGAL;
+  const atur = await bacaBank();
+  if (!atur) return GAGAL;
+  const { tambah, sembunyi } = atur.bank_atur;
+  const sama = (b) => b.nama.toLowerCase() === tulis.toLowerCase();
+  const bawaan = BANK.find(sama);
+  if (bawaan && sembunyi.includes(bawaan.id))
+    return {
+      galat: `${bawaan.nama} pernah dihapus. Kembalikan dari bagian bawah halaman.`,
+    };
+  if (bawaan || tambah.some(sama) || /^qris$/i.test(tulis))
+    return { galat: `${tulis} sudah ada di daftar.` };
+  if (tambah.length >= MAKS_BANK)
+    return { galat: `Paling banyak ${MAKS_BANK} bank tambahan.` };
+  const id = `x-${randomUUID().slice(0, 8)}`;
+  const hasil = await ubah("pengaturan", "1", {
+    bank_atur: { sembunyi, tambah: [...tambah, { id, nama: tulis, jenis }] },
+    ...(berkas && { logo_bank: { ...atur.logo_bank, [id]: berkas } }),
+  });
+  return berhasil(hasil) ? selesai("Bank ditambahkan.", true) : GAGAL;
+}
+
+// Yang bawaan hanya disembunyikan bersama logonya, supaya bisa dikembalikan
+export async function hapusBank(id) {
+  await wajibPemilik();
+  const atur = await bacaBank();
+  if (!atur) return GAGAL;
+  const { tambah, sembunyi } = atur.bank_atur;
+  if (BANK.some((b) => b.id === id)) {
+    const hasil = await ubah("pengaturan", "1", {
+      bank_atur: { tambah, sembunyi: [...new Set([...sembunyi, id])] },
+    });
+    return berhasil(hasil) ? selesai("Dihapus dari daftar.", true) : GAGAL;
+  }
+  if (!tambah.some((b) => b.id === id)) return GAGAL;
+  const { [id]: berkas, ...logo } = atur.logo_bank;
+  const hasil = await ubah("pengaturan", "1", {
+    bank_atur: { sembunyi, tambah: tambah.filter((b) => b.id !== id) },
+    logo_bank: logo,
+  });
+  if (!berhasil(hasil)) return GAGAL;
+  if (berkas) await hapusBerkas("undangan", [berkas], await tokenAdmin());
+  return selesai("Bank dihapus.", true);
+}
+
+export async function kembalikanBank(id) {
+  await wajibPemilik();
+  const atur = await bacaBank();
+  if (!atur) return GAGAL;
+  const { tambah, sembunyi } = atur.bank_atur;
+  const hasil = await ubah("pengaturan", "1", {
+    bank_atur: { tambah, sembunyi: sembunyi.filter((b) => b !== id) },
+  });
+  return berhasil(hasil) ? selesai("Dikembalikan.", true) : GAGAL;
 }
 
 /* Rekening dan bukti bayar */

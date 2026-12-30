@@ -8,7 +8,8 @@ import { HitungMundur, Instagram } from "./Bagian";
 import Gerbang, { putarPintu } from "./Gerbang";
 import { Sela } from "./Kayon";
 import { potongan } from "./Penuh";
-import Rangkai from "./Rangkai";
+import { bagianBiasa } from "./Rangkai";
+import Susun from "./Susun";
 
 // Sama dengan letak sampul di Undangan.jsx, supaya sambungannya tidak terlihat
 const KOTAK =
@@ -87,7 +88,7 @@ function Orang({ tema, foto, orang }) {
 }
 
 // Di akhir undangan, pintunya menutup pelan mengikuti guliran
-function Menutup({ tema, wanita, pria }) {
+function Menutup({ tema, wanita, pria, penutup }) {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -105,8 +106,8 @@ function Menutup({ tema, wanita, pria }) {
     <section className="pt-18">
       <div className="px-6 text-center">
         <p className="text-lg">Matur nuwun</p>
-        <p className="mx-auto mt-1 max-w-[28ch] text-balance">
-          Terima kasih sudah ikut mendoakan kami.
+        <p className="mx-auto mt-1 max-w-[28ch] whitespace-pre-line text-balance">
+          {penutup ?? "Terima kasih sudah ikut mendoakan kami."}
         </p>
         <p
           className="mt-5 text-[46px] leading-[1.05]"
@@ -147,7 +148,7 @@ export default function Regol({
   pemutar,
   titipSuara,
 }) {
-  const { wanita, pria, kutipan } = data;
+  const { wanita, pria, kutipan, susun = {} } = data;
   const huruf = { fontFamily: tema.font, color: tema.aksen };
   const satu = (i, ...bagian) =>
     tema.mempelai[i] ?? tema.galeri[i] ?? potongan(tema.foto, ...bagian);
@@ -161,7 +162,7 @@ export default function Regol({
           transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
         />
         <div className="relative">
-          <p className="text-lg">Sugeng rawuh,</p>
+          <p className="text-lg">{susun.salam ?? "Sugeng rawuh"},</p>
           <p className="mx-auto max-w-[18ch] text-xl font-bold text-balance">
             {tamu}
           </p>
@@ -181,41 +182,51 @@ export default function Regol({
           <p className="mt-4 text-lg font-semibold">
             {uraiTanggal(data.tanggal).panjang}
           </p>
-          <p className="mx-auto mt-2 max-w-[30ch] text-balance">
-            Kami membuka pintu untukmu di hari pernikahan kami.
+          <p className="mx-auto mt-2 max-w-[30ch] whitespace-pre-line text-balance">
+            {susun.pembuka ??
+              "Kami membuka pintu untukmu di hari pernikahan kami."}
           </p>
         </div>
       </section>
       {pemutar}
-      <HitungMundur tema={tema} data={data} />
-      {kutipan?.teks && (
-        <blockquote className="px-8 pt-18 pb-4 text-center">
-          <Sela warna={tema.aksen} />
-          <p
-            className="mt-8 text-[25px] leading-[1.32] text-balance"
-            style={huruf}
-          >
-            {kutipan.teks}
-          </p>
-          {kutipan.sumber && <footer className="mt-4">{kutipan.sumber}</footer>}
-        </blockquote>
-      )}
-      <section
-        aria-label="Kedua mempelai"
-        className="flex flex-col gap-14 px-6 py-16"
-      >
-        <Orang tema={tema} foto={satu(0, 50, 0, 106)} orang={wanita} />
-        <Sela warna={tema.aksen} />
-        <Orang tema={tema} foto={satu(1, 50, 30, 118)} orang={pria} />
-      </section>
-      <Rangkai
+      <Susun
         tema={tema}
         data={data}
-        slug={slug}
-        booth={booth}
-        titipSuara={titipSuara}
+        isi={{
+          mundur: <HitungMundur tema={tema} data={data} />,
+          kutipan: kutipan?.teks && (
+            <blockquote className="px-8 pt-18 pb-4 text-center">
+              <Sela warna={tema.aksen} />
+              <p
+                className="mt-8 text-[25px] leading-[1.32] text-balance"
+                style={huruf}
+              >
+                {kutipan.teks}
+              </p>
+              {kutipan.sumber && (
+                <footer className="mt-4">{kutipan.sumber}</footer>
+              )}
+            </blockquote>
+          ),
+          mempelai: (
+            <section
+              aria-label="Kedua mempelai"
+              className="flex flex-col gap-14 px-6 py-16"
+            >
+              <Orang tema={tema} foto={satu(0, 50, 0, 106)} orang={wanita} />
+              <Sela warna={tema.aksen} />
+              <Orang tema={tema} foto={satu(1, 50, 30, 118)} orang={pria} />
+            </section>
+          ),
+          ...bagianBiasa({ tema, data, slug, booth, titipSuara }),
+        }}
       />
-      <Menutup tema={tema} wanita={wanita} pria={pria} />
+      <Menutup
+        tema={tema}
+        wanita={wanita}
+        pria={pria}
+        penutup={susun.penutup}
+      />
     </div>
   );
 }

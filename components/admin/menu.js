@@ -1,5 +1,6 @@
 import {
   Aperture,
+  Camera,
   BadgePercent,
   Banknote,
   Bell,
@@ -49,6 +50,7 @@ export const MENU = [
       { href: "/admin/tema", nama: "Tema", Ikon: Palette },
       { href: "/admin/musik", nama: "Musik", Ikon: Music },
       { href: "/admin/rekabooth", nama: "RekaBooth", Ikon: Aperture },
+      { href: "/admin/galeri", nama: "GaleryManten", Ikon: Camera },
       { href: "/admin/konten", nama: "Konten Instagram", Ikon: Images },
       { href: "/admin/testimoni", nama: "Testimoni", Ikon: MessageSquareQuote },
       { href: "/admin/bantuan", nama: "Bantuan", Ikon: CircleHelp },

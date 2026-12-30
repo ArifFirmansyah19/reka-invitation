@@ -6,7 +6,8 @@ import { FOKUS } from "@/components/landing/gaya";
 import { uraiTanggal } from "@/lib/tanggal";
 import { HitungMundur, Instagram } from "./Bagian";
 import { potongan } from "./Penuh";
-import Rangkai from "./Rangkai";
+import { bagianBiasa } from "./Rangkai";
+import Susun from "./Susun";
 import Taman from "./Taman";
 
 const TINTA = "#4F1714";
@@ -129,7 +130,7 @@ export default function TamanSari({
   pemutar,
   titipSuara,
 }) {
-  const { wanita, pria, kutipan } = data;
+  const { wanita, pria, kutipan, susun = {} } = data;
   const satu = (i, ...bagian) =>
     tema.mempelai[i] ?? tema.galeri[i] ?? potongan(tema.foto, ...bagian);
   return (
@@ -151,12 +152,13 @@ export default function TamanSari({
           </div>
         </Pemandangan>
         <div className="px-6 pt-10 pb-4 text-center">
-          <p className="text-lg">Sugeng rawuh,</p>
+          <p className="text-lg">{susun.salam ?? "Sugeng rawuh"},</p>
           <p className="mx-auto max-w-[18ch] text-xl font-bold text-balance">
             {tamu}
           </p>
-          <p className="mx-auto mt-4 max-w-[30ch] text-balance">
-            Mampirlah ke taman kami, di hari pernikahan kami.
+          <p className="mx-auto mt-4 max-w-[30ch] whitespace-pre-line text-balance">
+            {susun.pembuka ??
+              "Mampirlah ke taman kami, di hari pernikahan kami."}
           </p>
           <p
             className="mt-4 text-lg font-semibold"
@@ -167,37 +169,43 @@ export default function TamanSari({
         </div>
       </section>
       {pemutar}
-      <HitungMundur tema={tema} data={data} />
-      {kutipan?.teks && (
-        <blockquote className="px-8 pt-16 pb-2 text-center">
-          <Gambar nama="kijang" className="mx-auto w-24" />
-          <p
-            className="mt-6 text-[34px] leading-[1.12] text-balance"
-            style={{ fontFamily: tema.font, color: tema.aksen }}
-          >
-            {kutipan.teks}
-          </p>
-          {kutipan.sumber && <footer className="mt-4">{kutipan.sumber}</footer>}
-        </blockquote>
-      )}
-      <section
-        aria-label="Kedua mempelai"
-        className="flex flex-col gap-16 overflow-clip px-6 py-16"
-      >
-        <Orang tema={tema} foto={satu(0, 50, 0, 106)} orang={wanita} />
-        <Orang tema={tema} foto={satu(1, 50, 30, 118)} orang={pria} />
-      </section>
-      <Rangkai
+      <Susun
         tema={tema}
         data={data}
-        slug={slug}
-        booth={booth}
-        titipSuara={titipSuara}
+        isi={{
+          mundur: <HitungMundur tema={tema} data={data} />,
+          kutipan: kutipan?.teks && (
+            <blockquote className="px-8 pt-16 pb-2 text-center">
+              <Gambar nama="kijang" className="mx-auto w-24" />
+              <p
+                className="mt-6 text-[34px] leading-[1.12] text-balance"
+                style={{ fontFamily: tema.font, color: tema.aksen }}
+              >
+                {kutipan.teks}
+              </p>
+              {kutipan.sumber && (
+                <footer className="mt-4">{kutipan.sumber}</footer>
+              )}
+            </blockquote>
+          ),
+          mempelai: (
+            <section
+              aria-label="Kedua mempelai"
+              className="flex flex-col gap-16 overflow-clip px-6 py-16"
+            >
+              <Orang tema={tema} foto={satu(0, 50, 0, 106)} orang={wanita} />
+              <Orang tema={tema} foto={satu(1, 50, 30, 118)} orang={pria} />
+            </section>
+          ),
+          ...bagianBiasa({ tema, data, slug, booth, titipSuara }),
+        }}
       />
       <section className="pt-16">
         <Pemandangan akhir>
           <div className="absolute inset-x-[10cqi] top-[14%] text-center">
-            <p className="text-lg font-semibold">Matur nuwun</p>
+            <p className="text-lg leading-snug font-semibold whitespace-pre-line text-balance">
+              {susun.penutup ?? "Matur nuwun"}
+            </p>
             <p
               className="mt-2 leading-[0.95]"
               style={{ fontFamily: tema.font, fontSize: "min(13cqi, 62px)" }}

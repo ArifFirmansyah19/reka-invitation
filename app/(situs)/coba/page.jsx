@@ -28,7 +28,7 @@ export default async function HalamanCoba({ searchParams }) {
         lagu={katalog.lagu}
         awalTema={(siap.find((t) => t.id === pilihan) ?? siap[0]).id}
         awalLihat={lihat === "1"}
-        awalCara={cara === "lengkap" ? "lengkap" : "singkat"}
+        awalCara={["lengkap", "susun"].includes(cara) ? cara : "singkat"}
       />
       <Footer kontak={await ambilKontak()} />
       {/* Ruang untuk tombol yang menempel di bawah layar HP */}

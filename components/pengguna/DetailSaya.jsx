@@ -38,6 +38,7 @@ export default function DetailSaya({
   u,
   tema,
   lagu,
+  desain,
   situs,
   alamatFoto,
   testimoni,
@@ -70,6 +71,7 @@ export default function DetailSaya({
     undangan: u,
     tema,
     lagu,
+    desain,
     batasFoto: pesanan.batas_foto,
     alamatFoto,
   };

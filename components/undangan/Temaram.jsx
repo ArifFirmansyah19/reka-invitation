@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
+import { tandaSusun } from "@/lib/susun";
 import { uraiTanggal } from "@/lib/tanggal";
 import {
   kelompokAcara,
@@ -18,6 +19,7 @@ import { potongan } from "./Penuh";
 import { Temaram as Gambar } from "./SampulPenuh";
 import gaya from "./Temaram.module.css";
 import TombolBuka, { KepadaTamu } from "./TombolBuka";
+import Susun, { useJudul } from "./Susun";
 
 // Sampul satu layar. Saat dibuka, tulisannya pergi dan lampunya menyala: foto
 // yang sama sudah menunggu di bawahnya dengan cahaya penuh.
@@ -79,6 +81,7 @@ const masuk = (jeda = 0) => ({
 
 // Tulisan besar yang tersingkap seperti kena cahaya dari kiri ke kanan
 function Nama({ sebagai: Isi = "h2", className = "", children }) {
+  const tulisan = useJudul(children);
   return (
     <motion.div
       initial="gelap"
@@ -94,7 +97,7 @@ function Nama({ sebagai: Isi = "h2", className = "", children }) {
         transition={{ duration: 2.2, ease: [0.4, 0, 0.3, 1] }}
       >
         <Isi className={`${gaya.besar} text-balance ${className}`}>
-          {children}
+          {tulisan}
         </Isi>
       </motion.div>
     </motion.div>
@@ -451,81 +454,76 @@ function Hadiah({ data, latar }) {
   );
 }
 
-// Bagian tambahan, hanya tampil kalau diisi
-function Tambahan({ data, booth, titipSuara, latar }) {
+// Bagian kecil di antara yang besar, hanya tampil kalau diisi
+const Kecil = ({ latar, children }) => (
+  <div data-latar={latar} className="relative py-14">
+    {children}
+  </div>
+);
+
+function bagianKecil({ data, booth, titipSuara }) {
   const { catatan, warna = [] } = data.busana ?? {};
   const kecil = "text-[34px]";
-  if (
-    !booth &&
-    !titipSuara &&
-    !data.siaran &&
-    !catatan &&
-    !warna.length &&
-    !data.turut?.length
-  )
-    return null;
-  return (
-    <div data-latar={latar} className="relative flex flex-col gap-24 py-28">
-      {titipSuara && (
-        <div className="[&_section]:px-7 [&_section]:py-0">{titipSuara}</div>
-      )}
-      {booth && (
-        <section className="px-7">
-          <Nama className={kecil}>Foto bareng yuk</Nama>
-          <p className="mt-3 max-w-[32ch]">
-            Bergaya di RekaBooth dari HP kamu. Fotonya langsung sampai ke kami.
-          </p>
-          <a href={booth} className={`mt-5 ${TOMBOL}`}>
-            Buka RekaBooth
-          </a>
-        </section>
-      )}
-      {(catatan || warna.length > 0) && (
-        <section className="px-7">
-          <Nama className={kecil}>Warna busana</Nama>
-          {catatan && <p className="mt-3 max-w-[32ch]">{catatan}</p>}
-          {warna.length > 0 && (
-            <ul className="mt-5 flex h-20" aria-label="Pilihan warna">
-              {warna.map((w, i) => (
-                <li
-                  key={i}
-                  aria-label={`Warna ${i + 1}`}
-                  className="flex-1"
-                  style={{ backgroundColor: w }}
-                />
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-      {data.siaran && (
-        <section className="px-7">
-          <Nama className={kecil}>Belum bisa datang?</Nama>
-          <p className="mt-3 max-w-[32ch]">
-            Ikuti acaranya dari rumah lewat siaran langsung.
-          </p>
-          <a
-            href={data.siaran}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`mt-5 ${TOMBOL}`}
-          >
-            Buka siaran
-          </a>
-        </section>
-      )}
-      {data.turut?.length > 0 && (
-        <section className="px-7">
-          <Nama className={kecil}>Turut mengundang</Nama>
-          <ul className="mt-4 flex flex-col gap-1.5 text-lg">
-            {data.turut.map((nama, i) => (
-              <li key={i}>{nama}</li>
+  return {
+    suara: titipSuara && (
+      <div className="[&_section]:px-7 [&_section]:py-0">{titipSuara}</div>
+    ),
+    booth: booth && (
+      <section className="px-7">
+        <Nama className={kecil}>Foto bareng yuk</Nama>
+        <p className="mt-3 max-w-[32ch]">
+          Bergaya di RekaBooth dari HP kamu. Fotonya langsung sampai ke kami.
+        </p>
+        <a href={booth} className={`mt-5 ${TOMBOL}`}>
+          Buka RekaBooth
+        </a>
+      </section>
+    ),
+    busana: (catatan || warna.length > 0) && (
+      <section className="px-7">
+        <Nama className={kecil}>Warna busana</Nama>
+        {catatan && <p className="mt-3 max-w-[32ch]">{catatan}</p>}
+        {warna.length > 0 && (
+          <ul className="mt-5 flex h-20" aria-label="Pilihan warna">
+            {warna.map((w, i) => (
+              <li
+                key={i}
+                aria-label={`Warna ${i + 1}`}
+                className="flex-1"
+                style={{ backgroundColor: w }}
+              />
             ))}
           </ul>
-        </section>
-      )}
-    </div>
-  );
+        )}
+      </section>
+    ),
+    siaran: data.siaran && (
+      <section className="px-7">
+        <Nama className={kecil}>Belum bisa datang?</Nama>
+        <p className="mt-3 max-w-[32ch]">
+          Ikuti acaranya dari rumah lewat siaran langsung.
+        </p>
+        <a
+          href={data.siaran}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`mt-5 ${TOMBOL}`}
+        >
+          Buka siaran
+        </a>
+      </section>
+    ),
+    turut: data.turut?.length > 0 && (
+      <section className="px-7">
+        <Nama className={kecil}>Turut mengundang</Nama>
+        <ul className="mt-4 flex flex-col gap-1.5 text-lg">
+          {data.turut.map((nama, i) => (
+            <li key={i}>{nama}</li>
+          ))}
+        </ul>
+      </section>
+    ),
+  };
 }
 
 // Dipakai tema dengan susunan "temaram": satu foto redup memenuhi layar di tiap
@@ -540,7 +538,8 @@ export default function Temaram({
 }) {
   const ref = useRef(null);
   const [kini, setKini] = useState({ latar: 0, terang: true });
-  const { wanita, pria, kutipan } = data;
+  const { wanita, pria, kutipan, susun = {} } = data;
+  const tanda = tandaSusun(susun);
   const galeri = tema.galeri;
   const foto = [
     tema.foto,
@@ -570,7 +569,7 @@ export default function Temaram({
       .querySelectorAll("[data-latar]")
       .forEach((el) => amati.observe(el));
     return () => amati.disconnect();
-  }, []);
+  }, [tanda]);
 
   return (
     <div ref={ref} className="relative leading-normal text-white">
@@ -584,40 +583,60 @@ export default function Temaram({
         <motion.p {...masuk(0.8)} className="mt-4 text-lg">
           {uraiTanggal(data.tanggal).panjang}
         </motion.p>
+        {(susun.salam || susun.pembuka) && (
+          <motion.p
+            {...masuk(1)}
+            className="mt-5 max-w-[32ch] whitespace-pre-line"
+          >
+            {[susun.salam, susun.pembuka].filter(Boolean).join("\n")}
+          </motion.p>
+        )}
       </Layar>
-      {kutipan?.teks && (
-        <Layar latar={dari(0)} className="justify-center py-24">
-          <blockquote>
-            <Nama sebagai="p" className="text-[31px] leading-[1.3]!">
-              {kutipan.teks}
-            </Nama>
-            {kutipan.sumber && (
-              <motion.footer {...masuk(0.6)} className="mt-6 text-lg">
-                {kutipan.sumber}
-              </motion.footer>
-            )}
-          </blockquote>
-        </Layar>
-      )}
-      <Orang orang={wanita} latar={1} />
-      <Orang orang={pria} latar={2} />
       {pemutar && <div className="relative">{pemutar}</div>}
-      <Hitung data={data} latar={dari(1)} />
-      <Acara data={data} latar={dari(2)} />
-      <Kisah data={data} latar={dari(3)} />
-      <Rol foto={[tema.foto, ...galeri]} latar={dari(3)} />
-      <Buku data={data} slug={slug} latar={dari(4)} />
-      <Hadiah data={data} latar={dari(0)} />
-      <Tambahan
+      <Susun
+        tema={tema}
         data={data}
-        booth={booth}
-        titipSuara={titipSuara}
-        latar={dari(1)}
+        isi={{
+          kutipan: kutipan?.teks && (
+            <Layar latar={dari(0)} className="justify-center py-24">
+              <blockquote>
+                <Nama sebagai="p" className="text-[31px] leading-[1.3]!">
+                  {kutipan.teks}
+                </Nama>
+                {kutipan.sumber && (
+                  <motion.footer {...masuk(0.6)} className="mt-6 text-lg">
+                    {kutipan.sumber}
+                  </motion.footer>
+                )}
+              </blockquote>
+            </Layar>
+          ),
+          mempelai: (
+            <>
+              <Orang orang={wanita} latar={1} />
+              <Orang orang={pria} latar={2} />
+            </>
+          ),
+          mundur: <Hitung data={data} latar={dari(1)} />,
+          acara: <Acara data={data} latar={dari(2)} />,
+          cerita: <Kisah data={data} latar={dari(3)} />,
+          galeri: <Rol foto={[tema.foto, ...galeri]} latar={dari(3)} />,
+          ucapan: <Buku data={data} slug={slug} latar={dari(4)} />,
+          hadiah: <Hadiah data={data} latar={dari(0)} />,
+          ...Object.fromEntries(
+            Object.entries(bagianKecil({ data, booth, titipSuara })).map(
+              ([id, isi]) => [id, isi && <Kecil latar={dari(1)}>{isi}</Kecil>],
+            ),
+          ),
+        }}
       />
       <Layar latar={0} terang className="justify-end pb-28">
-        <motion.p {...masuk()} className="max-w-[30ch] text-lg">
-          Terima kasih sudah jadi bagian dari cerita kami. Sampai bertemu di
-          hari itu.
+        <motion.p
+          {...masuk()}
+          className="max-w-[30ch] text-lg whitespace-pre-line"
+        >
+          {susun.penutup ??
+            "Terima kasih sudah jadi bagian dari cerita kami. Sampai bertemu di hari itu."}
         </motion.p>
         <div className="mt-4">
           <Nama className="text-[clamp(50px,15vw,64px)]">

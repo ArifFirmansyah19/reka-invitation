@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
 import gaya from "./Rumoh.module.css";
+import { useJudul } from "./Susun";
 
 // Susunan yang dipakai bergantian. Tinggi fotonya berbeda-beda, tapi tiap
 // susunan selalu penuh sampai tepi, jadi tidak ada celah kosong. Angkanya:
@@ -235,6 +236,7 @@ export function Pembesar({ foto, nomor, onPindah, onTutup }) {
 }
 
 export default function GaleriSeulanga({ tema }) {
+  const judul = useJudul("Our Gallery");
   const foto = [tema.foto, ...tema.galeri];
   const [buka, setBuka] = useState(null);
   const [semua, setSemua] = useState(false);
@@ -248,7 +250,7 @@ export default function GaleriSeulanga({ tema }) {
         className="text-center text-[48px] leading-none"
         style={{ fontFamily: tema.font, color: tema.aksen }}
       >
-        Our Gallery
+        {judul}
       </h2>
       <div className="@container mt-6 flex flex-col gap-2">
         {bagi(tampil).map(({ pola, mulai, isi }) => (
