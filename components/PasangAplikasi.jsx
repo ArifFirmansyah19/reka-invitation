@@ -54,7 +54,7 @@ export default function PasangAplikasi() {
     return (
       <div>
         <p className="text-lg font-bold">Reka sudah terpasang.</p>
-        <a href="/buka" className={`${TAUTAN} ${FOKUS}`}>
+        <a href="/login" className={`${TAUTAN} ${FOKUS}`}>
           Buka akun saya
         </a>
       </div>

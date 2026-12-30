@@ -4,6 +4,7 @@
 export const langkahTutor = (kata) => [
   {
     id: "sapa",
+    nama: kata("Kenalan", "Say hi"),
     sisi: "tengah",
     pose: "lambai",
     teks: kata(
@@ -13,6 +14,7 @@ export const langkahTutor = (kata) => [
   },
   {
     id: "roda",
+    nama: kata("Roda tema", "Theme wheel"),
     sasaran: ["[data-tutor=roda]"],
     sisi: "kiri",
     pose: "tunjuk",
@@ -29,6 +31,7 @@ export const langkahTutor = (kata) => [
   },
   {
     id: "contoh",
+    nama: kata("Contoh undangan", "Sample invitation"),
     sasaran: ["[data-tutor=contoh]"],
     sisi: "kanan",
     pose: "tunjuk",
@@ -39,6 +42,7 @@ export const langkahTutor = (kata) => [
   },
   {
     id: "tema",
+    nama: kata("Pilih suasana", "Pick a mood"),
     sasaran: ["#tema ul"],
     sisi: "kiri",
     pose: "jelaskan",
@@ -49,6 +53,7 @@ export const langkahTutor = (kata) => [
   },
   {
     id: "nama",
+    nama: kata("Isi nama", "Your names"),
     sasaran: ["[data-tutor=pilih-tema]", "[data-tutor=nama]"],
     sisi: "kanan",
     pose: "ketik",
@@ -74,6 +79,7 @@ export const langkahTutor = (kata) => [
   },
   {
     id: "ganti",
+    nama: kata("Ganti tema", "Switch themes"),
     sasaran: ["[data-tutor=pilih-tema]", "[data-tutor=nama]"],
     sisi: "kiri",
     pose: "tunjuk",
@@ -90,6 +96,7 @@ export const langkahTutor = (kata) => [
   },
   {
     id: "simpan",
+    nama: kata("Simpan draf", "Save a draft"),
     sasaran: ["[data-tutor=simpan]"],
     sisi: "kanan",
     pose: "tunjuk",
@@ -100,6 +107,7 @@ export const langkahTutor = (kata) => [
   },
   {
     id: "cara",
+    nama: kata("Isi sendiri atau admin", "You or our team"),
     sasaran: ["#cara"],
     sisi: "kiri",
     pose: "jelaskan",
@@ -110,6 +118,7 @@ export const langkahTutor = (kata) => [
   },
   {
     id: "booth",
+    nama: kata("RekaBooth", "RekaBooth"),
     sasaran: ["[data-tutor=strip]"],
     sisi: "kiri",
     pose: "sorak",
@@ -126,6 +135,7 @@ export const langkahTutor = (kata) => [
   },
   {
     id: "harga",
+    nama: kata("Harga", "Pricing"),
     sasaran: ["#harga table", "#harga ul"],
     sisi: "kanan",
     pose: "bendera",
@@ -136,6 +146,7 @@ export const langkahTutor = (kata) => [
   },
   {
     id: "pesan",
+    nama: kata("Pesan dan bayar", "Order and pay"),
     sasaran: ["[data-tutor=pesan]"],
     sisi: "kanan",
     pose: "tunjuk",
@@ -146,6 +157,7 @@ export const langkahTutor = (kata) => [
   },
   {
     id: "akhir",
+    nama: kata("Selesai", "All done"),
     sisi: "tengah",
     pose: "sorak",
     teks: kata(

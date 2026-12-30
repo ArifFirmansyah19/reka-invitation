@@ -47,6 +47,7 @@ import {
   WADAH,
 } from "./gaya";
 import Ringkas from "./Ringkas";
+import { hapusSesi, lihatSesi } from "@/lib/oyen/sesi";
 
 // Kucing pemandunya baru dimuat saat mode tutor dibuka
 const Tutor = dynamic(() => import("@/components/tutor/Tutor"), { ssr: false });
@@ -160,7 +161,7 @@ export default function Landing({ situs, kontak }) {
   const milik = useIsian(tema.id);
   const { foto, geser, ubah, bawa, tersimpan } = milik;
   // Selama mode tutor, namanya diganti contoh. Draf pengunjung tidak disentuh.
-  const [tutor, setTutor] = useState(false);
+  const [tutor, setTutor] = useState(null);
   const [peraga, setPeraga] = useState(null);
   const temaKini = useRef(idTema);
   const temaAwal = useRef(null);
@@ -169,9 +170,10 @@ export default function Landing({ situs, kontak }) {
   }, [idTema]);
   const isian = peraga ? { ...milik.isian, ...peraga } : milik.isian;
   useEffect(() => {
-    const mulai = () => {
+    const mulai = (lanjutan) => {
+      hapusSesi();
       temaAwal.current = temaKini.current;
-      setTutor(true);
+      setTutor(lanjutan?.ke >= 0 ? lanjutan : {});
     };
     window.addEventListener("reka:tutor", mulai);
     const alamat = new URL(window.location.href);
@@ -180,6 +182,10 @@ export default function Landing({ situs, kontak }) {
       alamat.searchParams.delete("tutor");
       window.history.replaceState(null, "", alamat);
       jam = setTimeout(mulai, 600);
+    } else {
+      // Baru kembali dari halaman yang dibuka lewat Oyen
+      const titipan = lihatSesi();
+      if (titipan) jam = setTimeout(() => mulai(titipan), 350);
     }
     return () => {
       window.removeEventListener("reka:tutor", mulai);
@@ -211,10 +217,17 @@ export default function Landing({ situs, kontak }) {
     [katalog.tema],
   );
   const selesaiTutor = useCallback(() => {
-    setTutor(false);
+    setTutor(null);
     setPeraga(null);
     if (temaAwal.current) setIdTema(temaAwal.current);
   }, []);
+  // Lagunya berhenti dulu supaya suara Oyen terdengar jelas
+  const { jeda } = musik;
+  useEffect(() => {
+    if (!tutor) return;
+    jeda(true);
+    return () => jeda(false);
+  }, [tutor, jeda]);
   // Kolom yang dikosongkan tetap menampilkan contoh, supaya undangan tidak rusak
   const pasangan = {
     wanita: isian.wanita.trim() || CONTOH.wanita,
@@ -383,6 +396,7 @@ export default function Landing({ situs, kontak }) {
       <AnimatePresence>
         {tutor && (
           <Tutor
+            lanjutan={tutor.ke >= 0 ? tutor : null}
             onPeraga={setPeraga}
             onTema={gantiTema}
             onSelesai={selesaiTutor}

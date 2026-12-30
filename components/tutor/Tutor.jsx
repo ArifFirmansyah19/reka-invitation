@@ -3,6 +3,7 @@
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
   MessageCircleQuestion,
   Search,
   Volume2,
@@ -19,9 +20,10 @@ import { useKata } from "@/lib/bahasa";
 import { isiBantuan } from "@/lib/bantuan";
 import { tanyaInggris } from "@/lib/bantuanInggris";
 import { jawab } from "@/lib/oyen/jawab";
+import { titipSesi } from "@/lib/oyen/sesi";
 import { buatKarakter } from "@/lib/oyen/karakter";
 import { BENTUK_MULUT, buatSuara } from "@/lib/oyen/suara";
-import { buatBicara, perKalimat } from "@/lib/oyen/bicara";
+import { bagiUcapan, buatBicara, uraiKata } from "@/lib/oyen/bicara";
 import { TANGGAL_CONTOH } from "@/lib/tanggal";
 import { langkahTutor } from "./langkahTutor";
 
@@ -119,7 +121,14 @@ const Titik = () => (
 // Mode tutor: Oyen jatuh dari atas, memegang kendali halaman depan, menjawab
 // pertanyaan, lalu pamit. onPeraga mengisi nama contoh tanpa menyentuh draf
 // pengunjung, onTema(n) memakai tema ke-n, dan onSelesai memulihkan semuanya.
-export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
+// lanjutan: { ke } kalau pengunjung baru kembali dari halaman yang dibuka Oyen.
+export default function Tutor({
+  lanjutan,
+  onPeraga,
+  onTema,
+  onSelesai,
+  onChat,
+}) {
   const kata = useKata();
   const katalog = useKatalog();
   const [langkah] = useState(() => langkahTutor(kata));
@@ -136,7 +145,24 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
   // -1: baru jatuh. Sebanyak langkah: pamit.
   const [ke, setKe] = useState(-1);
   // null: sedang tur. Selain itu tahapnya: isi, pikir, atau jawab.
-  const [tanya, setTanya] = useState(null);
+  const [tanya, setTanya] = useState(() =>
+    lanjutan
+      ? {
+          tahap: "jawab",
+          hasil: {
+            id: "kembali",
+            pose: "lambai",
+            teks: kata(
+              "Hai, kamu kembali! Oyen masih di sini. Mau tanya lagi atau lanjut tur?",
+              "Welcome back! I'm still here. Ask me more, or continue the tour?",
+            ),
+          },
+        }
+      : null,
+  );
+  // Jawaban lengkap yang sedang dibuka di gelembungnya
+  const [baca, setBaca] = useState(null);
+  const [daftar, setDaftar] = useState(false);
   const [ketikan, setKetikan] = useState("");
   const [tampil, setTampil] = useState(false);
   const [debu, setDebu] = useState(0);
@@ -159,8 +185,9 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
   const lanjut = useRef(null);
   const kolom = useRef(null);
   const terucap = useRef(null);
-  const belum = useRef(null);
   const lewati = useRef(false);
+  const topik = useRef(null);
+  const awal = useRef(lanjutan);
   const colekan = useRef({ n: 0, waktu: 0 });
 
   const kini = langkah[ke];
@@ -268,9 +295,9 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
     const x = xSisi("tengah");
     let jam;
     let gerak;
-    if (hemat()) {
+    if (hemat() || awal.current) {
       taruh(x);
-      jam = setTimeout(() => setKe(0), 300);
+      jam = setTimeout(() => setKe(awal.current?.ke ?? 0), 300);
     } else {
       const tinggi = window.innerHeight + 60;
       taruh(x, -tinggi);
@@ -412,6 +439,10 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
     const diam = hemat();
     const k = kucing.current;
     const s = suara.current;
+    const lamaJalan = (x, laju = 300) => {
+      const jauh = abs(x - letak.current.x);
+      return jauh < 8 || diam ? 0 : min(2.6, 0.35 + jauh / laju);
+    };
     const jalan = async (x, laju = 300) => {
       const dari = letak.current.x;
       if (abs(x - dari) < 8) return;
@@ -420,7 +451,7 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
       await geser(
         dari,
         x,
-        min(2.6, 0.35 + abs(x - dari) / laju),
+        lamaJalan(x, laju),
         (n) => taruh(n),
         [0.32, 0.05, 0.62, 0.95],
       );
@@ -438,82 +469,83 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
       if (jauh < 2) return;
       await geser(window.scrollY, tuju, min(1.7, 0.6 + jauh / 2600), lompat);
     };
-    // Huruf muncul bersamaan dengan mulut dan suaranya
+    // Kata muncul saat diucapkan, dan mulutnya mengikuti bunyinya
     const ucap = async () => {
-      setTampil(true);
       lewati.current = false;
-      await tunggu(60);
+      const kataan = uraiKata(teks, kata.en);
       const tulis = (n) => {
-        if (terucap.current) terucap.current.textContent = teks.slice(0, n);
-        if (belum.current) belum.current.textContent = teks.slice(n);
+        const semua = terucap.current?.children ?? [];
+        for (let i = 0; i < semua.length; i++)
+          semua[i].style.opacity = i < n ? "1" : "0";
       };
-      tulis(0);
-      if (diam) return tulis(teks.length);
-      // Mulut mengikuti huruf yang sedang diucapkan
-      const bibir = (h) => {
-        const bentuk = BENTUK_MULUT[/\d/.test(h) ? "aiueo"[h % 5] : h];
-        if (bentuk) k?.mulut(...bentuk);
-        else k?.mulut(/[mbp.,!?]/.test(h) ? 0.02 : 0.2);
-      };
-      // Diucapkan mesin suara perangkat. Hasilnya huruf terakhir yang sempat
-      // terucap, sisanya diteruskan ocehan kucing.
-      const berkata = async (awal, akhir) => {
-        const u = bicara.current?.ucap(teks.slice(awal, akhir));
-        if (!u) return awal;
-        for (let sabar = 0; !u.mulai && !u.habis; sabar += 40) {
-          if (lewati.current) return akhir;
-          if (sabar > 1600) {
-            u.menyerah();
-            return awal;
-          }
-          await tunggu(40);
-        }
-        if (!u.mulai) return awal;
-        let n = awal;
-        while (!u.habis && !u.macet()) {
-          if (lewati.current) return akhir;
-          n = awal + Math.floor(u.posisi() * (akhir - awal));
-          tulis(n);
-          bibir((teks[n] ?? " ").toLowerCase());
-          await tunggu(40);
-        }
-        // Suaranya dimatikan di tengah kalimat
-        if (u.posisi() < 0.6 && bicara.current?.sunyi()) return n;
-        tulis(akhir);
-        k?.mulut(0.01);
-        return akhir;
-      };
-      const mengoceh = async (awal, akhir) => {
-        let lalu = " ";
+      if (diam) {
+        setTampil(true);
+        await tunggu(60);
+        return tulis(kataan.length);
+      }
+      const buka = (h) => k?.mulut(...(BENTUK_MULUT[h] ?? [0.03]));
+      // Tanpa mesin suara: ocehan kucing. senyap dipakai kalau suaranya telat,
+      // supaya tidak pernah ada dua suara sekaligus.
+      const mengoceh = async (awal, akhir, senyap) => {
         for (let i = awal; i < akhir; i++) {
-          if (lewati.current) return;
           tulis(i + 1);
-          const h = teks[i].toLowerCase();
-          const hidup = /\d/.test(h) ? "aiueo"[h % 5] : h;
-          bibir(h);
-          if (BENTUK_MULUT[hidup]) {
-            if (!BENTUK_MULUT[lalu]) {
-              const sisa = teks.slice(i);
-              const ujung = sisa.search(/[.!?]/);
-              s?.suku(hidup, {
-                awal: /[\s]/.test(teks[i - 1] ?? " "),
-                naik: sisa[ujung] === "?" && ujung < 4,
+          const huruf = kataan[i].tulis.toLowerCase();
+          const suku = huruf.match(/[aiueo\d]/g) ?? [];
+          for (let j = 0; j < suku.length; j++) {
+            if (lewati.current) return;
+            const h = /\d/.test(suku[j]) ? "aiueo"[suku[j] % 5] : suku[j];
+            buka(h);
+            if (!senyap)
+              s?.suku(h, {
+                awal: j === 0,
+                naik: huruf.endsWith("?") && j === suku.length - 1,
               });
-            }
-            await tunggu(64);
-          } else if (/[.!?]/.test(h) && /\s/.test(teks[i + 1] ?? " ")) {
-            await tunggu(250);
-          } else await tunggu(h === "," ? 140 : 26);
-          lalu = hidup;
+            await tunggu(112);
+          }
+          buka();
+          await tunggu(
+            /[.!?]$/.test(huruf) ? 260 : huruf.endsWith(",") ? 150 : 30,
+          );
         }
       };
-      for (const [awal, akhir] of perKalimat(teks)) {
+      const berkata = async (awal, akhir) => {
+        await tunggu(bicara.current?.tenang() ?? 0);
+        const u = bicara.current?.ucap(kataan.slice(awal, akhir));
+        if (!u) {
+          setTampil(true);
+          await tunggu(80);
+          return mengoceh(awal, akhir);
+        }
+        // Gelembungnya menunggu suaranya siap, paling lama sekejap
+        for (let sabar = 0; !u.mulai && !u.habis; sabar += 30) {
+          if (sabar > 600) setTampil(true);
+          if (lewati.current) return;
+          if (sabar > 4000) {
+            u.menyerah();
+            return mengoceh(awal, akhir, true);
+          }
+          await tunggu(30);
+        }
+        setTampil(true);
+        if (!u.mulai) return mengoceh(awal, akhir);
+        while (!u.habis && !u.macet()) {
+          if (lewati.current) return;
+          const n = u.kata();
+          tulis(awal + n + 1);
+          buka(u.bunyi());
+          await tunggu(30);
+        }
+        buka();
+        // Suaranya dimatikan di tengah jalan: sisanya tetap terbaca
+        tulis(akhir);
+      };
+      if (tanya) setTampil(true);
+      for (const [awal, akhir] of bagiUcapan(kataan)) {
         if (lewati.current) break;
-        const sampai = await berkata(awal, akhir);
-        if (sampai < akhir) await mengoceh(sampai, akhir);
+        await berkata(awal, akhir);
       }
       if (lewati.current) bicara.current?.henti();
-      tulis(teks.length);
+      tulis(kataan.length);
       k?.mulut(0);
     };
 
@@ -563,7 +595,6 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
         jejak();
         const kejar = async () => {
           await tunggu(180);
-          s?.guk();
           await geser(
             mulai,
             arah > 0 ? l + lw : -lw * 2,
@@ -701,11 +732,13 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
           k?.pose("pikir");
           s?.pikir();
           await tunggu(1500);
-          setTanya({ tahap: "jawab", hasil: jawab(tanya.isi, bahan) });
+          const baru = jawab(tanya.isi, bahan, topik.current);
+          topik.current = baru.id;
+          setTanya({ tahap: "jawab", hasil: baru });
           return;
         }
         const { pose } = tanya.hasil;
-        if (pose === "bingung") k?.pose("bingung");
+        if (["bingung", "lambai", "dengar"].includes(pose)) k?.pose(pose);
         else {
           k?.pose("aha");
           s?.aha();
@@ -719,10 +752,20 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
       setTampil(false);
       const { sisi } = kini;
       setArahGelembung(sisi);
-      await Promise.all([gulir(), jalan(xSisi(sisi))]);
+      const tujuan = xSisi(sisi);
+      const lama = lamaJalan(tujuan) * 1000;
+      const sampai = Promise.all([gulir(), jalan(tujuan)]);
+      let bicaraDulu = false;
+      if (bicara.current?.telat() && !diam) {
+        // Dipanggil sebelum Oyen sampai, supaya jedanya tidak terasa
+        bicaraDulu = true;
+        await tunggu(max(0, lama - 800));
+        ucap();
+      }
+      await sampai;
       const arah = sisi === "kanan" ? -1 : 1;
       k?.pose(kini.pose, arah);
-      ucap();
+      if (!bicaraDulu) ucap();
       await kini.aksi?.({
         tunggu,
         pose: (nama) => k?.pose(nama, arah),
@@ -779,7 +822,8 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
   useEffect(() => {
     const esc = (e) => {
       if (e.key !== "Escape") return;
-      if (tanya) setTanya(null);
+      if (daftar) setDaftar(false);
+      else if (tanya) setTanya(null);
       else akhiri();
     };
     const ubah = () => taruh(xSisi(kini?.sisi ?? "tengah"));
@@ -789,7 +833,7 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
       window.removeEventListener("keydown", esc);
       window.removeEventListener("resize", ubah);
     };
-  }, [akhiri, kini, tanya, taruh, xSisi]);
+  }, [akhiri, daftar, kini, tanya, taruh, xSisi]);
 
   // Dicolek: geli dulu, lalu manja, dan kaget kalau keseringan
   const colek = () => {
@@ -799,7 +843,8 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
     c.n = t - c.waktu < 2600 ? c.n + 1 : 1;
     c.waktu = t;
     const k = kucing.current;
-    const s = suara.current;
+    // Selagi menjelaskan, Oyen cukup bergerak. Suaranya tidak ditumpuk.
+    const s = bicara.current?.sibuk() ? null : suara.current;
     navigator.vibrate?.(12);
     if (c.n % 6 === 0) {
       k?.sela("kaget", 0.9);
@@ -813,18 +858,23 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
       k?.sela("geli", 1.15);
       s?.geli();
       seru(kata("Hihi, geli!", "Hehe, that tickles!"), (c.n % 2) * 26 - 13);
-      clearTimeout(c.jam);
-      c.jam = setTimeout(
-        () => bicara.current?.seru(kata("Geli, ah!", "That tickles!")),
-        620,
-      );
     }
+  };
+  // Lompat ke langkah mana pun, tidak harus berurutan
+  const lompatKe = (i) => {
+    setDaftar(false);
+    setBaca(null);
+    setTanya(null);
+    setKe(i);
   };
   const kirim = (isi) => {
     if (!isi.trim()) return kolom.current?.focus();
     setKetikan("");
+    setBaca(null);
     setTanya({ tahap: "pikir", isi });
   };
+  // Dititipkan sebelum pindah halaman, supaya sesinya lanjut saat kembali
+  const titip = () => titipSesi({ ke: min(ke, langkah.length - 1) });
   const gantiBisu = () => {
     ingat("reka-oyen-bisu", bisu ? "tidak" : "ya");
     suara.current?.bisu(!bisu);
@@ -859,22 +909,53 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
       />
 
       <div className="absolute inset-x-0 top-0 z-10 flex h-[60px] items-center gap-3 bg-white px-4 shadow-[0_2px_14px_rgb(31_27_29/0.2)] md:gap-4 md:px-6">
-        <span className="font-bold whitespace-nowrap max-[380px]:hidden">
+        {/* HP: satu tombol yang membuka daftar langkah */}
+        <button
+          type="button"
+          onClick={() => setDaftar(!daftar)}
+          disabled={ke < 0 || pamit}
+          aria-expanded={daftar}
+          aria-label={`${kata("Pilih langkah", "Pick a step")}, ${max(1, maju)}/${langkah.length}`}
+          aria-controls="langkah-tutor"
+          className={`mr-auto min-w-0 disabled:opacity-60 max-[379px]:px-3! lg:hidden ${TAUTAN} ${FOKUS}`}
+        >
+          <span className="whitespace-nowrap">
+            <span className="max-[359px]:hidden">
+              {kata("Langkah", "Step")}{" "}
+            </span>
+            {max(1, maju)}/{langkah.length}
+          </span>
+          <ChevronDown
+            aria-hidden="true"
+            size={18}
+            className={`shrink-0 transition-transform duration-200 ${daftar ? "rotate-180" : ""}`}
+          />
+        </button>
+        {/* Laptop: semua angkanya langsung terlihat */}
+        <span className="font-bold whitespace-nowrap max-lg:hidden">
           {kata("Mode tutor", "Guided tour")}
         </span>
-        <span
-          role="progressbar"
-          aria-label={kata("Kemajuan", "Progress")}
-          aria-valuemin={0}
-          aria-valuemax={langkah.length}
-          aria-valuenow={maju}
-          className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-garis"
-        >
-          <span
-            className="block h-full rounded-full bg-ceri transition-[width] duration-500"
-            style={{ width: `${(maju / langkah.length) * 100}%` }}
-          />
-        </span>
+        <ol className="mx-auto flex items-center gap-1.5 max-lg:hidden xl:gap-2.5">
+          {langkah.map((l, i) => (
+            <li key={l.id}>
+              <button
+                type="button"
+                onClick={() => lompatKe(i)}
+                disabled={ke < 0 || pamit}
+                title={l.nama}
+                aria-label={`${i + 1}. ${l.nama}`}
+                aria-current={i === ke ? "step" : undefined}
+                className={`grid size-9 cursor-pointer place-items-center rounded-full text-[15px] font-bold transition-colors disabled:cursor-default ${
+                  i === ke
+                    ? "bg-ceri text-white"
+                    : "bg-tinta/8 hover:bg-tinta hover:text-white"
+                } ${FOKUS}`}
+              >
+                {i + 1}
+              </button>
+            </li>
+          ))}
+        </ol>
         <button
           type="button"
           onClick={gantiBisu}
@@ -905,6 +986,42 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
           <span className="sm:hidden">{kata("Akhiri", "End")}</span>
         </button>
       </div>
+
+      <AnimatePresence>
+        {daftar && (
+          <motion.div
+            id="langkah-tutor"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12, transition: { duration: 0.12 } }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="absolute inset-x-3 top-[68px] z-20 rounded-2xl bg-white p-2 shadow-[0_18px_44px_-10px_rgb(31_27_29/0.6)] sm:right-auto sm:w-88 lg:hidden"
+          >
+            <ol
+              data-geser
+              className="max-h-[calc(100dvh-7rem)] touch-pan-y overflow-y-auto overscroll-contain"
+            >
+              {langkah.map((l, i) => (
+                <li key={l.id}>
+                  <button
+                    type="button"
+                    onClick={() => lompatKe(i)}
+                    aria-current={i === ke ? "step" : undefined}
+                    className={`flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 text-left font-semibold ${i === ke ? "bg-ceri-muda text-ceri" : "hover:bg-tinta/5"} ${FOKUS}`}
+                  >
+                    <span
+                      className={`grid size-7.5 shrink-0 place-items-center rounded-full text-sm font-bold ${i === ke ? "bg-ceri text-white" : "bg-tinta/8"}`}
+                    >
+                      {i + 1}
+                    </span>
+                    {l.nama}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {lain && (
         <div
@@ -985,11 +1102,15 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
                   <span className="sr-only" aria-live="polite">
                     {teks}
                   </span>
-                  <span aria-hidden="true">
-                    <span ref={terucap} />
-                    <span ref={belum} className="opacity-0">
-                      {teks}
-                    </span>
+                  <span ref={terucap} aria-hidden="true">
+                    {teks.split(" ").map((x, i) => (
+                      <span
+                        key={i}
+                        className="opacity-0 transition-opacity duration-200 ease-out"
+                      >
+                        {x}{" "}
+                      </span>
+                    ))}
                   </span>
                 </p>
               )}
@@ -1051,7 +1172,41 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
                 </form>
               )}
 
-              {hasil && (
+              {hasil && baca && (
+                <div className="mt-3">
+                  <div
+                    data-geser
+                    tabIndex={0}
+                    className={`max-h-[38dvh] touch-pan-y overflow-y-auto overscroll-contain rounded-xl bg-tinta/5 p-3 select-text ${FOKUS}`}
+                  >
+                    <p className="font-bold">{baca.judul}</p>
+                    {baca.isi.map((b, i) =>
+                      Array.isArray(b) ? (
+                        <ol
+                          key={i}
+                          className="mt-2 list-decimal space-y-1.5 pl-5"
+                        >
+                          {b.map((l) => (
+                            <li key={l}>{l}</li>
+                          ))}
+                        </ol>
+                      ) : (
+                        <p key={i} className="mt-2">
+                          {b}
+                        </p>
+                      ),
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setBaca(null)}
+                    className={`mt-2 w-full ${TAUTAN} ${FOKUS}`}
+                  >
+                    {kata("Tutup", "Close")}
+                  </button>
+                </div>
+              )}
+              {hasil && !baca && (
                 <>
                   {hasil.tema?.length > 0 && (
                     <ul className="mt-3 grid grid-cols-3 gap-2">
@@ -1059,6 +1214,7 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
                         <li key={t.id}>
                           <Link
                             href={`/tema/${t.id}`}
+                            onClick={titip}
                             className={`block text-center ${FOKUS}`}
                           >
                             <span
@@ -1086,6 +1242,7 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
                         <Link
                           key={t.label}
                           href={t.href}
+                          onClick={titip}
                           className={`flex-1 whitespace-nowrap ${TAUTAN} ${FOKUS}`}
                         >
                           {t.label}
@@ -1095,6 +1252,7 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
                           key={t.label}
                           type="button"
                           onClick={() => {
+                            if (t.penuh) return setBaca(t.penuh);
                             setTanya(null);
                             setKe(langkah.findIndex((x) => x.id === t.langkah));
                           }}
@@ -1114,6 +1272,23 @@ export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
                       </button>
                     )}
                   </div>
+                  {hasil.usul?.length > 0 && (
+                    <div
+                      data-geser
+                      className="mt-2 -mr-3.5 flex touch-pan-x [scrollbar-width:none] gap-1.5 overflow-x-auto pr-3.5 md:mr-0 md:flex-wrap md:pr-0"
+                    >
+                      {hasil.usul.map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => kirim(c)}
+                          className={`min-h-9 shrink-0 cursor-pointer rounded-full bg-ceri-muda px-3 text-sm font-semibold text-ceri ${FOKUS}`}
+                        >
+                          {c}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <div className="mt-2 flex flex-wrap gap-2">
                     <button
                       type="button"
