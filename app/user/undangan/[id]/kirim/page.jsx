@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// Alamat lama, sekarang jadi satu dengan halaman Tamu
+// Alamat lama, sekarang jadi menu WA Blast
 export default async function Halaman({ params }) {
-  redirect(`/user/tamu?undangan=${(await params).id}`);
+  redirect(`/user/blast?undangan=${(await params).id}`);
 }

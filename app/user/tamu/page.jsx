@@ -1,3 +1,4 @@
+import { ChevronRight, Megaphone } from "lucide-react";
 import Link from "next/link";
 import { Kepala, Kosong } from "@/components/admin/Bagian";
 import { gayaTombol } from "@/components/admin/gaya";
@@ -5,35 +6,13 @@ import { FOKUS } from "@/components/landing/gaya";
 import JawabanTamu from "@/components/pengguna/JawabanTamu";
 import PilihSatu from "@/components/pengguna/PilihSatu";
 import DaftarSuara from "@/components/suara/DaftarSuara";
-import KirimWhatsApp from "@/components/tamu/KirimWhatsApp";
 import {
   ambilPesanSuara,
   ambilSatuSaya,
-  ambilTamu,
   ambilUndanganSaya,
 } from "@/lib/pengguna";
-import { SITUS_TAMU } from "@/lib/supabase";
 
 export const metadata = { title: "Tamu, Reka" };
-
-async function Kirim({ u }) {
-  return (
-    <KirimWhatsApp
-      key={u.id}
-      undangan={{
-        id: u.id,
-        wanita: u.wanita,
-        pria: u.pria,
-        tanggal_acara: u.tanggal_acara,
-        pesan_wa: u.pesan_wa,
-        keadaan: u.keadaan,
-      }}
-      tamu={await ambilTamu(u.id)}
-      alamat={`${SITUS_TAMU}/u/${u.slug}`}
-      batas={u.pesanan.batas_tamu}
-    />
-  );
-}
 
 async function Suara({ u }) {
   const pesan = await ambilPesanSuara(u.id);
@@ -58,7 +37,6 @@ async function Suara({ u }) {
 }
 
 const BAGIAN = [
-  ["daftar", "Daftar tamu", Kirim],
   [
     "ucapan",
     "Ucapan",
@@ -76,7 +54,8 @@ export default async function Halaman({ searchParams }) {
       <>
         <Kepala judul="Tamu" />
         <Kosong>
-          Belum ada undangan. Buat dulu, baru daftar tamunya bisa diisi.
+          Belum ada undangan. Jawaban hadir dan doa dari tamu akan muncul di
+          sini.
         </Kosong>
         <Link href="/user/buat" className={`mt-4 ${gayaTombol("utama")}`}>
           Buat undangan
@@ -89,6 +68,19 @@ export default async function Halaman({ searchParams }) {
   return (
     <>
       <Kepala judul="Tamu">Undangan {u.pasangan}</Kepala>
+      <Link
+        href={`/user/blast?undangan=${u.id}`}
+        className={`mb-4 flex items-center gap-3.5 rounded-2xl bg-hijau-tua p-4 text-white transition-colors hover:bg-hijau-gelap lg:max-w-3xl lg:rounded-lg ${FOKUS}`}
+      >
+        <Megaphone aria-hidden="true" size={24} className="shrink-0" />
+        <span className="min-w-0 flex-1 leading-snug">
+          <span className="block text-lg font-bold">WA Blast</span>
+          <span className="block text-white/85">
+            Kirim undangan ke semua tamu
+          </span>
+        </span>
+        <ChevronRight aria-hidden="true" size={22} className="shrink-0" />
+      </Link>
       <PilihSatu undangan={undangan} dipilih={u.id} bagian={bagian} />
       <nav
         aria-label="Bagian tamu"

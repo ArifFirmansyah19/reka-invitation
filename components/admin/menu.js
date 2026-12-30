@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   ListChecks,
   MailOpen,
+  Megaphone,
   Menu,
   MessageCircle,
   MessageSquareQuote,
@@ -91,7 +92,7 @@ function barAdmin(jalur) {
   if (jalur.startsWith("/admin/pesanan/"))
     return { judul: "Detail pesanan", kembali: "/admin/pesanan" };
   if (/^\/admin\/undangan\/[^/]+\/kirim/.test(jalur))
-    return { judul: "Kirim WhatsApp", kembali: jalur.replace("/kirim", "") };
+    return { judul: "WA Blast", kembali: jalur.replace("/kirim", "") };
   if (/^\/admin\/undangan\/[^/]+\/booth/.test(jalur))
     return { judul: "RekaBooth", kembali: jalur.replace("/booth", "") };
   if (/^\/admin\/undangan\/[^/]+\/suara/.test(jalur))
@@ -124,6 +125,7 @@ const MENU_PENGGUNA = [
         pendek: "Undangan",
         Ikon: MailOpen,
       },
+      { href: "/user/blast", nama: "WA Blast", Ikon: Megaphone },
       {
         href: "/user/tamu",
         nama: "Tamu",
@@ -167,6 +169,7 @@ function barPengguna(jalur) {
     return { judul: "Atur undangan", kembali: "/user" };
   }
   if (jalur === "/user/booth") return { judul: "RekaBooth", kembali: "/user" };
+  if (jalur === "/user/blast") return { judul: "WA Blast", kembali: "/user" };
   if (jalur === "/user/buat")
     return { judul: "Buat undangan", kembali: "/user" };
   if (jalur === "/user/chat") return { judul: "Chat admin", kembali: "/user" };

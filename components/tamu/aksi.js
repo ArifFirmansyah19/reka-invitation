@@ -54,6 +54,19 @@ export async function tandaiTamu(id, terkirim) {
   return hasil.data?.length ? { pesan: "Tersimpan." } : GAGAL;
 }
 
+export async function ubahTamu(id, isi) {
+  const daftar = daftarId([id]);
+  const baru = bersih(isi);
+  if (!daftar.length || !baru.nama || !NOMOR.test(baru.nomor)) return GAGAL;
+  const hasil = await dbSaya(`tamu?id=eq.${daftar[0]}&select=id`, {
+    metode: "PATCH",
+    isi: baru,
+  });
+  if (!hasil.data?.length) return GAGAL;
+  segarkan();
+  return { pesan: "Data tamu diubah." };
+}
+
 export async function hapusTamu(undangan, id) {
   if (!UUID.test(undangan)) return GAGAL;
   const saring = id === "semua" ? "" : `&id=eq.${daftarId([id])[0] ?? 0}`;

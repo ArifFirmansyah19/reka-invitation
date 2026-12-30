@@ -5,6 +5,7 @@ import {
   Eye,
   LockKeyhole,
   Images,
+  Megaphone,
   Mic,
   Shuffle,
   Users,
@@ -74,10 +75,16 @@ export default function DetailSaya({
   };
   const LAINNYA = [
     {
+      href: `/user/blast?undangan=${u.id}`,
+      Ikon: Megaphone,
+      nama: "WA Blast",
+      ket: "Kirim undangan ke semua tamu",
+    },
+    {
       href: `/user/tamu?undangan=${u.id}`,
       Ikon: Users,
-      nama: "Tamu dan ucapan",
-      ket: "Daftar tamu, jawaban hadir, dan doa",
+      nama: "Jawaban dan ucapan",
+      ket: "Siapa yang hadir dan doa dari tamu",
     },
     {
       href: `${dasar}/booth`,

@@ -54,12 +54,8 @@ export default function Footer({ kontak = {} }) {
   const { whatsapp, instagram, tiktok } = kontak;
   const akun = [
     ["whatsapp", "WhatsApp Reka", tautanWhatsApp(whatsapp)],
-    [
-      "instagram",
-      "Instagram Reka",
-      instagram && `https://www.instagram.com/${instagram}/`,
-    ],
-    ["tiktok", "TikTok Reka", tiktok && `https://www.tiktok.com/@${tiktok}`],
+    ["instagram", "Instagram Reka", instagram],
+    ["tiktok", "TikTok Reka", tiktok],
   ];
 
   return (

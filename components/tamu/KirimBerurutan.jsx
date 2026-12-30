@@ -20,7 +20,7 @@ export default function KirimBerurutan({
   const t = daftar[ke];
   return (
     <Jendela
-      judul={t ? `Tamu ${ke + 1} dari ${daftar.length}` : "Selesai"}
+      judul={t ? `Blast ${ke + 1} dari ${daftar.length}` : "Selesai"}
       onTutup={onTutup}
     >
       <div
@@ -56,7 +56,7 @@ export default function KirimBerurutan({
               className={`gap-2 max-sm:w-full bg-hijau! hover:bg-hijau-tua! ${gayaTombol("utama")}`}
             >
               <Send aria-hidden="true" size={19} />
-              Buka WhatsApp
+              Kirim, lalu lanjut
             </button>
             <button
               type="button"
@@ -67,9 +67,9 @@ export default function KirimBerurutan({
             </button>
           </div>
           <p className="mt-5 text-sm text-redup">
-            Di WhatsApp tinggal tekan kirim, lalu kembali ke sini untuk tamu
-            berikutnya. Kirim pelan-pelan dan mulai dari orang yang menyimpan
-            nomormu, supaya tidak dianggap spam oleh WhatsApp.
+            WhatsApp terbuka dengan pesannya. Tekan kirim di sana, kembali ke
+            sini, dan tamu berikutnya sudah siap. Mulai dari orang yang
+            menyimpan nomormu, supaya tidak dianggap spam.
           </p>
         </>
       ) : (

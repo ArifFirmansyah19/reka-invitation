@@ -31,6 +31,7 @@ import {
   tautanRahasia,
 } from "@/lib/supabase";
 import { BANK } from "@/lib/bank";
+import { bacaSosial } from "@/lib/sosial";
 import { TOPIK } from "@/lib/bantuan";
 import { BINGKAI, KELOMPOK } from "@/lib/bingkai";
 import { HURUF, TEMA } from "@/lib/tema";
@@ -588,19 +589,18 @@ export async function simpanPengaturan(_, isi) {
   const lagu = teks(isi, "lagu_bawaan_id");
   const wa = [1, 2].map((n) => nomorWa(teks(isi, `admin${n}_whatsapp`, 30)));
   if (wa.includes(null)) return WA_SALAH;
-  // Terima "@nama" maupun link profilnya
   const [instagram, tiktok] = ["instagram", "tiktok"].map((k) =>
-    teks(isi, k, 80)
-      .replace(/^https?:\/\/(www\.)?[a-z.]+\//i, "")
-      .replace(/^@/, "")
-      .replace(/[/?].*$/, ""),
+    bacaSosial(k, teks(isi, k, 400)),
   );
-  if (![instagram, tiktok].every((x) => /^[A-Za-z0-9._]{0,30}$/.test(x)))
-    return { galat: "Nama akun Instagram atau TikTok belum benar." };
+  if (instagram === null || tiktok === null)
+    return {
+      galat: `Link ${instagram === null ? "Instagram" : "TikTok"} belum benar. Salin link profilnya, lalu tempel lagi.`,
+    };
   const booth = angka(isi, "harga_booth", 0, 100000000);
   const suara = angka(isi, "harga_suara", 0, 100000000);
   const galeri = angka(isi, "harga_galeri", 0, 100000000);
-  if ([booth, suara, galeri].includes(null))
+  const blast = angka(isi, "harga_blast", 0, 1000000);
+  if ([booth, suara, galeri, blast].includes(null))
     return { galat: "Harga tambahan ditulis angka saja." };
   const google = teks(isi, "google_client_id");
   if (google && !/^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(google))
@@ -621,6 +621,7 @@ export async function simpanPengaturan(_, isi) {
     harga_booth: booth,
     harga_suara: suara,
     harga_galeri: galeri,
+    harga_blast: blast,
     instagram,
     tiktok,
   });

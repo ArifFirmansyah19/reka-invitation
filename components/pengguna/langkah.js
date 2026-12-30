@@ -45,7 +45,7 @@ export function langkah(u) {
   if (u.keadaan === "aktif")
     return {
       ket: "Sudah bisa dibuka tamu.",
-      href: `/user/tamu?undangan=${u.id}`,
+      href: `/user/blast?undangan=${u.id}`,
       tombol: "Kirim ke tamu",
       penting: true,
     };
@@ -147,7 +147,7 @@ export function panduan(u) {
     return hasil(3, {
       judul: "Undanganmu sudah tayang!",
       ket: "Tambahkan nama tamu, lalu kirim lewat WhatsApp. Tiap tamu mendapat link dengan namanya sendiri.",
-      href: `/user/tamu?undangan=${u.id}`,
+      href: `/user/blast?undangan=${u.id}`,
       tombol: "Kirim ke tamu",
     });
   if (admin && !terkirim)

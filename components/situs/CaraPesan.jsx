@@ -63,8 +63,8 @@ const LANGKAH = [
   {
     id: "sebar",
     judul: "Sebar lewat WhatsApp",
-    ket: "Masukkan daftar tamu, bisa dari Excel. Tiap tamu dapat pesan dan link dengan namanya sendiri.",
-    tautan: ["/user/tamu", "Daftar tamu"],
+    ket: "Buka WA Blast dan masukkan daftar tamu, bisa dari Excel. Tiap tamu dapat pesan dan link dengan namanya sendiri.",
+    tautan: ["/user/blast", "Buka WA Blast"],
   },
   {
     id: "jawaban",

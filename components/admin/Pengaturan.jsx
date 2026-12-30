@@ -1,3 +1,4 @@
+import { tautanSosial } from "@/lib/sosial";
 import { FormAksi, Kolom } from "./Formulir";
 import { Baris, Kepala } from "./Bagian";
 import PilihLagu from "./PilihLagu";
@@ -82,25 +83,26 @@ export default function Pengaturan({ atur, lagu, google }) {
             Tombol WhatsApp di website muncul setelah nomornya diisi.
           </p>
           {[
-            ["instagram", "Instagram Reka"],
-            ["tiktok", "TikTok Reka"],
-          ].map(([nama, label]) => (
+            ["instagram", "Link Instagram", "https://www.instagram.com/akunmu"],
+            ["tiktok", "Link TikTok", "https://www.tiktok.com/@akunmu"],
+          ].map(([nama, label, contoh]) => (
             <Kolom key={nama} label={label}>
               <input
                 name={nama}
-                maxLength={80}
+                maxLength={400}
+                inputMode="url"
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                defaultValue={atur[nama] && `@${atur[nama]}`}
-                placeholder="@namaakun"
+                defaultValue={tautanSosial(nama, atur[nama])}
+                placeholder={contoh}
                 className={KOLOM}
               />
             </Kolom>
           ))}
           <p className="text-sm text-redup sm:col-span-2">
-            Tampil di bagian paling bawah undangan tema Seulanga. Kosongkan
-            kalau belum punya.
+            Buka profilnya, salin linknya, lalu tempel di sini. Tampil di bagian
+            bawah website dan undangan tema Seulanga.
           </p>
         </section>
 
@@ -183,6 +185,20 @@ export default function Pengaturan({ atur, lagu, google }) {
               step={1}
               required
               defaultValue={atur.harga_galeri}
+              className={KOLOM}
+            />
+          </Kolom>
+          <Kolom
+            label="Harga blast langsung per pesan"
+            ket="Baru tampil sebagai keterangan di WA Blast, belum bisa dipesan. Tarif WhatsApp resmi sekitar Rp651 per pesan setelah PPN."
+          >
+            <input
+              name="harga_blast"
+              type="number"
+              min={0}
+              step={1}
+              required
+              defaultValue={atur.harga_blast}
               className={KOLOM}
             />
           </Kolom>

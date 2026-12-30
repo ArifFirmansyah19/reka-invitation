@@ -76,8 +76,10 @@ function Kartu({ a, logo, lipat, buka, onBuka, onSalin, disalin }) {
       >
         <div className="min-h-0 overflow-clip">
           <div className="px-5 pt-2 pb-5">
-            {c.dompet ? (
-              <p className="text-sm text-white/80">Nomor HP</p>
+            {c.dompet || c.jenis === "lain" ? (
+              <p className="text-sm text-white/80">
+                {c.dompet ? "Nomor HP" : "Akun"}
+              </p>
             ) : (
               <Cip />
             )}

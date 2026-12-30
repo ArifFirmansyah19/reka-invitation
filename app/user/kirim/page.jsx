@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// Alamat lama, sekarang jadi satu dengan halaman Tamu
+// Alamat lama, sekarang jadi menu WA Blast
 export default function Halaman() {
-  redirect("/user/tamu");
+  redirect("/user/blast");
 }

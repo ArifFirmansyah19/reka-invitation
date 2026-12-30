@@ -13,7 +13,12 @@ export default async function Halaman() {
         Gambar dibuat otomatis dari foto undangan pelanggan. Tekan salah satu
         untuk mengatur dan mengunduhnya.
       </Kepala>
-      <Konten daftar={daftar} instagram={atur?.instagram ?? ""} />
+      <Konten
+        daftar={daftar}
+        instagram={
+          atur?.instagram?.startsWith("https") ? "" : (atur?.instagram ?? "")
+        }
+      />
     </div>
   );
 }

@@ -1,12 +1,12 @@
 "use client";
 
 import { useContext, useState } from "react";
-import { BANK } from "@/lib/bank";
+import { cariBank } from "@/lib/bank";
 import { Kolom } from "./Formulir";
+import PilihBank from "./PilihBank";
 import { KOLOM, gayaTombol } from "./gaya";
 import { Pengunggah } from "./unggah";
 
-const PILIHAN = BANK.map((b) => b.nama);
 const MAKS = 8;
 
 function UnggahQris({ a, alamat, onGanti }) {
@@ -67,34 +67,31 @@ export default function EditorAmplop({ daftar, alamat, onUbah, onTampil }) {
     <section className="mt-10">
       <h2 className="text-xl font-bold tracking-[-0.02em]">Amplop digital</h2>
       <p className="mt-1 mb-4 text-redup">
-        Rekening, DANA, OVO, QRIS, dan lainnya. Boleh lebih dari satu. Tidak
-        tampil kalau kosong.
+        Bebas pilih bank, dompet digital, atau QRIS mana saja, sampai {MAKS}.
+        Tidak tampil kalau kosong.
       </p>
-      <datalist id="pilihan-amplop">
-        {PILIHAN.map((p) => (
-          <option key={p} value={p} />
-        ))}
-      </datalist>
       {daftar.map((a, i) => (
         <div
           key={i}
           className="mb-5 grid gap-x-4 gap-y-3 border-b border-garis pb-4 sm:grid-cols-2"
         >
-          <Kolom
-            label={
-              a.jenis === "qris" ? "Nama QRIS" : "Bank atau dompet digital"
-            }
-          >
-            <input
-              maxLength={40}
-              autoComplete="off"
-              list={a.jenis === "qris" ? undefined : "pilihan-amplop"}
-              value={a.bank}
-              onChange={(e) => ganti(i, { bank: e.target.value })}
-              placeholder={a.jenis === "qris" ? "QRIS" : "Pilih atau tulis"}
-              className={KOLOM}
+          {a.jenis === "qris" ? (
+            <Kolom label="Nama QRIS">
+              <input
+                maxLength={40}
+                autoComplete="off"
+                value={a.bank}
+                onChange={(e) => ganti(i, { bank: e.target.value })}
+                placeholder="QRIS"
+                className={KOLOM}
+              />
+            </Kolom>
+          ) : (
+            <PilihBank
+              nilai={a.bank}
+              onPilih={(bank) => ganti(i, { bank: bank.slice(0, 40) })}
             />
-          </Kolom>
+          )}
           <Kolom label="Atas nama">
             <input
               maxLength={80}
@@ -117,11 +114,17 @@ export default function EditorAmplop({ daftar, alamat, onUbah, onTampil }) {
             <Kolom label="Nomor" className="sm:col-span-2">
               <input
                 maxLength={40}
-                inputMode="numeric"
+                inputMode={
+                  cariBank(a.bank)?.jenis === "lain" ? "text" : "numeric"
+                }
                 autoComplete="off"
                 value={a.nomor ?? ""}
                 onChange={(e) => ganti(i, { nomor: e.target.value })}
-                placeholder="Nomor rekening atau nomor HP"
+                placeholder={
+                  cariBank(a.bank)?.jenis === "lain"
+                    ? "Nomor, email, atau nama akun"
+                    : "Nomor rekening atau nomor HP"
+                }
                 className={KOLOM}
               />
             </Kolom>

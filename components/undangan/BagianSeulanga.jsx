@@ -444,13 +444,9 @@ export function Siaran({ tema, data }) {
 export function HubungiReka({ kontak }) {
   const { situs, whatsapp, instagram, tiktok } = kontak ?? {};
   const akun = [
-    [
-      "instagram",
-      "Instagram",
-      instagram && `https://www.instagram.com/${instagram}/`,
-    ],
+    ["instagram", "Instagram", instagram],
     ["whatsapp", "WhatsApp admin", tautanWhatsApp(whatsapp)],
-    ["tiktok", "TikTok", tiktok && `https://www.tiktok.com/@${tiktok}`],
+    ["tiktok", "TikTok", tiktok],
   ];
   return (
     <footer className="flex items-center gap-2.5 border-t border-[#CDB080]/20 px-4 py-1.5">

@@ -122,7 +122,7 @@ export default function DetailUndangan({ u, tema, lagu, situs, alamatFoto }) {
           href={`/admin/undangan/${u.id}/kirim`}
           className={gayaTombol("garis")}
         >
-          Kirim lewat WhatsApp
+          WA Blast
         </Link>
         <Link
           href={`/admin/undangan/${u.id}/booth`}
