@@ -2,8 +2,8 @@
 
 import { Camera, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { startTransition, useActionState, useState } from "react";
-import { kirimKodeSah, sahkanNomor, ubahNomor } from "@/components/akun/aksi";
+import { useState } from "react";
+import { ubahNomor } from "@/components/akun/aksi";
 import { FOKUS } from "@/components/landing/gaya";
 import { Kepala } from "./Bagian";
 import { FormAksi, Kolom } from "./Formulir";
@@ -79,75 +79,29 @@ function FormSandi({ email }) {
   );
 }
 
-// Nomornya bisa dipakai masuk. Setelah diverifikasi, bisa juga dipakai menerima
-// kode kalau lupa kata sandi.
-function NomorWa({ nomor, sah, waSiap, admin }) {
-  const [kirim, kirimKode, mengirim] = useActionState(kirimKodeSah, {});
+function NomorWa({ nomor }) {
   return (
-    <>
-      <FormAksi aksi={ubahNomor} tombol="Simpan nomor">
-        <Kolom
-          label="Nomor"
-          ket={
-            sah
-              ? "Sudah terverifikasi."
-              : "Bisa dipakai untuk masuk, dan supaya admin mudah menghubungimu."
-          }
-        >
-          <input
-            name="whatsapp"
-            type="tel"
-            required
-            maxLength={30}
-            autoComplete="tel"
-            placeholder="0812 3456 7890"
-            defaultValue={nomor && `+${nomor}`}
-            className={KOLOM}
-          />
-        </Kolom>
-      </FormAksi>
-      {waSiap && nomor && !sah && !admin && (
-        <div className="mt-6 rounded-xl bg-white p-4 lg:bg-kabut">
-          <p>
-            Verifikasi nomormu supaya bisa menerima kode saat lupa kata sandi.
-          </p>
-          {kirim.terkirim ? (
-            <div className="mt-4">
-              <FormAksi aksi={sahkanNomor} tombol="Verifikasi">
-                <Kolom label="Kode dari WhatsApp">
-                  <input
-                    name="kode"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    required
-                    className={KOLOM}
-                  />
-                </Kolom>
-              </FormAksi>
-            </div>
-          ) : (
-            <button
-              type="button"
-              disabled={mengirim}
-              onClick={() => startTransition(() => kirimKode())}
-              className={`mt-3 ${gayaTombol("garis")}`}
-            >
-              {mengirim ? "Mengirim" : "Kirim kode"}
-            </button>
-          )}
-          {kirim.galat && (
-            <p role="alert" className="mt-3 font-semibold text-ceri">
-              {kirim.galat}
-            </p>
-          )}
-        </div>
-      )}
-    </>
+    <FormAksi aksi={ubahNomor} tombol="Simpan nomor">
+      <Kolom
+        label="Nomor"
+        ket="Bisa dipakai untuk masuk, dan supaya admin mudah menghubungimu."
+      >
+        <input
+          name="whatsapp"
+          type="tel"
+          required
+          maxLength={30}
+          autoComplete="tel"
+          placeholder="0812 3456 7890"
+          defaultValue={nomor && `+${nomor}`}
+          className={KOLOM}
+        />
+      </Kolom>
+    </FormAksi>
   );
 }
 
-export default function Profil({ pengguna, berkas, waSiap }) {
+export default function Profil({ pengguna, berkas }) {
   const [foto, setFoto] = useState({ berkas, tampil: pengguna.foto });
   const [kabar, setKabar] = useState("");
   const [proses, setProses] = useState(false);
@@ -247,7 +201,7 @@ export default function Profil({ pengguna, berkas, waSiap }) {
             <>
               <p className="mb-4 max-w-[44ch] text-pretty text-redup">
                 Kamu masuk pakai Google, jadi tidak perlu kata sandi. Mau bisa
-                masuk pakai email juga? Buat lewat kode yang kami kirim ke
+                masuk pakai email juga? Buat lewat link yang kami kirim ke
                 emailmu.
               </p>
               <Link href="/forgot-password" className={gayaTombol("garis")}>
@@ -260,12 +214,7 @@ export default function Profil({ pengguna, berkas, waSiap }) {
         </section>
         <section>
           <h2 className={JUDUL}>WhatsApp</h2>
-          <NomorWa
-            nomor={pengguna.whatsapp}
-            sah={pengguna.waSah}
-            waSiap={waSiap}
-            admin={pengguna.peran !== "pengguna"}
-          />
+          <NomorWa nomor={pengguna.whatsapp} />
         </section>
       </div>
     </>

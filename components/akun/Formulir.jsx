@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Mail, MessageCircle } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
@@ -13,7 +13,6 @@ import {
 import Halaman from "./Halaman";
 import IkonGoogle from "./IkonGoogle";
 import {
-  cekKode,
   daftar,
   gantiSandi,
   kirimUlang,
@@ -340,52 +339,7 @@ export function FormDaftar({ lanjut, google }) {
 
 const JEDA_KIRIM = 60;
 
-// Enam kotak angka. Yang diketik sebenarnya satu kolom tak terlihat di atasnya,
-// jadi kode dari saran keyboard atau hasil tempel langsung masuk semua. Kode
-// email bisa sampai 8 angka, tergantung pengaturan Supabase.
-function KotakKode({ label, maks, otomatis }) {
-  const [kode, setKode] = useState("");
-  const [fokus, setFokus] = useState(false);
-  const banyak = Math.max(6, kode.length);
-  return (
-    <label className="block font-semibold">
-      {label}
-      <span className="relative mt-1.5 block">
-        <span aria-hidden="true" className="flex gap-2">
-          {Array.from({ length: banyak }, (_, i) => (
-            <span
-              key={i}
-              className={`grid h-14 min-w-0 flex-1 place-items-center rounded-xl border-[1.5px] bg-white text-2xl font-bold tabular-nums transition-colors pendek:h-12 ${fokus && i === Math.min(kode.length, banyak - 1) ? "border-ceri ring-2 ring-ceri/25" : kode[i] ? "border-tinta" : "border-tepi"}`}
-            >
-              {kode[i]}
-            </span>
-          ))}
-        </span>
-        <input
-          name="kode"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          required
-          autoFocus
-          minLength={6}
-          value={kode}
-          onFocus={() => setFokus(true)}
-          onBlur={() => setFokus(false)}
-          onChange={(e) => {
-            const angka = e.target.value.replace(/\D/g, "").slice(0, maks);
-            const { form } = e.target;
-            setKode(angka);
-            if (otomatis && angka.length === maks && angka !== kode)
-              requestAnimationFrame(() => form.requestSubmit());
-          }}
-          className="absolute inset-0 h-full w-full cursor-text rounded-xl bg-transparent text-transparent caret-transparent outline-none selection:bg-transparent"
-        />
-      </span>
-    </label>
-  );
-}
-
-// Hitungan mundur sebelum boleh meminta kode lagi
+// Hitungan mundur sebelum boleh meminta email lagi
 function useJeda(mulai) {
   const [sisa, setSisa] = useState(JEDA_KIRIM);
   useEffect(() => {
@@ -399,166 +353,78 @@ function useJeda(mulai) {
   return sisa;
 }
 
-function IsianCara({ nilai }) {
-  return ["cara", "email", "whatsapp"].map((k) => (
-    <input key={k} type="hidden" name={k} value={nilai[k] ?? ""} />
-  ));
-}
-
-// terkirim: waktu kode terakhir dikirim, berganti tiap kirim ulang
-function IsiKode({ nilai, terkirim, kirimLagi, onGanti, bantuan }) {
-  const [hasil, kirim] = useActionState(cekKode, {});
-  const wa = nilai.cara === "whatsapp";
-  const sisa = useJeda(terkirim);
-  return (
-    <>
-      <p role="status" className="text-[17px]">
-        Kalau{" "}
-        <strong className="wrap-anywhere">
-          {wa ? nilai.whatsapp : nilai.email}
-        </strong>{" "}
-        terdaftar{wa && " dan sudah diverifikasi"}, kodenya sudah kami kirim.{" "}
-        {wa ? "Berlaku 10 menit." : "Cek juga folder spam."}
-      </p>
-      <form action={kirim} className="mt-5 flex flex-col gap-4 pendek:gap-3">
-        <IsianCara nilai={nilai} />
-        <KotakKode
-          // Setelah salah, kotaknya kosong lagi
-          key={hasil.ke ?? "awal"}
-          label={wa ? "Kode dari WhatsApp" : "Kode dari email"}
-          maks={wa ? 6 : 8}
-          otomatis={wa}
-        />
-        {hasil.galat && <Kotak galat>{hasil.galat}</Kotak>}
-        <Tombol menunggu="Memeriksa">Lanjut</Tombol>
-      </form>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <form action={kirimLagi}>
-          <IsianCara nilai={nilai} />
-          <button
-            type="submit"
-            disabled={sisa > 0}
-            className={`tabular-nums disabled:cursor-default disabled:opacity-60 ${TAUTAN} ${FOKUS}`}
-          >
-            {sisa > 0 ? `Kirim ulang dalam ${sisa} detik` : "Kirim ulang kode"}
-          </button>
-        </form>
-        <button
-          type="button"
-          onClick={onGanti}
-          className={`${TAUTAN} ${FOKUS}`}
-        >
-          Pakai cara lain
-        </button>
-      </div>
-      {bantuan && (
-        <p className="mt-4 text-[15px] text-tinta/75">
-          Kodenya tidak datang?{" "}
-          <a
-            href={bantuan}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${TAUTAN_TEKS} ${FOKUS}`}
-          >
-            Minta bantuan admin
-          </a>
-        </p>
-      )}
-    </>
-  );
-}
-
-const CARA = [
-  { id: "email", nama: "Email", Ikon: Mail },
-  { id: "whatsapp", nama: "WhatsApp", Ikon: MessageCircle },
-];
-
-// waSiap: pengirim WhatsApp sudah dipasang. Selama belum, pilihannya tetap
-// terlihat tapi belum bisa ditekan.
-export function FormLupa({ pesan, waSiap, bantuan }) {
+export function FormLupa({ pesan, bantuan }) {
   const [hasil, kirim] = useActionState(lupaSandi, {});
-  const [cara, setCara] = useState("email");
   const [ulang, setUlang] = useState(null);
-  const isiKode = hasil.sudah && ulang !== hasil;
+  const terkirim = hasil.sudah && ulang !== hasil;
+  const sisa = useJeda(hasil.terkirim);
   return (
     <Halaman
       warna="biru"
       longgar
-      judul={isiKode ? "Masukkan kodenya." : "Lupa kata sandi?"}
+      judul={terkirim ? "Cek emailmu." : "Lupa kata sandi?"}
       ket={
-        isiKode
-          ? null
-          : "Pilih kodenya mau dikirim ke mana, lalu buat yang baru."
+        terkirim ? null : "Kami kirim link ke emailmu untuk membuat yang baru."
       }
     >
-      {isiKode ? (
+      {terkirim ? (
         <>
-          <IsiKode
-            nilai={hasil.nilai}
-            terkirim={hasil.terkirim}
-            kirimLagi={kirim}
-            onGanti={() => setUlang(hasil)}
-            bantuan={bantuan}
-          />
+          <p role="status" className="text-[17px]">
+            Kalau <strong className="wrap-anywhere">{hasil.nilai.email}</strong>{" "}
+            terdaftar, linknya sudah kami kirim. Buka emailnya, lalu tekan
+            tombol di dalamnya. Cek juga folder spam.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <form action={kirim}>
+              <input type="hidden" name="email" value={hasil.nilai.email} />
+              <button
+                type="submit"
+                disabled={sisa > 0}
+                className={`tabular-nums disabled:cursor-default disabled:opacity-60 ${TAUTAN} ${FOKUS}`}
+              >
+                {sisa > 0 ? `Kirim ulang dalam ${sisa} detik` : "Kirim ulang"}
+              </button>
+            </form>
+            <button
+              type="button"
+              onClick={() => setUlang(hasil)}
+              className={`${TAUTAN} ${FOKUS}`}
+            >
+              Ganti email
+            </button>
+          </div>
           {hasil.galat && (
             <div className="mt-3">
               <Kotak galat>{hasil.galat}</Kotak>
             </div>
           )}
+          {bantuan && (
+            <p className="mt-4 text-[15px] text-tinta/75">
+              Emailnya tidak datang?{" "}
+              <a
+                href={bantuan}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${TAUTAN_TEKS} ${FOKUS}`}
+              >
+                Minta bantuan admin
+              </a>
+            </p>
+          )}
         </>
       ) : (
         <form action={kirim} className="flex flex-col gap-4 pendek:gap-3">
           {PESAN[pesan] && !hasil.galat && <Kotak>{PESAN[pesan]}</Kotak>}
-          <fieldset>
-            <legend className="mb-1.5 font-semibold">Kirim kode lewat</legend>
-            <div className="grid grid-cols-2 gap-2.5">
-              {CARA.map(({ id, nama, Ikon }) => {
-                const mati = id === "whatsapp" && !waSiap;
-                return (
-                  <label
-                    key={id}
-                    className={`relative flex min-h-14 items-center justify-center gap-2 rounded border-[1.5px] border-tepi px-2 font-bold transition-colors max-lg:rounded-xl has-checked:border-tinta has-checked:bg-tinta has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ceri pendek:min-h-12 ${mati ? "bg-kabut text-redup" : "cursor-pointer"}`}
-                  >
-                    <input
-                      type="radio"
-                      name="cara"
-                      value={id}
-                      disabled={mati}
-                      checked={cara === id}
-                      onChange={() => setCara(id)}
-                      className="sr-only"
-                    />
-                    <Ikon aria-hidden="true" size={20} className="shrink-0" />
-                    <span className="leading-tight">
-                      {nama}
-                      {mati && (
-                        <span className="block text-sm font-normal">
-                          Segera aktif
-                        </span>
-                      )}
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-          {cara === "whatsapp" ? (
-            <KolomWa
-              defaultValue={hasil.nilai?.whatsapp}
-              ket="Nomor yang sudah kamu verifikasi di halaman Akun."
-            />
-          ) : (
-            <Kolom
-              label="Email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              defaultValue={hasil.nilai?.email}
-            />
-          )}
+          <Kolom
+            label="Email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            defaultValue={hasil.nilai?.email}
+          />
           {hasil.galat && ulang !== hasil && <Kotak galat>{hasil.galat}</Kotak>}
-          <Tombol menunggu="Mengirim">Kirim kode</Tombol>
+          <Tombol menunggu="Mengirim">Kirim link</Tombol>
         </form>
       )}
       <Link href="/login" className={`mt-5 ${TAUTAN} ${FOKUS}`}>
@@ -591,11 +457,16 @@ export function FormNomor({ lanjut, nama }) {
   );
 }
 
-export function FormSandiBaru() {
+// kunci: dari link di email, baru dipakai saat kata sandinya disimpan. Jadi
+// linknya tidak hangus kalau dibuka lebih dulu oleh pemindai email.
+export function FormSandiBaru({ kunci }) {
   const [hasil, kirim] = useActionState(gantiSandi, {});
   return (
     <Halaman warna="biru" longgar judul="Buat kata sandi baru.">
       <form action={kirim} className="flex flex-col gap-4 pendek:gap-3">
+        {kunci && !hasil.terbuka && (
+          <input type="hidden" name="kunci" value={kunci} />
+        )}
         <KolomSandi
           label="Kata sandi baru"
           autoComplete="new-password"

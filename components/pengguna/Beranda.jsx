@@ -3,7 +3,6 @@ import {
   CircleCheckBig,
   FilePenLine,
   Palette,
-  ShieldCheck,
   SquarePen,
 } from "lucide-react";
 import Link from "next/link";
@@ -47,8 +46,7 @@ const TEMPAT = [
 
 // Halaman pertama pelanggan: empat tempat, lalu undangan yang masih perlu
 // dikerjakan
-// ajakWa: nomornya belum diverifikasi, padahal kode lewat WhatsApp sudah aktif
-export default function Beranda({ undangan, ajakWa = false }) {
+export default function Beranda({ undangan }) {
   const jumlah = {
     draf: undangan.filter((u) => ["draf", "menunggu"].includes(u.keadaan))
       .length,
@@ -58,21 +56,6 @@ export default function Beranda({ undangan, ajakWa = false }) {
   return (
     <>
       <Kepala judul="Undangan saya" />
-      {ajakWa && (
-        <Link
-          href="/user/akun"
-          className={`mb-4 flex items-center gap-3.5 rounded-2xl bg-hijau-muda p-4 text-hijau-gelap ${FOKUS}`}
-        >
-          <ShieldCheck aria-hidden="true" size={24} className="shrink-0" />
-          <span className="min-w-0 flex-1 leading-snug">
-            <span className="block font-bold">Verifikasi nomor WhatsApp</span>
-            <span className="block text-[15px]">
-              Supaya bisa menerima kode kalau lupa kata sandi.
-            </span>
-          </span>
-          <ChevronRight aria-hidden="true" size={20} className="shrink-0" />
-        </Link>
-      )}
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
         {TEMPAT.map(({ href, nama, ket, Ikon, warna, jumlah: id }) => (
           <li key={href}>

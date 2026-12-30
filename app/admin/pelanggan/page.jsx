@@ -11,5 +11,5 @@ export default async function Halaman() {
   ]);
   // Akun admin bukan pelanggan
   const pelanggan = akun.filter((a) => !tim.some((t) => t.id === a.id));
-  return <Pelanggan akun={pelanggan} pesanan={pesanan} />;
+  return <Pelanggan akun={pelanggan} pesanan={pesanan} tim={tim} />;
 }

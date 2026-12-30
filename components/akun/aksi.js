@@ -121,44 +121,12 @@ export async function kirimUlang(_, isi) {
   return galat ? { galat } : { terkirim: true };
 }
 
-const KODE_SALAH = "Kodenya salah atau sudah kedaluwarsa. Periksa lagi.";
-const SERING = "Terlalu sering meminta kode. Tunggu sebentar, lalu coba lagi.";
-
-// Langkah pertama: kirim kode ke email atau WhatsApp. Jawabannya sama untuk
-// kontak yang terdaftar maupun tidak. sudah: kodenya pernah dikirim ke kontak
-// itu, jadi kirim ulang yang gagal tidak menutup kolom kodenya.
+// Kirim link ke email. Jawabannya sama untuk email yang terdaftar maupun tidak.
+// sudah: linknya pernah dikirim ke email itu, jadi kirim ulang yang gagal tidak
+// kembali ke isian awal.
 export async function lupaSandi(lama, isi) {
-  const hasil = await kirimKodeLupa(isi);
-  const sama =
-    lama?.sudah &&
-    ["cara", "email", "whatsapp"].every(
-      (k) => (lama.nilai[k] ?? "") === (hasil.nilai[k] ?? ""),
-    );
-  return {
-    ...hasil,
-    sudah: Boolean(hasil.terkirim || sama),
-    terkirim: hasil.terkirim ? Date.now() : (sama && lama.terkirim) || 0,
-  };
-}
-
-async function kirimKodeLupa(isi) {
-  if (isi.get("cara") === "whatsapp") {
-    const tertulis = teks(isi, "whatsapp", 30);
-    const nomor = nomorWa(tertulis);
-    const nilai = { cara: "whatsapp", whatsapp: tertulis };
-    if (!nomor) return { nilai, ...WA_SALAH };
-    const { ok, kode } = await fungsi("akun-wa", { tindakan: "kirim", nomor });
-    if (ok) return { nilai, terkirim: true };
-    return {
-      nilai,
-      galat:
-        kode === "sering"
-          ? SERING
-          : "Kode WhatsApp belum bisa dikirim. Pakai email dulu, ya.",
-    };
-  }
   const email = teks(isi, "email").toLowerCase();
-  const nilai = { cara: "email", email };
+  const nilai = { email };
   if (!emailBenar(email))
     return { nilai, galat: "Tulis email lengkap, misalnya nama@gmail.com." };
   const pkce = await buatPkce(await cookies(), "/reset-password");
@@ -167,58 +135,51 @@ async function kirimKodeLupa(isi) {
   });
   // Selain gangguan, jawabannya selalu sama. Orang lain tidak bisa mengecek
   // apakah sebuah email terdaftar di Reka.
-  if (kode === "jaringan" || /rate_limit/.test(kode ?? ""))
-    return { nilai, galat };
-  // Biasanya karena pengirim email (SMTP) di Supabase belum diatur
-  if (kode) console.error("Kode lupa sandi tidak terkirim:", kode);
-  return { nilai, terkirim: true };
-}
-
-// Langkah kedua: kodenya benar, jadi boleh membuat kata sandi baru
-export async function cekKode(_, isi) {
-  // ke: tanda jawaban baru, supaya kotak kodenya dikosongkan
-  const salah = (galat) => ({ galat, ke: Date.now() });
-  const kode = teks(isi, "kode", 12).replace(/\D/g, "");
-  if (!/^\d{6,8}$/.test(kode)) return salah("Tulis kodenya lengkap.");
-  const nomor = nomorWa(teks(isi, "whatsapp", 30));
-  let sesi;
-  if (isi.get("cara") === "whatsapp") {
-    const hasil = await fungsi("akun-wa", { tindakan: "pulih", nomor, kode });
-    if (!hasil.sesi)
-      return salah(hasil.kode === "sering" ? SERING : KODE_SALAH);
-    sesi = hasil.sesi;
-  } else {
-    const { data, galat } = await panggil("/verify", {
-      isi: {
-        type: "recovery",
-        email: teks(isi, "email").toLowerCase(),
-        token: kode,
-      },
-    });
-    if (galat) return salah(galat);
-    sesi = data;
+  if (kode === "jaringan" || /rate_limit/.test(kode ?? "")) {
+    const sudah = Boolean(lama?.sudah && lama.nilai.email === email);
+    return { nilai, galat, sudah, terkirim: sudah ? lama.terkirim : 0 };
   }
-  const akses = await ambilAkses(sesi.access_token);
-  if (!akses?.aktif) return salah("Akun ini dinonaktifkan. Hubungi admin.");
-  const cookie = await cookies();
-  simpanSesi(cookie, sesi);
-  tandaiPulih(cookie);
-  redirect("/reset-password");
+  // Biasanya karena pengirim email (SMTP) di Supabase belum diatur
+  if (kode) console.error("Email lupa sandi tidak terkirim:", kode);
+  return { nilai, sudah: true, terkirim: Date.now() };
 }
 
-export async function gantiSandi(_, isi) {
+const LINK_HABIS = "/forgot-password?pesan=link-habis";
+
+// terbuka: link dari email sudah terpakai, tinggal kata sandinya
+export async function gantiSandi(lama, isi) {
   if (sandi(isi).length < SANDI_MIN)
-    return { galat: `Kata sandi minimal ${SANDI_MIN} karakter.` };
+    return {
+      ...lama,
+      galat: `Kata sandi minimal ${SANDI_MIN} karakter.`,
+    };
   const cookie = await cookies();
-  const token = cookie.get(COOKIE_AKSES)?.value;
-  if (!token || !cookie.has(COOKIE_PULIH))
-    redirect("/forgot-password?pesan=link-habis");
+  const kunci = teks(isi, "kunci", 200);
+  let token;
+  if (kunci) {
+    const { data, kode } = await panggil("/verify", {
+      isi: { type: "recovery", token_hash: kunci },
+    });
+    if (kode === "jaringan" || /rate_limit/.test(kode ?? ""))
+      return { galat: "Belum berhasil. Tunggu sebentar, lalu coba lagi." };
+    if (!data?.access_token) redirect(LINK_HABIS);
+    const akses = await ambilAkses(data.access_token);
+    if (!akses?.aktif) redirect("/login?pesan=nonaktif");
+    // Linknya sudah terpakai. Kalau kata sandinya ditolak, percobaan
+    // berikutnya memakai cookie ini.
+    simpanSesi(cookie, data);
+    tandaiPulih(cookie);
+    token = data.access_token;
+  } else {
+    token = cookie.get(COOKIE_AKSES)?.value;
+    if (!token || !cookie.has(COOKIE_PULIH)) redirect(LINK_HABIS);
+  }
   const { galat } = await panggil("/user", {
     metode: "PUT",
     token,
     isi: { password: sandi(isi) },
   });
-  if (galat) return { galat };
+  if (galat) return { galat, terbuka: true };
   cookie.delete(COOKIE_PULIH);
   // Siapa pun yang masih masuk dengan kata sandi lama dikeluarkan
   await panggil("/logout?scope=others", { token });
@@ -259,32 +220,6 @@ export async function ubahNomor(_, isi) {
   if (galat) return { galat };
   revalidatePath("/", "layout");
   return { pesan: "Nomor WhatsApp tersimpan." };
-}
-
-const kodeSaya = async (tindakan, sisa) =>
-  fungsi(
-    "akun-wa",
-    { tindakan, ...sisa },
-    (await cookies()).get(COOKIE_AKSES)?.value,
-  );
-
-export async function kirimKodeSah() {
-  await wajibMasuk("/user");
-  const { ok, kode } = await kodeSaya("kirim_sah");
-  if (ok) return { terkirim: true, pesan: "Kode dikirim ke WhatsApp kamu." };
-  return {
-    galat: kode === "sering" ? SERING : "Kode belum bisa dikirim. Coba lagi.",
-  };
-}
-
-export async function sahkanNomor(_, isi) {
-  await wajibMasuk("/user");
-  const { ok } = await kodeSaya("sahkan", {
-    kode: teks(isi, "kode", 12).replace(/\D/g, ""),
-  });
-  if (!ok) return { galat: KODE_SALAH };
-  revalidatePath("/", "layout");
-  return { pesan: "Nomormu sudah terverifikasi." };
 }
 
 const PENYEDIA = ["google"];
