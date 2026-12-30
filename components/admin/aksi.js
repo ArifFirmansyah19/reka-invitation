@@ -242,12 +242,25 @@ export async function aturLagu(_, isi) {
   const id = teks(isi, "id");
   if (!UUID.test(id)) return GAGAL;
   if (teks(isi, "tindakan") === "hapus") {
-    const hasil = await dbAdmin(`lagu?id=eq.${id}`, { metode: "DELETE" });
-    if (!berhasil(hasil)) return { galat: "Lagu belum terhapus. Coba lagi." };
-    const { berkas } = hasil.data[0];
-    if (berkas && !berkas.startsWith("/"))
-      await hapusBerkas("musik", [berkas], await tokenAdmin());
+    const { data } = await dbAdmin("rpc/hapus_lagu", {
+      metode: "POST",
+      isi: { p_id: id },
+    });
+    if (data?.hasil === "arsip")
+      return selesai(
+        "Lagu dihapus dari pilihan. Yang masih memakainya tidak berubah.",
+        true,
+      );
+    if (data?.hasil !== "hapus")
+      return { galat: "Lagu belum terhapus. Coba lagi." };
+    if (data.berkas && !data.berkas.startsWith("/"))
+      await hapusBerkas("musik", [data.berkas], await tokenAdmin());
     return selesai("Lagu dihapus.", true);
+  }
+  if (teks(isi, "tindakan") === "pulihkan") {
+    if (!berhasil(await ubah("lagu", id, { aktif: true, dihapus_pada: null })))
+      return GAGAL;
+    return selesai("Lagu dipulihkan.", true);
   }
   const aktif = teks(isi, "tindakan") === "aktifkan";
   if (!berhasil(await ubah("lagu", id, { aktif }))) return GAGAL;

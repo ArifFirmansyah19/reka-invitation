@@ -27,6 +27,10 @@ const KOLOM = `min-h-13 max-lg:min-h-12 pendek:min-h-11 w-full rounded max-lg:ro
 
 const PESAN = {
   "google-belum": "Masuk dengan Google belum aktif. Pakai email dulu, ya.",
+  "google-gagal":
+    "Masuk dengan Google belum berhasil. Coba lagi, atau pakai email.",
+  "google-batal":
+    "Masuk dengan Google dibatalkan. Coba lagi, atau pakai email.",
   nonaktif: "Akun ini belum bisa dibuka. Hubungi admin.",
   "email-sah": "Emailmu sudah dikonfirmasi. Silakan masuk.",
   "akun-jadi": "Akunmu sudah jadi. Silakan masuk.",

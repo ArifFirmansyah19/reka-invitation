@@ -108,7 +108,7 @@ export default function Pengaturan({ atur, lagu, google }) {
           <h2 className={JUDUL}>Musik dan invoice</h2>
           <Kolom label="Lagu saat website dibuka">
             <PilihLagu
-              lagu={lagu.filter((l) => l.aktif)}
+              lagu={lagu.filter((l) => l.aktif || l.id === atur.lagu_bawaan_id)}
               name="lagu_bawaan_id"
               defaultValue={atur.lagu_bawaan_id ?? ""}
             />

@@ -1,6 +1,10 @@
 import { KOLOM } from "./gaya";
 
-export default function PilihLagu({ lagu, ...sisa }) {
+// Lagu terhapus hanya muncul kalau sedang terpilih, supaya tidak ikut berganti
+export default function PilihLagu({ lagu: semua, ...sisa }) {
+  const lagu = semua.filter(
+    (l) => !l.dihapus_pada || l.id === sisa.defaultValue,
+  );
   const kelompok = [...new Set(lagu.map((l) => l.kelompok))];
   return (
     <select className={KOLOM} {...sisa}>
@@ -13,7 +17,7 @@ export default function PilihLagu({ lagu, ...sisa }) {
               <option key={l.id} value={l.id}>
                 {l.judul}
                 {l.jenis === "youtube" ? " (YouTube)" : ""}
-                {l.aktif ? "" : " (nonaktif)"}
+                {l.dihapus_pada ? " (dihapus)" : l.aktif ? "" : " (nonaktif)"}
               </option>
             ))}
         </optgroup>

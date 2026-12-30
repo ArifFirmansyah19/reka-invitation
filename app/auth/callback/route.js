@@ -24,7 +24,16 @@ export async function GET(request) {
   }
   cookie.delete(COOKIE_PKCE);
 
-  if (!kode) return ke("/login?pesan=link-habis");
+  if (!kode) {
+    // Link email yang basi membawa error_code. Tanpa itu, berarti layar
+    // Google ditutup atau ditolak.
+    const batal =
+      pkce.rahasia &&
+      pkce.jenis !== "daftar" &&
+      request.nextUrl.searchParams.get("error") === "access_denied" &&
+      !request.nextUrl.searchParams.has("error_code");
+    return ke(`/login?pesan=${batal ? "google-batal" : "link-habis"}`);
+  }
   // Konfirmasi pendaftaran, atau link dibuka di HP lain: emailnya sudah sah,
   // tinggal masuk dengan kata sandinya
   if (!pkce.rahasia || pkce.jenis === "daftar") {

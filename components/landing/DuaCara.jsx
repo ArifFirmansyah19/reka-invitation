@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { useKatalog } from "@/components/Katalog";
 import { useKata } from "@/lib/bahasa";
 import PeragaChat from "./PeragaChat";
@@ -59,19 +58,12 @@ function Langkah({ daftar }) {
 }
 
 const SISI =
-  "flex min-w-0 flex-col gap-8 px-5 py-14 max-md:pt-7 md:px-10 lg:py-24 lg:first:pl-[max(60px,calc((100vw-1200px)/2))] lg:first:pr-16 lg:last:pr-[max(60px,calc((100vw-1200px)/2))] lg:last:pl-16";
+  "flex min-w-0 flex-col gap-8 px-5 py-14 max-md:gap-7 max-md:py-12 md:px-10 lg:py-24 lg:first:pl-[max(60px,calc((100vw-1200px)/2))] lg:first:pr-16 lg:last:pr-[max(60px,calc((100vw-1200px)/2))] lg:last:pl-16";
 const JUDUL_SISI =
   "text-[clamp(38px,4.6vw,68px)] leading-none font-extrabold tracking-[-0.045em]";
 
 export default function DuaCara({ onChat }) {
   const kata = useKata();
-  const CARA = [
-    kata("Isi sendiri", "Do it myself"),
-    kata("Dibuatkan admin", "Done for me"),
-  ];
-  // Di HP cukup satu cara yang tampil, supaya halamannya tidak panjang
-  const [sisi, setSisi] = useState(0);
-  const tampil = (i) => (i === sisi ? "" : "max-md:hidden");
   const { paket } = useKatalog();
   const awal = paket.find((p) => p.dibuatkan_admin);
   const semuaBisa = paket.every((p) => p.dibuatkan_admin);
@@ -80,29 +72,9 @@ export default function DuaCara({ onChat }) {
       id="cara"
       aria-label={kata("Dua cara membuat undangan", "Two ways to order")}
     >
-      <div
-        className={`px-5 pt-12 md:hidden ${sisi ? "bg-hijau-gelap text-white" : "bg-kuning"}`}
-      >
-        <div
-          role="group"
-          aria-label="Pilih cara membuat"
-          className="grid grid-cols-2 gap-1 rounded-xl border-[1.5px] border-current p-1"
-        >
-          {CARA.map((nama, i) => (
-            <button
-              key={nama}
-              type="button"
-              aria-pressed={i === sisi}
-              onClick={() => setSisi(i)}
-              className={`min-h-11 cursor-pointer rounded-lg px-2 leading-tight font-bold transition-colors ${sisi ? FOKUS_TERANG : FOKUS} ${i !== sisi ? "" : sisi ? "bg-white text-tinta" : "bg-tinta text-white"}`}
-            >
-              {nama}
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* Di HP atas bawah, di layar lebar bersebelahan */}
       <div className="grid grid-cols-1 md:grid-cols-2">
-        <div className={`${SISI} ${tampil(0)} bg-kuning`}>
+        <div className={`${SISI} bg-kuning`}>
           <h2 className={JUDUL_SISI}>
             {kata("Suka mengatur", "Like doing it")}
             <br />
@@ -122,7 +94,7 @@ export default function DuaCara({ onChat }) {
             </p>
           </div>
         </div>
-        <div className={`${SISI} ${tampil(1)} bg-hijau-gelap text-white`}>
+        <div className={`${SISI} bg-hijau-gelap text-white`}>
           <h2 className={JUDUL_SISI}>
             {kata("Mau terima", "Rather leave")}
             <br />

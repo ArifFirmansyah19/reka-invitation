@@ -6,7 +6,7 @@ import PemutarYouTube from "@/components/landing/PemutarYouTube";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { PAKAI_YOUTUBE } from "@/lib/youtube";
 import { Kepala, Kosong } from "./Bagian";
-import { Centang, FormAksi, Jendela, Kolom } from "./Formulir";
+import { Centang, FormAksi, Jendela, Kolom, TombolAksi } from "./Formulir";
 import { DAFTAR, KOLOM, gayaTombol } from "./gaya";
 import TombolIkon from "./TombolIkon";
 import TombolTambah from "./TombolTambah";
@@ -18,6 +18,17 @@ const HASIL = {
   hilang: { teks: "Tidak bisa diputar", kelas: "font-bold text-ceri" },
   ragu: { teks: "Belum bisa dicek", kelas: "text-redup" },
 };
+
+// "2 tema, 1 undangan", kosong kalau tidak ada yang memakai
+const pemakai = (l) =>
+  [
+    [l.tema?.[0]?.count, "tema"],
+    [l.undangan?.[0]?.count, "undangan"],
+    [l.pengaturan?.[0]?.count && 1, "halaman depan"],
+  ]
+    .filter(([n]) => n)
+    .map(([n, apa]) => (apa === "halaman depan" ? apa : `${n} ${apa}`))
+    .join(", ");
 
 function kesimpulan(hasil) {
   const jumlah = (nilai) =>
@@ -234,7 +245,9 @@ function Pemutar({ l }) {
   );
 }
 
-export default function Musik({ lagu }) {
+export default function Musik({ lagu: semua }) {
+  const lagu = semua.filter((l) => !l.dihapus_pada);
+  const arsip = semua.filter((l) => l.dihapus_pada);
   // Hanya satu lagu yang diputar, jadi cukup disimpan id-nya
   const [diputar, setDiputar] = useState(null);
   const [dibuka, setDibuka] = useState(null);
@@ -327,6 +340,11 @@ export default function Musik({ lagu }) {
                         )}
                       </p>
                       <p className="text-sm text-redup">{l.keterangan}</p>
+                      {pemakai(l) && (
+                        <p className="text-sm font-semibold text-hijau-tua">
+                          Dipakai {pemakai(l)}
+                        </p>
+                      )}
                       {h && <p className={`text-sm ${h.kelas}`}>{h.teks}</p>}
                     </div>
                     <TombolIkon
@@ -338,7 +356,11 @@ export default function Musik({ lagu }) {
                         setDiputar(null);
                         setDibuka(l);
                       }}
-                      yakinHapus={`Hapus “${l.judul}” permanen? Tema dan undangan yang memakainya akan diganti lagu cadangan.`}
+                      yakinHapus={
+                        pemakai(l)
+                          ? `Hapus “${l.judul}” dari pilihan? Lagu ini masih dipakai ${pemakai(l)}, dan di sana tetap berbunyi seperti biasa.`
+                          : `Hapus “${l.judul}” permanen? Belum ada yang memakainya.`
+                      }
                       className="-mr-2.5 justify-end"
                     />
                     {nyala && <Pemutar l={l} />}
@@ -348,6 +370,52 @@ export default function Musik({ lagu }) {
           </ul>
         </section>
       ))}
+      {arsip.length > 0 && (
+        <section className="mb-9">
+          <h2 className="text-xl font-bold tracking-[-0.02em]">
+            Dihapus, tapi masih dipakai
+          </h2>
+          <p className="mt-1 mb-2 max-w-[60ch] text-redup">
+            Tidak bisa dipilih lagi. Tema dan undangan yang sudah memakainya
+            tetap berbunyi sama.
+          </p>
+          <ul className={DAFTAR}>
+            {arsip.map((l) => (
+              <li
+                key={l.id}
+                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-garis py-2.5"
+              >
+                <div className="min-w-0">
+                  <p className="font-bold">{l.judul}</p>
+                  <p className="text-sm text-redup">
+                    {pemakai(l)
+                      ? `Dipakai ${pemakai(l)}`
+                      : "Sudah tidak ada yang memakai"}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <TombolAksi
+                    aksi={aturLagu}
+                    data={{ id: l.id, tindakan: "pulihkan" }}
+                  >
+                    Pulihkan
+                  </TombolAksi>
+                  {!pemakai(l) && (
+                    <TombolAksi
+                      aksi={aturLagu}
+                      data={{ id: l.id, tindakan: "hapus" }}
+                      gaya="teks"
+                      yakin={`Hapus “${l.judul}” permanen?`}
+                    >
+                      Hapus permanen
+                    </TombolAksi>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {dibuka && (
         <FormLagu
           lagu={dibuka}

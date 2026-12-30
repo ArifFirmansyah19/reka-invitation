@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { amanLanjut, berandaPeran, perluNomor, wajibMasuk } from "@/lib/akun";
+import { alamatGoogle, googleLangsung } from "@/lib/google";
 import { WA_SALAH, nomorWa } from "@/lib/isian";
 import {
   COOKIE_AKSES,
@@ -274,6 +275,8 @@ export async function masukPenyedia(isi) {
   if (!PENYEDIA.includes(penyedia)) redirect("/login");
   if (!(await penyediaAktif(penyedia)))
     redirect(`/login?pesan=${penyedia}-belum`);
-  const pkce = await buatPkce(await cookies(), amanLanjut(isi.get("lanjut")));
+  const lanjut = amanLanjut(isi.get("lanjut"));
+  if (googleLangsung) redirect(await alamatGoogle(await cookies(), lanjut));
+  const pkce = await buatPkce(await cookies(), lanjut);
   redirect(alamatMasuk({ provider: penyedia, redirect_to: KEMBALI, ...pkce }));
 }
