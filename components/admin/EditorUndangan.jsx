@@ -4,9 +4,10 @@ import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { useContext, useEffect, useRef, useState } from "react";
 import { ambilUntukPesanan, hapusDraf, saring, tulisDraf } from "@/lib/draf";
 import { rapikanSusun } from "@/lib/susun";
+import { unggahDraf } from "@/lib/unggahDraf";
 import EditorAmplop from "./EditorAmplop";
 import { FormAksi, Kolom } from "./Formulir";
-import ModeSusun, { PilihMode } from "./ModeSusun";
+import ModeSusun from "./ModeSusun";
 import PilihLagu from "./PilihLagu";
 import { KOLOM, gayaTombol } from "./gaya";
 import { Pengunggah } from "./unggah";
@@ -116,7 +117,7 @@ export function KotakFoto({ label, foto, alamat, onGanti, onKabar }) {
 
 function Orang({ judul, nama, panggilan, isi, onUbah }) {
   return (
-    <section className={BAGIAN}>
+    <section data-sorot="mempelai" className={BAGIAN}>
       <h2 className={`${JUDUL} sm:col-span-2`}>{judul}</h2>
       <Kolom label="Nama panggilan">
         <input
@@ -162,11 +163,38 @@ function Orang({ judul, nama, panggilan, isi, onUbah }) {
   );
 }
 
+// Bentuk isian yang lengkap dari isi undangan yang tersimpan
+export const isiAwal = (awal) => ({
+  wanita: awal.wanita ?? {},
+  pria: awal.pria ?? {},
+  zona: awal.zona ?? "WIB",
+  acara: awal.acara?.length
+    ? awal.acara
+    : [
+        { nama: "Akad", mulai: "", selesai: "" },
+        { nama: "Resepsi", mulai: "", selesai: "" },
+      ],
+  tempat: awal.tempat ?? {},
+  cerita: awal.cerita ?? [],
+  // Undangan lama menyimpan satu rekening saja
+  amplop: Array.isArray(awal.amplop)
+    ? awal.amplop
+    : awal.amplop?.nomor
+      ? [{ jenis: "nomor", ...awal.amplop }]
+      : [],
+  kutipan: awal.kutipan ?? {},
+  turut: awal.turut ?? [],
+  busana: { warna: [], ...awal.busana },
+  siaran: awal.siaran ?? "",
+  susun: rapikanSusun(awal.susun),
+  foto: { galeri: [], ...awal.foto },
+});
+
 // pakaiDraf: undangan yang masih kosong diisi dari draf halaman coba.
 // untukAdmin: datanya dikirim ke admin, bukan disusun sendiri.
-// desain: tema lengkap untuk pratinjau Mode Susun. mode diisi kalau pilihannya
-// ada di luar formulir ini.
-// onCoba diisi halaman coba. Bagian tema dan alamat undangan tidak ditampilkan.
+// mode "susun" menampilkan keping urutan bagian, dengan desain berisi temanya.
+// onSorot(id) dipanggil saat satu bagian disentuh, onLihat membuka pratinjau.
+// onCoba diisi halaman coba dan Studio, yang menyimpannya sendiri. Bagian tema dan alamat undangan tidak ditampilkan.
 export default function EditorUndangan({
   aksi,
   undangan,
@@ -178,58 +206,21 @@ export default function EditorUndangan({
   pakaiDraf,
   untukAdmin = false,
   onBerhasil,
-  desain = [],
-  mode: modeLuar,
+  desain,
+  mode = "isi",
+  onSorot,
+  onLihat,
 }) {
   const namaTombol = untukAdmin ? "Kirim ke admin" : "Simpan undangan";
   const unggahFotoUndangan = useUnggahFoto();
   const awal = undangan.isi;
-  const [isi, setIsi] = useState(() => ({
-    wanita: awal.wanita ?? {},
-    pria: awal.pria ?? {},
-    zona: awal.zona ?? "WIB",
-    acara: awal.acara?.length
-      ? awal.acara
-      : [
-          { nama: "Akad", mulai: "", selesai: "" },
-          { nama: "Resepsi", mulai: "", selesai: "" },
-        ],
-    tempat: awal.tempat ?? {},
-    cerita: awal.cerita ?? [],
-    // Undangan lama menyimpan satu rekening saja
-    amplop: Array.isArray(awal.amplop)
-      ? awal.amplop
-      : awal.amplop?.nomor
-        ? [{ jenis: "nomor", ...awal.amplop }]
-        : [],
-    kutipan: awal.kutipan ?? {},
-    turut: awal.turut ?? [],
-    busana: { warna: [], ...awal.busana },
-    siaran: awal.siaran ?? "",
-    susun: rapikanSusun(awal.susun),
-    foto: { galeri: [], ...awal.foto },
-  }));
+  const [isi, setIsi] = useState(() => isiAwal(awal));
   // Foto yang baru diunggah ditampilkan dari memori browser
   const [tampil, setTampil] = useState({});
   const [kabar, setKabar] = useState("");
   const [mengunggah, setMengunggah] = useState(false);
 
   useEffect(() => onCoba?.({ isi }), [onCoba, isi]);
-
-  const [modeDalam, setModeDalam] = useState("isi");
-  const mode = modeLuar ?? modeDalam;
-  // Isian yang tidak dipegang React dibaca sekali saat masuk Mode Susun
-  const [dasar, setDasar] = useState(undangan);
-  const gantiMode = (baru, formulir) => {
-    const data = new FormData(formulir);
-    setDasar({
-      wanita: String(data.get("wanita") ?? ""),
-      pria: String(data.get("pria") ?? ""),
-      tanggal_acara: String(data.get("tanggal") ?? ""),
-      tema_id: String(data.get("tema_id") ?? ""),
-    });
-    setModeDalam(baru);
-  };
 
   const [dariDraf, setDariDraf] = useState("");
   const [laguDraf, setLaguDraf] = useState(null);
@@ -247,35 +238,15 @@ export default function EditorUndangan({
       setIsi((lama) => ({ ...lama, ...langsung }));
       setMengunggah(true);
       setDariDraf("Memasukkan isian dan fotomu dari halaman Coba isi.");
-      let gagal = 0;
-      const naikkan = async (x) => {
-        if (!x) return null;
-        // Sudah terunggah sebelumnya, halamannya dimuat ulang sebelum disimpan
-        if (!x.berkas) return x.url ? { url: x.url, y: x.y } : null;
-        try {
-          const file = new File([x.berkas], "foto.jpg", {
-            type: x.berkas.type,
-          });
-          const { foto: f, tampil: url } = await unggahFotoUndangan(file);
-          setTampil((lama) => ({ ...lama, [f.url]: url }));
-          return { url: f.url, y: x.y ?? 30 };
-        } catch {
-          gagal++;
-          return null;
-        }
-      };
-      const jadi = { galeri: [] };
-      for (const slot of ["utama", "wanita", "pria"])
-        jadi[slot] = await naikkan(foto[slot]);
-      for (const x of foto.galeri.slice(0, batasFoto)) {
-        const f = await naikkan(x);
-        if (f) jadi.galeri.push(f);
-      }
-      const hadiah = [];
-      for (const { berkas, ...a } of amplop)
-        hadiah.push(
-          berkas ? { ...a, gambar: (await naikkan({ berkas }))?.url ?? "" } : a,
-        );
+      const {
+        foto: jadi,
+        amplop: hadiah,
+        gagal,
+      } = await unggahDraf({ foto, amplop }, batasFoto, async (file) => {
+        const { foto: f, tampil: url } = await unggahFotoUndangan(file);
+        setTampil((lama) => ({ ...lama, [f.url]: url }));
+        return f;
+      });
       setIsi((lama) => ({
         ...lama,
         foto: jadi,
@@ -284,10 +255,7 @@ export default function EditorUndangan({
       if (!gagal)
         await tulisDraf({
           ...d,
-          baris: {
-            ...d.baris,
-            isi: { ...d.baris.isi, foto: jadi },
-          },
+          baris: { ...d.baris, isi: { ...d.baris.isi, foto: jadi } },
         });
       setMengunggah(false);
       setDariDraf(
@@ -372,26 +340,17 @@ export default function EditorUndangan({
           })}
       className="max-w-3xl"
     >
-      {!modeLuar && !untukAdmin && desain.length > 0 && (
-        <PilihMode mode={mode} onGanti={gantiMode} />
-      )}
       {mode === "susun" && (
         <ModeSusun
           isi={isi}
-          dasar={dasar}
-          tema={desain.find((t) => t.id === dasar.tema_id) ?? desain[0]}
-          alamat={alamat}
-          batasFoto={batasFoto}
-          pratinjau={!onCoba}
+          tema={desain}
           onUbah={(susun) => ubah("susun", susun)}
+          onSorot={onSorot}
+          onLihat={onLihat}
         />
       )}
-      {/* Tetap terpasang di Mode Susun supaya isiannya ikut tersimpan. Kalau
-          ada yang wajib diisi, tampilannya kembali ke sini. */}
-      <div
-        hidden={mode === "susun"}
-        onInvalidCapture={() => mode === "susun" && setModeDalam("isi")}
-      >
+      {/* Tetap terpasang di Mode Susun supaya isiannya tidak hilang */}
+      <div hidden={mode === "susun"}>
         {!onCoba && (
           <>
             <input type="hidden" name="id" value={undangan.id} />
@@ -462,7 +421,11 @@ export default function EditorUndangan({
           onUbah={(o) => ubah("pria", o)}
         />
 
-        <section id="acara" className={`scroll-mt-20 ${BAGIAN}`}>
+        <section
+          id="acara"
+          data-sorot="acara"
+          className={`scroll-mt-40 ${BAGIAN}`}
+        >
           <h2 className={`${JUDUL} sm:col-span-2`}>Acara</h2>
           <Kolom label="Tanggal">
             <input
@@ -614,7 +577,7 @@ export default function EditorUndangan({
           </Kolom>
         </section>
 
-        <section id="foto" className="mt-10 scroll-mt-20">
+        <section id="foto" data-sorot="galeri" className="mt-10 scroll-mt-40">
           <h2 className={JUDUL}>Foto</h2>
           <p className="mt-1 mb-4 text-redup">
             Foto utama wajib ada sebelum undangan tayang.
@@ -707,7 +670,7 @@ export default function EditorUndangan({
           </p>
         </section>
 
-        <section className="mt-10">
+        <section data-sorot="cerita" className="mt-10">
           <h2 className={JUDUL}>Cerita</h2>
           <p className="mt-1 mb-4 text-redup">
             Boleh dikosongkan. Bagian ini tidak tampil kalau kosong.
@@ -781,7 +744,11 @@ export default function EditorUndangan({
               Semuanya boleh dikosongkan. Yang kosong tidak tampil di undangan.
             </p>
           </div>
-          <Kolom label="Kutipan atau ayat" className="sm:col-span-2">
+          <Kolom
+            label="Kutipan atau ayat"
+            sorot="kutipan"
+            className="sm:col-span-2"
+          >
             <textarea
               rows={3}
               maxLength={400}
@@ -792,7 +759,11 @@ export default function EditorUndangan({
               className={KOLOM}
             />
           </Kolom>
-          <Kolom label="Sumber kutipan" className="sm:col-span-2">
+          <Kolom
+            label="Sumber kutipan"
+            sorot="kutipan"
+            className="sm:col-span-2"
+          >
             <input
               maxLength={80}
               value={isi.kutipan.sumber ?? ""}
@@ -805,6 +776,7 @@ export default function EditorUndangan({
           </Kolom>
           <Kolom
             label="Turut mengundang"
+            sorot="turut"
             ket="Satu nama tiap baris, paling banyak 24."
             className="sm:col-span-2"
           >
@@ -818,7 +790,11 @@ export default function EditorUndangan({
               className={KOLOM}
             />
           </Kolom>
-          <Kolom label="Pesan warna busana" className="sm:col-span-2">
+          <Kolom
+            label="Pesan warna busana"
+            sorot="busana"
+            className="sm:col-span-2"
+          >
             <input
               maxLength={160}
               value={isi.busana.catatan ?? ""}
@@ -829,7 +805,7 @@ export default function EditorUndangan({
               className={KOLOM}
             />
           </Kolom>
-          <div className="sm:col-span-2">
+          <div data-sorot="busana" className="sm:col-span-2">
             <p className="mb-1.5 font-semibold">Warna busana</p>
             <div className="flex flex-wrap items-center gap-3">
               {isi.busana.warna.map((w, i) => (
@@ -881,6 +857,7 @@ export default function EditorUndangan({
           </div>
           <Kolom
             label="Link siaran langsung"
+            sorot="siaran"
             ket="YouTube, Instagram, TikTok, atau Zoom."
             className="sm:col-span-2"
           >

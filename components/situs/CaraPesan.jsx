@@ -30,13 +30,13 @@ const LANGKAH = [
   {
     id: "buat",
     judul: "Buat undangan",
-    ket: "Pilih tema, lalu tekan Buat undangan. Draf yang tadi kamu simpan ikut terisi.",
+    ket: "Pilih tema, dan draf yang tadi kamu simpan langsung terisi. Bisa ganti template kapan saja, datanya tetap.",
     tautan: ["/user/buat", "Buat undangan"],
   },
   {
     id: "isi",
     judul: "Lengkapi isinya",
-    ket: "Jam, tempat, foto, cerita, lagu, dan rekening hadiah. Tekan Simpan undangan kalau sudah.",
+    ket: "Jam, tempat, foto, cerita, lagu, dan rekening hadiah. Tekan Simpan draf kalau sudah.",
     tautan: ["/user", "Undangan saya"],
   },
   {

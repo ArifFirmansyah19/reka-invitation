@@ -15,6 +15,7 @@ import {
   nomorWa,
   teks,
 } from "@/lib/isian";
+import { batasFotoTema } from "@/lib/batasFoto";
 import { ambilKatalog } from "@/lib/katalog";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { ambilSatuSaya, dbSaya, rpcSaya, tokenSaya } from "@/lib/pengguna";
@@ -30,6 +31,10 @@ function selesai(pesan) {
   revalidatePath("/user", "layout");
   return { pesan };
 }
+
+const TERLALU_BANYAK = {
+  galat: "Ada 10 undangan yang belum dibayar. Hapus yang tidak jadi dulu.",
+};
 
 export async function pesanUndangan(_, isi) {
   const wa = nomorWa(teks(isi, "whatsapp", 30));
@@ -49,10 +54,7 @@ export async function pesanUndangan(_, isi) {
   if (p.cara === "admin" && !wa)
     return { galat: "Isi nomor WhatsApp, supaya admin bisa menghubungimu." };
   const { data, pesan } = await rpcSaya("pesan_undangan", { p });
-  if (pesan === "terlalu_banyak")
-    return {
-      galat: "Ada 10 undangan yang belum dibayar. Hapus yang tidak jadi dulu.",
-    };
+  if (pesan === "terlalu_banyak") return TERLALU_BANYAK;
   if (!data) return { galat: "Undangan belum dibuat. Coba lagi." };
   revalidatePath("/user", "layout");
   redirect(`/user/undangan/${data}${p.cara === "admin" ? "#isi-data" : ""}`);
@@ -64,7 +66,7 @@ const GALAT_SIMPAN = {
   foto: { galat: "Jumlah foto melewati batas paket undanganmu." },
   kelas_naik: {
     galat:
-      "Paket tema itu lebih tinggi. Tekan Coba tema lain untuk naik paket dan membayar selisihnya.",
+      "Paket tema itu lebih tinggi. Naik paket dulu dengan membayar selisihnya.",
   },
   kelas_dicek: {
     galat:
@@ -172,7 +174,10 @@ async function simpanIsi(isi) {
   const id = teks(isi, "id");
   const lama = await ambilSatuSaya(id);
   if (!lama) return GAGAL;
-  const { baris, galat } = bacaUndangan(isi, lama.pesanan.batas_foto);
+  const { baris, galat } = bacaUndangan(
+    isi,
+    batasFotoTema(await ambilKatalog(), teks(isi, "tema_id"), lama),
+  );
   if (galat) return { galat };
   const { data, pesan } = await rpcSaya("simpan_undangan_saya", {
     p_id: id,
@@ -184,9 +189,38 @@ async function simpanIsi(isi) {
   return { u: { ...lama, ...baris } };
 }
 
-export async function simpanUndanganSaya(_, isi) {
-  const { galat } = await simpanIsi(isi);
-  return galat ? { galat } : selesai("Undangan tersimpan.");
+// Halaman Studio. Tanpa id berarti undangannya baru dibuat sekarang, sekaligus
+// dengan semua isinya. id ikut dikembalikan supaya simpanan berikutnya tidak
+// membuat undangan kedua.
+export async function simpanStudio(isi) {
+  let id = teks(isi, "id");
+  if (!id) {
+    const batas = batasFotoTema(await ambilKatalog(), teks(isi, "tema_id"));
+    isi.set("slug", "baru");
+    const { baris, galat } = bacaUndangan(isi, batas);
+    if (galat) return { galat };
+    const { data, pesan } = await rpcSaya("pesan_undangan", {
+      p: {
+        wanita: baris.wanita,
+        pria: baris.pria,
+        tanggal: baris.tanggal_acara,
+        tema_id: baris.tema_id,
+        cara: "sendiri",
+      },
+    });
+    if (pesan === "terlalu_banyak") return TERLALU_BANYAK;
+    if (!data) return { galat: "Undangan belum dibuat. Coba lagi." };
+    id = data;
+    const u = await ambilSatuSaya(id);
+    if (!u) return { ...GAGAL, id };
+    isi.set("id", id);
+    isi.set("slug", u.slug);
+    if (teks(isi, "lagu_id") === "ikut") isi.set("lagu_id", u.lagu_id ?? "");
+  }
+  const { u, galat } = await simpanIsi(isi);
+  return galat
+    ? { galat, id }
+    : { ...selesai("Draf tersimpan."), id, slug: u.slug };
 }
 
 // Dibuatkan admin: datanya disimpan, dicek lengkapnya, lalu dibuatkan pesan

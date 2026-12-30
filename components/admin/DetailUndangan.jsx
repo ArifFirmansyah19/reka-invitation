@@ -1,13 +1,13 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
+import KartuEdit from "@/components/studio/KartuEdit";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { Status, waktuAcara } from "./Bagian";
 import BagikanTautan from "./BagikanTautan";
-import EditorUndangan from "./EditorUndangan";
 import { TombolAksi } from "./Formulir";
 import HasilTamu from "./HasilTamu";
-import { aturUndangan, hapusUcapan, simpanUndangan } from "./aksi";
+import { aturUndangan, hapusUcapan } from "./aksi";
 import { KOLOM, gayaTombol } from "./gaya";
 
 const JUDUL = "mb-4 text-xl font-bold tracking-[-0.02em]";
@@ -85,14 +85,7 @@ function Penayangan({ u, lunas }) {
   );
 }
 
-export default function DetailUndangan({
-  u,
-  tema,
-  lagu,
-  desain,
-  situs,
-  alamatFoto,
-}) {
+export default function DetailUndangan({ u, desain, situs, alamatFoto }) {
   const { ringkas, pesanan } = u;
   return (
     <>
@@ -158,14 +151,11 @@ export default function DetailUndangan({
       </div>
 
       <div className="grid gap-x-14 gap-y-10 xl:grid-cols-[1.7fr_1fr]">
-        <div className="max-xl:order-last">
-          <EditorUndangan
-            aksi={simpanUndangan}
-            undangan={u}
-            tema={tema}
-            lagu={lagu}
-            desain={desain}
-            batasFoto={pesanan.batas_foto}
+        <div>
+          <KartuEdit
+            href={`/admin/undangan/${u.id}/edit`}
+            u={u}
+            tema={desain}
             alamatFoto={alamatFoto}
           />
         </div>

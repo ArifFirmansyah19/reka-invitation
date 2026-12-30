@@ -13,11 +13,11 @@ import {
 import Link from "next/link";
 import { Status, waktuAcara } from "@/components/admin/Bagian";
 import BagikanTautan from "@/components/admin/BagikanTautan";
-import EditorUndangan from "@/components/admin/EditorUndangan";
 import { FormAksi, TombolAksi } from "@/components/admin/Formulir";
 import HasilTamu from "@/components/admin/HasilTamu";
 import { KOLOM, gayaTombol } from "@/components/admin/gaya";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
+import KartuEdit from "@/components/studio/KartuEdit";
 import { HargaCoret } from "@/components/HargaTema";
 import { rupiah } from "@/lib/paket";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
@@ -26,7 +26,6 @@ import {
   hapusUndanganSaya,
   izinFeedSaya,
   kirimTestimoni,
-  simpanUndanganSaya,
 } from "./aksi";
 import DataAdmin from "./DataAdmin";
 import { langkah, panduan, statusSaya } from "./langkah";
@@ -71,7 +70,6 @@ export default function DetailSaya({
     undangan: u,
     tema,
     lagu,
-    desain,
     batasFoto: pesanan.batas_foto,
     alamatFoto,
   };
@@ -152,7 +150,7 @@ export default function DetailSaya({
       </div>
 
       <div className="grid gap-x-14 gap-y-10 xl:grid-cols-[1.7fr_1fr]">
-        <div className={dibuatkan ? "" : "max-xl:order-last"}>
+        <div>
           {!batal && terkunci && (
             <section className="rounded-2xl bg-white p-5 lg:rounded lg:border lg:border-garis lg:p-6">
               <h2 className={`flex items-center gap-2.5 ${JUDUL}`}>
@@ -182,7 +180,12 @@ export default function DetailSaya({
             </section>
           )}
           {!batal && !terkunci && !dibuatkan && (
-            <EditorUndangan {...formulir} aksi={simpanUndanganSaya} pakaiDraf />
+            <KartuEdit
+              href={`${dasar}/edit`}
+              u={u}
+              tema={desain}
+              alamatFoto={alamatFoto}
+            />
           )}
           {!batal && !terkunci && dibuatkan && (
             <DataAdmin

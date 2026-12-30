@@ -5,9 +5,13 @@ import { startTransition, useActionState, useEffect, useRef } from "react";
 import { FOKUS } from "@/components/landing/gaya";
 import { gayaTombol } from "./gaya";
 
-export function Kolom({ label, ket, children, className = "" }) {
+// sorot: bagian undangan yang ditampilkan pratinjau saat kolom ini diisi
+export function Kolom({ label, ket, sorot, children, className = "" }) {
   return (
-    <label className={`flex min-w-0 flex-col gap-1.5 ${className}`}>
+    <label
+      data-sorot={sorot}
+      className={`flex min-w-0 flex-col gap-1.5 ${className}`}
+    >
       <span className="font-semibold">{label}</span>
       {children}
       {ket && <span className="text-sm text-redup">{ket}</span>}

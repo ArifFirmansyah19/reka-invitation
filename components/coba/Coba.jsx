@@ -301,7 +301,7 @@ export default function Coba({
                   batasFoto={batasFoto}
                   alamatFoto=""
                   onCoba={ubah}
-                  desain={[tema]}
+                  desain={tema}
                   mode={cara === "susun" ? "susun" : "isi"}
                 />
               )}

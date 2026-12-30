@@ -79,6 +79,10 @@ export const aktif = (jalur, href) =>
 export const setinggiLayar = (jalur) => /^\/(user|admin)\/chat/.test(jalur);
 export const obrolan = (jalur) => /^\/(user\/chat|admin\/chat\/)/.test(jalur);
 
+// Studio punya dua tombolnya sendiri di bawah layar HP
+export const mengedit = (jalur) =>
+  /^\/(user|admin)\/(buat$|undangan\/[^/]+\/edit$)/.test(jalur);
+
 // Halaman yang punya tempat sendiri di menu bawah HP. Sisanya ada di Lainnya.
 const UTAMA = ["/admin", "/admin/pesanan", "/admin/undangan"];
 export const LAINNYA = "/admin/lainnya";
@@ -93,6 +97,8 @@ export const menuLainnya = (peran) =>
 function barAdmin(jalur) {
   if (jalur.startsWith("/admin/pesanan/"))
     return { judul: "Detail pesanan", kembali: "/admin/pesanan" };
+  if (/^\/admin\/undangan\/[^/]+\/edit/.test(jalur))
+    return { judul: "Edit undangan", kembali: jalur.replace("/edit", "") };
   if (/^\/admin\/undangan\/[^/]+\/kirim/.test(jalur))
     return { judul: "WA Blast", kembali: jalur.replace("/kirim", "") };
   if (/^\/admin\/undangan\/[^/]+\/booth/.test(jalur))
@@ -156,6 +162,8 @@ const MENU_PENGGUNA = [
 function barPengguna(jalur) {
   const satu = /^\/user\/undangan\/[^/]+/.exec(jalur)?.[0];
   if (satu) {
+    if (jalur.endsWith("/edit"))
+      return { judul: "Edit undangan", kembali: satu };
     if (jalur.endsWith("/booth/bayar"))
       return { judul: "Bayar RekaBooth", kembali: `${satu}/booth` };
     if (jalur.endsWith("/suara/bayar"))

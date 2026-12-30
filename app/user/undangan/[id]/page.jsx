@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import DetailSaya from "@/components/pengguna/DetailSaya";
+import { fontTema } from "@/lib/font";
 import { UUID } from "@/lib/isian";
 import { ambilKatalog, desainPilihan } from "@/lib/katalog";
 import { tautanWhatsApp } from "@/lib/kontak";
@@ -33,23 +34,25 @@ export default async function Halaman({ params }) {
   const dengan = (daftar, x) =>
     !x || daftar.some((y) => y.id === x.id) ? daftar : [...daftar, x];
   return (
-    <DetailSaya
-      u={u}
-      testimoni={testimoni.data?.[0]}
-      kontak={kontak(revisi)}
-      kirimData={kontak(
-        u.pesanan.lunas_pada
-          ? revisi
-          : pesanData({ u, tema: u.tema.nama, situs: SITUS_TAMU }),
-      )}
-      tema={dengan(tema.data ?? [], u.tema).map((t) => ({
-        id: t.id,
-        nama: t.paket ? `${t.nama} (${t.paket.nama})` : t.nama,
-      }))}
-      desain={desainPilihan(katalog.tema, u)}
-      lagu={dengan(lagu.data ?? [], u.lagu)}
-      situs={SITUS_TAMU}
-      alamatFoto={alamatBerkas("undangan", "")}
-    />
+    <div className={fontTema}>
+      <DetailSaya
+        u={u}
+        testimoni={testimoni.data?.[0]}
+        kontak={kontak(revisi)}
+        kirimData={kontak(
+          u.pesanan.lunas_pada
+            ? revisi
+            : pesanData({ u, tema: u.tema.nama, situs: SITUS_TAMU }),
+        )}
+        tema={dengan(tema.data ?? [], u.tema).map((t) => ({
+          id: t.id,
+          nama: t.paket ? `${t.nama} (${t.paket.nama})` : t.nama,
+        }))}
+        desain={desainPilihan(katalog.tema, u).find((t) => t.id === u.tema_id)}
+        lagu={dengan(lagu.data ?? [], u.lagu)}
+        situs={SITUS_TAMU}
+        alamatFoto={alamatBerkas("undangan", "")}
+      />
+    </div>
   );
 }

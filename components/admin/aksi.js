@@ -21,7 +21,8 @@ import {
   teks,
 } from "@/lib/isian";
 import { dbSaya, tokenSaya } from "@/lib/pengguna";
-import { TANDA_KATALOG } from "@/lib/katalog";
+import { batasFotoTema } from "@/lib/batasFoto";
+import { TANDA_KATALOG, ambilKatalog } from "@/lib/katalog";
 import {
   fungsi,
   hapusBerkas,
@@ -813,39 +814,75 @@ export const aturBingkai = async (_, isi) => aturKatalog("bingkai", isi);
 
 /* Pesanan */
 
-export async function buatPesanan(_, isi) {
-  const wa = nomorWa(teks(isi, "whatsapp", 30));
-  if (wa === null) return WA_SALAH;
+// Data pemesan dan harga dari Studio. Namanya boleh menyusul.
+function bacaPemesan(isi) {
+  const whatsapp = nomorWa(teks(isi, "whatsapp", 30));
+  if (whatsapp === null) return WA_SALAH;
   const email = teks(isi, "email", 254).toLowerCase();
-  const p = {
-    nama: teks(isi, "nama", 80),
-    email,
-    whatsapp: wa,
-    // Kosong berarti harga kelasnya, dipotong promo kalau ada
-    harga: teks(isi, "harga") && angka(isi, "harga", 0, 100000000),
-    tema_id: teks(isi, "tema_id"),
-    wanita: teks(isi, "wanita", 20),
-    pria: teks(isi, "pria", 20),
-    tanggal: teks(isi, "tanggal"),
-    catatan: teks(isi, "catatan", 2000),
-    lunas: centang(isi, "lunas") ? "ya" : "",
-    metode: teks(isi, "metode", 60),
-  };
-  if (!p.nama) return { galat: "Nama pemesan belum diisi." };
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     return { galat: "Email pemesan belum benar." };
-  if (!p.wanita || !p.pria)
-    return { galat: "Nama panggilan kedua mempelai wajib diisi." };
-  if (!TANGGAL.test(p.tanggal)) return { galat: "Tanggal acara belum diisi." };
-  if (p.harga === null) return { galat: "Harga ditulis angka saja." };
-  const { data } = await dbAdmin("rpc/buat_pesanan", {
-    metode: "POST",
-    isi: { p },
-  });
-  if (!data)
-    return { galat: "Pesanan belum dibuat. Periksa isian, lalu coba lagi." };
-  revalidatePath("/admin", "layout");
-  redirect(`/admin/undangan/${data}`);
+  const harga = teks(isi, "harga") && angka(isi, "harga", 0, 100000000);
+  if (harga === null) return { galat: "Harga ditulis angka saja." };
+  return {
+    p: {
+      nama:
+        teks(isi, "nama", 80) ||
+        `${teks(isi, "wanita", 20)} & ${teks(isi, "pria", 20)}`,
+      email,
+      whatsapp,
+      catatan: teks(isi, "catatan", 2000),
+      // Kosong berarti harga kelasnya, dipotong promo kalau ada
+      harga,
+      lunas: centang(isi, "lunas") ? "ya" : "",
+      metode: teks(isi, "metode", 60),
+    },
+  };
+}
+
+// Halaman Studio. Tanpa id berarti pesanan dan undangannya baru dibuat
+// sekarang. id ikut dikembalikan supaya tidak dibuat dua kali.
+export async function simpanStudioAdmin(isi) {
+  await wajibAdmin();
+  let id = teks(isi, "id");
+  const { p, galat: salah } = bacaPemesan(isi);
+  if (salah) return { galat: salah };
+  if (!id) {
+    const batas = batasFotoTema(await ambilKatalog(), teks(isi, "tema_id"));
+    isi.set("slug", "baru");
+    const { baris, galat } = bacaUndangan(isi, batas);
+    if (galat) return { galat };
+    const { data } = await dbAdmin("rpc/buat_pesanan", {
+      metode: "POST",
+      isi: {
+        p: {
+          ...p,
+          tema_id: baris.tema_id,
+          wanita: baris.wanita,
+          pria: baris.pria,
+          tanggal: baris.tanggal_acara,
+        },
+      },
+    });
+    if (!data)
+      return { galat: "Undangan belum dibuat. Periksa isian, lalu coba lagi." };
+    id = data;
+    const baru = await dbAdmin(`undangan?select=slug,lagu_id&id=eq.${id}`);
+    if (!baru.data?.length) return { ...GAGAL, id };
+    isi.set("id", id);
+    isi.set("slug", baru.data[0].slug);
+    if (teks(isi, "lagu_id") === "ikut")
+      isi.set("lagu_id", baru.data[0].lagu_id ?? "");
+  } else if (UUID.test(id)) {
+    const { data } = await dbAdmin("rpc/atur_pemesan", {
+      metode: "POST",
+      isi: { p_undangan: id, p },
+    });
+    if (data !== "ok") return GAGAL;
+  }
+  const hasil = await simpanUndangan(null, isi);
+  return hasil.galat
+    ? { galat: hasil.galat, id }
+    : { pesan: "Draf tersimpan.", id, slug: teks(isi, "slug", 60) };
 }
 
 const TINDAKAN_PESANAN = {
@@ -949,15 +986,18 @@ export async function hapusPesanan(_, isi) {
 
 /* Undangan */
 
-export async function simpanUndangan(_, isi) {
+async function simpanUndangan(_, isi) {
   await wajibAdmin();
   const id = teks(isi, "id");
   if (!UUID.test(id)) return GAGAL;
   const lama = await dbAdmin(
-    `undangan?select=isi,pesanan(batas_foto)&id=eq.${id}`,
+    `undangan?select=isi,tema_id,pesanan(batas_foto,lunas_pada)&id=eq.${id}`,
   );
   if (!lama.data?.length) return GAGAL;
-  const { baris, galat } = bacaUndangan(isi, lama.data[0].pesanan.batas_foto);
+  const { baris, galat } = bacaUndangan(
+    isi,
+    batasFotoTema(await ambilKatalog(), teks(isi, "tema_id"), lama.data[0]),
+  );
   if (galat) return { galat };
   const hasil = await ubah("undangan", id, baris);
   if (hasil.kode === "23505") return SLUG_DIPAKAI;

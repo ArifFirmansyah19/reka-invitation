@@ -64,7 +64,7 @@ export default function EditorAmplop({ daftar, alamat, onUbah, onTampil }) {
   const tambah = (baru) =>
     onUbah((lama) => [...lama, { bank: "", nama: "", ...baru }]);
   return (
-    <section className="mt-10">
+    <section data-sorot="hadiah" className="mt-10">
       <h2 className="text-xl font-bold tracking-[-0.02em]">Amplop digital</h2>
       <p className="mt-1 mb-4 text-redup">
         Bebas pilih bank, dompet digital, atau QRIS mana saja, sampai {MAKS}.

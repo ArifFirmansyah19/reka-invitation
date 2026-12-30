@@ -16,7 +16,7 @@ export function langkah(u) {
     if (u.bayar === "menunggu")
       return {
         ket: "Bukti bayar sedang dicek admin.",
-        href: atur,
+        href: admin ? atur : `${atur}/edit`,
         tombol: admin ? "Lihat" : "Lengkapi isi",
       };
     if (u.bayar === "ditolak")
@@ -37,7 +37,7 @@ export function langkah(u) {
         }
       : {
           ket: "Lengkapi isinya, lalu bayar saat mau tayang.",
-          href: atur,
+          href: `${atur}/edit`,
           tombol: "Lengkapi isi",
           penting: true,
         };
@@ -75,7 +75,7 @@ export function langkah(u) {
       }
     : {
         ket: "Sudah lunas. Lengkapi isinya, lalu tayangkan.",
-        href: atur,
+        href: `${atur}/edit`,
         tombol: "Lengkapi isi",
         penting: true,
       };
@@ -160,8 +160,8 @@ export function panduan(u) {
   if (!terisi && !admin)
     return hasil(ISI, {
       judul: "Lengkapi isi undanganmu",
-      ket: `Tinggal ${sebut(kurang.map(([nama]) => nama))}. Setelah diisi, tekan Simpan undangan di bagian bawah.`,
-      href: `#${kurang[0][1]}`,
+      ket: `Tinggal ${sebut(kurang.map(([nama]) => nama))}. Setelah diisi, tekan Simpan draf.`,
+      href: `${alamat}/edit?bagian=isi#${kurang[0][1]}`,
       tombol: "Isi sekarang",
     });
   if (dicek)

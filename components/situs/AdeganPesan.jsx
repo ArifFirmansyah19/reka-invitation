@@ -191,7 +191,7 @@ const Isi = () => (
       ))}
     </Muncul>
     <Baris Ikon={Music} nama="Lagu" saat={1.6} />
-    <Tombol saat={2.1}>Simpan undangan</Tombol>
+    <Tombol saat={2.1}>Simpan draf</Tombol>
   </div>
 );
 

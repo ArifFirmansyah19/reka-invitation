@@ -48,7 +48,7 @@ export default function Layar({ kontak }) {
   return (
     <Undangan
       // Ganti tema atau menutup pratinjau: mulai lagi dari sampul
-      key={`${bahan.tema.id}-${bahan.putaran}`}
+      key={`${bahan.tema.id}-${bahan.putaran}-${bahan.langsung ? 1 : 0}`}
       tema={bahan.tema}
       data={bahan.data}
       tamu={bahan.tamu}

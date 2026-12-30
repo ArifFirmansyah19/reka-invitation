@@ -19,7 +19,7 @@ import { jagaTautan } from "@/lib/browser";
 import FotoProfil from "./FotoProfil";
 import TombolKeluar from "./TombolKeluar";
 import { KABAR_CHAT, bukaSinyal } from "@/lib/sinyal";
-import { AREA, LAINNYA, aktif, obrolan, setinggiLayar } from "./menu";
+import { AREA, LAINNYA, aktif, mengedit, obrolan, setinggiLayar } from "./menu";
 
 const NOTIF = "/admin/notifikasi";
 
@@ -332,7 +332,7 @@ export default function Kerangka({
   const admin = notif !== undefined;
   const chatBaru = useChat(chat, admin);
   const penuh = setinggiLayar(jalur);
-  const tanpaMenu = obrolan(jalur);
+  const tanpaMenu = obrolan(jalur) || mengedit(jalur);
   // Ada kabar baru, atau aplikasinya dibuka lagi: isi halamannya diperbarui
   useEffect(() => {
     if (!admin) return;
