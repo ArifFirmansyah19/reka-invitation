@@ -5,11 +5,18 @@ import { useState } from "react";
 import { HargaCoret, LabelKelas } from "@/components/HargaTema";
 import Sampul from "@/components/landing/Sampul";
 import { FOKUS, pilihan } from "@/components/landing/gaya";
+import { warnai } from "@/lib/palet";
 
 const SEMUA = "Semua";
 
 // Sampul semua template memakai nama, tanggal, dan foto yang sudah diisi
-export default function DaftarTema({ tema, dipilih, pasangan, onPilih }) {
+export default function DaftarTema({
+  tema,
+  dipilih,
+  warna,
+  pasangan,
+  onPilih,
+}) {
   const [jenis, setJenis] = useState(SEMUA);
   const semuaJenis = [SEMUA, ...new Set(tema.map((t) => t.kategori))];
   const tampil = tema.filter((t) => jenis === SEMUA || t.kategori === jenis);
@@ -42,7 +49,11 @@ export default function DaftarTema({ tema, dipilih, pasangan, onPilih }) {
               className={`group block w-full cursor-pointer rounded-2xl bg-white p-1.5 text-left outline-offset-0! transition-shadow lg:border lg:border-garis ${t.id === dipilih ? "ring-3 ring-ceri" : "hover:shadow-[0_10px_24px_-12px_rgb(31_27_29/0.45)]"} ${FOKUS}`}
             >
               <span className="relative block overflow-hidden rounded-xl">
-                <Sampul tema={t} lubang={t.gelap} {...pasangan} />
+                <Sampul
+                  tema={t.id === dipilih ? warnai(t, warna) : t}
+                  lubang={t.gelap}
+                  {...pasangan}
+                />
                 {t.id === dipilih && (
                   <span className="absolute top-2 right-2 grid size-8 place-items-center rounded-full bg-ceri text-white">
                     <Check aria-hidden="true" size={19} strokeWidth={3} />

@@ -1,27 +1,16 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, History } from "lucide-react";
 import Link from "next/link";
-import { Kepala, Status } from "@/components/admin/Bagian";
-import { DAFTAR, gayaTombol } from "@/components/admin/gaya";
+import { Kepala } from "@/components/admin/Bagian";
+import { gayaTombol } from "@/components/admin/gaya";
 import { FOKUS } from "@/components/landing/gaya";
 import { rupiah } from "@/lib/paket";
 import { TAMBAHAN } from "@/lib/tambahan";
 import DrafLokal from "./DrafLokal";
 import GambarPesanan from "./GambarPesanan";
-
-const JUDUL = "mb-3 text-xl font-bold tracking-[-0.02em]";
-const keadaan = (u) =>
-  u.status_pesanan === "batal"
-    ? "batal"
-    : u.lunas_pada
-      ? "lunas"
-      : u.bayar === "menunggu"
-        ? "dicek"
-        : u.bayar === "ditolak"
-          ? "ditolak"
-          : "belum";
+import { keadaanBayar } from "./langkah";
 
 function Barang({ u, tema, alamatFoto }) {
-  const ditolak = keadaan(u) === "ditolak";
+  const ditolak = keadaanBayar(u) === "ditolak";
   return (
     <li className="flex gap-4 rounded-2xl bg-white p-3 lg:rounded lg:border lg:border-garis lg:p-4">
       <GambarPesanan
@@ -68,9 +57,8 @@ function Barang({ u, tema, alamatFoto }) {
 
 export default function DaftarBayar({ undangan, tema, alamatFoto }) {
   const belum = undangan.filter((u) =>
-    ["belum", "ditolak"].includes(keadaan(u)),
+    ["belum", "ditolak"].includes(keadaanBayar(u)),
   );
-  const riwayat = undangan.filter((u) => !belum.includes(u));
   const cari = (u) => tema.find((t) => t.id === u.tema.id);
   return (
     <>
@@ -99,37 +87,26 @@ export default function DaftarBayar({ undangan, tema, alamatFoto }) {
           <Barang key={u.id} u={u} tema={cari(u)} alamatFoto={alamatFoto} />
         ))}
       </ul>
-      {riwayat.length > 0 && (
-        <section className="mt-8 lg:mt-12">
-          <h2 className={JUDUL}>Riwayat</h2>
-          <ul className={DAFTAR}>
-            {riwayat.map((u) => (
-              <li key={u.id} className="border-b border-garis">
-                <Link
-                  href={`/user/undangan/${u.id}/bayar`}
-                  className={`flex items-center gap-4 py-4 hover:text-ceri ${FOKUS}`}
-                >
-                  <span className="min-w-0">
-                    <span className="block text-lg leading-snug font-bold wrap-anywhere">
-                      {u.pasangan}
-                    </span>
-                    <span className="block text-redup">
-                      Pesanan no. {u.nomor}, paket {u.paket_nama}
-                    </span>
-                  </span>
-                  <span className="ml-auto shrink-0">
-                    <Status id={keadaan(u)} />
-                  </span>
-                  <ChevronRight
-                    aria-hidden="true"
-                    size={20}
-                    className="shrink-0 text-redup"
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {undangan.length > 0 && (
+        <Link
+          href="/user/riwayat"
+          className={`mt-4 flex items-center gap-4 rounded-2xl bg-white p-5 transition-colors hover:text-ceri lg:mt-8 lg:max-w-xl lg:border lg:border-garis ${FOKUS}`}
+        >
+          <History aria-hidden="true" size={24} className="shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg leading-snug font-bold">
+              Riwayat pemesanan
+            </span>
+            <span className="block text-redup">
+              Semua pesanan dan invoicenya
+            </span>
+          </span>
+          <ChevronRight
+            aria-hidden="true"
+            size={20}
+            className="shrink-0 text-redup"
+          />
+        </Link>
       )}
     </>
   );

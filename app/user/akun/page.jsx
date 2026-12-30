@@ -1,8 +1,10 @@
 import {
+  Aperture,
   CircleHelp,
   ExternalLink,
   LayoutDashboard,
   ListChecks,
+  Megaphone,
   MessageCircle,
   Smartphone,
 } from "lucide-react";
@@ -36,6 +38,14 @@ export default async function Halaman() {
             Chat admin
           </Link>
         )}
+        <Link href="/user/blast" className={BARIS}>
+          <Megaphone aria-hidden="true" size={20} />
+          WA Blast
+        </Link>
+        <Link href="/user/booth" className={BARIS}>
+          <Aperture aria-hidden="true" size={20} />
+          RekaBooth
+        </Link>
         <Link href="/user/cara-pesan" className={BARIS}>
           <ListChecks aria-hidden="true" size={20} />
           Cara pesan

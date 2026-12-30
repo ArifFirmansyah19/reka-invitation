@@ -20,6 +20,7 @@ import { Temaram as Gambar } from "./SampulPenuh";
 import gaya from "./Temaram.module.css";
 import TombolBuka, { KepadaTamu } from "./TombolBuka";
 import Susun, { useJudul } from "./Susun";
+import AyatArab, { pakaiArti } from "./AyatArab";
 
 // Sampul satu layar. Saat dibuka, tulisannya pergi dan lampunya menyala: foto
 // yang sama sudah menunggu di bawahnya dengan cahaya penuh.
@@ -329,7 +330,7 @@ function Buku({ data, slug, latar }) {
             ].map(([nilai, label]) => (
               <label
                 key={nilai}
-                className="flex min-h-12 cursor-pointer items-center justify-center rounded-[3px] border border-white/60 font-semibold transition-colors has-checked:border-white has-checked:bg-white has-checked:text-[#171412] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-white"
+                className="flex min-h-12 cursor-pointer items-center justify-center rounded-[3px] border border-white/60 font-semibold transition-colors has-checked:border-white has-checked:bg-white has-checked:text-[color:var(--w-171412,#171412)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-white"
               >
                 <input
                   type="radio"
@@ -356,7 +357,7 @@ function Buku({ data, slug, latar }) {
         <button
           type="submit"
           disabled={mengirim}
-          className={`min-h-13 cursor-pointer rounded-[3px] bg-white text-lg font-bold text-[#171412] active:scale-[0.99] disabled:opacity-60 ${FOKUS_TERANG}`}
+          className={`min-h-13 cursor-pointer rounded-[3px] bg-white text-lg font-bold text-[color:var(--w-171412,#171412)] active:scale-[0.99] disabled:opacity-60 ${FOKUS_TERANG}`}
         >
           {mengirim ? "Mengirim" : "Kirim"}
         </button>
@@ -600,9 +601,12 @@ export default function Temaram({
           kutipan: kutipan?.teks && (
             <Layar latar={dari(0)} className="justify-center py-24">
               <blockquote>
-                <Nama sebagai="p" className="text-[31px] leading-[1.3]!">
-                  {kutipan.teks}
-                </Nama>
+                <AyatArab k={kutipan} className="pr-8" />
+                {pakaiArti(kutipan) && (
+                  <Nama sebagai="p" className="text-[31px] leading-[1.3]!">
+                    {kutipan.teks}
+                  </Nama>
+                )}
                 {kutipan.sumber && (
                   <motion.footer {...masuk(0.6)} className="mt-6 text-lg">
                     {kutipan.sumber}

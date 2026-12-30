@@ -7,7 +7,11 @@ import { ambilProfil } from "@/lib/pengguna";
 
 export const metadata = { title: "Chat admin, Reka" };
 // Papan ketik HP mengecilkan halamannya, jadi kolom tulisnya tidak tertutup
-export const viewport = { interactiveWidget: "resizes-content" };
+export const viewport = {
+  interactiveWidget: "resizes-content",
+  themeColor: "#84253D",
+  viewportFit: "cover",
+};
 
 export default async function Halaman() {
   const { nama, peran } = await ambilProfil();

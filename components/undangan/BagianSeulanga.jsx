@@ -8,6 +8,7 @@ import { FOKUS_TERANG } from "@/components/landing/gaya";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { useUcapan } from "./Bagian";
 import { Luruh, Sudut } from "./Rumoh";
+import GambarTema from "./GambarTema";
 import { useJudul } from "./Susun";
 import gaya from "./Rumoh.module.css";
 
@@ -18,7 +19,7 @@ export function Bilah() {
       aria-hidden="true"
       viewBox="0 0 180 12"
       className="mx-auto w-45"
-      fill="#C9A566"
+      fill="var(--w-c9a566,#C9A566)"
     >
       {[-3, -2, -1, 0, 1, 2, 3].map((i) => (
         <path
@@ -54,8 +55,8 @@ export const muncul = (delay = 0) => ({
 });
 
 const TOMBOL = `inline-flex min-h-12 cursor-pointer items-center justify-center rounded-lg px-6 font-bold ${FOKUS_TERANG}`;
-const EMAS = `${TOMBOL} bg-[#CDB080] text-[#1F120C]`;
-const GARIS = `${TOMBOL} border-[1.5px] border-[#CDB080]/60 text-[#F3E6CB]`;
+const EMAS = `${TOMBOL} bg-[color:var(--w-cdb080,#CDB080)] text-[color:var(--w-1f120c,#1F120C)]`;
+const GARIS = `${TOMBOL} border-[1.5px] border-[color:var(--w-cdb080,#CDB080)]/60 text-[color:var(--w-f3e6cb,#F3E6CB)]`;
 
 export function Judul({ tema, children }) {
   const judul = useJudul(children);
@@ -80,7 +81,7 @@ export function Undang({ tema, data }) {
   return (
     <section className="px-6 py-12 text-center">
       <Judul tema={tema}>Turut mengundang</Judul>
-      <ul className="mt-7 flex flex-col gap-2.5 font-[family-name:var(--font-garamond)] text-[23px] leading-tight font-semibold text-[#F3E6CB]">
+      <ul className="mt-7 flex flex-col gap-2.5 font-[family-name:var(--font-garamond)] text-[23px] leading-tight font-semibold text-[color:var(--w-f3e6cb,#F3E6CB)]">
         {data.turut.map((nama, i) => (
           <motion.li
             key={i}
@@ -114,7 +115,7 @@ export function WarnaBusana({ tema, data }) {
             <motion.li
               key={i}
               aria-label={`Warna ${i + 1}`}
-              className={`relative h-28 w-[21%] max-w-20 bg-[#C9A566] ${gaya.lubangpintu}`}
+              className={`relative h-28 w-[21%] max-w-20 bg-[color:var(--w-c9a566,#C9A566)] ${gaya.lubangpintu}`}
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.4 }}
@@ -172,7 +173,7 @@ export function Kisah({ tema, data }) {
               <Seulanga className="size-10" />
             </motion.div>
             <motion.div {...muncul(0.15)}>
-              <p className="font-[family-name:var(--font-garamond)] text-[30px] leading-[1.25] font-semibold text-[#E6CB95] lining-nums">
+              <p className="font-[family-name:var(--font-garamond)] text-[30px] leading-[1.25] font-semibold text-[color:var(--w-e6cb95,#E6CB95)] lining-nums">
                 {c.waktu}
               </p>
               <h3 className="text-lg font-bold">{c.judul}</h3>
@@ -191,7 +192,11 @@ export function AjakFoto({ tema, href }) {
       className={`relative overflow-clip px-6 pt-36 pb-20 text-center ${gaya.panggung}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/tema/seulanga/lambai.webp" alt="" className={gaya.lambai} />
+      <GambarTema
+        src="/tema/seulanga/lambai.webp"
+        alt=""
+        className={gaya.lambai}
+      />
       <Judul tema={tema}>Foto bareng yuk</Judul>
       <p className="mx-auto mt-4 max-w-[30ch] text-balance">
         Bergaya di RekaBooth dari HP kamu. Fotonya langsung sampai ke kami.
@@ -203,7 +208,7 @@ export function AjakFoto({ tema, href }) {
   );
 }
 
-const ISIAN = `min-h-12 w-full rounded-lg border-[1.5px] border-[#CDB080]/45 bg-[#2A1911] px-3.5 py-2.5 font-normal text-[#FBF1DF] ${FOKUS_TERANG}`;
+const ISIAN = `min-h-12 w-full rounded-lg border-[1.5px] border-[color:var(--w-cdb080,#CDB080)]/45 bg-[color:var(--w-2a1911,#2A1911)] px-3.5 py-2.5 font-normal text-[color:var(--w-fbf1df,#FBF1DF)] ${FOKUS_TERANG}`;
 const AWAL = 5;
 
 // Satu gelembung percakapan. Kiriman tamu sendiri ada di kanan.
@@ -222,15 +227,15 @@ function Gelembung({ nama, pesan, sendiri, urutan }) {
     >
       <span
         aria-hidden="true"
-        className="grid size-9 shrink-0 place-items-center rounded-full bg-[#5A2A2C] font-bold text-[#F6E3B4]"
+        className="grid size-9 shrink-0 place-items-center rounded-full bg-[color:var(--w-5a2a2c,#5A2A2C)] font-bold text-[color:var(--w-f6e3b4,#F6E3B4)]"
       >
         {nama.trim().charAt(0).toUpperCase()}
       </span>
       <div
-        className={`max-w-[78%] rounded-2xl px-3.5 py-2.5 wrap-anywhere ${sendiri ? "rounded-br-sm bg-[#CDB080] text-[#1F120C]" : "rounded-bl-sm bg-[#38231A] text-[#FBF1DF]"}`}
+        className={`max-w-[78%] rounded-2xl px-3.5 py-2.5 wrap-anywhere ${sendiri ? "rounded-br-sm bg-[color:var(--w-cdb080,#CDB080)] text-[color:var(--w-1f120c,#1F120C)]" : "rounded-bl-sm bg-[color:var(--w-38231a,#38231A)] text-[color:var(--w-fbf1df,#FBF1DF)]"}`}
       >
         <p
-          className={`text-[15px] font-bold ${sendiri ? "" : "text-[#E6CB95]"}`}
+          className={`text-[15px] font-bold ${sendiri ? "" : "text-[color:var(--w-e6cb95,#E6CB95)]"}`}
         >
           {nama}
         </p>
@@ -278,12 +283,12 @@ export function Buku({ tema, data, slug }) {
       <div
         ref={kotak}
         tabIndex={-1}
-        className="relative mt-8 scroll-mt-4 overflow-clip rounded-2xl border border-[#CDB080]/30 bg-[#170D09] outline-none"
+        className="relative mt-8 scroll-mt-4 overflow-clip rounded-2xl border border-[color:var(--w-cdb080,#CDB080)]/30 bg-[color:var(--w-170d09,#170D09)] outline-none"
       >
-        <div className="flex items-center gap-3 border-b border-[#CDB080]/25 bg-[#2A1911] px-4 py-3">
+        <div className="flex items-center gap-3 border-b border-[color:var(--w-cdb080,#CDB080)]/25 bg-[color:var(--w-2a1911,#2A1911)] px-4 py-3">
           <span
             aria-hidden="true"
-            className="size-11 shrink-0 rounded-full border border-[#CDB080]/60"
+            className="size-11 shrink-0 rounded-full border border-[color:var(--w-cdb080,#CDB080)]/60"
             style={{ background: tema.foto }}
           />
           <p className="min-w-0 leading-tight">
@@ -314,7 +319,7 @@ export function Buku({ tema, data, slug }) {
                   <button
                     type="button"
                     onClick={() => pindah(0)}
-                    className={`min-h-11 cursor-pointer rounded-full border border-[#CDB080]/45 px-3.5 font-semibold text-[#E6CB95] ${FOKUS_TERANG}`}
+                    className={`min-h-11 cursor-pointer rounded-full border border-[color:var(--w-cdb080,#CDB080)]/45 px-3.5 font-semibold text-[color:var(--w-e6cb95,#E6CB95)] ${FOKUS_TERANG}`}
                   >
                     Sembunyikan
                   </button>
@@ -323,7 +328,7 @@ export function Buku({ tema, data, slug }) {
                   <button
                     type="button"
                     onClick={() => pindah(halaman + 1)}
-                    className={`min-h-11 cursor-pointer rounded-full bg-[#2A1911] px-3.5 font-semibold text-[#E6CB95] ${FOKUS_TERANG}`}
+                    className={`min-h-11 cursor-pointer rounded-full bg-[color:var(--w-2a1911,#2A1911)] px-3.5 font-semibold text-[color:var(--w-e6cb95,#E6CB95)] ${FOKUS_TERANG}`}
                   >
                     {halaman > 0 ? "Selengkapnya" : "Baca selengkapnya"} ({sisa}
                     )
@@ -339,7 +344,7 @@ export function Buku({ tema, data, slug }) {
             setHalaman(0);
             return kirim(e);
           }}
-          className="flex flex-col gap-3 border-t border-[#CDB080]/25 bg-[#2A1911] px-3.5 py-4"
+          className="flex flex-col gap-3 border-t border-[color:var(--w-cdb080,#CDB080)]/25 bg-[color:var(--w-2a1911,#2A1911)] px-3.5 py-4"
         >
           <label>
             <span className="sr-only">Nama</span>
@@ -361,7 +366,7 @@ export function Buku({ tema, data, slug }) {
               ].map(([nilai, label]) => (
                 <label
                   key={nilai}
-                  className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[#CDB080]/45 font-semibold transition-colors has-checked:border-[#CDB080] has-checked:bg-[#CDB080] has-checked:text-[#1F120C] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-white"
+                  className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[color:var(--w-cdb080,#CDB080)]/45 font-semibold transition-colors has-checked:border-[color:var(--w-cdb080,#CDB080)] has-checked:bg-[color:var(--w-cdb080,#CDB080)] has-checked:text-[color:var(--w-1f120c,#1F120C)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-white"
                 >
                   <input
                     type="radio"
@@ -390,7 +395,7 @@ export function Buku({ tema, data, slug }) {
               type="submit"
               disabled={mengirim}
               aria-label={mengirim ? "Mengirim" : "Kirim ucapan"}
-              className={`grid size-13 shrink-0 cursor-pointer place-items-center rounded-full bg-[#CDB080] text-[#1F120C] active:scale-95 disabled:opacity-60 ${FOKUS_TERANG}`}
+              className={`grid size-13 shrink-0 cursor-pointer place-items-center rounded-full bg-[color:var(--w-cdb080,#CDB080)] text-[color:var(--w-1f120c,#1F120C)] active:scale-95 disabled:opacity-60 ${FOKUS_TERANG}`}
             >
               <svg
                 aria-hidden="true"
@@ -451,7 +456,7 @@ export function HubungiReka({ kontak }) {
     ["tiktok", "TikTok", tiktok],
   ];
   return (
-    <footer className="flex items-center gap-2.5 border-t border-[#CDB080]/20 px-4 py-1.5">
+    <footer className="flex items-center gap-2.5 border-t border-[color:var(--w-cdb080,#CDB080)]/20 px-4 py-1.5">
       <Lambang className="size-7 shrink-0" />
       <p className="min-w-0 flex-1 text-[13px] leading-snug">
         <strong className="block text-sm">Hubungi kami</strong>
@@ -482,7 +487,7 @@ export function HubungiReka({ kontak }) {
                   : { "aria-hidden": true })}
                 className={`grid size-11 place-items-center ${FOKUS_TERANG}`}
               >
-                <span className="grid size-8 place-items-center rounded-full bg-[#CDB080] text-[#1F120C]">
+                <span className="grid size-8 place-items-center rounded-full bg-[color:var(--w-cdb080,#CDB080)] text-[color:var(--w-1f120c,#1F120C)]">
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 24 24"

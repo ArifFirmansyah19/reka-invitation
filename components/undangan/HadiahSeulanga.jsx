@@ -9,7 +9,10 @@ import { useSalin } from "./Bagian";
 import { Judul, muncul } from "./BagianSeulanga";
 import gaya from "./Rumoh.module.css";
 
-const LAIN = { terang: "#6B2A2E", gelap: "#2A1012" };
+const LAIN = {
+  terang: "var(--w-6b2a2e,#6B2A2E)",
+  gelap: "var(--w-2a1012,#2A1012)",
+};
 
 // Nomor yang ditulis rapat dikelompokkan empat-empat supaya mudah dibaca
 const berjarak = (nomor) =>
@@ -17,11 +20,11 @@ const berjarak = (nomor) =>
 
 const Cip = () => (
   <svg aria-hidden="true" viewBox="0 0 44 32" className="h-6.5 w-9">
-    <rect width="44" height="32" rx="6" fill="#E3C98F" />
+    <rect width="44" height="32" rx="6" fill="var(--w-e3c98f,#E3C98F)" />
     <path
       d="M0 11h14v10H0M44 11H30v10h14M14 0v32M30 0v32"
       fill="none"
-      stroke="#9A7A40"
+      stroke="var(--w-9a7a40,#9A7A40)"
       strokeWidth="1.3"
     />
   </svg>
@@ -64,7 +67,7 @@ function Kartu({ a, logo, lipat, buka, onBuka, onSalin, disalin }) {
           <ChevronDown
             aria-hidden="true"
             size={22}
-            className={`shrink-0 text-[#E9D3A2] transition-transform duration-500 ${buka ? "rotate-180" : ""}`}
+            className={`shrink-0 text-[color:var(--w-e9d3a2,#E9D3A2)] transition-transform duration-500 ${buka ? "rotate-180" : ""}`}
           />
         </button>
       ) : (
@@ -89,14 +92,14 @@ function Kartu({ a, logo, lipat, buka, onBuka, onSalin, disalin }) {
               {berjarak(a.nomor)}
             </p>
             <div className="mt-3.5 flex items-center justify-between gap-3">
-              <p className="min-w-0 font-[family-name:var(--font-garamond)] text-[19px] leading-tight font-semibold text-[#F0DCAE]">
+              <p className="min-w-0 font-[family-name:var(--font-garamond)] text-[19px] leading-tight font-semibold text-[color:var(--w-f0dcae,#F0DCAE)]">
                 {a.nama}
               </p>
               <button
                 type="button"
                 onClick={onSalin}
                 aria-label={`Salin nomor ${a.bank}`}
-                className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[#E3C98F]/70 px-4 text-[15px] font-semibold active:bg-white/15 ${FOKUS_TERANG}`}
+                className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[color:var(--w-e3c98f,#E3C98F)]/70 px-4 text-[15px] font-semibold active:bg-white/15 ${FOKUS_TERANG}`}
               >
                 {disalin ? (
                   <Check aria-hidden="true" size={17} />
@@ -116,7 +119,7 @@ function Kartu({ a, logo, lipat, buka, onBuka, onSalin, disalin }) {
 function KartuQris({ a, logo }) {
   const nama = a.bank || "QRIS";
   return (
-    <div className="rounded-2xl bg-[#FBF6EA] p-5 text-center text-[#2A1512]">
+    <div className="rounded-2xl bg-[color:var(--w-fbf6ea,#FBF6EA)] p-5 text-center text-[color:var(--w-2a1512,#2A1512)]">
       {logo?.qris && /^qris$/i.test(nama) ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -136,7 +139,7 @@ function KartuQris({ a, logo }) {
       {a.nama && <p className="mt-2">atas nama {a.nama}</p>}
       <a
         href={`${a.gambar}?download=qris.jpg`}
-        className={`mt-3 inline-flex min-h-11 items-center rounded-full bg-[#3A1719] px-5 font-semibold text-white ${FOKUS_TERANG}`}
+        className={`mt-3 inline-flex min-h-11 items-center rounded-full bg-[color:var(--w-3a1719,#3A1719)] px-5 font-semibold text-white ${FOKUS_TERANG}`}
       >
         Simpan gambarnya
       </a>

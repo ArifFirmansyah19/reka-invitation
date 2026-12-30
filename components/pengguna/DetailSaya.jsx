@@ -6,6 +6,7 @@ import {
   LockKeyhole,
   Images,
   Megaphone,
+  MessageSquareQuote,
   Mic,
   Shuffle,
   Users,
@@ -13,19 +14,20 @@ import {
 import Link from "next/link";
 import { Status, waktuAcara } from "@/components/admin/Bagian";
 import BagikanTautan from "@/components/admin/BagikanTautan";
-import { FormAksi, TombolAksi } from "@/components/admin/Formulir";
+import { TombolAksi } from "@/components/admin/Formulir";
 import HasilTamu from "@/components/admin/HasilTamu";
-import { KOLOM, gayaTombol } from "@/components/admin/gaya";
+import { gayaTombol } from "@/components/admin/gaya";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import KartuEdit from "@/components/studio/KartuEdit";
 import { HargaCoret } from "@/components/HargaTema";
+import { pelangganBolehEdit } from "@/lib/hakEdit";
 import { rupiah } from "@/lib/paket";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import {
   hapusUcapanSaya,
   hapusUndanganSaya,
+  izinAdminSaya,
   izinFeedSaya,
-  kirimTestimoni,
 } from "./aksi";
 import DataAdmin from "./DataAdmin";
 import { langkah, panduan, statusSaya } from "./langkah";
@@ -40,7 +42,6 @@ export default function DetailSaya({
   desain,
   situs,
   alamatFoto,
-  testimoni,
   kontak = [],
   kirimData = [],
 }) {
@@ -62,6 +63,7 @@ export default function DetailSaya({
     status_pesanan: pesanan.status,
     cara: pesanan.cara,
     data_dikirim_pada: pesanan.data_dikirim_pada,
+    dari_admin: pesanan.dari_admin,
     bayar: bukti,
   });
   const pandu = panduan(u);
@@ -104,6 +106,16 @@ export default function DetailSaya({
       nama: "GaleryManten",
       ket: "Foto dari HP tamu lewat kode QR",
     },
+    ...(pernahTayang && lunas
+      ? [
+          {
+            href: `/user/testimoni?undangan=${u.id}`,
+            Ikon: MessageSquareQuote,
+            nama: "Testimoni",
+            ket: "Ceritakan pengalamanmu memakai Reka",
+          },
+        ]
+      : []),
   ];
   return (
     <>
@@ -134,7 +146,7 @@ export default function DetailSaya({
           <Eye aria-hidden="true" size={18} />
           {u.keadaan === "aktif" ? "Buka undangan" : "Lihat hasil"}
         </Link>
-        {!batal && (
+        {!batal && pelangganBolehEdit(u) && (
           <Link
             href={`/pratinjau/${u.id}`}
             target="_blank"
@@ -158,13 +170,30 @@ export default function DetailSaya({
                 Isinya sudah dikunci
               </h2>
               <p className="mt-1.5 max-w-[56ch] text-redup">
-                Undanganmu sudah tayang. Kalau ada yang perlu dibetulkan, admin
-                yang mengubahkan.{" "}
+                {dibuatkan
+                  ? "Undanganmu sudah tayang. Kalau ada yang perlu dibetulkan, kabari admin."
+                  : u.izin_admin
+                    ? "Admin sedang kamu izinkan mengubah undangan ini. Kabari bagian mana yang perlu dibetulkan."
+                    : "Undanganmu sudah tayang. Kalau ada yang perlu dibetulkan, izinkan admin mengubahnya dulu, lalu kabari."}{" "}
                 {sisaRevisi
                   ? `Sisa revisi: ${sisaRevisi} kali.`
                   : "Jatah revisimu sudah habis, tanyakan dulu ke admin."}
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
+                {!dibuatkan && (
+                  <TombolAksi
+                    aksi={izinAdminSaya}
+                    data={{ id: u.id, boleh: u.izin_admin ? "tidak" : "ya" }}
+                    gaya={u.izin_admin ? "teks" : "utama"}
+                  >
+                    {u.izin_admin
+                      ? "Cabut izin admin"
+                      : "Izinkan admin mengubah"}
+                  </TombolAksi>
+                )}
+                <Link href="/user/chat" className={gayaTombol("garis")}>
+                  Chat admin
+                </Link>
                 {kontak.map((k) => (
                   <a
                     key={k.href}
@@ -191,10 +220,11 @@ export default function DetailSaya({
             <DataAdmin
               {...formulir}
               lunas={lunas}
-              kirim={lunas || pesanan.data_dikirim_pada ? kirimData : null}
+              dariAdmin={pesanan.dari_admin}
+              kirim={pelangganBolehEdit(u) && !lunas ? null : kirimData}
             />
           )}
-          {!lunas && bukti !== "menunggu" && (
+          {!lunas && bukti !== "menunggu" && pelangganBolehEdit(u) && (
             <div className="mt-12 border-t border-garis pt-6">
               <TombolAksi
                 aksi={hapusUndanganSaya}
@@ -316,34 +346,6 @@ export default function DetailSaya({
             <section>
               <h2 className={`mb-4 ${JUDUL}`}>Bagikan</h2>
               <BagikanTautan alamat={`${situs}/u/${u.slug}`} />
-            </section>
-          )}
-          {pernahTayang && (
-            <section>
-              <h2 id="judul-cerita" className={JUDUL}>
-                Ceritakan pengalamanmu
-              </h2>
-              <p className="mt-1 mb-4 text-redup">
-                {testimoni?.status === "tampil"
-                  ? "Ceritamu tampil di halaman depan Reka. Kalau diubah, admin mengeceknya lagi."
-                  : testimoni?.status === "menunggu"
-                    ? "Ceritamu sedang dicek admin."
-                    : "Boleh tampil di halaman depan Reka bersama nama panggilanmu dan pasangan, setelah dicek admin."}
-              </p>
-              <FormAksi aksi={kirimTestimoni} tombol="Kirim cerita">
-                <input type="hidden" name="id" value={u.id} />
-                <textarea
-                  name="isi"
-                  aria-labelledby="judul-cerita"
-                  required
-                  minLength={10}
-                  maxLength={280}
-                  rows={4}
-                  defaultValue={testimoni?.isi}
-                  placeholder="Bagian mana yang paling membantu?"
-                  className={KOLOM}
-                />
-              </FormAksi>
             </section>
           )}
           {pernahTayang && <HasilTamu u={u} aksiHapus={hapusUcapanSaya} />}

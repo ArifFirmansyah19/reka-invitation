@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   GAGAL,
@@ -9,6 +9,7 @@ import {
   TANGGAL,
   UUID,
   WA_SALAH,
+  acaraSiap,
   angka,
   bacaUndangan,
   fotoBuangan,
@@ -16,7 +17,8 @@ import {
   teks,
 } from "@/lib/isian";
 import { batasFotoTema } from "@/lib/batasFoto";
-import { ambilKatalog } from "@/lib/katalog";
+import { MILIK } from "@/lib/hakEdit";
+import { TANDA_KATALOG, ambilKatalog } from "@/lib/katalog";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { ambilSatuSaya, dbSaya, rpcSaya, tokenSaya } from "@/lib/pengguna";
 import { pesanData } from "@/lib/pesanAdmin";
@@ -61,6 +63,7 @@ export async function pesanUndangan(_, isi) {
 }
 
 const GALAT_SIMPAN = {
+  ...MILIK,
   dipakai: SLUG_DIPAKAI,
   tema: { galat: "Tema itu sudah tidak tersedia. Pilih yang lain." },
   foto: { galat: "Jumlah foto melewati batas paket undanganmu." },
@@ -254,6 +257,20 @@ export async function kirimDataAdmin(_, isi) {
   };
 }
 
+// Selama diizinkan, admin boleh membetulkan undangan buatan pelanggan
+export async function izinAdminSaya(_, isi) {
+  const id = teks(isi, "id");
+  if (!UUID.test(id)) return GAGAL;
+  const boleh = teks(isi, "boleh") === "ya";
+  const { data } = await rpcSaya("atur_izin_admin", {
+    p_undangan: id,
+    p_boleh: boleh,
+  });
+  if (data !== "ok") return GAGAL;
+  revalidatePath("/admin", "layout");
+  return selesai(boleh ? "Admin sudah boleh mengubah." : "Izinnya dicabut.");
+}
+
 export async function izinFeedSaya(_, isi) {
   const id = teks(isi, "id");
   if (!UUID.test(id)) return GAGAL;
@@ -267,26 +284,59 @@ export async function izinFeedSaya(_, isi) {
 }
 
 const HASIL_TESTIMONI = {
-  belum_tayang: { galat: "Bisa ditulis setelah undanganmu tayang." },
+  belum_tayang: {
+    galat: "Testimoni hanya untuk undangan yang sudah dibayar dan tayang.",
+  },
   panjang: { galat: "Tulis 10 sampai 280 huruf, ya." },
+  rating: { galat: "Beri bintangnya dulu, ya." },
+  foto: { galat: "Fotonya belum terunggah. Pilih lagi, lalu kirim." },
 };
+
+const fotoTestimoni = async (id) =>
+  (await dbSaya(`testimoni?select=foto&undangan_id=eq.${id}`)).data?.[0]?.foto;
 
 export async function kirimTestimoni(_, isi) {
   const id = teks(isi, "id");
+  const foto = teks(isi, "foto");
+  const rating = angka(isi, "rating", 1, 5);
   if (!UUID.test(id)) return GAGAL;
+  if (!rating) return HASIL_TESTIMONI.rating;
+  if (!foto) return HASIL_TESTIMONI.foto;
+  const lama = await fotoTestimoni(id);
   const { data } = await rpcSaya("kirim_testimoni", {
     p_undangan: id,
     p_isi: teks(isi, "isi", 400),
+    p_rating: rating,
+    p_foto: foto,
+    p_boleh_ig: isi.get("boleh_ig") === "ya",
   });
   if (data !== "ok") return HASIL_TESTIMONI[data] ?? GAGAL;
+  if (lama && lama !== foto)
+    await hapusBerkas("testimoni", [lama], await tokenSaya());
+  // Yang tadinya tampil di website turun dulu sampai dicek lagi
+  updateTag(TANDA_KATALOG);
   revalidatePath("/admin/testimoni");
-  return selesai("Terima kasih! Tampil setelah dicek admin.");
+  return selesai("Terima kasih! Testimonimu sudah sampai ke admin.");
+}
+
+export async function hapusTestimoniSaya(_, isi) {
+  const id = teks(isi, "id");
+  if (!UUID.test(id)) return GAGAL;
+  const lama = await fotoTestimoni(id);
+  const { data } = await dbSaya(`testimoni?undangan_id=eq.${id}`, {
+    metode: "DELETE",
+  });
+  if (!data?.length) return GAGAL;
+  if (lama) await hapusBerkas("testimoni", [lama], await tokenSaya());
+  updateTag(TANDA_KATALOG);
+  revalidatePath("/admin/testimoni");
+  return selesai("Testimoni dihapus.");
 }
 
 export async function ajukanSaya(_, isi) {
   const u = await ambilSatuSaya(teks(isi, "id"));
   if (!u) return GAGAL;
-  if (!u.isi.acara?.length || !u.isi.tempat?.nama)
+  if (!acaraSiap(u.isi.acara).length || !u.isi.tempat?.nama)
     return { galat: "Isi jam acara dan nama tempat, lalu simpan dulu." };
   const { data } = await rpcSaya("ajukan_tayang", { p_undangan: u.id });
   const kabar = HASIL_TAYANG[data] ?? GAGAL;
@@ -300,12 +350,12 @@ export async function hapusUndanganSaya(_, isi) {
   if (data !== "ok")
     return {
       galat:
-        "Undangan yang sudah dibayar atau buktinya sedang dicek tidak bisa dihapus.",
+        "Tidak bisa dihapus, karena sudah dibayar, buktinya sedang dicek, atau disusun admin.",
     };
   const foto = fotoBuangan(u.isi, null);
   if (foto.length) await hapusBerkas("undangan", foto, await tokenSaya());
   revalidatePath("/user", "layout");
-  redirect("/user");
+  redirect("/user/draf");
 }
 
 export async function hapusUcapanSaya(_, isi) {

@@ -70,7 +70,9 @@ const Isi = ({ u, tema }) => (
     </span>
     <span className="text-sm md:text-base">
       <span className="font-semibold">{waktuAcara(u.sisa)}</span>
-      <span className="block text-sm text-redup">Tema {tema}</span>
+      <span className="block text-sm text-redup">
+        Tema {tema}, dibuat {u.cara === "admin" ? "admin" : "pelanggan"}
+      </span>
     </span>
     <span className="text-sm md:text-base">
       <span className="font-semibold">Dibuka {u.dibuka} kali</span>

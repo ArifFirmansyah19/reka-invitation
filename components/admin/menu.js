@@ -4,20 +4,25 @@ import {
   BadgePercent,
   Banknote,
   Bell,
+  CircleCheckBig,
   CircleHelp,
   CircleUser,
   DatabaseBackup,
+  FilePenLine,
   FileText,
+  HardDrive,
+  History,
   Images,
   LayoutDashboard,
   ListChecks,
   MailOpen,
   Megaphone,
-  Menu,
+  Mic,
   MessageCircle,
   MessageSquareQuote,
   Music,
   Palette,
+  Quote,
   ReceiptText,
   Settings,
   ShieldCheck,
@@ -51,8 +56,13 @@ export const MENU = [
       { href: "/admin/musik", nama: "Musik", Ikon: Music },
       { href: "/admin/rekabooth", nama: "RekaBooth", Ikon: Aperture },
       { href: "/admin/galeri", nama: "GaleryManten", Ikon: Camera },
+      { href: "/admin/kutipan", nama: "Kutipan", Ikon: Quote },
       { href: "/admin/konten", nama: "Konten Instagram", Ikon: Images },
-      { href: "/admin/testimoni", nama: "Testimoni", Ikon: MessageSquareQuote },
+      {
+        href: "/admin/testimoni",
+        nama: "Testimoni pelanggan",
+        Ikon: MessageSquareQuote,
+      },
       { href: "/admin/bantuan", nama: "Bantuan", Ikon: CircleHelp },
     ],
   },
@@ -64,6 +74,7 @@ export const MENU = [
       { href: "/admin/promo", nama: "Promo", Ikon: BadgePercent },
       { href: "/admin/keuangan", nama: "Keuangan", Ikon: Wallet },
       { href: "/admin/tim", nama: "Tim admin", Ikon: ShieldCheck },
+      { href: "/admin/penyimpanan", nama: "Penyimpanan", Ikon: HardDrive },
       { href: "/admin/cadangan", nama: "Cadangan", Ikon: DatabaseBackup },
       { href: "/admin/pengaturan", nama: "Pengaturan", Ikon: Settings },
     ],
@@ -124,37 +135,130 @@ function barAdmin(jalur) {
   };
 }
 
+// ket: penjelasan singkat di menu samping HP, supaya yang baru pertama kali
+// membuka langsung tahu isinya
 const MENU_PENGGUNA = [
   {
+    nama: "Undangan",
     isi: [
       {
         href: "/user",
         nama: "Undangan saya",
         pendek: "Undangan",
+        ket: "Semua undanganmu",
         Ikon: MailOpen,
       },
-      { href: "/user/blast", nama: "WA Blast", Ikon: Megaphone },
       {
-        href: "/user/tamu",
-        nama: "Tamu",
-        Ikon: Users,
+        href: "/user/tema",
+        nama: "Lihat tema",
+        ket: "Contoh semua tema",
+        Ikon: Palette,
       },
-      { href: "/user/booth", nama: "RekaBooth", Ikon: Aperture },
-      { href: "/user/buat", nama: "Buat undangan", Ikon: SquarePen },
+      {
+        href: "/user/buat",
+        nama: "Buat undangan",
+        ket: "Pilih tema, lalu isi datanya",
+        Ikon: SquarePen,
+      },
+      {
+        href: "/user/draf",
+        nama: "Draf undangan",
+        ket: "Yang belum tayang",
+        Ikon: FilePenLine,
+      },
+      {
+        href: "/user/aktif",
+        nama: "Undangan aktif",
+        ket: "Yang bisa dibuka tamu",
+        Ikon: CircleCheckBig,
+      },
       {
         href: "/user/bayar",
         nama: "Keranjang",
+        ket: "Tagihan dan pembayaran",
         Ikon: ShoppingBag,
       },
-      { href: "/user/chat", nama: "Chat admin", Ikon: MessageCircle },
+      {
+        href: "/user/riwayat",
+        nama: "Riwayat pemesanan",
+        ket: "Semua pesanan dan invoice",
+        Ikon: History,
+      },
+    ],
+  },
+  {
+    nama: "Untuk tamu",
+    isi: [
+      {
+        href: "/user/blast",
+        nama: "WA Blast",
+        ket: "Kirim undangan ke semua tamu",
+        Ikon: Megaphone,
+      },
+      {
+        href: "/user/tamu",
+        nama: "Tamu",
+        ket: "Siapa yang hadir dan ucapannya",
+        Ikon: Users,
+      },
+      {
+        href: "/user/booth",
+        nama: "RekaBooth",
+        ket: "Photobooth di HP tamu",
+        Ikon: Aperture,
+      },
+      {
+        href: "/user/suara",
+        nama: "RekaVoice",
+        ket: "Tamu merekam ucapannya",
+        Ikon: Mic,
+      },
+      {
+        href: "/user/galeri",
+        nama: "GaleryManten",
+        ket: "Kumpulan foto dari HP tamu",
+        Ikon: Camera,
+      },
+    ],
+  },
+  {
+    nama: "Ceritamu",
+    isi: [
+      {
+        href: "/user/testimoni",
+        nama: "Testimoni",
+        ket: "Foto terbaik, bintang, dan cerita",
+        Ikon: MessageSquareQuote,
+      },
+    ],
+  },
+  {
+    nama: "Bantuan dan akun",
+    isi: [
+      {
+        href: "/user/chat",
+        nama: "Chat admin",
+        ket: "Tanya apa saja di sini",
+        Ikon: MessageCircle,
+      },
+      {
+        href: "/user/cara-pesan",
+        nama: "Cara pesan",
+        ket: "Panduan langkah demi langkah",
+        Ikon: ListChecks,
+      },
+      {
+        href: "/user/bantuan",
+        nama: "Bantuan",
+        ket: "Jawaban yang sering ditanyakan",
+        Ikon: CircleHelp,
+      },
       {
         href: "/user/akun",
         nama: "Akun saya",
-        pendek: "Akun",
+        ket: "Nama, foto, dan kata sandi",
         Ikon: CircleUser,
       },
-      { href: "/user/cara-pesan", nama: "Cara pesan", Ikon: ListChecks },
-      { href: "/user/bantuan", nama: "Bantuan", Ikon: CircleHelp },
     ],
   },
 ];
@@ -178,18 +282,29 @@ function barPengguna(jalur) {
       return { judul: "Checkout", kembali: "/user/bayar" };
     return { judul: "Atur undangan", kembali: "/user" };
   }
+  const daftar = {
+    "/user/tema": "Lihat tema",
+    "/user/draf": "Draf undangan",
+    "/user/aktif": "Undangan aktif",
+    "/user/testimoni": "Testimoni",
+    "/user/riwayat": "Riwayat pemesanan",
+  }[jalur];
+  if (daftar) return { judul: daftar, kembali: "/user" };
   if (jalur === "/user/booth") return { judul: "RekaBooth", kembali: "/user" };
+  if (jalur === "/user/suara") return { judul: "RekaVoice", kembali: "/user" };
+  if (jalur === "/user/galeri")
+    return { judul: "GaleryManten", kembali: "/user" };
   if (jalur === "/user/blast") return { judul: "WA Blast", kembali: "/user" };
   if (jalur === "/user/buat")
     return { judul: "Buat undangan", kembali: "/user" };
   if (jalur === "/user/chat") return { judul: "Chat admin", kembali: "/user" };
   if (jalur === "/user/cara-pesan")
-    return { judul: "Cara pesan", kembali: "/user/akun" };
-  if (jalur === "/user/bantuan")
-    return { judul: "Bantuan", kembali: "/user/akun" };
+    return { judul: "Cara pesan", kembali: "/user" };
+  if (jalur === "/user/bantuan") return { judul: "Bantuan", kembali: "/user" };
   return {
     judul:
-      MENU_PENGGUNA[0].isi.find((m) => aktif(jalur, m.href))?.nama ?? "Reka",
+      MENU_PENGGUNA.flatMap((k) => k.isi).find((m) => aktif(jalur, m.href))
+        ?.nama ?? "Reka",
   };
 }
 
@@ -207,10 +322,7 @@ export const AREA = {
     buat: "/admin/buat",
     menu: MENU,
     barAtas: barAdmin,
-    tab: [
-      ...ambilTab(MENU, "/admin", "/admin/pesanan", "/admin/undangan"),
-      { href: LAINNYA, nama: "Lainnya", Ikon: Menu },
-    ],
+    tab: ambilTab(MENU, "/admin", "/admin/pesanan", "/admin/undangan"),
   },
   pengguna: {
     label: "Menu",
@@ -221,12 +333,6 @@ export const AREA = {
     buat: "/user/buat",
     menu: MENU_PENGGUNA,
     barAtas: barPengguna,
-    tab: ambilTab(
-      MENU_PENGGUNA,
-      "/user",
-      "/user/tamu",
-      "/user/bayar",
-      "/user/akun",
-    ),
+    tab: ambilTab(MENU_PENGGUNA, "/user", "/user/tamu", "/user/bayar"),
   },
 };

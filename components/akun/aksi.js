@@ -125,8 +125,23 @@ const KODE_SALAH = "Kodenya salah atau sudah kedaluwarsa. Periksa lagi.";
 const SERING = "Terlalu sering meminta kode. Tunggu sebentar, lalu coba lagi.";
 
 // Langkah pertama: kirim kode ke email atau WhatsApp. Jawabannya sama untuk
-// kontak yang terdaftar maupun tidak.
-export async function lupaSandi(_, isi) {
+// kontak yang terdaftar maupun tidak. sudah: kodenya pernah dikirim ke kontak
+// itu, jadi kirim ulang yang gagal tidak menutup kolom kodenya.
+export async function lupaSandi(lama, isi) {
+  const hasil = await kirimKodeLupa(isi);
+  const sama =
+    lama?.sudah &&
+    ["cara", "email", "whatsapp"].every(
+      (k) => (lama.nilai[k] ?? "") === (hasil.nilai[k] ?? ""),
+    );
+  return {
+    ...hasil,
+    sudah: Boolean(hasil.terkirim || sama),
+    terkirim: hasil.terkirim ? Date.now() : (sama && lama.terkirim) || 0,
+  };
+}
+
+async function kirimKodeLupa(isi) {
   if (isi.get("cara") === "whatsapp") {
     const tertulis = teks(isi, "whatsapp", 30);
     const nomor = nomorWa(tertulis);
@@ -154,19 +169,23 @@ export async function lupaSandi(_, isi) {
   // apakah sebuah email terdaftar di Reka.
   if (kode === "jaringan" || /rate_limit/.test(kode ?? ""))
     return { nilai, galat };
+  // Biasanya karena pengirim email (SMTP) di Supabase belum diatur
+  if (kode) console.error("Kode lupa sandi tidak terkirim:", kode);
   return { nilai, terkirim: true };
 }
 
 // Langkah kedua: kodenya benar, jadi boleh membuat kata sandi baru
 export async function cekKode(_, isi) {
+  // ke: tanda jawaban baru, supaya kotak kodenya dikosongkan
+  const salah = (galat) => ({ galat, ke: Date.now() });
   const kode = teks(isi, "kode", 12).replace(/\D/g, "");
-  if (!/^\d{6,8}$/.test(kode)) return { galat: "Tulis kodenya lengkap." };
+  if (!/^\d{6,8}$/.test(kode)) return salah("Tulis kodenya lengkap.");
   const nomor = nomorWa(teks(isi, "whatsapp", 30));
   let sesi;
   if (isi.get("cara") === "whatsapp") {
     const hasil = await fungsi("akun-wa", { tindakan: "pulih", nomor, kode });
     if (!hasil.sesi)
-      return { galat: hasil.kode === "sering" ? SERING : KODE_SALAH };
+      return salah(hasil.kode === "sering" ? SERING : KODE_SALAH);
     sesi = hasil.sesi;
   } else {
     const { data, galat } = await panggil("/verify", {
@@ -176,11 +195,11 @@ export async function cekKode(_, isi) {
         token: kode,
       },
     });
-    if (galat) return { galat };
+    if (galat) return salah(galat);
     sesi = data;
   }
   const akses = await ambilAkses(sesi.access_token);
-  if (!akses?.aktif) return { galat: "Akun ini dinonaktifkan. Hubungi admin." };
+  if (!akses?.aktif) return salah("Akun ini dinonaktifkan. Hubungi admin.");
   const cookie = await cookies();
   simpanSesi(cookie, sesi);
   tandaiPulih(cookie);

@@ -26,9 +26,11 @@ import {
   muncul,
 } from "./BagianSeulanga";
 import Rumoh, { Bingkai, Luruh, NamaCahaya, Sudut } from "./Rumoh";
+import GambarTema from "./GambarTema";
 import gaya from "./Rumoh.module.css";
 import TombolBuka from "./TombolBuka";
 import Susun from "./Susun";
+import AyatArab, { pakaiArti } from "./AyatArab";
 
 // Lama adegan masuk lewat pintu rumah, dalam detik
 const MASUK = 3.08;
@@ -95,11 +97,11 @@ export function SampulSeulanga({ data, tamu, terbuka, onBuka }) {
           {uraiTanggal(data.tanggal).titik}
         </p>
         <p
-          className={`mx-auto mt-[2.8cqh] max-w-[80cqw] text-[#F3E6CB] ${gaya.muncul}`}
+          className={`mx-auto mt-[2.8cqh] max-w-[80cqw] text-[color:var(--w-f3e6cb,#F3E6CB)] ${gaya.muncul}`}
           style={{ "--awal": "3.9s" }}
         >
           <span className="block text-[15px] leading-tight">Kepada Yth.</span>
-          <span className="mt-1 line-clamp-2 font-[family-name:var(--font-garamond)] text-[22px] leading-[1.15] font-semibold text-balance text-[#F6E3B4]">
+          <span className="mt-1 line-clamp-2 font-[family-name:var(--font-garamond)] text-[22px] leading-[1.15] font-semibold text-balance text-[color:var(--w-f6e3b4,#F6E3B4)]">
             {tamu}
           </span>
         </p>
@@ -107,7 +109,7 @@ export function SampulSeulanga({ data, tamu, terbuka, onBuka }) {
           <TombolBuka
             onClick={onBuka}
             disabled={terbuka}
-            className={`mt-[2.4cqh] bg-[#1F120C]/70 text-[#F6E3B4] ${FOKUS_TERANG}`}
+            className={`mt-[2.4cqh] bg-[color:var(--w-1f120c,#1F120C)]/70 text-[color:var(--w-f6e3b4,#F6E3B4)] ${FOKUS_TERANG}`}
           />
         </div>
       </Rumoh>
@@ -234,7 +236,7 @@ function Ayat() {
         <p className="mx-auto mt-7 max-w-[34ch] text-balance">
           <Ketik teks={ARTI} mulai={mulaiArti} />
         </p>
-        <p className="mt-4 font-semibold text-[#E6CB95]">
+        <p className="mt-4 font-semibold text-[color:var(--w-e6cb95,#E6CB95)]">
           <Ketik teks={SURAH} mulai={mulaiSurah} />
         </p>
       </div>
@@ -255,11 +257,16 @@ function Awan() {
         <svg key={lapis} viewBox="0 0 960 150" preserveAspectRatio="none">
           {[0, 1, 2, 3].map((i) => (
             <g key={i} transform={`translate(${i * 240} 0)`}>
-              <path d={AWAN} fill={lapis ? "#2A1810" : "#38221A"} />
+              <path
+                d={AWAN}
+                fill={
+                  lapis ? "var(--w-2a1810,#2A1810)" : "var(--w-38221a,#38221A)"
+                }
+              />
               <path
                 d={IKAL}
                 fill="none"
-                stroke="#D8B77C"
+                stroke="var(--w-d8b77c,#D8B77C)"
                 strokeOpacity={lapis ? 0.34 : 0.2}
                 strokeWidth="1.3"
                 strokeLinecap="round"
@@ -308,9 +315,9 @@ function Cincin({ nama, nilai, sisa, besar = false }) {
               key={i}
               d={kelopak}
               transform={`rotate(${(360 / (besar ? 12 : 8)) * i})`}
-              fill="#C9A566"
+              fill="var(--w-c9a566,#C9A566)"
               fillOpacity=".07"
-              stroke="#C9A566"
+              stroke="var(--w-c9a566,#C9A566)"
               strokeOpacity=".28"
               strokeWidth=".5"
             />
@@ -319,14 +326,14 @@ function Cincin({ nama, nilai, sisa, besar = false }) {
         <circle
           r="46"
           fill="none"
-          stroke="#C9A566"
+          stroke="var(--w-c9a566,#C9A566)"
           strokeOpacity=".22"
           strokeWidth={besar ? 1 : 1.6}
         />
         <circle
           r="46"
           fill="none"
-          stroke="#E6CB95"
+          stroke="var(--w-e6cb95,#E6CB95)"
           strokeWidth={besar ? 1.4 : 2.4}
           strokeLinecap="round"
           pathLength="100"
@@ -338,11 +345,11 @@ function Cincin({ nama, nilai, sisa, besar = false }) {
       {/* eslint-disable @next/next/no-img-element */}
       {besar ? (
         <div aria-hidden="true" className={gaya.karangan}>
-          <img src="/tema/seulanga/karangan-daun.webp" alt="" />
-          <img src="/tema/seulanga/karangan-bunga.webp" alt="" />
+          <GambarTema src="/tema/seulanga/karangan-daun.webp" alt="" />
+          <GambarTema src="/tema/seulanga/karangan-bunga.webp" alt="" />
         </div>
       ) : (
-        <img
+        <GambarTema
           src="/tema/seulanga/tangkai.webp"
           alt=""
           className={gaya.tangkai}
@@ -355,13 +362,18 @@ function Cincin({ nama, nilai, sisa, besar = false }) {
         className="absolute inset-0 size-full overflow-visible"
       >
         <g className={gaya.busur} style={{ rotate: `${sisa * 360}deg` }}>
-          <circle cy="-46" r={besar ? 5 : 8} fill="#F5B256" opacity=".22" />
-          <circle cy="-46" r={besar ? 1.9 : 3} fill="#FFF3D2" />
+          <circle
+            cy="-46"
+            r={besar ? 5 : 8}
+            fill="var(--w-f5b256,#F5B256)"
+            opacity=".22"
+          />
+          <circle cy="-46" r={besar ? 1.9 : 3} fill="var(--w-fff3d2,#FFF3D2)" />
         </g>
       </svg>
       <p className="absolute inset-0 flex flex-col items-center justify-center">
         <span
-          className={`font-[family-name:var(--font-garamond)] leading-none font-semibold text-[#F6E3B4] lining-nums tabular-nums ${besar ? "text-[76px]" : "text-[36px]"}`}
+          className={`font-[family-name:var(--font-garamond)] leading-none font-semibold text-[color:var(--w-f6e3b4,#F6E3B4)] lining-nums tabular-nums ${besar ? "text-[76px]" : "text-[36px]"}`}
         >
           <Angka nilai={nilai} />
         </span>
@@ -458,7 +470,7 @@ function HalamanAcara({ tema, data }) {
                   <p className="mt-5 text-lg font-semibold">
                     {panjang.split(",")[0]}
                   </p>
-                  <p className="mt-1 font-[family-name:var(--font-garamond)] font-semibold text-[#F6E3B4]">
+                  <p className="mt-1 font-[family-name:var(--font-garamond)] font-semibold text-[color:var(--w-f6e3b4,#F6E3B4)]">
                     <span className="block text-[92px] leading-[0.9] lining-nums">
                       {angka}
                     </span>
@@ -479,7 +491,7 @@ function HalamanAcara({ tema, data }) {
                   href={tautanPeta(tempat)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${tombol} bg-[#CDB080] text-[#1F120C]`}
+                  className={`${tombol} bg-[color:var(--w-cdb080,#CDB080)] text-[color:var(--w-1f120c,#1F120C)]`}
                 >
                   Buka peta
                 </a>
@@ -487,7 +499,7 @@ function HalamanAcara({ tema, data }) {
                   href={tautanKalender(data, kelompok[n])}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${tombol} border-[1.5px] border-[#CDB080]/60 text-[#F3E6CB]`}
+                  className={`${tombol} border-[1.5px] border-[color:var(--w-cdb080,#CDB080)]/60 text-[color:var(--w-f3e6cb,#F3E6CB)]`}
                 >
                   Simpan ke kalender
                 </a>
@@ -511,7 +523,11 @@ function HalamanAcara({ tema, data }) {
       <div aria-hidden="true" className={gaya.tirai} />
       <div aria-hidden="true" className={`${gaya.tirai} ${gaya.tiraikanan}`} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/tema/seulanga/lambai.webp" alt="" className={gaya.lambai} />
+      <GambarTema
+        src="/tema/seulanga/lambai.webp"
+        alt=""
+        className={gaya.lambai}
+      />
     </section>
   );
 }
@@ -611,7 +627,7 @@ export default function Seulanga({
               </Taman>
               <motion.div {...muncul()} className="relative text-center">
                 <h2
-                  className={`font-[family-name:var(--font-garamond)] text-[min(29px,7.4vw)] leading-tight font-semibold text-[#F0DCAE] ${susun.salam ? "text-balance" : "whitespace-nowrap"}`}
+                  className={`font-[family-name:var(--font-garamond)] text-[min(29px,7.4vw)] leading-tight font-semibold text-[color:var(--w-f0dcae,#F0DCAE)] ${susun.salam ? "text-balance" : "whitespace-nowrap"}`}
                 >
                   {susun.salam ?? "Assalamualaikum Wr. Wb."}
                 </h2>
@@ -657,9 +673,12 @@ export default function Seulanga({
                 alt=""
                 className="mx-auto w-16 motion-safe:animate-ayun"
               />
-              <p className="mt-6 font-[family-name:var(--font-garamond)] text-[27px] leading-[1.25] font-semibold text-balance text-[#F0DCAE]">
-                {kutipan.teks}
-              </p>
+              <AyatArab k={kutipan} warna={"var(--w-f0dcae,#F0DCAE)"} />
+              {pakaiArti(kutipan) && (
+                <p className="mt-6 font-[family-name:var(--font-garamond)] text-[27px] leading-[1.25] font-semibold text-balance text-[color:var(--w-f0dcae,#F0DCAE)]">
+                  {kutipan.teks}
+                </p>
+              )}
               {kutipan.sumber && (
                 <footer className="mt-4">{kutipan.sumber}</footer>
               )}
@@ -670,12 +689,12 @@ export default function Seulanga({
       <motion.div {...muncul()} className="px-6 pt-10 pb-14 text-center">
         <div
           aria-hidden="true"
-          className="mx-auto mb-5 flex w-52 items-center gap-3 before:h-px before:flex-1 before:bg-linear-to-l before:from-[#CDB080]/70 before:to-transparent after:h-px after:flex-1 after:bg-linear-to-r after:from-[#CDB080]/70 after:to-transparent"
+          className="mx-auto mb-5 flex w-52 items-center gap-3 before:h-px before:flex-1 before:bg-linear-to-l before:from-[color:var(--w-cdb080,#CDB080)]/70 before:to-transparent after:h-px after:flex-1 after:bg-linear-to-r after:from-[color:var(--w-cdb080,#CDB080)]/70 after:to-transparent"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/tema/seulanga/bunga.svg" alt="" className="w-7" />
         </div>
-        <p className="mx-auto max-w-[34ch] font-[family-name:var(--font-garamond)] text-[18px] leading-[1.55] whitespace-pre-line font-semibold text-balance text-[#EADDC3]">
+        <p className="mx-auto max-w-[34ch] font-[family-name:var(--font-garamond)] text-[18px] leading-[1.55] whitespace-pre-line font-semibold text-balance text-[color:var(--w-eaddc3,#EADDC3)]">
           {susun.penutup ?? (
             <>
               {" "}
@@ -694,7 +713,7 @@ export default function Seulanga({
       <section className="relative aspect-9/16 w-full [mask-image:linear-gradient(transparent,#000_80px,#000_90%,transparent)]">
         <Rumoh>
           <p
-            className="mb-[1.6cqh] text-[40px] leading-none text-[#F0DCAE]"
+            className="mb-[1.6cqh] text-[40px] leading-none text-[color:var(--w-f0dcae,#F0DCAE)]"
             style={{ fontFamily: tema.font }}
           >
             Teurimong gaseh

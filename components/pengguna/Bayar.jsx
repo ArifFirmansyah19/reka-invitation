@@ -83,7 +83,16 @@ const Tujuan = ({ r, alamatFoto }) => (
     ) : (
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-redup">{r.nama}</p>
+          {r.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={r.logo}
+              alt={r.nama}
+              className="mb-1.5 h-8 w-24 object-contain object-left"
+            />
+          ) : (
+            <p className="text-redup">{r.nama}</p>
+          )}
           <p className="text-2xl font-bold tracking-[-0.01em] tabular-nums wrap-anywhere">
             {r.nomor}
           </p>

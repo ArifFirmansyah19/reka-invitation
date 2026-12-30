@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleCheckBig } from "lucide-react";
-import { useState } from "react";
+import Link from "next/link";
 import EditorUndangan from "@/components/admin/EditorUndangan";
 import { gayaTombol } from "@/components/admin/gaya";
 import { kirimDataAdmin } from "./aksi";
@@ -9,9 +9,9 @@ import { kirimDataAdmin } from "./aksi";
 // Untuk undangan yang dibuatkan admin: pelanggan mengisi datanya lengkap, lalu
 // WhatsApp admin terbuka dengan pesan yang sudah berisi datanya. kirim berisi
 // tautan WhatsApp tiap admin, null kalau datanya belum dikirim.
-export default function DataAdmin({ kirim, lunas, ...editor }) {
-  const [ubah, setUbah] = useState(false);
-  if (kirim && !ubah)
+export default function DataAdmin({ kirim, lunas, dariAdmin, ...editor }) {
+  // Setelah terkirim undangannya di tangan admin, jadi tidak diubah lagi di sini
+  if (kirim)
     return (
       <section
         id="isi-data"
@@ -19,34 +19,31 @@ export default function DataAdmin({ kirim, lunas, ...editor }) {
       >
         <h2 className="flex items-center gap-2.5 text-xl font-bold tracking-[-0.02em]">
           <CircleCheckBig aria-hidden="true" size={23} className="shrink-0" />
-          Datamu sudah terkirim
+          {dariAdmin ? "Undanganmu disusun admin" : "Datamu sudah terkirim"}
         </h2>
         <p className="mt-1.5 max-w-[54ch] text-pretty">
-          {lunas
-            ? "Admin sedang menyusunnya. Ada yang berubah? Kabari lewat WhatsApp."
-            : "Pesan WhatsApp-nya belum terkirim? Tekan tombol di bawah, lalu kirim."}
+          {lunas || dariAdmin
+            ? "Ada yang mau diubah? Kabari admin lewat chat."
+            : "Pesan WhatsApp-nya belum terkirim? Tekan tombol di bawah, lalu kirim. Ada yang berubah? Kabari admin lewat chat."}
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          {kirim.map((k, i) => (
+          <Link
+            href="/user/chat"
+            className={`max-sm:w-full ${gayaTombol("utama")}`}
+          >
+            Chat admin
+          </Link>
+          {kirim.map((k) => (
             <a
               key={k.href}
               href={k.href}
               target="_blank"
               rel="noopener noreferrer"
-              className={`max-sm:w-full ${gayaTombol(i ? "garis" : "utama")}`}
+              className={`max-sm:w-full ${gayaTombol("garis")}`}
             >
               WhatsApp {k.nama}
             </a>
           ))}
-          {!lunas && (
-            <button
-              type="button"
-              onClick={() => setUbah(true)}
-              className={gayaTombol("teks")}
-            >
-              Ubah data
-            </button>
-          )}
         </div>
       </section>
     );
@@ -66,7 +63,6 @@ export default function DataAdmin({ kirim, lunas, ...editor }) {
         untukAdmin
         onBerhasil={({ wa }) => {
           if (!wa) return;
-          setUbah(false);
           // Kalau browser menolak, tombol WhatsApp-nya tetap ada di halaman
           const tab = window.open(wa, "_blank");
           if (tab) tab.opener = null;

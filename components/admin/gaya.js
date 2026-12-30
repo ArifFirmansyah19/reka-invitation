@@ -1,6 +1,6 @@
 import { DASAR, FOKUS, TOMBOL_KECIL, UKURAN } from "@/components/landing/gaya";
 
-export const KOLOM = `min-h-12 w-full rounded border-[1.5px] border-tepi bg-white px-3 py-2 text-tinta max-lg:min-h-13 max-lg:rounded-xl max-lg:border max-lg:px-4 placeholder:text-redup ${FOKUS}`;
+export const KOLOM = `min-h-12 w-full rounded border-[1.5px] border-tepi bg-white px-3 py-2 text-tinta max-lg:min-h-13 max-lg:rounded-xl max-lg:border max-lg:px-4 placeholder:font-normal placeholder:text-redup/65 ${FOKUS}`;
 
 // Laptop: daftar bergaris. HP: kartu putih bersudut bulat, seperti aplikasi.
 export const DAFTAR =

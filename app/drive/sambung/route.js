@@ -12,7 +12,9 @@ export async function GET(request) {
   const untuk = ["suara", "galeri"].includes(isi.get("untuk"))
     ? isi.get("untuk")
     : "booth";
-  const { peran } = await wajibMasuk(`/user/undangan/${id}/${untuk}`);
+  const { peran, email, google } = await wajibMasuk(
+    `/user/undangan/${id}/${untuk}`,
+  );
   const dari =
     peran !== "pengguna" && isi.get("dari") === "admin" ? "admin" : "user";
   const [d, atur] = await Promise.all([
@@ -23,7 +25,10 @@ export async function GET(request) {
   const halaman = halamanTambahan(dari, d.id, untuk);
   const clientId = atur.data?.[0]?.google_client_id;
   if (!clientId) redirect(`${halaman}?drive=belum_siap`);
-  const { alamat, bekal } = await alamatIzin(clientId);
+  const { alamat, bekal } = await alamatIzin(
+    clientId,
+    google && isi.get("akun") === "saya" ? email : "",
+  );
   (await cookies()).set(
     COOKIE_DRIVE,
     JSON.stringify({ ...bekal, id: d.id, dari, untuk }),

@@ -5,11 +5,13 @@ import { useRef, useState } from "react";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
 import { uraiTanggal } from "@/lib/tanggal";
 import { HitungMundur, Instagram } from "./Bagian";
+import GambarTema from "./GambarTema";
 import Gerbang, { putarPintu } from "./Gerbang";
 import { Sela } from "./Kayon";
 import { potongan } from "./Penuh";
 import { bagianBiasa } from "./Rangkai";
 import Susun from "./Susun";
+import AyatArab, { pakaiArti } from "./AyatArab";
 
 // Sama dengan letak sampul di Undangan.jsx, supaya sambungannya tidak terlihat
 const KOTAK =
@@ -57,8 +59,7 @@ function Lengkung({ foto, label, className = "" }) {
         className="absolute inset-x-[14.5%] top-[6.6%] bottom-[6.4%] [border-radius:50%_50%_0_0/30%_30%_0_0]"
         style={{ background: foto }}
       />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <GambarTema
         src="/tema/regol/lengkung.webp"
         alt=""
         className="absolute inset-0 size-full"
@@ -197,12 +198,15 @@ export default function Regol({
           kutipan: kutipan?.teks && (
             <blockquote className="px-8 pt-18 pb-4 text-center">
               <Sela warna={tema.aksen} />
-              <p
-                className="mt-8 text-[25px] leading-[1.32] text-balance"
-                style={huruf}
-              >
-                {kutipan.teks}
-              </p>
+              <AyatArab k={kutipan} warna={tema.aksen} />
+              {pakaiArti(kutipan) && (
+                <p
+                  className="mt-8 text-[25px] leading-[1.32] text-balance"
+                  style={huruf}
+                >
+                  {kutipan.teks}
+                </p>
+              )}
               {kutipan.sumber && (
                 <footer className="mt-4">{kutipan.sumber}</footer>
               )}

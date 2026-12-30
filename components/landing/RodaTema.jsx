@@ -1,5 +1,6 @@
 "use client";
 
+import { Eye } from "lucide-react";
 import {
   AnimatePresence,
   animate,
@@ -9,10 +10,13 @@ import {
   useReducedMotion,
   useTransform,
 } from "motion/react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import HargaTema from "@/components/HargaTema";
+import { useKata } from "@/lib/bahasa";
 import Sampul, { BERGERAK } from "./Sampul";
-import { FOKUS_TERANG } from "./gaya";
+import { FOKUS_TERANG, TAUTAN_TERANG } from "./gaya";
 
 // Roda pemilih seperti roda zoom di kamera HP. Satu angka (pos) menggerakkan
 // roda dan sampulnya bersamaan, misalnya 2,5 berarti di antara tema ke-2 dan
@@ -72,13 +76,13 @@ function Gerakan({ tema, pasangan }) {
   );
 }
 
-function Kartu({ k, pos, tema, pasangan, gerak, onTekan }) {
+function Kartu({ k, pos, tema, pasangan, gerak, tengah, onTekan }) {
   const x = useTransform(pos, (p) => `${(k - p) * JARAK_KARTU}%`);
   const y = useTransform(pos, (p) => `${Math.min((k - p) ** 2, 6) * 2.4}%`);
   const rotate = useTransform(pos, (p) => (k - p) * 4);
   return (
     <motion.div
-      className="absolute inset-0 will-change-transform"
+      className={`absolute inset-0 will-change-transform ${tengah ? "cursor-pointer" : ""}`}
       style={{ x, y, rotate }}
       onTap={onTekan}
     >
@@ -118,6 +122,8 @@ export default function RodaTema({
   // Jari sempat menggeser, jadi angkatnya bukan ketukan
   const bergeser = useRef(false);
   const diam = useReducedMotion();
+  const router = useRouter();
+  const kata = useKata();
   const putaran = useTransform(pos, (p) => -(p - Math.round(p)) * SUDUT);
   const ambil = (k) =>
     daftar[((k % daftar.length) + daftar.length) % daftar.length];
@@ -226,8 +232,13 @@ export default function RodaTema({
               pos={pos}
               tema={ambil(kini + s)}
               pasangan={pasangan}
+              tengah={s === 0}
               gerak={s === 0 && !diam && bergerak(tema)}
-              onTekan={() => !bergeser.current && pindah(s)}
+              onTekan={() => {
+                if (bergeser.current) return;
+                if (s) pindah(s);
+                else router.push(`/demo/${ambil(kini).id}`);
+              }}
             />
           ))}
         </div>
@@ -308,6 +319,16 @@ export default function RodaTema({
           />
         </div>
       </motion.div>
+      <Link
+        href={`/demo/${tema.id}`}
+        aria-label={`${kata("Lihat undangan", "View invitation")} ${tema.nama}`}
+        className={`mx-auto mt-1 mb-2 flex! w-fit ${TAUTAN_TERANG} ${FOKUS_TERANG}`}
+      >
+        <Eye aria-hidden="true" size={18} />
+        {tema.siap
+          ? kata("Lihat undangan", "View invitation")
+          : kata("Lihat sampul", "View cover")}
+      </Link>
     </div>
   );
 }

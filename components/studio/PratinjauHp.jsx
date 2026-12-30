@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { PESAN } from "@/components/coba/pesan";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
 import { HargaCoret } from "@/components/HargaTema";
+import PilihWarna from "./PilihWarna";
 
 const PANAH = `grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-white/12 text-white transition-colors hover:bg-white/22 active:bg-white/30 lg:size-10 lg:bg-tinta/7 lg:text-tinta lg:hover:bg-tinta/14 ${FOKUS_TERANG} lg:focus-visible:outline-ceri`;
 
@@ -12,12 +13,15 @@ const PANAH = `grid size-12 shrink-0 cursor-pointer place-items-center rounded-f
 // penuh. Panahnya mengganti tema, isinya tetap.
 export default function PratinjauHp({
   bahan,
+  asli,
   langsung,
   sorot,
   terbuka,
   catatan,
   onTutup,
   onGeser,
+  warna,
+  onWarna,
 }) {
   const bingkai = useRef(null);
   const [siap, setSiap] = useState(0);
@@ -76,7 +80,7 @@ export default function PratinjauHp({
         <X aria-hidden="true" size={20} />
         Tutup, lanjut mengisi
       </button>
-      <div className="max-lg:min-h-0 max-lg:flex-1 lg:mx-auto lg:h-[min(592px,calc(100dvh-16.25rem))] lg:w-[288px] lg:overflow-clip lg:rounded-[30px] lg:ring-7 lg:ring-tinta">
+      <div className="max-lg:min-h-0 max-lg:flex-1 lg:mx-auto lg:h-[min(592px,calc(100dvh-20rem))] lg:w-[288px] lg:overflow-clip lg:rounded-[30px] lg:ring-7 lg:ring-tinta">
         <iframe
           ref={bingkai}
           src="/coba/layar"
@@ -86,7 +90,7 @@ export default function PratinjauHp({
           style={{ backgroundColor: tema.gelap }}
         />
       </div>
-      <div className="flex items-center gap-2 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:mx-auto lg:mt-3 lg:w-[302px] lg:px-0 lg:py-0">
+      <div className="flex items-center gap-2 px-4 py-3 lg:mx-auto lg:mt-3 lg:w-[302px] lg:px-0 lg:py-0">
         <button
           type="button"
           onClick={() => onGeser(-1)}
@@ -114,6 +118,9 @@ export default function PratinjauHp({
         >
           <ChevronRight aria-hidden="true" size={22} />
         </button>
+      </div>
+      <div className="px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:mx-auto lg:mt-3 lg:w-[302px] lg:px-0 lg:pb-0">
+        <PilihWarna ringkas tema={asli} dipilih={warna} onPilih={onWarna} />
       </div>
       {catatan && (
         <p className="mx-auto mt-2 w-[302px] text-center text-sm text-balance text-redup max-lg:hidden">

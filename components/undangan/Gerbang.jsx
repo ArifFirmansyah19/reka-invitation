@@ -1,11 +1,11 @@
 "use client";
 
 import { motion } from "motion/react";
+import GambarTema from "./GambarTema";
 
 const ASET = "/tema/regol";
 const Gambar = ({ nama, className }) => (
-  // eslint-disable-next-line @next/next/no-img-element
-  <img src={`${ASET}/${nama}.webp`} alt="" className={className} />
+  <GambarTema src={`${ASET}/${nama}.webp`} alt="" className={className} />
 );
 
 // sisi -1 daun pintu kiri, 1 kanan. Pintunya membuka ke dalam.
@@ -16,8 +16,8 @@ export const putarPintu = (sisi, sudut) => -sisi * sudut;
 export default function Gerbang({ foto, gerak }) {
   return (
     <>
-      <div className="absolute top-[20%] right-[24.5%] bottom-[17%] left-[24.5%] bg-[#B97A2E]">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,#FFF3CF,#F2C877_55%,#B97A2E)] motion-safe:animate-nyala" />
+      <div className="absolute top-[20%] right-[24.5%] bottom-[17%] left-[24.5%] bg-[color:var(--w-b97a2e,#B97A2E)]">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,var(--w-fff3cf,#FFF3CF),#F2C877_55%,var(--w-b97a2e,#B97A2E))] motion-safe:animate-nyala" />
         {/* Mulai di bawah ukiran atas supaya wajahnya tidak tertutup */}
         {foto && (
           <div

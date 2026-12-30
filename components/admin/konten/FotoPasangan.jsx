@@ -1,13 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { ImageUp } from "lucide-react";
+import { useEffect, useState } from "react";
 import { FOKUS } from "@/components/landing/gaya";
 import { GAYA, UKURAN, bulanAcara, gambarPasangan } from "@/lib/feed";
+import { siapkanFoto } from "@/lib/foto";
 import { tautanWhatsApp } from "@/lib/kontak";
+import { hariJakarta } from "@/lib/tanggal";
 import { Kosong, Status } from "../Bagian";
-import { Jendela, TombolAksi } from "../Formulir";
+import { Centang, Jendela, Kolom, TombolAksi } from "../Formulir";
 import { catatIzinFeed } from "../aksi";
-import { gayaTombol } from "../gaya";
+import { KOLOM, gayaTombol } from "../gaya";
 import Kanvas, { TombolHasil } from "./Kanvas";
 import Pilihan, { Geser } from "./Pilihan";
 
@@ -95,13 +98,47 @@ function Izin({ p }) {
   );
 }
 
-function Atur({ p, onTutup }) {
+// Foto dari HP atau laptop admin. Hanya dipakai di browser ini, jadi tidak
+// memakan penyimpanan.
+function DataSendiri({ p, onUbah }) {
+  const kolom = (nama) => ({
+    value: p[nama],
+    onChange: (e) =>
+      (e.target.value || nama !== "tanggal") &&
+      onUbah({ [nama]: e.target.value }),
+    className: KOLOM,
+  });
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-3">
+        <Kolom label="Nama wanita">
+          <input maxLength={20} autoComplete="off" {...kolom("wanita")} />
+        </Kolom>
+        <Kolom label="Nama pria">
+          <input maxLength={20} autoComplete="off" {...kolom("pria")} />
+        </Kolom>
+      </div>
+      <Kolom
+        label="Tanggal acara"
+        ket="Yang tertulis hanya bulan dan tahunnya."
+      >
+        <input type="date" {...kolom("tanggal")} />
+      </Kolom>
+    </>
+  );
+}
+
+function Atur({ p, onUbah, onTutup }) {
+  const [boleh, setBoleh] = useState(false);
   const [atur, setAtur] = useState({});
   const [kanvas, setKanvas] = useState(null);
   const data = bahan(p, atur);
   const ubah = (baru) => setAtur((lama) => ({ ...lama, ...baru }));
   return (
-    <Jendela judul={`${p.wanita} & ${p.pria}`} onTutup={onTutup}>
+    <Jendela
+      judul={onUbah ? "Foto dari kamu" : `${p.wanita} & ${p.pria}`}
+      onTutup={onTutup}
+    >
       <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Kanvas
           gambar={gambarPasangan}
@@ -111,6 +148,7 @@ function Atur({ p, onTutup }) {
           kelas={`self-start rounded-lg border border-garis max-sm:mx-auto ${data.ukuran === "story" ? "max-sm:w-[52vw]" : "max-sm:w-[70vw]"}`}
         />
         <div className="flex min-w-0 flex-col gap-5">
+          {onUbah && <DataSendiri p={p} onUbah={onUbah} />}
           <Pilihan
             label="Ukuran"
             isi={NAMA_UKURAN}
@@ -162,11 +200,19 @@ function Atur({ p, onTutup }) {
             nilai={data.y}
             onUbah={(y) => ubah({ y })}
           />
-          <Izin p={p} />
+          {onUbah ? (
+            <Centang
+              label="Orang di foto ini sudah mengizinkan"
+              checked={boleh}
+              onChange={(e) => setBoleh(e.target.checked)}
+            />
+          ) : (
+            <Izin p={p} />
+          )}
           {p.izin !== "contoh" && (
             <TombolHasil
               kanvas={kanvas}
-              terkunci={p.izin !== "izin"}
+              terkunci={onUbah ? !boleh : p.izin !== "izin"}
               nama={`Reka ${data.ukuran} ${p.wanita} dan ${p.pria}.jpg`}
             />
           )}
@@ -180,11 +226,57 @@ export default function FotoPasangan({ daftar }) {
   const [saring, setSaring] = useState("semua");
   const [tampil, setTampil] = useState(SEKALI);
   const [dipilih, setDipilih] = useState(null);
+  const [sendiri, setSendiri] = useState(null);
+  const [galat, setGalat] = useState("");
+  const alamat = sendiri?.foto[0].url;
+  useEffect(() => {
+    if (alamat) return () => URL.revokeObjectURL(alamat);
+  }, [alamat]);
+  const unggah = async (e) => {
+    const [berkas] = e.target.files;
+    e.target.value = "";
+    if (!berkas) return;
+    setGalat("");
+    try {
+      const { url } = await siapkanFoto(berkas);
+      setSendiri({
+        id: "sendiri",
+        wanita: "Wanita",
+        pria: "Pria",
+        tanggal: hariJakarta(new Date().toISOString()),
+        izin: "sendiri",
+        foto: [{ url, y: 30 }],
+      });
+    } catch (x) {
+      setGalat(x.message);
+    }
+  };
   const semua = daftar.length ? daftar : [CONTOH];
   const hasil = semua.filter((p) => saring === "semua" || p.izin === saring);
   const terpilih = semua.find((p) => p.id === dipilih);
   return (
     <>
+      <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl bg-white p-5 lg:border lg:border-garis">
+        <p className="min-w-0 flex-1 basis-64 text-pretty">
+          Punya foto sendiri? Pilih fotonya, isi nama, lalu unduh gambar yang
+          sudah berlogo Reka.
+        </p>
+        <label
+          className={`cursor-pointer gap-2 has-focus-visible:outline-3 has-focus-visible:outline-ceri ${gayaTombol("utama")}`}
+        >
+          <ImageUp aria-hidden="true" size={20} />
+          Unggah foto
+          <input
+            type="file"
+            accept="image/*"
+            onChange={unggah}
+            className="sr-only"
+          />
+        </label>
+        <p role="alert" className="w-full font-semibold text-ceri empty:hidden">
+          {galat}
+        </p>
+      </div>
       {daftar.length > 0 && (
         <div className="mb-6">
           <Pilihan
@@ -239,6 +331,13 @@ export default function FotoPasangan({ daftar }) {
         </button>
       )}
       {terpilih && <Atur p={terpilih} onTutup={() => setDipilih(null)} />}
+      {sendiri && (
+        <Atur
+          p={sendiri}
+          onUbah={(baru) => setSendiri((lama) => ({ ...lama, ...baru }))}
+          onTutup={() => setSendiri(null)}
+        />
+      )}
     </>
   );
 }

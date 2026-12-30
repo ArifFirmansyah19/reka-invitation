@@ -19,7 +19,7 @@ import {
 import { bagianBiasa } from "./Rangkai";
 import Susun from "./Susun";
 
-const ANGGREK = "#6B2337";
+const ANGGREK = "var(--w-6b2337,#6B2337)";
 // Bagian bertulisan dirapatkan, supaya tidak ada ruang kosong yang panjang
 const RAPAT = "[&>section]:py-10!";
 const HALUS = [0.16, 0.84, 0.3, 1];
@@ -128,12 +128,12 @@ export default function Anggrek({
   titipSuara,
 }) {
   // Potongan bawaan memakai aksen untuk judul dan pita, gelap untuk isinya
-  const tema = { ...asli, aksen: ANGGREK, gelap: "#F7ECE8" };
+  const tema = { ...asli, aksen: ANGGREK, gelap: "var(--w-f7ece8,#F7ECE8)" };
   const { wanita, pria } = data;
   const [besar, ...galeri] = [asli.foto, ...asli.galeri];
   return (
     <div
-      className={`@container overflow-x-clip bg-[linear-gradient(#F3E6E1,#E8D0C9_30%,#F1E2DC_55%,#E3C6BE)] text-[#4A2430] [&_:focus-visible]:outline-[#6B2337]! [&_li]:border-current/20! ${gaya.gerak}`}
+      className={`@container overflow-x-clip bg-[linear-gradient(var(--w-f3e6e1,#F3E6E1),#E8D0C9_30%,#F1E2DC_55%,var(--w-e3c6be,#E3C6BE))] text-[color:var(--w-4a2430,#4A2430)] [&_:focus-visible]:outline-[color:var(--w-6b2337,#6B2337)]! [&_li]:border-current/20! ${gaya.gerak}`}
     >
       <section className="relative flex min-h-svh flex-col items-center px-6 pt-32 pb-14 text-center">
         <LuruhAnggrek />

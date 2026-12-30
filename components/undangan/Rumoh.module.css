@@ -8,7 +8,7 @@
   inset: 0;
   overflow: hidden;
   container-type: size;
-  background: #1a0f0b;
+  background: var(--w-1a0f0b, #1a0f0b);
 }
 .layar img {
   display: block;
@@ -23,7 +23,7 @@
 .latar {
   position: absolute;
   inset: -14%;
-  background: url("/tema/seulanga/latar.webp") center / cover;
+  background: var(--latar-aceh, url("/tema/seulanga/latar.webp")) center / cover;
 }
 .pagar {
   position: absolute;
@@ -127,7 +127,7 @@
     Georgia,
     serif;
   letter-spacing: 0.09em;
-  color: #f0dcae;
+  color: var(--w-f0dcae, #f0dcae);
   text-shadow: 0 1px 8px rgb(8 3 1 / 0.8);
 }
 /* Nama ditulis cahaya dari pangkal ke ujung, letaknya serong */
@@ -163,7 +163,7 @@
   padding: 0.5em 0.55em 0.5em 0.6em;
 }
 .huruf {
-  color: #f6e3b4;
+  color: var(--w-f6e3b4, #f6e3b4);
   text-shadow: 0 2px 9px rgb(8 3 1 / 0.75);
   mask: linear-gradient(
     100deg,
@@ -174,10 +174,10 @@
 .terang {
   position: absolute;
   inset: 0;
-  color: #fffdf4;
+  color: var(--w-fffdf4, #fffdf4);
   text-shadow:
-    0 0 10px #ffe2a4,
-    0 0 26px #f5b256;
+    0 0 10px var(--w-ffe2a4, #ffe2a4),
+    0 0 26px var(--w-f5b256, #f5b256);
   mask: linear-gradient(
     100deg,
     transparent calc(var(--tulis) - 20%),
@@ -265,7 +265,7 @@
 .tanggal {
   margin-top: 1cqh;
   font-weight: 600;
-  color: #f3e6cb;
+  color: var(--w-f3e6cb, #f3e6cb);
   text-shadow: 0 1px 8px rgb(8 3 1 / 0.8);
 }
 
@@ -306,9 +306,9 @@
   pointer-events: none;
   background: radial-gradient(
     circle at 50cqw var(--pintu),
-    #f3dcae,
-    #b97a38 42%,
-    #3d1d0d
+    var(--w-f3dcae, #f3dcae),
+    var(--w-b97a38, #b97a38) 42%,
+    var(--w-3d1d0d, #3d1d0d)
   );
 }
 
@@ -367,7 +367,7 @@
 }
 .arab {
   font-family: var(--font-arab), "Traditional Arabic", serif;
-  color: #f6e3b4;
+  color: var(--w-f6e3b4, #f6e3b4);
 }
 /* Tulisan seperti diketik, menunggu sampai bagiannya terlihat */
 .kataarab {
@@ -510,7 +510,12 @@
 }
 
 .panggung {
-  background: linear-gradient(#1a0f0b, #241010 14%, #241010 82%, #1a0f0b);
+  background: linear-gradient(
+    var(--w-1a0f0b, #1a0f0b),
+    var(--w-241010, #241010) 14%,
+    var(--w-241010, #241010) 82%,
+    var(--w-1a0f0b, #1a0f0b)
+  );
 }
 .tirai {
   position: absolute;
@@ -522,7 +527,8 @@
   pointer-events: none;
   transform-origin: 0 0;
   transform: scaleX(5);
-  background: url("/tema/seulanga/tirai.webp") 0 0 / 100% 100%;
+  background: var(--tirai-aceh, url("/tema/seulanga/tirai.webp")) 0 0 / 100%
+    100%;
   mask: linear-gradient(#000 86%, transparent);
   transition: transform 2.8s cubic-bezier(0.5, 0, 0.15, 1) 0.2s;
 }

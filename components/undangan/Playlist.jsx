@@ -30,23 +30,26 @@ import {
   semuaFoto,
 } from "./Sosial";
 import { SatuBagian } from "./Susun";
+import AyatArab, { pakaiArti } from "./AyatArab";
 
 const NADA = {
-  tombol: "bg-[#FFC58A] text-[#3A1420]",
-  garis: "border-[#FFC58A]/35",
+  tombol:
+    "bg-[color:var(--w-ffc58a,#FFC58A)] text-[color:var(--w-3a1420,#3A1420)]",
+  garis: "border-[color:var(--w-ffc58a,#FFC58A)]/35",
   isian:
-    "border-[#FFC58A]/35 bg-white/8 text-[#FFF1E4] placeholder:text-[#FFF1E4]/65",
-  redup: "text-[#FFF1E4]/75",
-  sorot: "text-[#FFC58A]",
+    "border-[color:var(--w-ffc58a,#FFC58A)]/35 bg-white/8 text-[color:var(--w-fff1e4,#FFF1E4)] placeholder:text-[color:var(--w-fff1e4,#FFF1E4)]/65",
+  redup: "text-[color:var(--w-fff1e4,#FFF1E4)]/75",
+  sorot: "text-[color:var(--w-ffc58a,#FFC58A)]",
   pilih:
-    "has-checked:border-[#FFC58A] has-checked:bg-[#FFC58A] has-checked:text-[#3A1420] has-focus-visible:outline-white",
-  balon: "bg-[#C2543C] text-[#FFF1E4]",
+    "has-checked:border-[color:var(--w-ffc58a,#FFC58A)] has-checked:bg-[color:var(--w-ffc58a,#FFC58A)] has-checked:text-[color:var(--w-3a1420,#3A1420)] has-focus-visible:outline-white",
+  balon:
+    "bg-[color:var(--w-c2543c,#C2543C)] text-[color:var(--w-fff1e4,#FFF1E4)]",
 };
 
 const Batang = ({ nyala, className = "h-4 w-4" }) => (
   <span
     aria-hidden="true"
-    className={`flex items-end gap-[2px] text-[#FFC58A] ${className}`}
+    className={`flex items-end gap-[2px] text-[color:var(--w-ffc58a,#FFC58A)] ${className}`}
   >
     {[0.9, 0.65, 1.15].map((lama, i) => (
       <span
@@ -69,15 +72,15 @@ const Piringan = ({ foto, nyala, className = "" }) => (
     className={`grid aspect-square animate-[spin_7s_linear_infinite] place-items-center rounded-full motion-reduce:animate-none ${className}`}
     style={{
       background:
-        "conic-gradient(from 20deg, #fff0 0 10%, #ffffff24 16%, #fff0 24% 58%, #ffffff1c 66%, #fff0 74%), repeating-radial-gradient(#120A12 0 2px, #251624 2px 4px)",
+        "conic-gradient(from 20deg, #fff0 0 10%, #ffffff24 16%, #fff0 24% 58%, #ffffff1c 66%, #fff0 74%), repeating-radial-gradient(var(--w-120a12,#120A12) 0 2px, var(--w-251624,#251624) 2px 4px)",
       animationPlayState: nyala ? "running" : "paused",
     }}
   >
     <div
-      className="grid size-[38%] place-items-center rounded-full border-4 border-[#FFC58A]"
+      className="grid size-[38%] place-items-center rounded-full border-4 border-[color:var(--w-ffc58a,#FFC58A)]"
       style={{ background: foto }}
     >
-      <span className="size-2.5 rounded-full bg-[#120A12]" />
+      <span className="size-2.5 rounded-full bg-[color:var(--w-120a12,#120A12)]" />
     </div>
   </div>
 );
@@ -90,7 +93,8 @@ function Pembuka({ tema, data, tamu, nyala }) {
     <section
       className="relative px-6 pt-24 pb-10"
       style={{
-        background: "linear-gradient(#C2543C, #5B2438 58%, #1E1020)",
+        background:
+          "linear-gradient(var(--w-c2543c,#C2543C), var(--w-5b2438,#5B2438) 58%, var(--w-1e1020,#1E1020))",
       }}
     >
       <div className="relative mr-[24%] max-w-75">
@@ -111,7 +115,9 @@ function Pembuka({ tema, data, tamu, nyala }) {
       </div>
       <p className="mt-9 text-lg">
         {data.susun?.salam ?? "Diputar khusus untuk"}{" "}
-        <strong className="text-[#FFC58A] wrap-anywhere">{tamu}</strong>
+        <strong className="text-[color:var(--w-ffc58a,#FFC58A)] wrap-anywhere">
+          {tamu}
+        </strong>
       </p>
       <h1 className="mt-1 leading-[1.05] font-extrabold tracking-[-0.045em] text-balance">
         <NamaBerdua data={data} maks={52} />
@@ -129,7 +135,7 @@ function Pembuka({ tema, data, tamu, nyala }) {
       >
         {sisa.map(([satuan, nilai]) => (
           <p key={satuan} className="leading-tight">
-            <span className="block text-[34px] leading-none font-extrabold tracking-[-0.04em] tabular-nums text-[#FFC58A]">
+            <span className="block text-[34px] leading-none font-extrabold tracking-[-0.04em] tabular-nums text-[color:var(--w-ffc58a,#FFC58A)]">
               {nilai}
             </span>
             {satuan}
@@ -152,18 +158,18 @@ function DaftarLagu({ lagu, aktif, nyala }) {
               <button
                 type="button"
                 onClick={() => ke(l.id)}
-                className={`flex min-h-15 w-full cursor-pointer items-center gap-4 border-b border-[#FFC58A]/15 text-left ${FOKUS_TERANG}`}
+                className={`flex min-h-15 w-full cursor-pointer items-center gap-4 border-b border-[color:var(--w-ffc58a,#FFC58A)]/15 text-left ${FOKUS_TERANG}`}
               >
-                <span className="grid w-6 shrink-0 text-[#FFF1E4]/70 tabular-nums">
+                <span className="grid w-6 shrink-0 text-[color:var(--w-fff1e4,#FFF1E4)]/70 tabular-nums">
                   {ini ? <Batang nyala={nyala} /> : i + 1}
                 </span>
                 <span
-                  className={`flex-1 text-lg font-bold ${ini ? "text-[#FFC58A]" : ""}`}
+                  className={`flex-1 text-lg font-bold ${ini ? "text-[color:var(--w-ffc58a,#FFC58A)]" : ""}`}
                 >
                   {l.judul}
                 </span>
                 {l.ket && (
-                  <span className="shrink-0 text-[15px] text-[#FFF1E4]/75">
+                  <span className="shrink-0 text-[15px] text-[color:var(--w-fff1e4,#FFF1E4)]/75">
                     {l.ket}
                   </span>
                 )}
@@ -191,24 +197,28 @@ function Lirik({ kutipan }) {
   });
   const kata = kutipan.teks.split(/\s+/);
   return (
-    <blockquote className="bg-[#C2543C] px-6 py-20 text-white">
-      <p
-        ref={ref}
-        className={`leading-[1.22] font-extrabold tracking-[-0.03em] ${kata.length > 40 ? "text-[25px]" : "text-[33px]"}`}
-      >
-        {diam
-          ? kutipan.teks
-          : kata.map((k, i) => (
-              <Kata
-                key={i}
-                kemajuan={scrollYProgress}
-                dari={i / (kata.length + 2)}
-                sampai={(i + 2) / (kata.length + 2)}
-              >
-                {k}
-              </Kata>
-            ))}
-      </p>
+    <blockquote className="bg-[color:var(--w-c2543c,#C2543C)] px-6 py-20 text-white">
+      <div ref={ref}>
+        <AyatArab k={kutipan} className="pr-8" />
+        {pakaiArti(kutipan) && (
+          <p
+            className={`leading-[1.22] font-extrabold tracking-[-0.03em] ${kata.length > 40 ? "text-[25px]" : "text-[33px]"}`}
+          >
+            {diam
+              ? kutipan.teks
+              : kata.map((k, i) => (
+                  <Kata
+                    key={i}
+                    kemajuan={scrollYProgress}
+                    dari={i / (kata.length + 2)}
+                    sampai={(i + 2) / (kata.length + 2)}
+                  >
+                    {k}
+                  </Kata>
+                ))}
+          </p>
+        )}
+      </div>
       {kutipan.sumber && (
         <footer className="mt-6 text-lg">{kutipan.sumber}</footer>
       )}
@@ -250,7 +260,7 @@ function Artis({ orang, foto, kanan }) {
         style={{ background: foto }}
       />
       <div className={kanan ? "pr-6" : "pl-6"}>
-        <h3 className="mt-4 text-[27px] leading-[1.12] font-extrabold tracking-[-0.03em] text-balance text-[#FFC58A]">
+        <h3 className="mt-4 text-[27px] leading-[1.12] font-extrabold tracking-[-0.03em] text-balance text-[color:var(--w-ffc58a,#FFC58A)]">
           {orang.lengkap}
         </h3>
         {orang.keluarga && (
@@ -270,7 +280,10 @@ function DaftarCerita({ cerita, nyala }) {
       {cerita.map((c, i) => {
         const ini = buka === i;
         return (
-          <li key={i} className="border-b border-[#FFC58A]/20">
+          <li
+            key={i}
+            className="border-b border-[color:var(--w-ffc58a,#FFC58A)]/20"
+          >
             <button
               type="button"
               aria-expanded={ini}
@@ -278,7 +291,7 @@ function DaftarCerita({ cerita, nyala }) {
               className={`flex min-h-16 w-full cursor-pointer items-center gap-4 text-left ${FOKUS_TERANG}`}
             >
               <span
-                className={`grid size-10 shrink-0 place-items-center rounded-full ${ini ? "bg-[#FFC58A] text-[#3A1420]" : "bg-white/10"}`}
+                className={`grid size-10 shrink-0 place-items-center rounded-full ${ini ? "bg-[color:var(--w-ffc58a,#FFC58A)] text-[color:var(--w-3a1420,#3A1420)]" : "bg-white/10"}`}
               >
                 {ini ? (
                   <Pause aria-hidden="true" size={17} fill="currentColor" />
@@ -287,12 +300,12 @@ function DaftarCerita({ cerita, nyala }) {
                 )}
               </span>
               <span
-                className={`flex-1 py-2 text-lg leading-snug font-bold ${ini ? "text-[#FFC58A]" : ""}`}
+                className={`flex-1 py-2 text-lg leading-snug font-bold ${ini ? "text-[color:var(--w-ffc58a,#FFC58A)]" : ""}`}
               >
                 {c.judul || c.waktu}
               </span>
               {c.judul && (
-                <span className="flex shrink-0 items-center gap-2 text-[15px] text-[#FFF1E4]/75">
+                <span className="flex shrink-0 items-center gap-2 text-[15px] text-[color:var(--w-fff1e4,#FFF1E4)]/75">
                   {ini && <Batang nyala={nyala} className="h-3.5 w-3.5" />}
                   {c.waktu}
                 </span>
@@ -336,11 +349,11 @@ function Jadwal({ data }) {
                 {bulan.join(" ")}
               </span>
             </p>
-            <dl className="mt-8 border-b-2 border-[#3A1420]">
+            <dl className="mt-8 border-b-2 border-[color:var(--w-3a1420,#3A1420)]">
               {k.acara.map((a, i) => (
                 <div
                   key={i}
-                  className="flex items-baseline justify-between gap-4 border-t-2 border-[#3A1420] py-3.5 text-lg"
+                  className="flex items-baseline justify-between gap-4 border-t-2 border-[color:var(--w-3a1420,#3A1420)] py-3.5 text-lg"
                 >
                   <dt className="font-extrabold">{a.nama}</dt>
                   <dd className="shrink-0 tabular-nums">
@@ -359,7 +372,7 @@ function Jadwal({ data }) {
                 href={tautanPeta(k.tempat)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${TOMBOL} bg-[#3A1420] text-[#FFF1E4] ${FOKUS_TERANG}`}
+                className={`${TOMBOL} bg-[color:var(--w-3a1420,#3A1420)] text-[color:var(--w-fff1e4,#FFF1E4)] ${FOKUS_TERANG}`}
               >
                 <MapPin aria-hidden="true" size={19} />
                 Buka peta
@@ -368,7 +381,7 @@ function Jadwal({ data }) {
                 href={tautanKalender(data, k)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${TOMBOL} border-2 border-[#3A1420] ${FOKUS_TERANG}`}
+                className={`${TOMBOL} border-2 border-[color:var(--w-3a1420,#3A1420)] ${FOKUS_TERANG}`}
               >
                 <CalendarPlus aria-hidden="true" size={19} />
                 Simpan
@@ -409,7 +422,7 @@ function RakAlbum({ foto, nyala }) {
 const Nada = ({ warna }) => (
   <ul
     aria-label="Pilihan warna"
-    className="mt-7 flex h-40 items-end gap-2 border-b-2 border-[#FFF1E4]/40"
+    className="mt-7 flex h-40 items-end gap-2 border-b-2 border-[color:var(--w-fff1e4,#FFF1E4)]/40"
   >
     {warna.map((w, i) => (
       <motion.li
@@ -438,7 +451,7 @@ function Pemutar({ tema, data, musik, lagu, aktif, kemajuan, pakai }) {
   return (
     <div className="sticky bottom-3 z-10 flex h-0 flex-col items-end justify-end gap-2.5 px-3">
       {pakai}
-      <div className="relative flex w-full shrink-0 items-center gap-3 overflow-clip rounded-2xl bg-[#4A1D2C] py-2 pr-1.5 pl-2 shadow-[0_10px_30px_rgb(10_4_10/0.55)]">
+      <div className="relative flex w-full shrink-0 items-center gap-3 overflow-clip rounded-2xl bg-[color:var(--w-4a1d2c,#4A1D2C)] py-2 pr-1.5 pl-2 shadow-[0_10px_30px_rgb(10_4_10/0.55)]">
         <span
           aria-hidden="true"
           className="size-12 shrink-0 rounded-lg"
@@ -448,7 +461,7 @@ function Pemutar({ tema, data, musik, lagu, aktif, kemajuan, pakai }) {
           <strong className="block truncate">
             {lagu[di]?.judul ?? "Undangan kami"}
           </strong>
-          <span className="block truncate text-[15px] text-[#FFF1E4]/80">
+          <span className="block truncate text-[15px] text-[color:var(--w-fff1e4,#FFF1E4)]/80">
             {data.wanita.panggilan} &amp; {data.pria.panggilan}
           </span>
         </p>
@@ -458,7 +471,7 @@ function Pemutar({ tema, data, musik, lagu, aktif, kemajuan, pakai }) {
           aria-pressed={musik.nyala}
           aria-label={musik.nyala ? "Matikan musik" : "Putar musik"}
           onClick={musik.nyala ? musik.matikan : musik.cobaLagi}
-          className={`${TOMBOL_BULAT} bg-[#FFC58A] text-[#3A1420]`}
+          className={`${TOMBOL_BULAT} bg-[color:var(--w-ffc58a,#FFC58A)] text-[color:var(--w-3a1420,#3A1420)]`}
         >
           {musik.nyala ? (
             <Pause aria-hidden="true" size={21} fill="currentColor" />
@@ -477,7 +490,7 @@ function Pemutar({ tema, data, musik, lagu, aktif, kemajuan, pakai }) {
         </button>
         <motion.span
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-[#FFC58A]"
+          className="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-[color:var(--w-ffc58a,#FFC58A)]"
           style={{ scaleX: kemajuan }}
         />
       </div>
@@ -550,14 +563,15 @@ export default function Playlist({
       id: "acara",
       judul: "Hari sahnya",
       ket: uraiTanggal(data.tanggal).pendek,
-      className: "bg-[#FFC58A] text-[#3A1420]",
+      className:
+        "bg-[color:var(--w-ffc58a,#FFC58A)] text-[color:var(--w-3a1420,#3A1420)]",
       isi: <Jadwal data={data} />,
     },
     album.length > 1 && {
       id: "galeri",
       judul: "Rak album",
       ket: `${album.length} foto`,
-      className: "bg-[#5B2438]",
+      className: "bg-[color:var(--w-5b2438,#5B2438)]",
       isi: <RakAlbum foto={album} nyala={nyala} />,
     },
     ...bagianTambahan({ data, booth, nada: NADA }).map((b) => ({
@@ -572,7 +586,7 @@ export default function Playlist({
     {
       id: "ucapan",
       judul: "Titip doa",
-      className: "bg-[#5B2438]",
+      className: "bg-[color:var(--w-5b2438,#5B2438)]",
       isi: <KolomUcapan data={data} slug={slug} nada={NADA} />,
     },
     titipSuara && { id: "suara", judul: "Titip suara", langsung: titipSuara },
@@ -586,7 +600,10 @@ export default function Playlist({
   const lagu = [...isi, { id: "penutup", judul: "Sampai jumpa" }];
 
   return (
-    <div ref={ref} className="relative bg-[#1E1020] text-[#FFF1E4]">
+    <div
+      ref={ref}
+      className="relative bg-[color:var(--w-1e1020,#1E1020)] text-[color:var(--w-fff1e4,#FFF1E4)]"
+    >
       <div className="overflow-x-clip">
         <Pembuka tema={tema} data={data} tamu={tamu} nyala={nyala} />
         {pemutar}
@@ -599,7 +616,7 @@ export default function Playlist({
               id={b.id}
               data-lagu={b.judul}
               style={{ "--nomor": `"${i + 1}"` }}
-              className="[&_h2]:font-extrabold! [&_h2]:tracking-[-0.04em] [&_h2]:text-[#FFF1E4]! [&_h2]:before:mr-3 [&_h2]:before:text-lg [&_h2]:before:tracking-normal [&_h2]:before:opacity-70 [&_h2]:before:content-(--nomor)"
+              className="[&_h2]:font-extrabold! [&_h2]:tracking-[-0.04em] [&_h2]:text-[color:var(--w-fff1e4,#FFF1E4)]! [&_h2]:before:mr-3 [&_h2]:before:text-lg [&_h2]:before:tracking-normal [&_h2]:before:opacity-70 [&_h2]:before:content-(--nomor)"
             >
               <SatuBagian id={b.id} judul={b.judul}>
                 {b.langsung}
@@ -617,7 +634,10 @@ export default function Playlist({
           id="penutup"
           data-lagu="Sampai jumpa"
           className="px-6 pt-10 pb-34 text-center"
-          style={{ background: "linear-gradient(#1E1020, #5B2438)" }}
+          style={{
+            background:
+              "linear-gradient(var(--w-1e1020,#1E1020), var(--w-5b2438,#5B2438))",
+          }}
         >
           <Piringan
             foto={tema.foto}
@@ -627,7 +647,7 @@ export default function Playlist({
           <p className="mx-auto mt-10 max-w-[28ch] text-lg whitespace-pre-line text-balance">
             {susun.penutup ?? "Terima kasih sudah jadi bagian dari lagu kami."}
           </p>
-          <p className="mt-3 leading-[1.1] font-extrabold tracking-[-0.045em] text-[#FFC58A]">
+          <p className="mt-3 leading-[1.1] font-extrabold tracking-[-0.045em] text-[color:var(--w-ffc58a,#FFC58A)]">
             <NamaBerdua data={data} maks={44} />
           </p>
           <a

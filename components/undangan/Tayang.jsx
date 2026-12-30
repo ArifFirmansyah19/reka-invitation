@@ -25,21 +25,23 @@ import {
   semuaFoto,
 } from "./Sosial";
 import { SatuBagian } from "./Susun";
+import AyatArab, { pakaiArti } from "./AyatArab";
 
 const NADA = {
-  tombol: "bg-[#2A3BD8] text-white",
-  garis: "border-[#12183A]/20",
+  tombol: "bg-[color:var(--w-2a3bd8,#2A3BD8)] text-white",
+  garis: "border-[color:var(--w-12183a,#12183A)]/20",
   isian:
-    "border-[#12183A]/35 bg-white text-[#12183A] placeholder:text-[#12183A]/65",
-  redup: "text-[#12183A]/75",
-  sorot: "text-[#2A3BD8]",
+    "border-[color:var(--w-12183a,#12183A)]/35 bg-white text-[color:var(--w-12183a,#12183A)] placeholder:text-[color:var(--w-12183a,#12183A)]/65",
+  redup: "text-[color:var(--w-12183a,#12183A)]/75",
+  sorot: "text-[color:var(--w-2a3bd8,#2A3BD8)]",
   pilih:
-    "has-checked:border-[#2A3BD8] has-checked:bg-[#2A3BD8] has-checked:text-white has-focus-visible:outline-[#2A3BD8]",
-  balon: "bg-[#DDE2F5] text-[#12183A]",
+    "has-checked:border-[color:var(--w-2a3bd8,#2A3BD8)] has-checked:bg-[color:var(--w-2a3bd8,#2A3BD8)] has-checked:text-white has-focus-visible:outline-[color:var(--w-2a3bd8,#2A3BD8)]",
+  balon:
+    "bg-[color:var(--w-dde2f5,#DDE2F5)] text-[color:var(--w-12183a,#12183A)]",
   fokus: FOKUS,
 };
-const BIRU = `${TOMBOL} bg-[#2A3BD8] text-white ${FOKUS}`;
-const PUCAT = `${TOMBOL} bg-[#DDE2F5] text-[#12183A] ${FOKUS}`;
+const BIRU = `${TOMBOL} bg-[color:var(--w-2a3bd8,#2A3BD8)] text-white ${FOKUS}`;
+const PUCAT = `${TOMBOL} bg-[color:var(--w-dde2f5,#DDE2F5)] text-[color:var(--w-12183a,#12183A)] ${FOKUS}`;
 
 // Pemutar yang menempel di atas layar. Gambarnya berganti mengikuti bagian yang
 // sedang dibaca, dan garisnya berjalan sesuai guliran.
@@ -54,7 +56,7 @@ function Layar({ adegan, aktif, musik, wadah }) {
   );
   const { foto, judul } = adegan[di];
   return (
-    <div className="sticky top-0 z-10 aspect-16/10 max-h-[38dvh] w-full overflow-clip bg-[#12183A] text-white shadow-[0_8px_24px_-8px_rgb(18_24_58/0.6)]">
+    <div className="sticky top-0 z-10 aspect-16/10 max-h-[38dvh] w-full overflow-clip bg-[color:var(--w-12183a,#12183A)] text-white shadow-[0_8px_24px_-8px_rgb(18_24_58/0.6)]">
       <AnimatePresence initial={false}>
         <motion.div
           key={di}
@@ -72,7 +74,7 @@ function Layar({ adegan, aktif, musik, wadah }) {
       </AnimatePresence>
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-linear-to-t from-[#0A0E26]/90 to-transparent to-62%"
+        className="absolute inset-0 bg-linear-to-t from-[color:var(--w-0a0e26,#0A0E26)]/90 to-transparent to-62%"
       />
       <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
         <div className="flex items-end gap-3">
@@ -82,7 +84,7 @@ function Layar({ adegan, aktif, musik, wadah }) {
             aria-pressed={musik.nyala}
             aria-label={musik.nyala ? "Matikan musik" : "Putar musik"}
             onClick={musik.nyala ? musik.matikan : musik.cobaLagi}
-            className={`grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[#2A3BD8] ${FOKUS_TERANG}`}
+            className={`grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[color:var(--w-2a3bd8,#2A3BD8)] ${FOKUS_TERANG}`}
           >
             {musik.nyala ? (
               <Pause aria-hidden="true" size={20} fill="currentColor" />
@@ -102,7 +104,7 @@ function Layar({ adegan, aktif, musik, wadah }) {
           className="mt-3 h-1.5 overflow-clip rounded-full bg-white/35"
         >
           <motion.div
-            className="h-full origin-left bg-[#8C99FF]"
+            className="h-full origin-left bg-[color:var(--w-8c99ff,#8C99FF)]"
             style={{ scaleX: scrollYProgress }}
           />
         </div>
@@ -115,7 +117,7 @@ function Perdana({ data }) {
   const sisa = useSisaWaktu(data);
   const lewat = sisa.every(([, n]) => n === 0);
   return (
-    <div className="mt-7 rounded-2xl bg-[#12183A] px-5 pt-4.5 pb-5 text-white">
+    <div className="mt-7 rounded-2xl bg-[color:var(--w-12183a,#12183A)] px-5 pt-4.5 pb-5 text-white">
       <p className="font-semibold">
         {lewat ? "Sudah tayang. Terima kasih doanya!" : "Tayang perdana dalam"}
       </p>
@@ -126,7 +128,7 @@ function Perdana({ data }) {
       >
         {sisa.map(([satuan, nilai]) => (
           <p key={satuan} className="text-[15px] leading-tight">
-            <span className="block text-[36px] leading-none font-extrabold tracking-[-0.04em] text-[#C9D2FF] tabular-nums">
+            <span className="block text-[36px] leading-none font-extrabold tracking-[-0.04em] text-[color:var(--w-c9d2ff,#C9D2FF)] tabular-nums">
               {String(nilai).padStart(2, "0")}
             </span>
             {satuan}
@@ -142,7 +144,7 @@ function Babak({ id, judul, gelap, children }) {
     <section
       id={id}
       data-babak
-      className={`scroll-mt-[min(62.5vw,38dvh)] px-5 py-12 sm:scroll-mt-[min(300px,38dvh)] ${gelap ? "bg-[#12183A] text-white" : ""}`}
+      className={`scroll-mt-[min(62.5vw,38dvh)] px-5 py-12 sm:scroll-mt-[min(300px,38dvh)] ${gelap ? "bg-[color:var(--w-12183a,#12183A)] text-white" : ""}`}
     >
       <h2 className="mb-6 text-[30px] leading-[1.1] font-extrabold tracking-[-0.04em]">
         {judul}
@@ -161,7 +163,9 @@ function Pemeran({ orang, foto, peran }) {
         className="aspect-3/4 rounded-2xl"
         style={{ background: foto }}
       />
-      <p className="mt-3 text-sm font-semibold text-[#2A3BD8]">{peran}</p>
+      <p className="mt-3 text-sm font-semibold text-[color:var(--w-2a3bd8,#2A3BD8)]">
+        {peran}
+      </p>
       <h3 className="mt-0.5 text-xl leading-[1.15] font-extrabold tracking-[-0.02em] wrap-anywhere">
         {orang.lengkap}
       </h3>
@@ -170,7 +174,7 @@ function Pemeran({ orang, foto, peran }) {
       )}
       <Instagram
         nama={orang.instagram}
-        className="text-[15px] wrap-anywhere text-[#2A3BD8] no-underline!"
+        className="text-[15px] wrap-anywhere text-[color:var(--w-2a3bd8,#2A3BD8)] no-underline!"
       />
     </div>
   );
@@ -194,13 +198,15 @@ function DaftarEpisode({ cerita, foto }) {
               style={{ background: foto(i) }}
             >
               {c.waktu && (
-                <span className="absolute right-1.5 bottom-1.5 max-w-[90%] truncate rounded-md bg-[#0A0E26]/85 px-2 py-0.5 text-sm font-bold text-white">
+                <span className="absolute right-1.5 bottom-1.5 max-w-[90%] truncate rounded-md bg-[color:var(--w-0a0e26,#0A0E26)]/85 px-2 py-0.5 text-sm font-bold text-white">
                   {c.waktu}
                 </span>
               )}
             </div>
             <div className="min-w-0">
-              <p className="text-[15px] text-[#12183A]/75">Episode {i + 1}</p>
+              <p className="text-[15px] text-[color:var(--w-12183a,#12183A)]/75">
+                Episode {i + 1}
+              </p>
               <h3 className="text-xl leading-[1.15] font-extrabold tracking-[-0.02em]">
                 {c.judul || c.waktu}
               </h3>
@@ -220,7 +226,7 @@ function JadwalTayang({ data }) {
         const [hari, sisa] = uraiTanggal(k.tanggal).panjang.split(", ");
         return (
           <div key={k.kunci}>
-            <p className="text-[32px] leading-[1.05] font-extrabold tracking-[-0.045em] text-[#C9D2FF]">
+            <p className="text-[32px] leading-[1.05] font-extrabold tracking-[-0.045em] text-[color:var(--w-c9d2ff,#C9D2FF)]">
               {hari},
               <br />
               {sisa}
@@ -248,7 +254,7 @@ function JadwalTayang({ data }) {
                 href={tautanPeta(k.tempat)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${TOMBOL} bg-white text-[#12183A] ${FOKUS_TERANG}`}
+                className={`${TOMBOL} bg-white text-[color:var(--w-12183a,#12183A)] ${FOKUS_TERANG}`}
               >
                 <MapPin aria-hidden="true" size={19} />
                 Buka peta
@@ -403,7 +409,10 @@ export default function Tayang({
   ];
 
   return (
-    <div ref={ref} className="relative bg-[#F4F6FB] text-[#12183A]">
+    <div
+      ref={ref}
+      className="relative bg-[color:var(--w-f4f6fb,#F4F6FB)] text-[color:var(--w-12183a,#12183A)]"
+    >
       <Layar adegan={adegan} aktif={aktif} musik={musik} wadah={ref} />
       {pemutar}
       <section id="awal" data-babak className="px-5 pt-7 pb-6">
@@ -411,7 +420,7 @@ export default function Tayang({
           <NamaBerdua data={data} maks={42} />
           <span className="block text-[min(42px,10.4vw)]">akhirnya nikah</span>
         </h1>
-        <p className="mt-3 text-[#12183A]/80">
+        <p className="mt-3 text-[color:var(--w-12183a,#12183A)]/80">
           Tayang perdana {uraiTanggal(data.tanggal).panjang}
         </p>
         <div className="mt-5 flex flex-wrap gap-2.5">
@@ -425,7 +434,7 @@ export default function Tayang({
           </button>
         </div>
         <Perdana data={data} />
-        <div className="mt-4 rounded-2xl bg-[#DDE2F5] px-5 py-4.5">
+        <div className="mt-4 rounded-2xl bg-[color:var(--w-dde2f5,#DDE2F5)] px-5 py-4.5">
           <p>
             {susun.salam ?? "Halo"}{" "}
             <strong className="wrap-anywhere">{tamu}</strong>,{" "}
@@ -437,10 +446,13 @@ export default function Tayang({
             </span>
           </p>
           {kutipan?.teks && (
-            <blockquote className="mt-4 border-t border-[#12183A]/20 pt-4">
-              <p className="text-xl leading-snug font-bold tracking-[-0.01em]">
-                {kutipan.teks}
-              </p>
+            <blockquote className="mt-4 border-t border-[color:var(--w-12183a,#12183A)]/20 pt-4">
+              <AyatArab k={kutipan} />
+              {pakaiArti(kutipan) && (
+                <p className="text-xl leading-snug font-bold tracking-[-0.01em]">
+                  {kutipan.teks}
+                </p>
+              )}
               {kutipan.sumber && (
                 <footer className="mt-2">{kutipan.sumber}</footer>
               )}
@@ -454,7 +466,7 @@ export default function Tayang({
             key={b.id}
             id={b.id}
             data-babak
-            className="bg-[#12183A] text-white [&_h2]:text-[30px]! [&_h2]:font-extrabold! [&_h2]:tracking-[-0.04em] [&_h2]:text-white! [&_section]:px-5! [&_section]:py-12!"
+            className="bg-[color:var(--w-12183a,#12183A)] text-white [&_h2]:text-[30px]! [&_h2]:font-extrabold! [&_h2]:tracking-[-0.04em] [&_h2]:text-white! [&_section]:px-5! [&_section]:py-12!"
           >
             <SatuBagian id={b.id} judul={b.judul}>
               {b.langsung}
@@ -469,7 +481,7 @@ export default function Tayang({
       <section
         id="penutup"
         data-babak
-        className="bg-[#2A3BD8] px-5 pt-18 pb-32 text-center text-white"
+        className="bg-[color:var(--w-2a3bd8,#2A3BD8)] px-5 pt-18 pb-32 text-center text-white"
       >
         <p className="mx-auto max-w-[34ch] text-lg whitespace-pre-line">
           {susun.penutup ?? "Terima kasih sudah menonton sampai akhir."}

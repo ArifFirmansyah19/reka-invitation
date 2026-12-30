@@ -16,6 +16,7 @@ import { AWALAN_YOUTUBE } from "@/lib/youtube";
 import { uraiTanggal } from "@/lib/tanggal";
 import { HitungMundur, Kutipan, Mempelai, Penutup, Sapaan } from "./Bagian";
 import Anggrek from "./Anggrek";
+import { WarnaGambar } from "./GambarTema";
 import { HubungiReka } from "./BagianSeulanga";
 import Gulir from "./Gulir";
 import Kayon, { BukaKayon } from "./Kayon";
@@ -176,173 +177,177 @@ export default function Undangan({
   );
 
   return (
-    <MotionConfig reducedMotion="user">
-      {dalamBingkai && <style>{"html{scrollbar-width:none}"}</style>}
-      <div
-        className="min-h-dvh leading-[1.55] text-white lg:flex"
-        style={{ backgroundColor: tema.gelap }}
-      >
-        {/* Laptop: foto dan nama tetap di kiri, undangan bergulir di kanan */}
-        <aside
-          className="sticky top-0 hidden h-dvh flex-1 items-end p-15 lg:flex"
-          style={{ background: tema.foto }}
+    <WarnaGambar value={tema.warnaGambar}>
+      <MotionConfig reducedMotion="user">
+        {dalamBingkai && <style>{"html{scrollbar-width:none}"}</style>}
+        <div
+          className="min-h-dvh leading-[1.55] text-white lg:flex"
+          style={{ ...tema.warna, backgroundColor: tema.gelap }}
         >
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 opacity-80"
-            style={{
-              background: `linear-gradient(to top, ${tema.gelap}, transparent 62%)`,
-            }}
-          />
-          <p
-            className="relative text-[clamp(56px,6vw,104px)] leading-[1.1]"
-            style={gayaNama}
+          {/* Laptop: foto dan nama tetap di kiri, undangan bergulir di kanan */}
+          <aside
+            className="sticky top-0 hidden h-dvh flex-1 items-end p-15 lg:flex"
+            style={{ background: tema.foto }}
           >
-            {wanita.panggilan}
-            <br />
-            &amp; {pria.panggilan}
-          </p>
-        </aside>
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 opacity-80"
+              style={{
+                background: `linear-gradient(to top, ${tema.gelap}, transparent 62%)`,
+              }}
+            />
+            <p
+              className="relative text-[clamp(56px,6vw,104px)] leading-[1.1]"
+              style={gayaNama}
+            >
+              {wanita.panggilan}
+              <br />
+              &amp; {pria.panggilan}
+            </p>
+          </aside>
 
-        <main
-          className="relative mx-auto min-h-dvh w-full max-w-120 lg:mx-0"
-          // Ajakan RekaBooth di dalam undangan membuka photobooth di sini juga
-          onClick={(e) => {
-            if (
-              e.ctrlKey ||
-              e.metaKey ||
-              !e.target.closest('a[href^="/booth/"]')
-            )
-              return;
-            e.preventDefault();
-            bukaFoto();
-          }}
-        >
-          {terbuka && (
-            <PanelSamping
-              tema={tema}
-              musik={musik}
-              onFoto={(!slug || booth) && bukaFoto}
-            />
-          )}
-          {terbuka && Isi && (
-            <Isi
-              tema={tema}
-              data={data}
-              tamu={tamu}
-              slug={slug}
-              booth={booth}
-              pemutar={pemutar}
-              titipSuara={titipSuara}
-              logo={kontak?.logo}
-              musik={musik}
-              pakai={pakai}
-            />
-          )}
-          {terbuka && !Isi && (
-            <>
-              <div
-                role="img"
-                aria-label="Foto pasangan"
-                className="h-[42svh] min-h-70"
-                style={{ background: tema.foto }}
+          <main
+            className="relative mx-auto min-h-dvh w-full max-w-120 lg:mx-0"
+            // Ajakan RekaBooth di dalam undangan membuka photobooth di sini juga
+            onClick={(e) => {
+              if (
+                e.ctrlKey ||
+                e.metaKey ||
+                !e.target.closest('a[href^="/booth/"]')
+              )
+                return;
+              e.preventDefault();
+              bukaFoto();
+            }}
+          >
+            {terbuka && (
+              <PanelSamping
+                tema={tema}
+                musik={musik}
+                onFoto={(!slug || booth) && bukaFoto}
               />
-              {pemutar}
-              <div className="relative px-6 pt-12 pb-16 text-center">
-                {tema.kelopak && <Kelopak warna={tema.kelopak} />}
-                <p>
-                  <Sapaan data={data} tamu={tamu} />
-                </p>
-                <h1
-                  className="mt-7 leading-[1.15]"
-                  style={{ ...gayaNama, fontSize: tema.ukuranNama * 1.25 }}
-                >
-                  {wanita.panggilan} &amp; {pria.panggilan}
-                </h1>
-                <p className="mt-4 text-lg font-semibold">{tanggal.panjang}</p>
-              </div>
-              <Susun
+            )}
+            {terbuka && Isi && (
+              <Isi
                 tema={tema}
                 data={data}
-                isi={{
-                  mundur: <HitungMundur tema={tema} data={data} />,
-                  kutipan: <Kutipan tema={tema} data={data} />,
-                  mempelai: <Mempelai tema={tema} data={data} />,
-                  ...bagianBiasa({ tema, data, slug, booth, titipSuara }),
-                }}
+                tamu={tamu}
+                slug={slug}
+                booth={booth}
+                pemutar={pemutar}
+                titipSuara={titipSuara}
+                logo={kontak?.logo}
+                musik={musik}
+                pakai={pakai}
               />
-              <Penutup tema={tema} data={data} />
-            </>
-          )}
+            )}
+            {terbuka && !Isi && (
+              <>
+                <div
+                  role="img"
+                  aria-label="Foto pasangan"
+                  className="h-[42svh] min-h-70"
+                  style={{ background: tema.foto }}
+                />
+                {pemutar}
+                <div className="relative px-6 pt-12 pb-16 text-center">
+                  {tema.kelopak && <Kelopak warna={tema.kelopak} />}
+                  <p>
+                    <Sapaan data={data} tamu={tamu} />
+                  </p>
+                  <h1
+                    className="mt-7 leading-[1.15]"
+                    style={{ ...gayaNama, fontSize: tema.ukuranNama * 1.25 }}
+                  >
+                    {wanita.panggilan} &amp; {pria.panggilan}
+                  </h1>
+                  <p className="mt-4 text-lg font-semibold">
+                    {tanggal.panjang}
+                  </p>
+                </div>
+                <Susun
+                  tema={tema}
+                  data={data}
+                  isi={{
+                    mundur: <HitungMundur tema={tema} data={data} />,
+                    kutipan: <Kutipan tema={tema} data={data} />,
+                    mempelai: <Mempelai tema={tema} data={data} />,
+                    ...bagianBiasa({ tema, data, slug, booth, titipSuara }),
+                  }}
+                />
+                <Penutup tema={tema} data={data} />
+              </>
+            )}
 
-          {terbuka && Pembuka && !langsung && <Pembuka tema={tema} />}
-          {SampulPenuh && !langsung && (
-            <SampulPenuh
-              tema={tema}
-              data={data}
-              tamu={tamu}
-              terbuka={terbuka}
-              onBuka={buka}
-            />
-          )}
-          <AnimatePresence initial={false}>
-            {!SampulPenuh && !terbuka && (
-              <motion.div
-                key="sampul"
-                exit={Pembuka ? { opacity: 0 } : { y: "-100%" }}
-                transition={
-                  Pembuka
-                    ? { duration: 0.7, delay: 0.35 }
-                    : { duration: 0.8, ease: [0.6, 0, 0.2, 1] }
-                }
-                className="absolute inset-x-0 top-0 z-20 flex h-dvh flex-col items-center"
-                style={{ backgroundColor: tema.gelap }}
-              >
-                <div className="w-[min(100%,calc((100dvh-128px)*9/16))]">
-                  <Sampul
-                    // Pintu Regol harus diam, karena adegan pembukanya
-                    // melanjutkan dari posisi itu
-                    hidup={tema.susunan !== "regol"}
-                    langsung
-                    tema={tema}
-                    lubang={tema.gelap}
-                    wanita={wanita.panggilan}
-                    pria={pria.panggilan}
-                    tanggal={data.tanggal}
-                    foto={tema.fotoSampul}
-                  />
-                </div>
-                <div className="flex flex-1 flex-col items-center justify-center gap-2.5 px-4 text-center">
-                  <KepadaTamu tamu={tamu} warna={tema.aksen} />
-                  <TombolBuka
-                    onClick={buka}
-                    className={FOKUS_TERANG}
-                    style={{ color: tema.aksen }}
-                  />
-                </div>
-              </motion.div>
+            {terbuka && Pembuka && !langsung && <Pembuka tema={tema} />}
+            {SampulPenuh && !langsung && (
+              <SampulPenuh
+                tema={tema}
+                data={data}
+                tamu={tamu}
+                terbuka={terbuka}
+                onBuka={buka}
+              />
+            )}
+            <AnimatePresence initial={false}>
+              {!SampulPenuh && !terbuka && (
+                <motion.div
+                  key="sampul"
+                  exit={Pembuka ? { opacity: 0 } : { y: "-100%" }}
+                  transition={
+                    Pembuka
+                      ? { duration: 0.7, delay: 0.35 }
+                      : { duration: 0.8, ease: [0.6, 0, 0.2, 1] }
+                  }
+                  className="absolute inset-x-0 top-0 z-20 flex h-dvh flex-col items-center"
+                  style={{ backgroundColor: tema.gelap }}
+                >
+                  <div className="w-[min(100%,calc((100dvh-128px)*9/16))]">
+                    <Sampul
+                      // Pintu Regol harus diam, karena adegan pembukanya
+                      // melanjutkan dari posisi itu
+                      hidup={tema.susunan !== "regol"}
+                      langsung
+                      tema={tema}
+                      lubang={tema.gelap}
+                      wanita={wanita.panggilan}
+                      pria={pria.panggilan}
+                      tanggal={data.tanggal}
+                      foto={tema.fotoSampul}
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col items-center justify-center gap-2.5 px-4 text-center">
+                    <KepadaTamu tamu={tamu} warna={tema.aksen} />
+                    <TombolBuka
+                      onClick={buka}
+                      className={FOKUS_TERANG}
+                      style={{ color: tema.aksen }}
+                    />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {terbuka && pakai && !PEMUTAR_SENDIRI.has(tema.susunan) && (
+              <div className="sticky bottom-4 z-10 flex h-0 items-end justify-end px-4">
+                {pakai}
+              </div>
+            )}
+            {/* Di bawah tombol melayang, jadi tidak pernah tertutup olehnya */}
+            {terbuka && Kaki && <Kaki kontak={kontak} />}
+          </main>
+          <AnimatePresence>
+            {berfoto && (
+              <BoothLayar
+                data={data}
+                tamu={tamu}
+                slug={slug}
+                onTutup={() => window.history.back()}
+              />
             )}
           </AnimatePresence>
-
-          {terbuka && pakai && !PEMUTAR_SENDIRI.has(tema.susunan) && (
-            <div className="sticky bottom-4 z-10 flex h-0 items-end justify-end px-4">
-              {pakai}
-            </div>
-          )}
-          {/* Di bawah tombol melayang, jadi tidak pernah tertutup olehnya */}
-          {terbuka && Kaki && <Kaki kontak={kontak} />}
-        </main>
-        <AnimatePresence>
-          {berfoto && (
-            <BoothLayar
-              data={data}
-              tamu={tamu}
-              slug={slug}
-              onTutup={() => window.history.back()}
-            />
-          )}
-        </AnimatePresence>
-      </div>
-    </MotionConfig>
+        </div>
+      </MotionConfig>
+    </WarnaGambar>
   );
 }

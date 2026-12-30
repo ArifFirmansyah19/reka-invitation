@@ -33,27 +33,36 @@ import {
   useHati,
 } from "./Sosial";
 import Susun, { useJudul } from "./Susun";
+import AyatArab, { pakaiArti } from "./AyatArab";
 
 const NADA = {
-  tombol: "bg-[#FFD23F] text-[#1B0F2B]",
+  tombol:
+    "bg-[color:var(--w-ffd23f,#FFD23F)] text-[color:var(--w-1b0f2b,#1B0F2B)]",
   garis: "border-white/25",
   isian: "border-white/25 bg-white/10 text-white placeholder:text-white/70",
   redup: "text-white/80",
-  sorot: "text-[#FFD23F]",
+  sorot: "text-[color:var(--w-ffd23f,#FFD23F)]",
   pilih:
-    "has-checked:border-[#FFD23F] has-checked:bg-[#FFD23F] has-checked:text-[#1B0F2B] has-focus-visible:outline-white",
-  balon: "bg-[#6B3FA0] text-white",
+    "has-checked:border-[color:var(--w-ffd23f,#FFD23F)] has-checked:bg-[color:var(--w-ffd23f,#FFD23F)] has-checked:text-[color:var(--w-1b0f2b,#1B0F2B)] has-focus-visible:outline-white",
+  balon: "bg-[color:var(--w-6b3fa0,#6B3FA0)] text-white",
 };
-const KUNING = `${TOMBOL} [text-shadow:none] bg-[#FFD23F] text-[#1B0F2B] ${FOKUS_TERANG}`;
+const KUNING = `${TOMBOL} [text-shadow:none] bg-[color:var(--w-ffd23f,#FFD23F)] text-[color:var(--w-1b0f2b,#1B0F2B)] ${FOKUS_TERANG}`;
 const KACA = `${TOMBOL} bg-white/20 backdrop-blur-md ${FOKUS_TERANG}`;
 
 // Tulisan tempel seperti di video: tiap barisnya punya alas sendiri
-const Tempel = ({ children, className = "", alas = "#FFD23F" }) => (
+const Tempel = ({
+  children,
+  className = "",
+  alas = "var(--w-ffd23f,#FFD23F)",
+}) => (
   <span
     className={`rounded-lg box-decoration-clone px-2.5 py-1 font-extrabold [text-shadow:none] ${className}`}
     style={{
       backgroundColor: alas,
-      color: alas === "#FFD23F" ? "#1B0F2B" : "#FFFFFF",
+      color:
+        alas === "var(--w-ffd23f,#FFD23F)"
+          ? "var(--w-1b0f2b,#1B0F2B)"
+          : "var(--w-ffffff,#FFFFFF)",
     }}
   >
     {children}
@@ -88,13 +97,13 @@ function Tayangan({ foto, hati, id, label, polos, padat, children }) {
           />
           <div
             aria-hidden="true"
-            className={`absolute inset-0 bg-linear-to-t ${padat ? "from-[#1B0F2B] from-15% via-[#1B0F2B]/75 via-70% to-[#1B0F2B]/30" : "from-[#1B0F2B] from-10% via-[#1B0F2B]/55 via-38% to-transparent to-68%"}`}
+            className={`absolute inset-0 bg-linear-to-t ${padat ? "from-[color:var(--w-1b0f2b,#1B0F2B)] from-15% via-[color:var(--w-1b0f2b,#1B0F2B)]/75 via-70% to-[color:var(--w-1b0f2b,#1B0F2B)]/30" : "from-[color:var(--w-1b0f2b,#1B0F2B)] from-10% via-[color:var(--w-1b0f2b,#1B0F2B)]/55 via-38% to-transparent to-68%"}`}
           />
         </>
       ) : (
         polos
       )}
-      <Letusan daftar={letusan} warna="#FFD23F" />
+      <Letusan daftar={letusan} warna="var(--w-ffd23f,#FFD23F)" />
       {hati && (
         <div className="absolute right-2.5 bottom-34 z-10 grid gap-3">
           <button
@@ -108,7 +117,7 @@ function Tayangan({ foto, hati, id, label, polos, padat, children }) {
             className={RAIL}
           >
             <Hati
-              className={`size-9 transition-colors ${suka ? "text-[#FFD23F]" : ""}`}
+              className={`size-9 transition-colors ${suka ? "text-[color:var(--w-ffd23f,#FFD23F)]" : ""}`}
             />
             Suka
           </button>
@@ -142,7 +151,7 @@ function Tayangan({ foto, hati, id, label, polos, padat, children }) {
         className="absolute inset-x-0 bottom-0 h-1 bg-white/25"
       >
         <motion.span
-          className="block h-full origin-left bg-[#FFD23F]"
+          className="block h-full origin-left bg-[color:var(--w-ffd23f,#FFD23F)]"
           variants={{ jauh: { scaleX: 0 }, dekat: { scaleX: 1 } }}
           transition={{ duration: 9, ease: "linear" }}
         />
@@ -189,9 +198,12 @@ function Mundur({ data }) {
     <Tayangan
       label="Hitung mundur"
       polos={
-        <div aria-hidden="true" className="absolute inset-0 bg-[#6B3FA0]">
-          <span className="absolute -top-[12%] -right-[30%] aspect-square w-[95%] rounded-full bg-[#FFD23F]" />
-          <span className="absolute -bottom-[14%] -left-[34%] aspect-square w-[88%] rounded-full bg-[#1B0F2B]" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[color:var(--w-6b3fa0,#6B3FA0)]"
+        >
+          <span className="absolute -top-[12%] -right-[30%] aspect-square w-[95%] rounded-full bg-[color:var(--w-ffd23f,#FFD23F)]" />
+          <span className="absolute -bottom-[14%] -left-[34%] aspect-square w-[88%] rounded-full bg-[color:var(--w-1b0f2b,#1B0F2B)]" />
         </div>
       }
     >
@@ -236,7 +248,7 @@ function Lokasi({ data, k, foto, id }) {
               dekat: { opacity: 1, x: 0 },
             }}
             transition={{ duration: 0.5, delay: 0.25 + i * 0.12 }}
-            className="flex items-baseline justify-between gap-4 rounded-xl bg-[#1B0F2B]/75 px-4 py-3 text-lg backdrop-blur-md"
+            className="flex items-baseline justify-between gap-4 rounded-xl bg-[color:var(--w-1b0f2b,#1B0F2B)]/75 px-4 py-3 text-lg backdrop-blur-md"
           >
             <dt className="font-extrabold">{a.nama}</dt>
             <dd className="shrink-0 tabular-nums">
@@ -250,7 +262,7 @@ function Lokasi({ data, k, foto, id }) {
         <MapPin
           aria-hidden="true"
           size={24}
-          className="shrink-0 text-[#FFD23F]"
+          className="shrink-0 text-[color:var(--w-ffd23f,#FFD23F)]"
         />
         {k.tempat.nama}
       </p>
@@ -305,7 +317,7 @@ function GeserFoto({ foto }) {
           />
         ))}
       </ul>
-      <p className="absolute top-5 right-4 rounded-full bg-[#1B0F2B]/70 px-3.5 py-1.5 font-bold tabular-nums">
+      <p className="absolute top-5 right-4 rounded-full bg-[color:var(--w-1b0f2b,#1B0F2B)]/70 px-3.5 py-1.5 font-bold tabular-nums">
         {di + 1}/{foto.length}
       </p>
       <p
@@ -315,7 +327,7 @@ function GeserFoto({ foto }) {
         {foto.map((_, i) => (
           <span
             key={i}
-            className={`h-1.5 rounded-full transition-all ${i === di ? "w-6 bg-[#FFD23F]" : "w-1.5 bg-white/70"}`}
+            className={`h-1.5 rounded-full transition-all ${i === di ? "w-6 bg-[color:var(--w-ffd23f,#FFD23F)]" : "w-1.5 bg-white/70"}`}
           />
         ))}
       </p>
@@ -377,7 +389,7 @@ export default function Gulir({
     </span>
   );
   return (
-    <div className="bg-[#1B0F2B] text-white">
+    <div className="bg-[color:var(--w-1b0f2b,#1B0F2B)] text-white">
       <style>
         {
           "html{scroll-snap-type:y proximity}@media (prefers-reduced-motion:reduce){html{scroll-snap-type:none}}"
@@ -396,7 +408,9 @@ export default function Gulir({
           </span>{" "}
           {uraiTanggal(data.tanggal).panjang}.
         </p>
-        <p className="mt-1.5 font-bold wrap-anywhere text-[#FFD23F]">{tagar}</p>
+        <p className="mt-1.5 font-bold wrap-anywhere text-[color:var(--w-ffd23f,#FFD23F)]">
+          {tagar}
+        </p>
         <p className="mt-5 flex items-center gap-2 font-semibold">
           <ChevronUp
             aria-hidden="true"
@@ -414,11 +428,14 @@ export default function Gulir({
           kutipan: kutipan?.teks && (
             <Tayangan foto={foto(0)} hati label="Kutipan">
               <blockquote>
-                <p
-                  className={`leading-[1.62] ${kutipan.teks.length > 150 ? "text-xl" : "text-[25px]"}`}
-                >
-                  <Tempel>{kutipan.teks}</Tempel>
-                </p>
+                <AyatArab k={kutipan} />
+                {pakaiArti(kutipan) && (
+                  <p
+                    className={`leading-[1.62] ${kutipan.teks.length > 150 ? "text-xl" : "text-[25px]"}`}
+                  >
+                    <Tempel>{kutipan.teks}</Tempel>
+                  </p>
+                )}
                 {kutipan.sumber && (
                   <footer className="mt-4 text-lg font-semibold">
                     {kutipan.sumber}
@@ -485,7 +502,9 @@ export default function Gulir({
                 <Lembar
                   id={b.id}
                   judul={b.judul}
-                  warna={b.id === "booth" ? "#6B3FA0" : undefined}
+                  warna={
+                    b.id === "booth" ? "var(--w-6b3fa0,#6B3FA0)" : undefined
+                  }
                 >
                   {b.isi}
                   {b.warna?.length > 0 && (
@@ -510,7 +529,11 @@ export default function Gulir({
           ucapan: (
             <div className={LEMBAR}>
               {" "}
-              <Lembar id="ucapan" judul="Tulis komentarmu" warna="#2A1A40">
+              <Lembar
+                id="ucapan"
+                judul="Tulis komentarmu"
+                warna="var(--w-2a1a40,#2A1A40)"
+              >
                 <KolomUcapan data={data} slug={slug} nada={NADA} />
               </Lembar>
             </div>
@@ -525,7 +548,11 @@ export default function Gulir({
           ),
           hadiah: data.amplop?.length > 0 && (
             <div className={LEMBAR}>
-              <Lembar id="hadiah" judul="Kirim hadiah" warna="#2A1A40">
+              <Lembar
+                id="hadiah"
+                judul="Kirim hadiah"
+                warna="var(--w-2a1a40,#2A1A40)"
+              >
                 <DaftarHadiah data={data} nada={NADA} />
               </Lembar>
             </div>

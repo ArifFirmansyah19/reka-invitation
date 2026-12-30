@@ -152,6 +152,8 @@ export function Jendela({ judul, onTutup, children }) {
       ref={ref}
       aria-label={judul}
       onCancel={(e) => {
+        // Jendela di dalam jendela: yang ditutup hanya yang paling atas
+        e.stopPropagation();
         e.preventDefault();
         onTutup();
       }}

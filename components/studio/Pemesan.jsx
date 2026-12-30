@@ -27,13 +27,18 @@ export default function Pemesan({ isi, onUbah, tema, pesanan }) {
       </p>
       <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
         <Kolom label="Nama pemesan" className="sm:col-span-2">
-          <input maxLength={80} autoComplete="off" {...kolom("nama")} />
+          <input
+            maxLength={80}
+            autoComplete="off"
+            placeholder="Contoh: Naya Prameswari"
+            {...kolom("nama")}
+          />
         </Kolom>
         <Kolom label="WhatsApp">
           <input
             type="tel"
             maxLength={30}
-            placeholder="0812 3456 7890"
+            placeholder="Contoh: 0812 3456 7890"
             autoComplete="off"
             {...kolom("whatsapp")}
           />
@@ -41,6 +46,7 @@ export default function Pemesan({ isi, onUbah, tema, pesanan }) {
         <Kolom label="Email">
           <input
             type="email"
+            placeholder="Contoh: naya@email.com"
             maxLength={254}
             autoComplete="off"
             {...kolom("email")}
@@ -50,7 +56,7 @@ export default function Pemesan({ isi, onUbah, tema, pesanan }) {
           <textarea
             rows={3}
             maxLength={2000}
-            placeholder="Permintaan khusus dari pelanggan"
+            placeholder="Contoh: minta foto galeri hitam putih"
             {...kolom("catatan")}
           />
         </Kolom>
@@ -71,7 +77,13 @@ export default function Pemesan({ isi, onUbah, tema, pesanan }) {
             label="Harga khusus"
             ket={`Kosongkan untuk memakai harga ${tema.tarif.kelas.nama}, ${rupiah(tema.tarif.harga)}.`}
           >
-            <input type="number" min={0} step={1} {...kolom("harga")} />
+            <input
+              type="number"
+              min={0}
+              step={1}
+              placeholder="Contoh: 60000"
+              {...kolom("harga")}
+            />
           </Kolom>
           <Centang
             nama="lunas"
@@ -85,7 +97,7 @@ export default function Pemesan({ isi, onUbah, tema, pesanan }) {
             <Kolom label="Dibayar lewat">
               <input
                 maxLength={60}
-                placeholder="Misalnya transfer BCA atau QRIS"
+                placeholder="Contoh: transfer BCA"
                 {...kolom("metode")}
               />
             </Kolom>

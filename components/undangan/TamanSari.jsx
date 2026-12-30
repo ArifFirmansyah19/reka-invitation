@@ -5,15 +5,20 @@ import { useRef, useState } from "react";
 import { FOKUS } from "@/components/landing/gaya";
 import { uraiTanggal } from "@/lib/tanggal";
 import { HitungMundur, Instagram } from "./Bagian";
+import GambarTema from "./GambarTema";
 import { potongan } from "./Penuh";
 import { bagianBiasa } from "./Rangkai";
 import Susun from "./Susun";
 import Taman from "./Taman";
+import AyatArab, { pakaiArti } from "./AyatArab";
 
-const TINTA = "#4F1714";
+const TINTA = "var(--w-4f1714,#4F1714)";
 const Gambar = ({ nama, className }) => (
-  // eslint-disable-next-line @next/next/no-img-element
-  <img src={`/tema/tamansari/${nama}.webp`} alt="" className={className} />
+  <GambarTema
+    src={`/tema/tamansari/${nama}.webp`}
+    alt=""
+    className={className}
+  />
 );
 
 // Tamu seperti melangkah ke dalam taman: pohon dan bunga lewat di kiri kanan
@@ -100,7 +105,7 @@ function Orang({ tema, foto, orang }) {
         <div
           role="img"
           aria-label={`Foto ${orang.panggilan}`}
-          className="aspect-3/4 rounded-t-full border-6 border-[#FBF1DF]"
+          className="aspect-3/4 rounded-t-full border-6 border-[color:var(--w-fbf1df,#FBF1DF)]"
           style={{ background: foto }}
         />
         <Gambar
@@ -177,12 +182,15 @@ export default function TamanSari({
           kutipan: kutipan?.teks && (
             <blockquote className="px-8 pt-16 pb-2 text-center">
               <Gambar nama="kijang" className="mx-auto w-24" />
-              <p
-                className="mt-6 text-[34px] leading-[1.12] text-balance"
-                style={{ fontFamily: tema.font, color: tema.aksen }}
-              >
-                {kutipan.teks}
-              </p>
+              <AyatArab k={kutipan} warna={tema.aksen} />
+              {pakaiArti(kutipan) && (
+                <p
+                  className="mt-6 text-[34px] leading-[1.12] text-balance"
+                  style={{ fontFamily: tema.font, color: tema.aksen }}
+                >
+                  {kutipan.teks}
+                </p>
+              )}
               {kutipan.sumber && (
                 <footer className="mt-4">{kutipan.sumber}</footer>
               )}

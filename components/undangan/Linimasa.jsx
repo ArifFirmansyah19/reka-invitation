@@ -28,21 +28,23 @@ import {
   useHati,
 } from "./Sosial";
 import Susun, { useJudul } from "./Susun";
+import AyatArab, { pakaiArti } from "./AyatArab";
 
 const NADA = {
-  tombol: "bg-[#0B4F46] text-white",
-  garis: "border-[#1D1B16]/20",
+  tombol: "bg-[color:var(--w-0b4f46,#0B4F46)] text-white",
+  garis: "border-[color:var(--w-1d1b16,#1D1B16)]/20",
   isian:
-    "border-[#1D1B16]/35 bg-white text-[#1D1B16] placeholder:text-[#1D1B16]/65",
-  redup: "text-[#1D1B16]/70",
-  sorot: "text-[#0B4F46]",
+    "border-[color:var(--w-1d1b16,#1D1B16)]/35 bg-white text-[color:var(--w-1d1b16,#1D1B16)] placeholder:text-[color:var(--w-1d1b16,#1D1B16)]/65",
+  redup: "text-[color:var(--w-1d1b16,#1D1B16)]/70",
+  sorot: "text-[color:var(--w-0b4f46,#0B4F46)]",
   pilih:
-    "has-checked:border-[#0B4F46] has-checked:bg-[#0B4F46] has-checked:text-white has-focus-visible:outline-[#0B4F46]",
-  balon: "bg-[#F6C445] text-[#1D1B16]",
+    "has-checked:border-[color:var(--w-0b4f46,#0B4F46)] has-checked:bg-[color:var(--w-0b4f46,#0B4F46)] has-checked:text-white has-focus-visible:outline-[color:var(--w-0b4f46,#0B4F46)]",
+  balon:
+    "bg-[color:var(--w-f6c445,#F6C445)] text-[color:var(--w-1d1b16,#1D1B16)]",
   fokus: FOKUS,
 };
-const HIJAU = `${TOMBOL} bg-[#0B4F46] text-white ${FOKUS}`;
-const PUCAT = `${TOMBOL} bg-[#E6EFEA] text-[#0B4F46] ${FOKUS}`;
+const HIJAU = `${TOMBOL} bg-[color:var(--w-0b4f46,#0B4F46)] text-white ${FOKUS}`;
+const PUCAT = `${TOMBOL} bg-[color:var(--w-e6efea,#E6EFEA)] text-[color:var(--w-0b4f46,#0B4F46)] ${FOKUS}`;
 // Cerita yang panjang diberi waktu baca lebih lama
 const lama = (teks = "") => `${Math.max(6, teks.length / 13).toFixed(1)}s`;
 
@@ -86,7 +88,7 @@ export function Penampil({ isi, awal, onTutup }) {
       onPointerDown={() => setTahan(true)}
       onPointerUp={() => setTahan(false)}
       onPointerCancel={() => setTahan(false)}
-      className="fixed inset-y-0 right-0 z-40 w-full max-w-120 touch-manipulation overflow-clip bg-[#0B2622] text-white select-none max-lg:inset-x-0 max-lg:mx-auto"
+      className="fixed inset-y-0 right-0 z-40 w-full max-w-120 touch-manipulation overflow-clip bg-[color:var(--w-0b2622,#0B2622)] text-white select-none max-lg:inset-x-0 max-lg:mx-auto"
     >
       <motion.div
         key={di}
@@ -100,7 +102,7 @@ export function Penampil({ isi, awal, onTutup }) {
       {judul && (
         <div
           aria-hidden="true"
-          className={`absolute inset-0 bg-linear-to-t ${padat ? "from-[#0B2622] from-20% via-[#0B2622]/75 via-70% to-[#0B2622]/35" : "from-[#0B2622] from-15% via-[#0B2622]/60 via-42% to-transparent to-72%"}`}
+          className={`absolute inset-0 bg-linear-to-t ${padat ? "from-[color:var(--w-0b2622,#0B2622)] from-20% via-[color:var(--w-0b2622,#0B2622)]/75 via-70% to-[color:var(--w-0b2622,#0B2622)]/35" : "from-[color:var(--w-0b2622,#0B2622)] from-15% via-[color:var(--w-0b2622,#0B2622)]/60 via-42% to-transparent to-72%"}`}
         />
       )}
       <div className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-black/55 to-transparent" />
@@ -149,7 +151,7 @@ export function Penampil({ isi, awal, onTutup }) {
       {judul && (
         <div className="absolute inset-x-0 bottom-0 px-6 pb-12">
           {waktu && (
-            <p className="inline-block rounded-full bg-[#F6C445] px-3.5 py-1 font-bold text-[#1D1B16]">
+            <p className="inline-block rounded-full bg-[color:var(--w-f6c445,#F6C445)] px-3.5 py-1 font-bold text-[color:var(--w-1d1b16,#1D1B16)]">
               {waktu}
             </p>
           )}
@@ -168,7 +170,7 @@ export function Penampil({ isi, awal, onTutup }) {
 const Bulatan = ({ foto, className }) => (
   <span
     aria-hidden="true"
-    className={`grid place-items-center rounded-full bg-[conic-gradient(from_210deg,#0F8A7A,#F6C445,#F08A5D,#0F8A7A)] ${className}`}
+    className={`grid place-items-center rounded-full bg-[conic-gradient(from_210deg,var(--w-0f8a7a,#0F8A7A),var(--w-f6c445,#F6C445),var(--w-f08a5d,#F08A5D),var(--w-0f8a7a,#0F8A7A))] ${className}`}
   >
     <span
       className="size-[calc(100%-6px)] rounded-full border-[3px] border-white"
@@ -183,7 +185,10 @@ function Unggahan({ id, akun, ikon, tempat, media, children }) {
   const ref = useRef(null);
   const IKON = `grid size-12 cursor-pointer place-items-center rounded-full transition-transform active:scale-85 ${FOKUS}`;
   return (
-    <article id={id} className="scroll-mt-2 border-t border-[#1D1B16]/12 pt-3">
+    <article
+      id={id}
+      className="scroll-mt-2 border-t border-[color:var(--w-1d1b16,#1D1B16)]/12 pt-3"
+    >
       <p className="flex items-center gap-2.5 px-4 pb-3 leading-tight">
         <Bulatan foto={ikon} className="size-10.5 shrink-0" />
         <span className="min-w-0">
@@ -197,7 +202,7 @@ function Unggahan({ id, akun, ikon, tempat, media, children }) {
         className="relative touch-manipulation overflow-clip select-none"
       >
         {media}
-        <Letusan daftar={letusan} warna="#FFFFFF" />
+        <Letusan daftar={letusan} warna="var(--w-ffffff,#FFFFFF)" />
       </div>
       <div className="flex px-2 pt-1.5">
         <button
@@ -208,7 +213,7 @@ function Unggahan({ id, akun, ikon, tempat, media, children }) {
             const k = ref.current.getBoundingClientRect();
             tekan(k.width / 2, k.height / 2);
           }}
-          className={`${IKON} ${suka ? "text-[#0F8A7A]" : ""}`}
+          className={`${IKON} ${suka ? "text-[color:var(--w-0f8a7a,#0F8A7A)]" : ""}`}
         >
           <Hati isi={suka} className="size-7" />
         </button>
@@ -238,7 +243,7 @@ function PosterAcara({ data, k }) {
   const [hari, sisa] = uraiTanggal(k.tanggal).panjang.split(", ");
   const [angka, ...bulan] = sisa.split(" ");
   return (
-    <div className="flex min-h-[118vw] flex-col justify-between bg-[#F6C445] px-6 pt-7 pb-6 text-[#0B4F46] sm:min-h-140">
+    <div className="flex min-h-[118vw] flex-col justify-between bg-[color:var(--w-f6c445,#F6C445)] px-6 pt-7 pb-6 text-[color:var(--w-0b4f46,#0B4F46)] sm:min-h-140">
       <p className="text-2xl leading-tight font-extrabold tracking-[-0.02em]">
         {hari}
       </p>
@@ -254,7 +259,7 @@ function PosterAcara({ data, k }) {
         {k.acara.map((a, i) => (
           <div
             key={i}
-            className="flex items-baseline justify-between gap-4 border-t-2 border-[#0B4F46] py-3 text-lg"
+            className="flex items-baseline justify-between gap-4 border-t-2 border-[color:var(--w-0b4f46,#0B4F46)] py-3 text-lg"
           >
             <dt className="font-extrabold">{a.nama}</dt>
             <dd className="shrink-0 tabular-nums">
@@ -274,11 +279,11 @@ function Mundur({ data }) {
     <div
       role="timer"
       aria-label="Hitung mundur"
-      className="mx-4 mt-6 grid grid-cols-4 rounded-2xl bg-[#0B4F46] py-4 text-center text-white"
+      className="mx-4 mt-6 grid grid-cols-4 rounded-2xl bg-[color:var(--w-0b4f46,#0B4F46)] py-4 text-center text-white"
     >
       {sisa.map(([satuan, nilai]) => (
         <p key={satuan} className="text-[15px] leading-tight">
-          <span className="mb-1 block text-[30px] leading-none font-extrabold tracking-[-0.04em] tabular-nums text-[#F6C445]">
+          <span className="mb-1 block text-[30px] leading-none font-extrabold tracking-[-0.04em] tabular-nums text-[color:var(--w-f6c445,#F6C445)]">
             {nilai}
           </span>
           {satuan}
@@ -293,9 +298,9 @@ function Blok({ id, judul, children }) {
   return (
     <section
       id={id}
-      className="scroll-mt-2 border-t border-[#1D1B16]/12 px-4 pt-9 pb-11"
+      className="scroll-mt-2 border-t border-[color:var(--w-1d1b16,#1D1B16)]/12 px-4 pt-9 pb-11"
     >
-      <h2 className="mb-5 text-[28px] leading-[1.1] font-extrabold tracking-[-0.04em] text-[#0B4F46]">
+      <h2 className="mb-5 text-[28px] leading-[1.1] font-extrabold tracking-[-0.04em] text-[color:var(--w-0b4f46,#0B4F46)]">
         {tulisan}
       </h2>
       {children}
@@ -327,7 +332,7 @@ export default function Linimasa({
   }));
   const unggahan = { akun, ikon: tema.foto };
   return (
-    <div className="bg-white text-[#1D1B16]">
+    <div className="bg-white text-[color:var(--w-1d1b16,#1D1B16)]">
       <header>
         <div
           aria-hidden="true"
@@ -359,7 +364,9 @@ export default function Linimasa({
           <h1 className="mt-4 leading-[1.05] font-extrabold tracking-[-0.045em]">
             <NamaBerdua data={data} maks={42} />
           </h1>
-          <p className="mt-1 truncate text-[#1D1B16]/70">@{akun}</p>
+          <p className="mt-1 truncate text-[color:var(--w-1d1b16,#1D1B16)]/70">
+            @{akun}
+          </p>
           <p className="mt-3.5 text-lg leading-snug">
             {susun.salam ?? "Halo"}{" "}
             <strong className="wrap-anywhere">{tamu}</strong>,{" "}
@@ -424,7 +431,7 @@ export default function Linimasa({
               {orang.keluarga && <p className="mt-1.5">{orang.keluarga}</p>}
               <Instagram
                 nama={orang.instagram}
-                className="text-[#0B4F46] no-underline!"
+                className="text-[color:var(--w-0b4f46,#0B4F46)] no-underline!"
               />
             </Unggahan>
           )),
@@ -465,12 +472,15 @@ export default function Linimasa({
             <Unggahan
               {...unggahan}
               media={
-                <blockquote className="grid min-h-[100vw] content-center bg-[#F08A5D] px-7 py-12 text-[#1D1B16] sm:min-h-120">
-                  <p
-                    className={`leading-[1.2] font-extrabold tracking-[-0.035em] text-balance ${kutipan.teks.length > 170 ? "text-2xl" : "text-[32px]"}`}
-                  >
-                    {kutipan.teks}
-                  </p>
+                <blockquote className="grid min-h-[100vw] content-center bg-[color:var(--w-f08a5d,#F08A5D)] px-7 py-12 text-[color:var(--w-1d1b16,#1D1B16)] sm:min-h-120">
+                  <AyatArab k={kutipan} className="pr-8" />
+                  {pakaiArti(kutipan) && (
+                    <p
+                      className={`leading-[1.2] font-extrabold tracking-[-0.035em] text-balance ${kutipan.teks.length > 170 ? "text-2xl" : "text-[32px]"}`}
+                    >
+                      {kutipan.teks}
+                    </p>
+                  )}
                 </blockquote>
               }
             >
@@ -480,7 +490,7 @@ export default function Linimasa({
           galeri: album.length > 1 && (
             <section
               aria-label="Galeri foto"
-              className="grid grid-cols-3 gap-0.5 border-t border-[#1D1B16]/12 pt-0.5"
+              className="grid grid-cols-3 gap-0.5 border-t border-[color:var(--w-1d1b16,#1D1B16)]/12 pt-0.5"
             >
               {album.map((f, i) => (
                 <button
@@ -502,7 +512,7 @@ export default function Linimasa({
             </Blok>
           ),
           suara: titipSuara && (
-            <div className="bg-[#0B4F46] text-white [&_h2]:text-[28px]! [&_h2]:font-extrabold! [&_h2]:tracking-[-0.04em] [&_section]:px-4! [&_section]:py-11!">
+            <div className="bg-[color:var(--w-0b4f46,#0B4F46)] text-white [&_h2]:text-[28px]! [&_h2]:font-extrabold! [&_h2]:tracking-[-0.04em] [&_section]:px-4! [&_section]:py-11!">
               {titipSuara}
             </div>
           ),
@@ -517,7 +527,7 @@ export default function Linimasa({
                       <li
                         key={i}
                         aria-label={`Warna ${i + 1}`}
-                        className="aspect-square max-w-19 flex-1 rounded-full border border-[#1D1B16]/15"
+                        className="aspect-square max-w-19 flex-1 rounded-full border border-[color:var(--w-1d1b16,#1D1B16)]/15"
                         style={{ backgroundColor: w }}
                       />
                     ))}
@@ -533,12 +543,12 @@ export default function Linimasa({
           ),
         }}
       />
-      <footer className="bg-[#0B4F46] px-6 pt-16 pb-32 text-center text-white">
+      <footer className="bg-[color:var(--w-0b4f46,#0B4F46)] px-6 pt-16 pb-32 text-center text-white">
         <Bulatan foto={tema.foto} className="mx-auto size-30" />
         <p className="mx-auto mt-6 max-w-[28ch] text-lg whitespace-pre-line text-balance">
           {susun.penutup ?? "Terima kasih sudah mengikuti cerita kami."}
         </p>
-        <p className="mt-2 leading-[1.1] font-extrabold tracking-[-0.045em] text-[#F6C445]">
+        <p className="mt-2 leading-[1.1] font-extrabold tracking-[-0.045em] text-[color:var(--w-f6c445,#F6C445)]">
           <NamaBerdua data={data} maks={42} />
         </p>
         <a

@@ -10,16 +10,20 @@ const TOMBOL =
 // Satu tema di daftar. Saat didekati kursor, sampulnya terangkat dan tombol
 // cobanya berubah warna. Di HP tombolnya langsung terlihat.
 // berdraf: sampulnya sudah memakai isian pengunjung, jadi tombolnya langsung
-// membuka hasilnya.
+// membuka hasilnya. dalamAkun: di menu Lihat tema, tombolnya mulai mengisi.
 export default function KartuTema({
   tema,
   pasangan,
   ket = tema.asal,
   berdraf = false,
+  dalamAkun = false,
 }) {
   return (
     <li className="group flex flex-col items-start">
-      <Link href={`/tema/${tema.id}`} className={`block w-full ${FOKUS}`}>
+      <Link
+        href={dalamAkun ? `/demo/${tema.id}` : `/tema/${tema.id}`}
+        className={`block w-full ${FOKUS}`}
+      >
         <div className="overflow-hidden transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:-translate-y-2 group-hover:shadow-[0_18px_34px_-10px_rgb(31_27_29/0.45)] motion-reduce:transition-none">
           <div className="transition-[scale] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.035] motion-reduce:transition-none">
             <Sampul tema={tema} {...pasangan} />
@@ -48,8 +52,12 @@ export default function KartuTema({
         </Link>
         {tema.siap && (
           <Link
-            href={`/coba?tema=${tema.id}${berdraf ? "&lihat=1" : ""}`}
-            aria-label={`${berdraf ? "Lihat hasil undanganmu dengan" : "Coba isi sendiri"} tema ${tema.nama}`}
+            href={
+              dalamAkun
+                ? `/user/buat?tema=${tema.id}`
+                : `/coba?tema=${tema.id}${berdraf ? "&lihat=1" : ""}`
+            }
+            aria-label={`${dalamAkun ? "Pakai" : berdraf ? "Lihat hasil undanganmu dengan" : "Coba isi sendiri"} tema ${tema.nama}`}
             className={`${TOMBOL} border-tinta bg-tinta text-white group-hover:border-ceri group-hover:bg-ceri ${FOKUS}`}
           >
             {berdraf ? (
@@ -57,7 +65,7 @@ export default function KartuTema({
             ) : (
               <PencilLine aria-hidden="true" size={18} />
             )}
-            {berdraf ? "Lihat hasil" : "Coba isi"}
+            {dalamAkun ? "Pakai tema" : berdraf ? "Lihat hasil" : "Coba isi"}
           </Link>
         )}
       </div>

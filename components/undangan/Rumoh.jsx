@@ -1,10 +1,14 @@
+import GambarTema from "./GambarTema";
 import gaya from "./Rumoh.module.css";
 
 const ASET = "/tema/seulanga";
 // malas: dimuat saat hampir terlihat, untuk sampul di katalog
 const Gambar = ({ nama, alt = "", malas }) => (
-  // eslint-disable-next-line @next/next/no-img-element
-  <img src={`${ASET}/${nama}`} alt={alt} loading={malas ? "lazy" : undefined} />
+  <GambarTema
+    src={`${ASET}/${nama}`}
+    alt={alt}
+    loading={malas ? "lazy" : undefined}
+  />
 );
 
 const SUDUT = [

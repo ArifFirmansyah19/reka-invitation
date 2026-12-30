@@ -26,12 +26,8 @@ export default async function BingkaiAdmin({ terpilih, children }) {
         aria-label="Daftar chat"
         className={`min-h-0 flex-col lg:flex lg:w-84 lg:shrink-0 ${terpilih ? "hidden" : "flex w-full"}`}
       >
-        <h1 className="mb-5 text-4xl font-bold tracking-[-0.03em] max-lg:sr-only">
-          Chat
-        </h1>
-        <div className="relative min-h-0 overflow-y-auto rounded-2xl bg-white lg:flex-1 lg:rounded-lg lg:border lg:border-garis">
-          <DaftarChat daftar={daftar} terpilih={terpilih} />
-        </div>
+        <h1 className="sr-only">Chat</h1>
+        <DaftarChat daftar={daftar} terpilih={terpilih} />
       </section>
       <section
         aria-label="Obrolan"

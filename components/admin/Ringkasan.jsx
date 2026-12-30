@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { pemasukanHarian } from "@/lib/admin";
 import { rupiah } from "@/lib/paket";
+import { GAWAT, WASPADA } from "@/lib/penyimpanan";
 import { hariJakarta, sisaHari, uraiTanggal } from "@/lib/tanggal";
 import { waktuAcara } from "./Bagian";
 import GrafikHarian from "./GrafikHarian";
@@ -55,6 +56,7 @@ export default function Ringkasan({
   undangan,
   kunjungan,
   kunciNotif,
+  penyimpanan = 0,
 }) {
   const tugas = daftarTugas(pesanan, undangan);
   const aktif = undangan.filter((u) => u.keadaan === "aktif");
@@ -115,6 +117,18 @@ export default function Ringkasan({
           </Link>
         )}
       </section>
+
+      {penyimpanan >= WASPADA && (
+        <Link
+          href="/admin/penyimpanan"
+          className={`mt-6 flex items-center justify-between gap-4 rounded-2xl px-4 py-3.5 font-semibold max-lg:mt-4 ${penyimpanan >= GAWAT ? "bg-ceri-muda text-ceri" : "bg-kuning-muda text-kuning-tua"} ${FOKUS}`}
+        >
+          {penyimpanan >= 100
+            ? "Penyimpanan sudah melewati batas"
+            : `Penyimpanan sudah terpakai ${penyimpanan}%`}
+          <span className="shrink-0 font-bold">Lihat</span>
+        </Link>
+      )}
 
       <NotifHP kunci={kunciNotif} ringkas />
 

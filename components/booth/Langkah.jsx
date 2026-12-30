@@ -46,6 +46,8 @@ export function Langkah({ nomor, judul, beres, terkunci, children }) {
 // s: baris tambahannya dari database, sudah termasuk keadaan Drive-nya
 export function LangkahDrive({ nomor, untuk, d, s, admin }) {
   const { isi, folder } = TAMBAHAN[untuk];
+  const akun = admin ? "" : d.emailGoogle;
+  const sambung = `/drive/sambung?undangan=${d.id}&untuk=${untuk}&dari=${admin ? "admin" : "user"}`;
   return (
     <Langkah nomor={nomor} judul="Google Drive" beres={s.tersambung}>
       {s.tersambung ? (
@@ -84,14 +86,34 @@ export function LangkahDrive({ nomor, untuk, d, s, admin }) {
           <p className={s.putus ? "font-semibold text-ceri" : "text-redup"}>
             {s.putus
               ? `Izinnya terputus, jadi ${isi} tidak bisa masuk. Sambungkan lagi.`
-              : `Pilih akun Google yang mau dipakai menyimpan ${isi}, lalu tekan Izinkan. Reka tidak bisa melihat isi Drive yang lain.`}
+              : `Pilih akun Google untuk menyimpan ${isi}, lalu tekan Izinkan. Reka tidak bisa melihat isi Drive yang lain.`}
           </p>
-          <a
-            href={`/drive/sambung?undangan=${d.id}&untuk=${untuk}&dari=${admin ? "admin" : "user"}`}
-            className={`mt-3 max-sm:w-full ${gayaTombol("utama")}`}
-          >
-            Sambungkan Google Drive
-          </a>
+          <div className="mt-3 flex flex-wrap gap-3">
+            {akun && (
+              <a
+                href={`${sambung}&akun=saya`}
+                className={`max-sm:w-full ${gayaTombol("utama")}`}
+              >
+                <span className="min-w-0 py-1 leading-tight">
+                  <span className="block">Pakai akun ini</span>
+                  <span className="block text-sm font-normal wrap-anywhere">
+                    {akun}
+                  </span>
+                </span>
+              </a>
+            )}
+            <a
+              href={sambung}
+              className={`max-sm:w-full ${gayaTombol(akun ? "garis" : "utama")}`}
+            >
+              {akun ? "Pakai akun Google lain" : "Sambungkan Google Drive"}
+            </a>
+          </div>
+          <p className="mt-3 text-sm text-redup">
+            Foldernya dibuat otomatis, jadi tidak perlu menyalin link Drive.
+            Cukup sekali untuk RekaBooth, RekaVoice, dan GaleryManten di
+            undangan ini.
+          </p>
         </>
       )}
     </Langkah>

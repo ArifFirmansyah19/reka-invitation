@@ -29,6 +29,8 @@ export const STATUS = {
   izin: { nama: "Boleh dipakai", kelas: HIJAU },
   tanya: { nama: "Belum menjawab", kelas: KUNING },
   tolak: { nama: "Tidak boleh", kelas: MERAH },
+  ig_boleh: { nama: "Boleh di Instagram", kelas: HIJAU },
+  ig_tidak: { nama: "Belum izin Instagram", kelas: ABU },
   // GaleryManten
   terima: { nama: "Menerima foto", kelas: HIJAU },
   tutup: { nama: "Belum menerima", kelas: ABU },

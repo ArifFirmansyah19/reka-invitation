@@ -2,6 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
+import Bintang from "@/components/Bintang";
 import { useKatalog } from "@/components/Katalog";
 import { useKata } from "@/lib/bahasa";
 import { FOKUS, JUDUL, TOMBOL_GARIS, WADAH } from "./gaya";
@@ -26,6 +27,16 @@ export default function Testimoni() {
           {tampil.map((t) => (
             <li key={t.id} className="border-t-2 border-tinta pt-5">
               <figure>
+                {t.foto && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={t.foto}
+                    alt={t.nama}
+                    loading="lazy"
+                    className="mb-5 aspect-[4/5] w-full object-cover object-[50%_30%]"
+                  />
+                )}
+                {t.rating && <Bintang n={t.rating} className="mb-3" />}
                 <blockquote className="text-xl leading-snug font-medium text-pretty wrap-anywhere lg:text-2xl lg:leading-snug">
                   “{t.isi}”
                 </blockquote>

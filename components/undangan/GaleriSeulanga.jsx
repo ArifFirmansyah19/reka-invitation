@@ -93,7 +93,7 @@ function Foto({ gambar, nomor, letak, urutan, onBuka }) {
             style={{ background: gambar, animationDelay: `${-nomor * 2.3}s` }}
           />
         </span>
-        <span className="absolute inset-0 rounded-[3px] border-2 border-[#E6CB95] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-active:opacity-100" />
+        <span className="absolute inset-0 rounded-[3px] border-2 border-[color:var(--w-e6cb95,#E6CB95)] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-active:opacity-100" />
       </span>
     </motion.button>
   );
@@ -139,13 +139,13 @@ export function Pembesar({ foto, nomor, onPindah, onTutup }) {
     };
   }, []);
 
-  const tombol = `grid size-12 cursor-pointer place-items-center rounded-full bg-[#F6E3B4]/12 text-[#F6E3B4] ${FOKUS_TERANG}`;
+  const tombol = `grid size-12 cursor-pointer place-items-center rounded-full bg-[color:var(--w-f6e3b4,#F6E3B4)]/12 text-[color:var(--w-f6e3b4,#F6E3B4)] ${FOKUS_TERANG}`;
   return (
     <motion.div
       role="dialog"
       aria-modal="true"
       aria-label="Foto diperbesar"
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-clip bg-[#0F0806]/96"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-clip bg-[color:var(--w-0f0806,#0F0806)]/96"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -205,7 +205,7 @@ export function Pembesar({ foto, nomor, onPindah, onTutup }) {
         </motion.div>
       </AnimatePresence>
       {foto.length > 1 && (
-        <div className="absolute bottom-6 flex items-center gap-5 text-[#F6E3B4]">
+        <div className="absolute bottom-6 flex items-center gap-5 text-[color:var(--w-f6e3b4,#F6E3B4)]">
           {[-1, 1].map((langkah) => (
             <button
               key={langkah}
@@ -279,7 +279,7 @@ export default function GaleriSeulanga({ tema }) {
         <button
           type="button"
           onClick={() => setSemua(true)}
-          className={`mx-auto mt-8 flex min-h-12 cursor-pointer items-center rounded-lg border-[1.5px] border-[#CDB080]/60 px-6 font-bold text-[#F3E6CB] ${FOKUS_TERANG}`}
+          className={`mx-auto mt-8 flex min-h-12 cursor-pointer items-center rounded-lg border-[1.5px] border-[color:var(--w-cdb080,#CDB080)]/60 px-6 font-bold text-[color:var(--w-f3e6cb,#F3E6CB)] ${FOKUS_TERANG}`}
         >
           Lihat {foto.length - tampil.length} foto lagi
         </button>

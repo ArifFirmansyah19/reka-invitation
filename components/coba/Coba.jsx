@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import HargaTema from "@/components/HargaTema";
 import EditorUndangan from "@/components/admin/EditorUndangan";
 import { Kolom } from "@/components/admin/Formulir";
+import PilihLagu from "@/components/admin/PilihLagu";
 import { KOLOM } from "@/components/admin/gaya";
 import { Pengunggah } from "@/components/admin/unggah";
 import PilihTema from "@/components/landing/PilihTema";
@@ -139,6 +140,10 @@ export default function Coba({
   const tema = daftar.find((t) => t.id === idTema);
   const kelas = paket.find((k) => k.id === tema.tarif.kelas.id);
   const batasFoto = kelas?.batas_foto ?? 10;
+  const pilihanLagu = useMemo(
+    () => lagu.map((l) => ({ ...l, id: l.nilai })),
+    [lagu],
+  );
   const ubah = useCallback(
     (baru) => setBaris((lama) => ({ ...lama, ...baru })),
     [],
@@ -319,20 +324,16 @@ export default function Coba({
                   className={KOLOM}
                 />
               </Kolom>
-              <Kolom label="Lagu">
-                <select
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <span className="font-semibold">Lagu</span>
+                <PilihLagu
+                  lagu={pilihanLagu}
                   value={nilaiLagu}
-                  onChange={(e) => setNilaiLagu(e.target.value)}
-                  className={KOLOM}
-                >
-                  <option value="">Lagu bawaan tema</option>
-                  {lagu.map((l) => (
-                    <option key={l.id} value={l.nilai}>
-                      {l.judul}
-                    </option>
-                  ))}
-                </select>
-              </Kolom>
+                  onChange={setNilaiLagu}
+                  ikut=""
+                  bawaan={tema.nilaiLagu}
+                />
+              </div>
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <SimpanDraf

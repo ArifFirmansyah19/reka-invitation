@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, LockKeyhole } from "lucide-react";
 import Link from "next/link";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import KartuEdit from "@/components/studio/KartuEdit";
@@ -7,7 +7,7 @@ import { Status, waktuAcara } from "./Bagian";
 import BagikanTautan from "./BagikanTautan";
 import { TombolAksi } from "./Formulir";
 import HasilTamu from "./HasilTamu";
-import { aturUndangan, hapusUcapan } from "./aksi";
+import { aturUndangan, hapusDrafAdmin, hapusUcapan } from "./aksi";
 import { KOLOM, gayaTombol } from "./gaya";
 
 const JUDUL = "mb-4 text-xl font-bold tracking-[-0.02em]";
@@ -85,7 +85,13 @@ function Penayangan({ u, lunas }) {
   );
 }
 
-export default function DetailUndangan({ u, desain, situs, alamatFoto }) {
+export default function DetailUndangan({
+  u,
+  desain,
+  situs,
+  alamatFoto,
+  bolehEdit,
+}) {
   const { ringkas, pesanan } = u;
   return (
     <>
@@ -152,12 +158,45 @@ export default function DetailUndangan({ u, desain, situs, alamatFoto }) {
 
       <div className="grid gap-x-14 gap-y-10 xl:grid-cols-[1.7fr_1fr]">
         <div>
-          <KartuEdit
-            href={`/admin/undangan/${u.id}/edit`}
-            u={u}
-            tema={desain}
-            alamatFoto={alamatFoto}
-          />
+          {bolehEdit ? (
+            <KartuEdit
+              href={`/admin/undangan/${u.id}/edit`}
+              u={u}
+              tema={desain}
+              alamatFoto={alamatFoto}
+            />
+          ) : (
+            <section className="rounded-2xl bg-white p-5 lg:rounded lg:border lg:border-garis lg:p-6">
+              <h2 className="flex items-center gap-2.5 text-xl font-bold tracking-[-0.02em]">
+                <LockKeyhole aria-hidden="true" size={21} />
+                Dibuat sendiri oleh pelanggan
+              </h2>
+              <p className="mt-1.5 max-w-[56ch] text-redup">
+                Kamu hanya bisa melihatnya. Kalau dia minta dibetulkan, minta
+                dia menekan Izinkan admin mengubah di halaman undangannya.
+              </p>
+              <Link
+                href={`/admin/chat/${pesanan.pengguna_id}`}
+                className={`mt-4 ${gayaTombol("garis")}`}
+              >
+                Chat pelanggan
+              </Link>
+            </section>
+          )}
+          {pesanan.cara === "admin" &&
+            !pesanan.lunas_pada &&
+            ["draf", "menunggu"].includes(u.status) && (
+              <div className="mt-8 border-t border-garis pt-6">
+                <TombolAksi
+                  aksi={hapusDrafAdmin}
+                  data={{ id: u.id }}
+                  gaya="teks"
+                  yakin={`Hapus draf ${u.wanita} & ${u.pria} beserta pesanan dan fotonya? Tidak bisa dikembalikan.`}
+                >
+                  Hapus draf ini
+                </TombolAksi>
+              </div>
+            )}
         </div>
         <div className="flex flex-col gap-10">
           <Penayangan u={u} lunas={Boolean(pesanan.lunas_pada)} />

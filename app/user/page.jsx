@@ -1,18 +1,15 @@
-import DaftarSaya from "@/components/pengguna/DaftarSaya";
-import { gabungTema } from "@/lib/katalog";
-import { ambilUndanganSaya } from "@/lib/pengguna";
-import { latarFoto } from "@/lib/undangan";
+import Beranda from "@/components/pengguna/Beranda";
+import { waSiap } from "@/lib/akun";
+import { ambilProfil, ambilUndanganSaya } from "@/lib/pengguna";
 
 export const metadata = { title: "Undangan saya, Reka" };
 
 export default async function Halaman() {
-  const undangan = await ambilUndanganSaya();
-  return (
-    <DaftarSaya
-      undangan={undangan.map(({ tema, foto, ...u }) => ({
-        ...u,
-        latar: latarFoto(foto) ?? gabungTema(tema)?.foto ?? "#F1EFF0",
-      }))}
-    />
-  );
+  const [undangan, { whatsapp, waSah, peran }] = await Promise.all([
+    ambilUndanganSaya(),
+    ambilProfil(),
+  ]);
+  const ajakWa =
+    peran === "pengguna" && whatsapp && !waSah ? await waSiap() : false;
+  return <Beranda undangan={undangan} ajakWa={ajakWa} />;
 }

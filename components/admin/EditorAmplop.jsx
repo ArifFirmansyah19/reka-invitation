@@ -1,6 +1,7 @@
 "use client";
 
 import { useContext, useState } from "react";
+import { KOTAK } from "@/components/isian/Kartu";
 import { cariBank } from "@/lib/bank";
 import { Kolom } from "./Formulir";
 import PilihBank from "./PilihBank";
@@ -64,16 +65,11 @@ export default function EditorAmplop({ daftar, alamat, onUbah, onTampil }) {
   const tambah = (baru) =>
     onUbah((lama) => [...lama, { bank: "", nama: "", ...baru }]);
   return (
-    <section data-sorot="hadiah" className="mt-10">
-      <h2 className="text-xl font-bold tracking-[-0.02em]">Amplop digital</h2>
-      <p className="mt-1 mb-4 text-redup">
-        Bebas pilih bank, dompet digital, atau QRIS mana saja, sampai {MAKS}.
-        Tidak tampil kalau kosong.
-      </p>
+    <>
       {daftar.map((a, i) => (
         <div
           key={i}
-          className="mb-5 grid gap-x-4 gap-y-3 border-b border-garis pb-4 sm:grid-cols-2"
+          className={`mb-4 grid gap-x-4 gap-y-3 sm:grid-cols-2 ${KOTAK}`}
         >
           {a.jenis === "qris" ? (
             <Kolom label="Nama QRIS">
@@ -82,7 +78,7 @@ export default function EditorAmplop({ daftar, alamat, onUbah, onTampil }) {
                 autoComplete="off"
                 value={a.bank}
                 onChange={(e) => ganti(i, { bank: e.target.value })}
-                placeholder="QRIS"
+                placeholder="Contoh: QRIS Naya"
                 className={KOLOM}
               />
             </Kolom>
@@ -98,6 +94,7 @@ export default function EditorAmplop({ daftar, alamat, onUbah, onTampil }) {
               autoComplete="off"
               value={a.nama}
               onChange={(e) => ganti(i, { nama: e.target.value })}
+              placeholder="Contoh: Naya Prameswari"
               className={KOLOM}
             />
           </Kolom>
@@ -122,8 +119,8 @@ export default function EditorAmplop({ daftar, alamat, onUbah, onTampil }) {
                 onChange={(e) => ganti(i, { nomor: e.target.value })}
                 placeholder={
                   cariBank(a.bank)?.jenis === "lain"
-                    ? "Nomor, email, atau nama akun"
-                    : "Nomor rekening atau nomor HP"
+                    ? "Contoh: naya@email.com"
+                    : "Contoh: 1234567890"
                 }
                 className={KOLOM}
               />
@@ -157,6 +154,6 @@ export default function EditorAmplop({ daftar, alamat, onUbah, onTampil }) {
           </button>
         </div>
       )}
-    </section>
+    </>
   );
 }

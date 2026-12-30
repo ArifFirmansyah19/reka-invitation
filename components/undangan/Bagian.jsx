@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FOKUS, FOKUS_TERANG } from "@/components/landing/gaya";
+import { petaAman } from "@/lib/peta";
 import { uraiTanggal } from "@/lib/tanggal";
 import { useJudul } from "./Susun";
 import { kirimUcapan } from "./aksi";
+import AyatArab, { pakaiArti } from "./AyatArab";
 
 export const JARAK = "px-6 py-16";
 export const TOMBOL = `inline-flex min-h-12 cursor-pointer items-center justify-center rounded border-[1.5px] border-current px-5 font-bold ${FOKUS_TERANG}`;
@@ -37,7 +39,7 @@ export function kelompokAcara(data) {
   for (const a of data.acara) {
     const tanggal = a.tanggal || data.tanggal;
     const tempat = a.tempat
-      ? { nama: a.tempat, alamat: a.alamat ?? "" }
+      ? { nama: a.tempat, alamat: a.alamat ?? "", peta: a.peta ?? "" }
       : data.tempat;
     const kunci = [tanggal, tempat.nama, tempat.alamat].join("|");
     const ada = hasil.find((k) => k.kunci === kunci);
@@ -49,7 +51,9 @@ export function kelompokAcara(data) {
 
 const lokasi = ({ nama, alamat }) => [nama, alamat].filter(Boolean).join(", ");
 
+// Link yang ditempel pengantin didahulukan, kalau tidak ada dicari alamatnya
 export const tautanPeta = (tempat) =>
+  petaAman(tempat.peta) ||
   `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: lokasi(tempat) })}`;
 
 export function tautanKalender(data, kelompok = kelompokAcara(data)[0]) {
@@ -144,12 +148,15 @@ export function Kutipan({ tema, data }) {
   if (!teks) return null;
   return (
     <blockquote className={JARAK}>
-      <p
-        className="text-2xl leading-snug text-balance"
-        style={{ color: tema.aksen }}
-      >
-        {teks}
-      </p>
+      <AyatArab k={data.kutipan} warna={tema.aksen} className="px-5" />
+      {pakaiArti(data.kutipan) && (
+        <p
+          className="text-2xl leading-snug text-balance"
+          style={{ color: tema.aksen }}
+        >
+          {teks}
+        </p>
+      )}
       {sumber && <footer className="mt-4">{sumber}</footer>}
     </blockquote>
   );

@@ -7,16 +7,18 @@ import {
   ChevronDown,
   CircleUser,
   ExternalLink,
+  Menu,
   MessageCircle,
   Plus,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Lambang } from "@/components/landing/Logo";
 import { FOKUS } from "@/components/landing/gaya";
 import { jagaTautan } from "@/lib/browser";
 import FotoProfil from "./FotoProfil";
+import MenuSamping from "./MenuSamping";
 import TombolKeluar from "./TombolKeluar";
 import { KABAR_CHAT, bukaSinyal } from "@/lib/sinyal";
 import { AREA, LAINNYA, aktif, mengedit, obrolan, setinggiLayar } from "./menu";
@@ -91,13 +93,15 @@ function Samping({ area, jalur, pengguna, notif, chat }) {
   );
 }
 
-const PILIHAN = `flex min-h-11 w-full items-center gap-3 rounded px-3 font-semibold hover:bg-kabut ${FOKUS}`;
+const PILIHAN = `flex min-h-12 w-full items-center gap-3 rounded px-3 font-semibold hover:bg-kabut active:bg-kabut lg:min-h-11 ${FOKUS}`;
 
-// Bar atas di laptop. Foto dan namanya membuka menu akun.
-function BarLaptop({ area, jalur, pengguna }) {
+// Foto profil di kanan atas membuka jendela kecil ini, baru dari situ pindah
+// halaman.
+function MenuAkun({ area, jalur, pengguna, className, children }) {
   const [buka, setBuka] = useState(false);
   const ref = useRef(null);
   const tombol = useRef(null);
+  const id = useId();
   useEffect(() => {
     if (!buka) return;
     const luar = (e) => !ref.current?.contains(e.target) && setBuka(false);
@@ -116,61 +120,78 @@ function BarLaptop({ area, jalur, pengguna }) {
     };
   }, [buka]);
   const tutup = () => setBuka(false);
+  const tujuan = ({ href, nama, Ikon }) => (
+    <Link
+      key={href}
+      href={href}
+      aria-current={aktif(jalur, href) ? "page" : undefined}
+      onClick={tutup}
+      className={PILIHAN}
+    >
+      <Ikon aria-hidden="true" size={19} />
+      {nama}
+    </Link>
+  );
   return (
-    <header className="sticky top-0 z-20 hidden h-16 items-center justify-end border-b border-garis bg-white px-8 lg:flex">
-      <div ref={ref} className="relative">
-        <button
-          ref={tombol}
-          type="button"
-          aria-expanded={buka}
-          aria-controls="menu-akun"
-          onClick={() => setBuka(!buka)}
-          className={`-mr-2 flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full py-1 pr-3 pl-1 font-semibold transition-colors hover:bg-kabut ${buka ? "bg-kabut" : ""} ${FOKUS}`}
+    <div ref={ref} className="relative">
+      <button
+        ref={tombol}
+        type="button"
+        aria-label={`Menu akun ${pengguna.nama || pengguna.email}`}
+        aria-expanded={buka}
+        aria-controls={id}
+        onClick={() => setBuka(!buka)}
+        className={`cursor-pointer ${className(buka)} ${FOKUS}`}
+      >
+        {children(buka)}
+      </button>
+      {buka && (
+        <div
+          id={id}
+          className="absolute top-full right-0 z-30 mt-2 max-h-[calc(100dvh-10.5rem)] w-72 origin-top-right overflow-y-auto rounded-2xl border border-garis bg-white p-2 shadow-[0_18px_40px_-16px_rgb(31_27_29/0.35)] motion-safe:animate-muncul lg:max-h-[calc(100dvh-5rem)] lg:w-64 lg:rounded-lg"
         >
-          <FotoProfil pengguna={pengguna} className="size-10" />
+          <div className="mb-2 border-b border-garis px-3 pt-1.5 pb-3">
+            <p className="truncate font-bold lg:hidden">
+              {pengguna.nama || pengguna.email}
+            </p>
+            <p className="truncate text-sm text-redup">{pengguna.email}</p>
+          </div>
+          {tujuan({ href: area.akun, nama: "Akun saya", Ikon: CircleUser })}
+          {pengguna.peran !== "pengguna" &&
+            tujuan({ ...area.lintas, Ikon: ArrowLeftRight })}
+          {tujuan({ href: "/", nama: "Buka website", Ikon: ExternalLink })}
+          <TombolKeluar className={`text-ceri ${PILIHAN}`} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Bar atas di laptop. Menunya sudah ada di samping, jadi isinya akun saja.
+const BarLaptop = (props) => (
+  <header className="sticky top-0 z-20 hidden h-16 items-center justify-end border-b border-garis bg-white px-8 lg:flex">
+    <MenuAkun
+      {...props}
+      className={(buka) =>
+        `-mr-2 flex min-h-12 items-center gap-2.5 rounded-full py-1 pr-3 pl-1 font-semibold transition-colors hover:bg-kabut ${buka ? "bg-kabut" : ""}`
+      }
+    >
+      {(buka) => (
+        <>
+          <FotoProfil pengguna={props.pengguna} className="size-10" />
           <span className="max-w-48 truncate">
-            {pengguna.nama || pengguna.email}
+            {props.pengguna.nama || props.pengguna.email}
           </span>
           <ChevronDown
             aria-hidden="true"
             size={18}
             className={`transition-transform ${buka ? "rotate-180" : ""}`}
           />
-        </button>
-        {buka && (
-          <div
-            id="menu-akun"
-            className="absolute top-full right-0 mt-2 w-64 rounded-lg border border-garis bg-white p-2 shadow-[0_18px_40px_-16px_rgb(31_27_29/0.35)] motion-safe:animate-muncul"
-          >
-            <p className="mb-2 truncate border-b border-garis px-3 pt-1.5 pb-3 text-sm text-redup">
-              {pengguna.email}
-            </p>
-            <Link
-              href={area.akun}
-              aria-current={aktif(jalur, area.akun) ? "page" : undefined}
-              onClick={tutup}
-              className={PILIHAN}
-            >
-              <CircleUser aria-hidden="true" size={19} />
-              Akun saya
-            </Link>
-            {pengguna.peran !== "pengguna" && (
-              <Link href={area.lintas.href} onClick={tutup} className={PILIHAN}>
-                <ArrowLeftRight aria-hidden="true" size={19} />
-                {area.lintas.nama}
-              </Link>
-            )}
-            <Link href="/" onClick={tutup} className={PILIHAN}>
-              <ExternalLink aria-hidden="true" size={19} />
-              Buka website
-            </Link>
-            <TombolKeluar className={`text-ceri ${PILIHAN}`} />
-          </div>
-        )}
-      </div>
-    </header>
-  );
-}
+        </>
+      )}
+    </MenuAkun>
+  </header>
+);
 
 function BarAtas({ area, jalur, pengguna, notif, chat }) {
   const { judul, kembali } = area.barAtas(jalur);
@@ -219,13 +240,16 @@ function BarAtas({ area, jalur, pengguna, notif, chat }) {
                 <Angka n={notif} className="absolute top-1 right-0.5" />
               </Link>
             )}
-            <Link
-              href={area.akun}
-              aria-label="Profil saya"
-              className={`rounded-full ${FOKUS}`}
+            <MenuAkun
+              area={area}
+              jalur={jalur}
+              pengguna={pengguna}
+              className={(buka) =>
+                `grid size-12 place-items-center rounded-full active:bg-tinta/10 ${buka ? "bg-tinta/10" : ""}`
+              }
             >
-              <FotoProfil pengguna={pengguna} className="size-10" />
-            </Link>
+              {() => <FotoProfil pengguna={pengguna} className="size-10" />}
+            </MenuAkun>
           </div>
         )}
       </div>
@@ -254,8 +278,26 @@ function Tab({ href, nama, Ikon, menyala }) {
   );
 }
 
-function MenuBawah({ area, jalur }) {
+const KUNCI_MENU = "reka-kenal-menu";
+
+function MenuBawah({ area, jalur, pengguna, angka }) {
   const { kembali } = area.barAtas(jalur);
+  const [buka, setBuka] = useState(false);
+  // Sekali saja, sampai menunya pernah dibuka
+  const [kenalkan, setKenalkan] = useState(false);
+  useEffect(() => {
+    try {
+      setKenalkan(!localStorage.getItem(KUNCI_MENU));
+    } catch {}
+  }, []);
+  const tutup = useCallback(() => setBuka(false), []);
+  const bukaMenu = () => {
+    setBuka(true);
+    setKenalkan(false);
+    try {
+      localStorage.setItem(KUNCI_MENU, "ya");
+    } catch {}
+  };
   const tab = ({ href, nama, pendek, Ikon }) => (
     <Tab
       key={href}
@@ -271,7 +313,28 @@ function MenuBawah({ area, jalur }) {
       className="fixed inset-x-0 bottom-0 z-20 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_12px_rgb(31_27_29/0.08)] lg:hidden"
     >
       <div className="mx-auto grid h-19 max-w-lg grid-cols-5">
-        {area.tab.slice(0, 2).map(tab)}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={buka}
+          onClick={bukaMenu}
+          className={`group relative flex cursor-pointer flex-col items-center justify-center gap-1 text-xs font-semibold text-redup ${FOKUS}`}
+        >
+          <span className="grid h-8 w-15 place-items-center rounded-full group-active:bg-tinta/10">
+            <Menu aria-hidden="true" size={23} strokeWidth={2.2} />
+          </span>
+          Menu
+          <Angka
+            n={Object.values(angka).reduce((a, b) => a + (b || 0), 0)}
+            className="absolute top-1.5 right-[18%]"
+          />
+          {kenalkan && (
+            <span className="absolute left-2 bottom-full mb-2 w-max max-w-56 rounded-xl rounded-bl-sm bg-tinta px-3.5 py-2.5 text-left text-sm leading-snug text-white shadow-[0_10px_24px_-10px_rgb(31_27_29/0.6)] motion-safe:animate-muncul">
+              Semua menu ada di sini
+            </span>
+          )}
+        </button>
+        {area.tab.slice(0, 1).map(tab)}
         <Link
           href={area.buat}
           aria-label="Buat undangan"
@@ -280,8 +343,17 @@ function MenuBawah({ area, jalur }) {
         >
           <Plus aria-hidden="true" size={28} strokeWidth={2.4} />
         </Link>
-        {area.tab.slice(2).map(tab)}
+        {area.tab.slice(1).map(tab)}
       </div>
+      {buka && (
+        <MenuSamping
+          area={area}
+          jalur={jalur}
+          pengguna={pengguna}
+          angka={angka}
+          onTutup={tutup}
+        />
+      )}
     </nav>
   );
 }
@@ -307,9 +379,19 @@ function useChat(chat, admin) {
         if (!batal && d) setBaru(d.baru);
       }, 700);
     });
+    // Sekaligus tanda sedang online untuk lawan bicaranya
+    const hadir = setInterval(
+      () =>
+        !document.hidden &&
+        fetch(`/api/chat/ringkas?admin=${admin ? 1 : 0}`, {
+          cache: "no-store",
+        }).catch(() => {}),
+      60000,
+    );
     return () => {
       batal = true;
       clearTimeout(jeda);
+      clearInterval(hadir);
       tutup();
     };
   }, [alamat, kunci, topik, admin]);
@@ -364,23 +446,33 @@ export default function Kerangka({
         chat={chatBaru}
       />
       <BarLaptop area={area} jalur={jalur} pengguna={pengguna} />
-      <BarAtas
-        area={area}
-        jalur={jalur}
-        pengguna={pengguna}
-        notif={notif}
-        chat={chatBaru}
-      />
+      {/* Obrolan yang terbuka punya barnya sendiri, seperti WhatsApp */}
+      {!obrolan(jalur) && (
+        <BarAtas
+          area={area}
+          jalur={jalur}
+          pengguna={pengguna}
+          notif={notif}
+          chat={chatBaru}
+        />
+      )}
       <main
         className={`mx-auto w-full max-w-[1180px] overflow-x-clip px-4 md:px-8 ${
           penuh
-            ? `pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:h-[calc(100dvh-4rem)] lg:py-7 *:h-full ${tanpaMenu ? "h-[calc(100dvh-4rem-env(safe-area-inset-top))]" : "h-[calc(100dvh-8.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]"}`
+            ? `lg:h-[calc(100dvh-4rem)] lg:py-7 *:h-full ${tanpaMenu ? "h-dvh pb-3" : "pb-[calc(0.75rem+env(safe-area-inset-bottom))] h-[calc(100dvh-8.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]"}`
             : "pt-2 pb-[calc(10rem+env(safe-area-inset-bottom))] lg:pt-8 lg:pb-16"
         }`}
       >
         {children}
       </main>
-      {!tanpaMenu && <MenuBawah area={area} jalur={jalur} />}
+      {!tanpaMenu && (
+        <MenuBawah
+          area={area}
+          jalur={jalur}
+          pengguna={pengguna}
+          angka={{ [NOTIF]: notif, [area.chat]: chatBaru }}
+        />
+      )}
     </div>
   );
 }

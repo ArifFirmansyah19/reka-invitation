@@ -7,6 +7,7 @@ import { uraiTanggal } from "@/lib/tanggal";
 import { Instagram, Sapaan, tautanKalender, useSisaWaktu } from "./Bagian";
 import { bagianBiasa } from "./Rangkai";
 import Susun from "./Susun";
+import AyatArab, { pakaiArti } from "./AyatArab";
 
 // Satu kuntum melati dan benangnya, diulang ke bawah menjadi untaian
 const MELATI = `url("data:image/svg+xml,${encodeURIComponent(
@@ -206,12 +207,15 @@ export default function Penuh({
           kutipan: kutipan?.teks && (
             <Layar tema={tema} foto={pilih([50, 100, 135], galeri[0])} atas>
               <blockquote>
-                <p
-                  className="text-[27px] leading-[1.28] text-balance"
-                  style={{ fontFamily: tema.font, color: tema.aksen }}
-                >
-                  {kutipan.teks}
-                </p>
+                <AyatArab k={kutipan} warna={tema.aksen} className="pr-8" />
+                {pakaiArti(kutipan) && (
+                  <p
+                    className="text-[27px] leading-[1.28] text-balance"
+                    style={{ fontFamily: tema.font, color: tema.aksen }}
+                  >
+                    {kutipan.teks}
+                  </p>
+                )}
                 {kutipan.sumber && (
                   <footer className="mt-4">{kutipan.sumber}</footer>
                 )}

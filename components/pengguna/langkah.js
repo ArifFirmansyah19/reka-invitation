@@ -1,3 +1,5 @@
+import { acaraSiap } from "@/lib/isian";
+
 // Langkah berikutnya untuk satu undangan, dari sudut pandang pemiliknya.
 // bayar adalah status bukti terakhir: menunggu, diterima, atau ditolak.
 export function langkah(u) {
@@ -6,7 +8,7 @@ export function langkah(u) {
     return { ket: "Pesanan ini dibatalkan.", href: atur, tombol: "Lihat" };
   const admin = u.cara === "admin";
   if (!u.lunas_pada) {
-    if (admin && !u.data_dikirim_pada)
+    if (admin && !u.data_dikirim_pada && !u.dari_admin)
       return {
         ket: "Isi datanya dulu, lalu kirim ke admin.",
         href: `${atur}#isi-data`,
@@ -85,9 +87,21 @@ export function langkah(u) {
 export const statusSaya = (keadaan, lunas) =>
   keadaan === "menunggu" && !lunas ? "belum" : keadaan;
 
+// Keadaan pembayaran satu pesanan, untuk Keranjang dan Riwayat pemesanan
+export const keadaanBayar = (u) =>
+  u.status_pesanan === "batal"
+    ? "batal"
+    : u.lunas_pada
+      ? "lunas"
+      : u.bayar === "menunggu"
+        ? "dicek"
+        : u.bayar === "ditolak"
+          ? "ditolak"
+          : "belum";
+
 // Yang wajib ada sebelum tayang: nama, dan bagian formulir tempat mengisinya
 const WAJIB = [
-  ["jam acara", "acara", (isi) => isi.acara?.length],
+  ["jam acara", "acara", (isi) => acaraSiap(isi.acara).length],
   ["nama tempat", "acara", (isi) => isi.tempat?.nama],
   ["foto utama", "foto", (isi) => isi.foto?.utama?.url],
 ];
@@ -128,7 +142,8 @@ export function panduan(u) {
   const tayang = u.keadaan === "aktif";
   // Kalau dibuatkan admin: datanya dikirim, dibayar, lalu undangannya disusun
   const [ISI, BAYAR] = [0, 1];
-  const terkirim = lunas || Boolean(pesanan.data_dikirim_pada);
+  const terkirim =
+    lunas || Boolean(pesanan.data_dikirim_pada) || pesanan.dari_admin;
   const nama = admin
     ? ["Isi data", "Bayar", "Disusun", "Sebar"]
     : ["Isi", "Bayar", "Tayangkan", "Sebar"];

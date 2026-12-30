@@ -1,8 +1,10 @@
 "use client";
 
+import { Landmark, QrCode } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
+import { cariBank } from "@/lib/bank";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { rupiah } from "@/lib/paket";
 import { barisTagihan } from "@/lib/tagihan";
@@ -11,6 +13,7 @@ import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { Kepala, Kosong, Status } from "./Bagian";
 import KirimInvoice from "./KirimInvoice";
 import { FormAksi, Jendela, Kolom, TombolAksi } from "./Formulir";
+import PilihBank from "./PilihBank";
 import TombolIkon from "./TombolIkon";
 import TombolTambah from "./TombolTambah";
 import { aturRekening, prosesBukti, simpanRekening } from "./aksi";
@@ -144,8 +147,20 @@ function Bukti({ b }) {
   );
 }
 
+const JENIS = [
+  {
+    id: "bank",
+    nama: "Bank atau dompet",
+    ket: "Transfer ke nomor",
+    Ikon: Landmark,
+  },
+  { id: "qris", nama: "QRIS", ket: "Pindai kode", Ikon: QrCode },
+];
+
 function FormRekening({ r, alamatFoto, onTutup }) {
   const [jenis, setJenis] = useState(r.jenis ?? "bank");
+  const [bank, setBank] = useState(r.jenis === "bank" ? r.nama : "");
+  const dompet = cariBank(bank)?.dompet;
   const [gambar, setGambar] = useState({
     berkas: r.gambar ?? "",
     tampil: r.gambar ? alamatFoto + r.gambar : "",
@@ -161,40 +176,63 @@ function FormRekening({ r, alamatFoto, onTutup }) {
       <FormAksi
         aksi={simpanRekening}
         tombol="Simpan"
-        terkunci={proses}
+        terkunci={proses || (!qris && !bank)}
         onBerhasil={onTutup}
       >
         <input type="hidden" name="id" value={r.id ?? ""} />
         <input type="hidden" name="gambar" value={gambar.berkas} />
         <div className="grid gap-4">
-          <Kolom label="Jenis">
-            <select
-              name="jenis"
-              value={jenis}
-              onChange={(e) => setJenis(e.target.value)}
-              className={KOLOM}
-            >
-              <option value="bank">Rekening bank atau dompet digital</option>
-              <option value="qris">QRIS</option>
-            </select>
-          </Kolom>
-          <Kolom label={qris ? "Nama" : "Nama bank"}>
-            <input
-              key={jenis}
-              name="nama"
-              required
-              maxLength={40}
-              defaultValue={r.nama ?? (qris ? "QRIS" : "")}
-              placeholder="BCA, BRI, DANA"
-              className={KOLOM}
-            />
-          </Kolom>
+          <input type="hidden" name="jenis" value={jenis} />
+          <div
+            role="group"
+            aria-label="Jenis"
+            className="grid grid-cols-2 gap-3"
+          >
+            {JENIS.map(({ id, nama, ket, Ikon }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={jenis === id}
+                onClick={() => setJenis(id)}
+                className={`flex cursor-pointer flex-col items-start gap-2 rounded-xl border-[1.5px] p-4 text-left transition-colors ${jenis === id ? "border-ceri bg-ceri-muda" : "border-garis hover:border-tepi"} ${FOKUS}`}
+              >
+                <Ikon aria-hidden="true" size={24} />
+                <span className="leading-tight">
+                  <span className="block font-bold">{nama}</span>
+                  <span className="text-sm text-redup">{ket}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          {qris ? (
+            <Kolom label="Nama">
+              <input
+                name="nama"
+                required
+                maxLength={40}
+                defaultValue={r.jenis === "qris" ? r.nama : "QRIS"}
+                className={KOLOM}
+              />
+            </Kolom>
+          ) : (
+            <>
+              <input type="hidden" name="nama" value={bank} />
+              <PilihBank
+                nilai={bank}
+                onPilih={(nama) => setBank(nama.slice(0, 40))}
+              />
+            </>
+          )}
           {!qris && (
-            <Kolom label="Nomor rekening">
+            <Kolom
+              label={dompet ? "Nomor HP yang terdaftar" : "Nomor rekening"}
+            >
               <input
                 name="nomor"
                 required
-                inputMode="numeric"
+                inputMode={
+                  cariBank(bank)?.jenis === "lain" ? "text" : "numeric"
+                }
                 autoComplete="off"
                 maxLength={40}
                 defaultValue={r.nomor}
@@ -336,6 +374,10 @@ export default function Pembayaran({
                   alt=""
                   className="size-14 rounded border border-garis object-cover"
                 />
+              )}
+              {r.logo && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={r.logo} alt="" className="h-9 w-18 object-contain" />
               )}
               <div className={`mr-auto min-w-0 ${r.aktif ? "" : "opacity-55"}`}>
                 <p className="text-lg leading-snug font-bold wrap-anywhere">

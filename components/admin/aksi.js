@@ -13,6 +13,7 @@ import {
   TANGGAL,
   UUID,
   WA_SALAH,
+  acaraSiap,
   angka,
   bacaUndangan,
   centang,
@@ -31,8 +32,11 @@ import {
   simpanSesi,
   tautanRahasia,
 } from "@/lib/supabase";
+import { PAKET_SUPABASE } from "@/lib/penyimpanan";
+import { MILIK } from "@/lib/hakEdit";
 import { BANK, KELOMPOK_BANK } from "@/lib/bank";
 import { bacaSosial } from "@/lib/sosial";
+import { AGAMA } from "@/lib/kutipan";
 import { TOPIK } from "@/lib/bantuan";
 import { BINGKAI, KELOMPOK } from "@/lib/bingkai";
 import { HURUF, TEMA } from "@/lib/tema";
@@ -79,8 +83,18 @@ export async function aturTestimoni(_, isi) {
   const tindakan = teks(isi, "tindakan");
   if (!UUID.test(id)) return GAGAL;
   if (tindakan === "hapus") {
+    // Isi yang dihapus dikembalikan database, jadi fotonya ikut dibuang
     const hasil = await dbAdmin(`testimoni?id=eq.${id}`, { metode: "DELETE" });
-    return berhasil(hasil) ? selesai("Testimoni dihapus.", true) : GAGAL;
+    if (!berhasil(hasil)) return GAGAL;
+    const { foto } = hasil.data[0];
+    if (foto) await hapusBerkas("testimoni", [foto], await tokenAdmin());
+    return selesai("Testimoni dihapus.", true);
+  }
+  if (["simpan", "lepas"].includes(tindakan)) {
+    const disimpan = tindakan === "simpan";
+    const hasil = await ubah("testimoni", id, { disimpan });
+    if (!berhasil(hasil)) return GAGAL;
+    return selesai(disimpan ? "Disimpan." : "Dilepas dari simpanan.");
   }
   const status = tindakan === "tampilkan" ? "tampil" : "tolak";
   const hasil = await ubah("testimoni", id, {
@@ -111,6 +125,7 @@ const JENIS_FILE = {
   undangan: { maks: 3 * 1024 * 1024, tipe: { "image/jpeg": "jpg" } },
   profil: { maks: 1024 * 1024, tipe: { "image/jpeg": "jpg" } },
   bukti: { maks: 3 * 1024 * 1024, tipe: { "image/jpeg": "jpg" } },
+  testimoni: { maks: 3 * 1024 * 1024, tipe: { "image/jpeg": "jpg" } },
 };
 
 export async function siapkanUnggahan({ wadah, tipe, ukuran }) {
@@ -151,6 +166,41 @@ async function barisBantuan(isi) {
   if (id || !bawaan) return { id, bawaan, topik };
   const { data } = await dbAdmin(`bantuan?select=id&bawaan=eq.${bawaan}`);
   return data && { id: data[0]?.id, bawaan, topik };
+}
+
+export async function simpanKutipan(_, isi) {
+  await wajibAdmin();
+  const id = teks(isi, "id");
+  const baris = {
+    agama: teks(isi, "agama"),
+    teks: teks(isi, "teks", 400),
+    arab: teks(isi, "arab", 700),
+    sumber: teks(isi, "sumber", 80),
+    aktif: centang(isi, "aktif"),
+  };
+  if (!baris.teks) return { galat: "Isi kutipannya dulu." };
+  if (!AGAMA.includes(baris.agama) || (id && !UUID.test(id))) return GAGAL;
+  const hasil = id
+    ? await ubah("kutipan", id, baris)
+    : await dbAdmin("kutipan", { metode: "POST", isi: baris });
+  return berhasil(hasil) ? selesai("Kutipan tersimpan.", true) : GAGAL;
+}
+
+export async function aturKutipan(_, isi) {
+  await wajibAdmin();
+  const id = teks(isi, "id");
+  const tindakan = teks(isi, "tindakan");
+  if (!UUID.test(id)) return GAGAL;
+  const hasil =
+    tindakan === "hapus"
+      ? await dbAdmin(`kutipan?id=eq.${id}`, { metode: "DELETE" })
+      : await ubah("kutipan", id, { aktif: tindakan === "aktifkan" });
+  if (hasil.galat || hasil.kode || (tindakan !== "hapus" && !berhasil(hasil)))
+    return GAGAL;
+  return selesai(
+    tindakan === "hapus" ? "Kutipan dihapus." : "Tersimpan.",
+    true,
+  );
 }
 
 export async function simpanBantuan(_, isi) {
@@ -1000,6 +1050,7 @@ async function simpanUndangan(_, isi) {
   );
   if (galat) return { galat };
   const hasil = await ubah("undangan", id, baris);
+  if (MILIK[hasil.pesan]) return MILIK[hasil.pesan];
   if (hasil.kode === "23505") return SLUG_DIPAKAI;
   if (!berhasil(hasil)) return GAGAL;
   // Foto yang diganti dibuang supaya penyimpanan tidak penuh
@@ -1007,6 +1058,27 @@ async function simpanUndangan(_, isi) {
   if (buangan.length)
     await hapusBerkas("undangan", buangan, await tokenAdmin());
   return selesai("Undangan tersimpan.");
+}
+
+// Hanya yang dibuat admin dan belum dibayar
+export async function hapusDrafAdmin(_, isi) {
+  await wajibAdmin();
+  const id = teks(isi, "id");
+  if (!UUID.test(id)) return GAGAL;
+  const lama = await dbAdmin(`undangan?select=isi&id=eq.${id}`);
+  const { data } = await dbAdmin("rpc/hapus_draf_admin", {
+    metode: "POST",
+    isi: { p_id: id },
+  });
+  if (data !== "ok")
+    return {
+      galat:
+        "Draf ini tidak bisa dihapus. Mungkin sudah dibayar, atau dibuat pelanggan.",
+    };
+  const foto = fotoBuangan(lama.data?.[0]?.isi, null);
+  if (foto.length) await hapusBerkas("undangan", foto, await tokenAdmin());
+  revalidatePath("/admin", "layout");
+  redirect("/admin/undangan");
 }
 
 export async function aturUndangan(_, isi) {
@@ -1020,7 +1092,7 @@ export async function aturUndangan(_, isi) {
 
   if (tindakan === "ajukan" || tindakan === "setujui") {
     const { acara, tempat } = data[0].isi;
-    if (!acara?.length || !tempat?.nama)
+    if (!acaraSiap(acara).length || !tempat?.nama)
       return { galat: "Isi jam acara dan nama tempat, lalu simpan dulu." };
     const hasil = await dbAdmin("rpc/ajukan_tayang", {
       metode: "POST",
@@ -1229,10 +1301,32 @@ export async function cobaNotif() {
     : { galat: GALAT_NOTIF[hasil] ?? GAGAL.galat };
 }
 
-export async function bacaNotif() {
+// Tanpa hapus berarti hanya ditandai sudah dibaca. semua: sampai nomor id itu.
+export async function tandaiNotif({ id, hapus = false, semua = false } = {}) {
   await wajibAdmin();
-  await rpcNotif("notif_dibaca");
+  if (!Number.isSafeInteger(id) || id < 1) return GAGAL;
+  const { data } = await rpcNotif("notif_tandai", {
+    p_id: id,
+    p_hapus: hapus === true,
+    p_semua: semua === true,
+  });
+  if (data !== "ok") return GAGAL;
   revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+/* Penyimpanan, khusus pemilik */
+
+export async function tandaiPaketSupabase(_, isi) {
+  await wajibPemilik();
+  const paket = teks(isi, "paket");
+  if (!Object.hasOwn(PAKET_SUPABASE, paket)) return GAGAL;
+  const { data } = await dbAdmin("rpc/atur_paket_layanan", {
+    metode: "POST",
+    isi: { p_paket: paket },
+  });
+  if (!data) return GAGAL;
+  return selesai(`Batasnya sekarang mengikuti ${PAKET_SUPABASE[paket].nama}.`);
 }
 
 /* Cadangan database, khusus pemilik */

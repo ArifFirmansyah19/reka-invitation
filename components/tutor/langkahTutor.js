@@ -1,11 +1,12 @@
 // Jalur mode tutor di halaman depan. sasaran: bagian yang disorot, boleh lebih
-// dari satu. sisi: tempat Oyen berdiri. aksi dijalankan setelah halamannya
+// dari satu. tempat: pilihan tempat Oyen, diacak tiap kali: sisi layar, lalu
+// "atas" kalau dia naik awan. gaya: topi, kacamata, atau keduanya. aksi dijalankan setelah halamannya
 // sampai, dan berhenti sendiri kalau pengunjung pindah langkah.
 export const langkahTutor = (kata) => [
   {
     id: "sapa",
     nama: kata("Kenalan", "Say hi"),
-    sisi: "tengah",
+    tempat: ["tengah", "kiri atas", "kanan"],
     pose: "lambai",
     teks: kata(
       "Halo! Aku Oyen, pemandu di Reka. Yuk keliling! Bingung? Tanya aku. Gemas? Colek saja.",
@@ -16,7 +17,7 @@ export const langkahTutor = (kata) => [
     id: "roda",
     nama: kata("Roda tema", "Theme wheel"),
     sasaran: ["[data-tutor=roda]"],
-    sisi: "kiri",
+    tempat: ["kiri", "kanan atas"],
     pose: "tunjuk",
     teks: kata(
       "Ini roda tema. Geser untuk melihat sampulnya satu per satu.",
@@ -33,7 +34,7 @@ export const langkahTutor = (kata) => [
     id: "contoh",
     nama: kata("Contoh undangan", "Sample invitation"),
     sasaran: ["[data-tutor=contoh]"],
-    sisi: "kanan",
+    tempat: ["kanan", "kiri atas", "kiri"],
     pose: "tunjuk",
     teks: kata(
       "Begini undangan yang dibuka tamumu. Nanti coba buka dan gulir, ya.",
@@ -44,7 +45,8 @@ export const langkahTutor = (kata) => [
     id: "tema",
     nama: kata("Pilih suasana", "Pick a mood"),
     sasaran: ["#tema ul"],
-    sisi: "kiri",
+    tempat: ["tengah", "kiri atas", "kanan atas"],
+    gaya: "topi",
     pose: "jelaskan",
     teks: kata(
       "Suka yang adat, floral, atau minimalis? Tekan salah satu untuk melihat semua temanya.",
@@ -55,7 +57,7 @@ export const langkahTutor = (kata) => [
     id: "nama",
     nama: kata("Isi nama", "Your names"),
     sasaran: ["[data-tutor=pilih-tema]", "[data-tutor=nama]"],
-    sisi: "kanan",
+    tempat: ["kanan", "kiri"],
     pose: "ketik",
     teks: kata(
       "Aku ketik namamu di sini, ya. Lihat, semua sampulnya ikut berubah!",
@@ -81,7 +83,8 @@ export const langkahTutor = (kata) => [
     id: "ganti",
     nama: kata("Ganti tema", "Switch themes"),
     sasaran: ["[data-tutor=pilih-tema]", "[data-tutor=nama]"],
-    sisi: "kiri",
+    tempat: ["kiri", "tengah", "kanan atas"],
+    gaya: "kacamata",
     pose: "tunjuk",
     teks: kata(
       "Ganti tema? Tinggal tekan sampulnya. Isianmu ikut pindah, tidak perlu mengetik ulang.",
@@ -98,7 +101,7 @@ export const langkahTutor = (kata) => [
     id: "simpan",
     nama: kata("Simpan draf", "Save a draft"),
     sasaran: ["[data-tutor=simpan]"],
-    sisi: "kanan",
+    tempat: ["kanan atas", "kiri", "tengah"],
     pose: "tunjuk",
     teks: kata(
       "Sudah cocok? Tekan Simpan draf. Datamu cuma disimpan di perangkatmu.",
@@ -109,7 +112,7 @@ export const langkahTutor = (kata) => [
     id: "cara",
     nama: kata("Isi sendiri atau admin", "You or our team"),
     sasaran: ["#cara"],
-    sisi: "kiri",
+    tempat: ["kiri atas", "kanan", "tengah"],
     pose: "jelaskan",
     teks: kata(
       "Boleh isi sendiri, boleh juga dibuatkan admin. Dua-duanya bisa di semua paket.",
@@ -120,7 +123,8 @@ export const langkahTutor = (kata) => [
     id: "booth",
     nama: kata("RekaBooth", "RekaBooth"),
     sasaran: ["[data-tutor=strip]"],
-    sisi: "kiri",
+    tempat: ["kiri", "kanan atas"],
+    gaya: "kacamata",
     pose: "sorak",
     teks: kata(
       "Cekrek! Ini RekaBooth, photobooth di HP tamu. Fotonya masuk ke Google Drive kamu.",
@@ -137,7 +141,7 @@ export const langkahTutor = (kata) => [
     id: "harga",
     nama: kata("Harga", "Pricing"),
     sasaran: ["#harga table", "#harga ul"],
-    sisi: "kanan",
+    tempat: ["kanan", "tengah", "kiri atas"],
     pose: "bendera",
     teks: kata(
       "Pilih paket sesuai kebutuhanmu. Sekali bayar, bukan langganan.",
@@ -148,7 +152,8 @@ export const langkahTutor = (kata) => [
     id: "pesan",
     nama: kata("Pesan dan bayar", "Order and pay"),
     sasaran: ["[data-tutor=pesan]"],
-    sisi: "kanan",
+    tempat: ["kanan", "kiri atas", "tengah atas"],
+    gaya: "topi",
     pose: "tunjuk",
     teks: kata(
       "Mau pesan? Tekan Pesan tema ini, daftar, lalu checkout di Keranjang. Setelah lunas, tinggal ditayangkan.",
@@ -158,7 +163,8 @@ export const langkahTutor = (kata) => [
   {
     id: "akhir",
     nama: kata("Selesai", "All done"),
-    sisi: "tengah",
+    tempat: ["tengah atas", "kiri", "kanan atas"],
+    gaya: "topi kacamata",
     pose: "sorak",
     teks: kata(
       "Selesai! Lanjut sebar undanganmu lewat WhatsApp. Kalau lupa caranya, buka Cara pesan, ya.",

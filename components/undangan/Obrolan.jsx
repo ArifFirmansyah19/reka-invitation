@@ -34,33 +34,38 @@ import {
   ukuranNama,
 } from "./Sosial";
 import Susun, { useJudul } from "./Susun";
+import AyatArab, { pakaiArti } from "./AyatArab";
 
 const NADA = {
-  tombol: "bg-[#5A3FC0] text-white",
-  garis: "border-[#2A1C3D]/20",
+  tombol: "bg-[color:var(--w-5a3fc0,#5A3FC0)] text-white",
+  garis: "border-[color:var(--w-2a1c3d,#2A1C3D)]/20",
   isian:
-    "border-[#2A1C3D]/35 bg-white text-[#2A1C3D] placeholder:text-[#2A1C3D]/65",
-  redup: "text-[#2A1C3D]/75",
-  sorot: "text-[#5A3FC0]",
+    "border-[color:var(--w-2a1c3d,#2A1C3D)]/35 bg-white text-[color:var(--w-2a1c3d,#2A1C3D)] placeholder:text-[color:var(--w-2a1c3d,#2A1C3D)]/65",
+  redup: "text-[color:var(--w-2a1c3d,#2A1C3D)]/75",
+  sorot: "text-[color:var(--w-5a3fc0,#5A3FC0)]",
   pilih:
-    "has-checked:border-[#5A3FC0] has-checked:bg-[#5A3FC0] has-checked:text-white has-focus-visible:outline-[#5A3FC0]",
-  balon: "bg-[#F9D9C6] text-[#2A1C3D]",
+    "has-checked:border-[color:var(--w-5a3fc0,#5A3FC0)] has-checked:bg-[color:var(--w-5a3fc0,#5A3FC0)] has-checked:text-white has-focus-visible:outline-[color:var(--w-5a3fc0,#5A3FC0)]",
+  balon:
+    "bg-[color:var(--w-f9d9c6,#F9D9C6)] text-[color:var(--w-2a1c3d,#2A1C3D)]",
   fokus: FOKUS,
 };
-const UNGU = `${TOMBOL} bg-[#5A3FC0] text-white ${FOKUS}`;
-const PUCAT = `${TOMBOL} bg-[#E9E3FB] text-[#3B2A7E] ${FOKUS}`;
+const UNGU = `${TOMBOL} bg-[color:var(--w-5a3fc0,#5A3FC0)] text-white ${FOKUS}`;
+const PUCAT = `${TOMBOL} bg-[color:var(--w-e9e3fb,#E9E3FB)] text-[color:var(--w-3b2a7e,#3B2A7E)] ${FOKUS}`;
 
 // Coretan kecil di latar, digambar sendiri: hati, cincin, bunga, amplop
 const CORETAN = `url("data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" fill="none" stroke="#B4653F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".17"><path d="M28 38c-8-6-11-10-11-15 0-6 8-8 11-2 3-6 11-4 11 2 0 5-3 9-11 15z"/><circle cx="98" cy="34" r="9"/><circle cx="110" cy="34" r="9"/><path d="M24 96h30v20H24zM24 96l15 11 15-11"/><path d="M112 96c4-8 12-4 8 3 8-1 8 8 0 8 4 7-5 11-8 4-3 7-12 3-8-4-8 0-8-9 0-8-4-7 4-11 8-3z"/><path d="M66 66l3 6 6 1-5 4 2 6-6-3-6 3 2-6-5-4 6-1z"/></svg>',
 )}")`;
 
-const WARNA = { wanita: "#B3304F", pria: "#1D675C" };
+const WARNA = {
+  wanita: "var(--w-b3304f,#B3304F)",
+  pria: "var(--w-1d675c,#1D675C)",
+};
 
 function Keterangan({ children }) {
   const tulisan = useJudul(children);
   return (
-    <p className="mx-auto my-3 w-fit max-w-[88%] rounded-full bg-[#3B2A7E] px-4 py-1.5 text-center text-[15px] leading-snug font-semibold text-balance text-white">
+    <p className="mx-auto my-3 w-fit max-w-[88%] rounded-full bg-[color:var(--w-3b2a7e,#3B2A7E)] px-4 py-1.5 text-center text-[15px] leading-snug font-semibold text-balance text-white">
       {tulisan}
     </p>
   );
@@ -71,7 +76,7 @@ const Mengetik = () => (
     {[0, 1, 2].map((i) => (
       <motion.span
         key={i}
-        className="size-2 rounded-full bg-[#2A1C3D]/55"
+        className="size-2 rounded-full bg-[color:var(--w-2a1c3d,#2A1C3D)]/55"
         animate={{ y: [0, -5, 0] }}
         transition={{ duration: 0.7, repeat: Infinity, delay: i * 0.13 }}
       />
@@ -99,7 +104,7 @@ function Balon({ dari, data, saya, lanjut, lebar, rapat, children }) {
     >
       {!muncul && tahap === "ketik" && (
         <span
-          className={`absolute top-0 rounded-2xl ${saya ? "right-0 bg-[#D9CFFA]" : "left-0 bg-white"}`}
+          className={`absolute top-0 rounded-2xl ${saya ? "right-0 bg-[color:var(--w-d9cffa,#D9CFFA)]" : "left-0 bg-white"}`}
         >
           <Mengetik />
         </span>
@@ -108,7 +113,7 @@ function Balon({ dari, data, saya, lanjut, lebar, rapat, children }) {
         initial={false}
         animate={{ opacity: muncul ? 1 : 0, scale: muncul ? 1 : 0.92 }}
         transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
-        className={`min-w-0 rounded-2xl shadow-[0_1px_2px_rgb(42_28_61/0.18)] ${saya ? "origin-top-right bg-[#D9CFFA]" : "origin-top-left bg-white"} ${lanjut ? "" : saya ? "rounded-tr-md" : "rounded-tl-md"} ${lebar ? "w-[88%]" : "max-w-[86%]"} ${rapat ? "p-1.5" : "px-4 py-3"}`}
+        className={`min-w-0 rounded-2xl shadow-[0_1px_2px_rgb(42_28_61/0.18)] ${saya ? "origin-top-right bg-[color:var(--w-d9cffa,#D9CFFA)]" : "origin-top-left bg-white"} ${lanjut ? "" : saya ? "rounded-tr-md" : "rounded-tl-md"} ${lebar ? "w-[88%]" : "max-w-[86%]"} ${rapat ? "p-1.5" : "px-4 py-3"}`}
       >
         {orang && !lanjut && (
           <p
@@ -142,7 +147,7 @@ function Kontak({ orang, foto }) {
         )}
         <Instagram
           nama={orang.instagram}
-          className="wrap-anywhere text-[#5A3FC0] no-underline!"
+          className="wrap-anywhere text-[color:var(--w-5a3fc0,#5A3FC0)] no-underline!"
         />
       </div>
     </>
@@ -156,15 +161,18 @@ const Peta = () => (
     viewBox="0 0 320 130"
     className="block w-full rounded-xl"
   >
-    <path fill="#DCEBD8" d="M0 0h320v130H0z" />
-    <path fill="#BBDDF2" d="M0 96c60-22 96 10 150 2s100-34 170-14v46H0z" />
+    <path fill="var(--w-dcebd8,#DCEBD8)" d="M0 0h320v130H0z" />
+    <path
+      fill="var(--w-bbddf2,#BBDDF2)"
+      d="M0 96c60-22 96 10 150 2s100-34 170-14v46H0z"
+    />
     <g stroke="#fff" strokeWidth="9" fill="none">
       <path d="M-5 40h330M70-5v100M180-5v95M250-5v88" />
     </g>
-    <path d="M-5 74L330 14" stroke="#FFD98A" strokeWidth="10" />
+    <path d="M-5 74L330 14" stroke="var(--w-ffd98a,#FFD98A)" strokeWidth="10" />
     <path
       d="M160 82c-16-20-24-29-24-41a24 24 0 0 1 48 0c0 12-8 21-24 41z"
-      fill="#5A3FC0"
+      fill="var(--w-5a3fc0,#5A3FC0)"
     />
     <circle cx="160" cy="41" r="9" fill="#fff" />
   </svg>
@@ -187,7 +195,7 @@ function Album({ foto, onBuka }) {
           style={{ background: f }}
         >
           {i === 3 && sisa > 0 && (
-            <span className="absolute inset-0 grid place-items-center bg-[#2A1C3D]/65 text-3xl font-extrabold text-white">
+            <span className="absolute inset-0 grid place-items-center bg-[color:var(--w-2a1c3d,#2A1C3D)]/65 text-3xl font-extrabold text-white">
               +{sisa}
             </span>
           )}
@@ -209,9 +217,13 @@ function Sematan({ data }) {
     <button
       type="button"
       onClick={() => ke("acara")}
-      className="flex min-h-12 w-full cursor-pointer items-center gap-3 bg-white px-4 text-left text-[#2A1C3D] shadow-[0_2px_8px_rgb(42_28_61/0.14)] -outline-offset-4 focus-visible:outline-3 focus-visible:outline-[#5A3FC0]"
+      className="flex min-h-12 w-full cursor-pointer items-center gap-3 bg-white px-4 text-left text-[color:var(--w-2a1c3d,#2A1C3D)] shadow-[0_2px_8px_rgb(42_28_61/0.14)] -outline-offset-4 focus-visible:outline-3 focus-visible:outline-[color:var(--w-5a3fc0,#5A3FC0)]"
     >
-      <Pin aria-hidden="true" size={18} className="shrink-0 text-[#5A3FC0]" />
+      <Pin
+        aria-hidden="true"
+        size={18}
+        className="shrink-0 text-[color:var(--w-5a3fc0,#5A3FC0)]"
+      />
       <span className="min-w-0 flex-1 truncate font-semibold tabular-nums">
         {di < 0 ? "Hari ini kami sah!" : `${waktu} lagi`}
       </span>
@@ -261,11 +273,11 @@ export default function Obrolan({
   const ajakFoto = ambil("booth");
   return (
     <div
-      className="relative bg-[#F9D9C6] text-[#2A1C3D]"
+      className="relative bg-[color:var(--w-f9d9c6,#F9D9C6)] text-[color:var(--w-2a1c3d,#2A1C3D)]"
       style={{ backgroundImage: CORETAN }}
     >
       <header className="sticky top-0 z-10">
-        <div className="flex items-center gap-3 bg-[#3B2A7E] px-4 py-3 text-white">
+        <div className="flex items-center gap-3 bg-[color:var(--w-3b2a7e,#3B2A7E)] px-4 py-3 text-white">
           <span
             aria-hidden="true"
             className="size-12 shrink-0 rounded-full border-2 border-white/80"
@@ -353,7 +365,7 @@ export default function Obrolan({
                 {cerita.map((c, i) => (
                   <Balon key={i} dari={i % 2 ? "pria" : "wanita"} data={data}>
                     {c.waktu && (
-                      <span className="mb-1.5 inline-block rounded-full bg-[#F9D9C6] px-3 py-0.5 text-[15px] font-bold">
+                      <span className="mb-1.5 inline-block rounded-full bg-[color:var(--w-f9d9c6,#F9D9C6)] px-3 py-0.5 text-[15px] font-bold">
                         {c.waktu}
                       </span>
                     )}
@@ -370,14 +382,17 @@ export default function Obrolan({
             ),
             kutipan: kutipan?.teks && (
               <Balon dari="pria" data={data}>
-                <p className="mb-1 flex items-center gap-1.5 text-[15px] text-[#2A1C3D]/75">
+                <p className="mb-1 flex items-center gap-1.5 text-[15px] text-[color:var(--w-2a1c3d,#2A1C3D)]/75">
                   <Forward aria-hidden="true" size={16} />
                   Diteruskan
                 </p>
                 <blockquote>
-                  <p className="text-lg leading-snug font-semibold">
-                    {kutipan.teks}
-                  </p>
+                  <AyatArab k={kutipan} />
+                  {pakaiArti(kutipan) && (
+                    <p className="text-lg leading-snug font-semibold">
+                      {kutipan.teks}
+                    </p>
+                  )}
                   {kutipan.sumber && (
                     <footer className="mt-1.5 text-[15px]">
                       {kutipan.sumber}
@@ -402,11 +417,11 @@ export default function Obrolan({
                       <p className="text-[22px] leading-[1.15] font-extrabold tracking-[-0.03em]">
                         {uraiTanggal(k.tanggal).panjang}
                       </p>
-                      <dl className="mt-3 border-b border-[#2A1C3D]/15">
+                      <dl className="mt-3 border-b border-[color:var(--w-2a1c3d,#2A1C3D)]/15">
                         {k.acara.map((a, n) => (
                           <div
                             key={n}
-                            className="flex items-baseline justify-between gap-3 border-t border-[#2A1C3D]/15 py-2.5"
+                            className="flex items-baseline justify-between gap-3 border-t border-[color:var(--w-2a1c3d,#2A1C3D)]/15 py-2.5"
                           >
                             <dt className="font-bold">{a.nama}</dt>
                             <dd className="shrink-0 tabular-nums">
@@ -460,7 +475,7 @@ export default function Obrolan({
                       <li
                         key={i}
                         aria-label={`Warna ${i + 1}`}
-                        className="size-11 rounded-full border border-[#2A1C3D]/15"
+                        className="size-11 rounded-full border border-[color:var(--w-2a1c3d,#2A1C3D)]/15"
                         style={{ backgroundColor: w }}
                       />
                     ))}
@@ -502,7 +517,7 @@ export default function Obrolan({
               </Lembar>
             ),
             suara: titipSuara && (
-              <div className="mt-4 overflow-clip rounded-3xl bg-[#3B2A7E] text-white [&_h2]:text-[26px]! [&_h2]:font-extrabold! [&_h2]:tracking-[-0.035em] [&_section]:px-5! [&_section]:py-7!">
+              <div className="mt-4 overflow-clip rounded-3xl bg-[color:var(--w-3b2a7e,#3B2A7E)] text-white [&_h2]:text-[26px]! [&_h2]:font-extrabold! [&_h2]:tracking-[-0.035em] [&_section]:px-5! [&_section]:py-7!">
                 {titipSuara}
               </div>
             ),
@@ -536,7 +551,7 @@ export default function Obrolan({
         <a
           href="/"
           target="_top"
-          className={`mx-auto mt-8 flex min-h-11 w-fit items-center rounded-full bg-[#3B2A7E] px-5 font-semibold text-white ${FOKUS}`}
+          className={`mx-auto mt-8 flex min-h-11 w-fit items-center rounded-full bg-[color:var(--w-3b2a7e,#3B2A7E)] px-5 font-semibold text-white ${FOKUS}`}
         >
           Dibuat dengan Reka
         </a>
@@ -548,10 +563,10 @@ export default function Obrolan({
           <button
             type="button"
             onClick={() => ke("ucapan")}
-            className={`flex min-h-14 w-full shrink-0 cursor-pointer items-center justify-between rounded-full bg-white pr-1.5 pl-5 text-left text-[#2A1C3D]/80 shadow-[0_6px_22px_rgb(42_28_61/0.28)] ${FOKUS}`}
+            className={`flex min-h-14 w-full shrink-0 cursor-pointer items-center justify-between rounded-full bg-white pr-1.5 pl-5 text-left text-[color:var(--w-2a1c3d,#2A1C3D)]/80 shadow-[0_6px_22px_rgb(42_28_61/0.28)] ${FOKUS}`}
           >
             Balas undangan
-            <span className="grid size-11 place-items-center rounded-full bg-[#5A3FC0] text-white">
+            <span className="grid size-11 place-items-center rounded-full bg-[color:var(--w-5a3fc0,#5A3FC0)] text-white">
               <Send aria-hidden="true" size={19} />
             </span>
           </button>

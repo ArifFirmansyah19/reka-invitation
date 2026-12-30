@@ -1,11 +1,11 @@
 "use client";
 
 import { motion } from "motion/react";
+import GambarTema from "./GambarTema";
 
 const ASET = "/tema/tamansari";
 const Gambar = ({ nama, className }) => (
-  // eslint-disable-next-line @next/next/no-img-element
-  <img src={`${ASET}/${nama}.webp`} alt="" className={className} />
+  <GambarTema src={`${ASET}/${nama}.webp`} alt="" className={className} />
 );
 
 const LAPIS = [

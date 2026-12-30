@@ -1,21 +1,17 @@
 "use client";
 
-import { MessageCircle, MessagesSquare } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { useState } from "react";
-import { gayaTombol } from "@/components/admin/gaya";
+import { Jendela } from "@/components/admin/Formulir";
 import { FOKUS } from "@/components/landing/gaya";
 import RuangChat from "./RuangChat";
+import { IKON_BAR } from "./latar";
 
 const CEPAT = [
   "Bagaimana cara bayarnya?",
   "Kapan undangan saya tayang?",
   "Saya mau revisi",
 ];
-const CARA = [
-  ["sini", "Di sini", MessagesSquare],
-  ["wa", "WhatsApp", MessageCircle],
-];
-
 // WhatsApp: pilih adminnya dulu, lalu aplikasinya langsung terbuka
 function PilihAdmin({ admin }) {
   return (
@@ -61,70 +57,52 @@ function PilihAdmin({ admin }) {
 }
 
 export default function ChatSaya({ awal, nama, admin }) {
-  const [cara, setCara] = useState("sini");
+  const [wa, setWa] = useState(false);
   const adaWa = admin.length > 0;
   return (
     <div className="flex h-full min-h-0 gap-6">
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <h1 className="mb-5 text-4xl font-bold tracking-[-0.03em] max-lg:sr-only">
-          Chat admin
-        </h1>
-        {adaWa && (
-          <div
-            role="group"
-            aria-label="Chat lewat mana"
-            className="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-tinta/8 p-1 lg:hidden"
-          >
-            {CARA.map(([id, label, Ikon]) => (
+        <h1 className="sr-only">Chat admin</h1>
+        <RuangChat
+          awal={awal}
+          saya={nama}
+          kembali="/user"
+          kontak={admin}
+          cepat={CEPAT}
+          tambahan={
+            adaWa && (
               <button
-                key={id}
                 type="button"
-                aria-pressed={cara === id}
-                onClick={() => setCara(id)}
-                className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg font-bold transition-colors ${cara === id ? "bg-white shadow-[0_1px_4px_rgb(31_27_29/0.15)]" : "text-redup"} ${FOKUS}`}
+                aria-label="Chat lewat WhatsApp"
+                onClick={() => setWa(true)}
+                className={`lg:hidden ${IKON_BAR}`}
               >
-                <Ikon aria-hidden="true" size={19} />
-                {label}
+                <MessageCircle aria-hidden="true" size={22} />
               </button>
-            ))}
-          </div>
-        )}
-        <div
-          className={`min-h-0 flex-1 flex-col ${cara === "sini" ? "flex" : "hidden lg:flex"}`}
-        >
-          <RuangChat
-            awal={awal}
-            cepat={CEPAT}
-            sambutan={
-              <>
-                <span className="block text-2xl font-bold tracking-[-0.03em]">
-                  Halo{nama && `, ${nama}`}!
-                </span>
-                <span className="mt-1.5 block text-redup">
-                  Mau tanya apa? Kalau admin sedang tidak di tempat, balasannya
-                  tetap masuk ke sini.
-                </span>
-              </>
-            }
-          />
-        </div>
-        {cara === "wa" && (
-          <div className="lg:hidden">
-            <PilihAdmin admin={admin} />
-            <button
-              type="button"
-              onClick={() => setCara("sini")}
-              className={`mt-4 w-full ${gayaTombol("garis")}`}
-            >
-              Chat di sini saja
-            </button>
-          </div>
-        )}
+            )
+          }
+          sambutan={
+            <>
+              <span className="block text-2xl font-bold tracking-[-0.03em]">
+                Halo{nama && `, ${nama}`}!
+              </span>
+              <span className="mt-1.5 block text-redup">
+                Mau tanya apa? Kalau admin sedang tidak di tempat, balasannya
+                tetap masuk ke sini.
+              </span>
+            </>
+          }
+        />
       </div>
       {adaWa && (
-        <aside className="w-76 shrink-0 pt-15 max-lg:hidden">
+        <aside className="w-76 shrink-0 max-lg:hidden">
           <PilihAdmin admin={admin} />
         </aside>
+      )}
+      {wa && (
+        <Jendela judul="Chat lewat WhatsApp" onTutup={() => setWa(false)}>
+          <PilihAdmin admin={admin} />
+        </Jendela>
       )}
     </div>
   );

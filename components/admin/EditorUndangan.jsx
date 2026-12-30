@@ -1,9 +1,37 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
+import {
+  BookHeart,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Gift,
+  Heart,
+  Image as ImageIcon,
+  LayoutTemplate,
+  Palette,
+  Plus,
+  Quote,
+  Radio,
+  Trash2,
+  UserRound,
+  Users,
+} from "lucide-react";
 import { useContext, useEffect, useRef, useState } from "react";
+import Acara from "@/components/isian/Acara";
+import Busana from "@/components/isian/Busana";
+import Kartu, { KOTAK } from "@/components/isian/Kartu";
+import Kutipan from "@/components/isian/Kutipan";
+import Orang from "@/components/isian/Orang";
+import Turut from "@/components/isian/Turut";
 import { ambilUntukPesanan, hapusDraf, saring, tulisDraf } from "@/lib/draf";
-import { rapikanSusun } from "@/lib/susun";
+import {
+  MAKS_KATA,
+  disembunyikan,
+  rapikanSusun,
+  urutanBagian,
+} from "@/lib/susun";
+import { acaraSiap } from "@/lib/isian";
 import { unggahDraf } from "@/lib/unggahDraf";
 import EditorAmplop from "./EditorAmplop";
 import { FormAksi, Kolom } from "./Formulir";
@@ -12,10 +40,8 @@ import PilihLagu from "./PilihLagu";
 import { KOLOM, gayaTombol } from "./gaya";
 import { Pengunggah } from "./unggah";
 
-const JUDUL = "text-xl font-bold tracking-[-0.02em]";
-const BAGIAN = "mt-10 grid gap-x-5 gap-y-4 sm:grid-cols-2";
+const CERITA_KOSONG = { waktu: "", judul: "", isi: "" };
 const TOMBOL_FOTO = `max-sm:size-9! ${gayaTombol("ikon")}`;
-const keTitikDua = (jam = "") => jam.replace(".", ":");
 
 function useUnggahFoto() {
   const unggah = useContext(Pengunggah);
@@ -115,58 +141,11 @@ export function KotakFoto({ label, foto, alamat, onGanti, onKabar }) {
   );
 }
 
-function Orang({ judul, nama, panggilan, isi, onUbah }) {
-  return (
-    <section data-sorot="mempelai" className={BAGIAN}>
-      <h2 className={`${JUDUL} sm:col-span-2`}>{judul}</h2>
-      <Kolom label="Nama panggilan">
-        <input
-          name={nama}
-          required
-          maxLength={20}
-          defaultValue={panggilan}
-          className={KOLOM}
-        />
-      </Kolom>
-      <Kolom label="Nama lengkap">
-        <input
-          maxLength={80}
-          value={isi.lengkap ?? ""}
-          onChange={(e) => onUbah({ ...isi, lengkap: e.target.value })}
-          className={KOLOM}
-        />
-      </Kolom>
-      <Kolom label="Keluarga" className="sm:col-span-2">
-        <input
-          maxLength={160}
-          value={isi.keluarga ?? ""}
-          onChange={(e) => onUbah({ ...isi, keluarga: e.target.value })}
-          placeholder="Putri kedua dari Bapak … dan Ibu …"
-          className={KOLOM}
-        />
-      </Kolom>
-      <Kolom
-        label="Instagram"
-        ket="Boleh dikosongkan."
-        className="sm:col-span-2"
-      >
-        <input
-          maxLength={31}
-          autoCapitalize="none"
-          value={isi.instagram ?? ""}
-          onChange={(e) => onUbah({ ...isi, instagram: e.target.value })}
-          placeholder="@namapengguna"
-          className={KOLOM}
-        />
-      </Kolom>
-    </section>
-  );
-}
-
 // Bentuk isian yang lengkap dari isi undangan yang tersimpan
 export const isiAwal = (awal) => ({
   wanita: awal.wanita ?? {},
   pria: awal.pria ?? {},
+  warna: awal.warna ?? "",
   zona: awal.zona ?? "WIB",
   acara: awal.acara?.length
     ? awal.acara
@@ -227,7 +206,8 @@ export default function EditorUndangan({
   const sudahDraf = useRef(false);
   useEffect(() => {
     if (!pakaiDraf || sudahDraf.current) return;
-    if (awal.acara?.length || awal.foto?.utama || awal.tempat?.nama) return;
+    if (acaraSiap(awal.acara).length || awal.foto?.utama || awal.tempat?.nama)
+      return;
     sudahDraf.current = true;
     ambilUntukPesanan().then(async (d) => {
       if (!d) return;
@@ -320,6 +300,153 @@ export default function EditorUndangan({
     setMengunggah(false);
   };
 
+  // Bagian yang boleh tidak dipakai. Dimatikan berarti disembunyikan dari
+  // undangan, isiannya tetap ada kalau nanti dinyalakan lagi.
+  const [dibuka, setDibuka] = useState([]);
+  const berisi = {
+    cerita: isi.cerita.length,
+    kutipan: isi.kutipan.teks,
+    turut: isi.turut.length,
+    busana: isi.busana.warna.length || isi.busana.catatan,
+    siaran: isi.siaran,
+    hadiah: isi.amplop.length,
+  };
+  const dipakai = (id) =>
+    !disembunyikan(isi.susun, id) && Boolean(berisi[id] || dibuka.includes(id));
+  const pakaiBagian = (id, nyala) => {
+    setDibuka((lama) => (nyala ? [...lama, id] : lama.filter((x) => x !== id)));
+    const lama = isi.susun.sembunyi ?? [];
+    const sembunyi =
+      nyala || !berisi[id] ? lama.filter((x) => x !== id) : [...lama, id];
+    ubah("susun", { ...isi.susun, sembunyi });
+    if (id === "cerita" && nyala && !isi.cerita.length)
+      ubah("cerita", [CERITA_KOSONG]);
+  };
+  const pilihan = {
+    kutipan: {
+      judul: "Kutipan atau ayat",
+      ket: "Tinggal pilih, atau tulis sendiri.",
+      Ikon: Quote,
+      isi: <Kutipan isi={isi.kutipan} onUbah={(k) => ubah("kutipan", k)} />,
+    },
+    cerita: {
+      judul: "Cerita berdua",
+      ket: "Awal kenal, lamaran, atau momen lain.",
+      Ikon: BookHeart,
+      isi: (
+        <>
+          <ol className="grid gap-4">
+            {isi.cerita.map((c, i) => (
+              <li
+                key={i}
+                className={`grid gap-x-4 gap-y-3 sm:grid-cols-[150px_1fr] ${KOTAK}`}
+              >
+                <Kolom label="Waktu">
+                  <input
+                    maxLength={20}
+                    value={c.waktu}
+                    placeholder="Contoh: 2022"
+                    onChange={(e) =>
+                      ubahBaris("cerita", i, { waktu: e.target.value })
+                    }
+                    className={KOLOM}
+                  />
+                </Kolom>
+                <Kolom label="Judul">
+                  <input
+                    maxLength={80}
+                    value={c.judul}
+                    placeholder="Contoh: Pertama bertemu"
+                    onChange={(e) =>
+                      ubahBaris("cerita", i, { judul: e.target.value })
+                    }
+                    className={KOLOM}
+                  />
+                </Kolom>
+                <Kolom label="Ceritanya" className="sm:col-span-2">
+                  <textarea
+                    rows={3}
+                    maxLength={500}
+                    value={c.isi}
+                    placeholder="Contoh: Kami satu kantor. Awalnya hanya pulang searah, lama-lama saling menunggu."
+                    onChange={(e) =>
+                      ubahBaris("cerita", i, { isi: e.target.value })
+                    }
+                    className={KOLOM}
+                  />
+                </Kolom>
+                <button
+                  type="button"
+                  onClick={() => buang("cerita", i)}
+                  className={`${gayaTombol("teks")} justify-self-start sm:col-span-2`}
+                >
+                  Hapus cerita ini
+                </button>
+              </li>
+            ))}
+          </ol>
+          {isi.cerita.length < 8 && (
+            <button
+              type="button"
+              onClick={() => ubah("cerita", [...isi.cerita, CERITA_KOSONG])}
+              className={`mt-4 max-sm:w-full ${gayaTombol("garis")}`}
+            >
+              <Plus aria-hidden="true" size={19} />
+              Tambah cerita
+            </button>
+          )}
+        </>
+      ),
+    },
+    turut: {
+      judul: "Turut mengundang",
+      ket: "Keluarga atau kerabat yang ikut mengundang.",
+      Ikon: Users,
+      isi: <Turut daftar={isi.turut} onUbah={(t) => ubah("turut", t)} />,
+    },
+    busana: {
+      judul: "Warna busana",
+      ket: "Warna baju yang disarankan untuk tamu.",
+      Ikon: Palette,
+      isi: <Busana isi={isi.busana} onUbah={(b) => ubah("busana", b)} />,
+    },
+    siaran: {
+      judul: "Siaran langsung",
+      ket: "Untuk tamu yang belum bisa datang.",
+      Ikon: Radio,
+      isi: (
+        <Kolom label="Link siaran" ket="YouTube, Instagram, TikTok, atau Zoom.">
+          <input
+            type="url"
+            maxLength={300}
+            pattern="https://.+"
+            value={isi.siaran}
+            onChange={(e) => ubah("siaran", e.target.value)}
+            placeholder="Contoh: https://www.youtube.com/live/abc123"
+            className={KOLOM}
+          />
+        </Kolom>
+      ),
+    },
+    hadiah: {
+      judul: "Amplop digital",
+      ket: "Rekening, dompet digital, atau QRIS.",
+      Ikon: Gift,
+      isi: (
+        <EditorAmplop
+          daftar={isi.amplop}
+          alamat={alamat}
+          onUbah={(buat) =>
+            setIsi((lama) => ({ ...lama, amplop: buat(lama.amplop) }))
+          }
+          onTampil={(berkas, url) =>
+            setTampil((lama) => ({ ...lama, [berkas]: url }))
+          }
+        />
+      ),
+    },
+  };
+
   const Bungkus = onCoba ? FormCoba : FormAksi;
   return (
     <Bungkus
@@ -356,533 +483,216 @@ export default function EditorUndangan({
             <input type="hidden" name="id" value={undangan.id} />
             <p
               role="status"
-              className="mb-7 rounded-xl bg-hijau-muda p-4 font-semibold text-hijau-tua empty:hidden"
+              className="mb-5 rounded-xl bg-hijau-muda p-4 font-semibold text-hijau-tua empty:hidden"
             >
               {dariDraf}
             </p>
-            <section className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
-              <h2 className={`${JUDUL} sm:col-span-2`}>Tampilan</h2>
-              <Kolom label="Tema">
-                <select
-                  name="tema_id"
-                  defaultValue={undangan.tema_id}
-                  className={KOLOM}
-                >
-                  {tema.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.nama}
-                    </option>
-                  ))}
-                </select>
-              </Kolom>
-              <Kolom label="Lagu">
-                <PilihLagu
-                  lagu={lagu}
-                  name="lagu_id"
-                  key={laguDraf}
-                  defaultValue={laguDraf ?? undangan.lagu_id ?? ""}
-                />
-              </Kolom>
-              {untukAdmin ? (
-                <input type="hidden" name="slug" value={undangan.slug} />
-              ) : (
-                <Kolom
-                  label="Alamat undangan"
-                  ket="Huruf kecil, angka, dan tanda hubung. Jangan diubah setelah dibagikan."
-                  className="sm:col-span-2"
-                >
-                  <input
-                    name="slug"
-                    required
-                    minLength={3}
-                    maxLength={60}
-                    pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                    defaultValue={undangan.slug}
-                    className={KOLOM}
-                  />
-                </Kolom>
-              )}
-            </section>
           </>
         )}
-
-        <Orang
-          judul="Mempelai wanita"
-          nama="wanita"
-          panggilan={undangan.wanita}
-          isi={isi.wanita}
-          onUbah={(o) => ubah("wanita", o)}
-        />
-        <Orang
-          judul="Mempelai pria"
-          nama="pria"
-          panggilan={undangan.pria}
-          isi={isi.pria}
-          onUbah={(o) => ubah("pria", o)}
-        />
-
-        <section
-          id="acara"
-          data-sorot="acara"
-          className={`scroll-mt-40 ${BAGIAN}`}
-        >
-          <h2 className={`${JUDUL} sm:col-span-2`}>Acara</h2>
-          <Kolom label="Tanggal">
-            <input
-              name="tanggal"
-              type="date"
-              required
-              defaultValue={undangan.tanggal_acara}
-              className={KOLOM}
-            />
-          </Kolom>
-          <Kolom label="Zona waktu">
-            <select
-              value={isi.zona}
-              onChange={(e) => ubah("zona", e.target.value)}
-              className={KOLOM}
-            >
-              {["WIB", "WITA", "WIT"].map((z) => (
-                <option key={z}>{z}</option>
-              ))}
-            </select>
-          </Kolom>
-          {isi.acara.map((a, i) => (
-            <div
-              key={i}
-              className="grid grid-cols-2 items-end gap-x-3 gap-y-2 sm:col-span-2 sm:grid-cols-[1.4fr_1fr_1fr_auto]"
-            >
-              <Kolom label="Nama acara" className="max-sm:col-span-2">
-                <input
-                  maxLength={40}
-                  value={a.nama}
-                  onChange={(e) =>
-                    ubahBaris("acara", i, { nama: e.target.value })
-                  }
-                  className={KOLOM}
-                />
-              </Kolom>
-              <Kolom label="Mulai">
-                <input
-                  type="time"
-                  value={keTitikDua(a.mulai)}
-                  onChange={(e) =>
-                    ubahBaris("acara", i, { mulai: e.target.value })
-                  }
-                  className={KOLOM}
-                />
-              </Kolom>
-              <Kolom label="Selesai">
-                <input
-                  type="time"
-                  value={keTitikDua(a.selesai)}
-                  onChange={(e) =>
-                    ubahBaris("acara", i, { selesai: e.target.value })
-                  }
-                  className={KOLOM}
-                />
-              </Kolom>
-              <button
-                type="button"
-                onClick={() => buang("acara", i)}
-                aria-label={`Hapus acara ${a.nama}`}
-                className={`${gayaTombol("teks")} justify-self-start`}
-              >
-                Hapus
-              </button>
-              {i > 0 && (
-                <details
-                  open={Boolean(a.tanggal || a.tempat) || undefined}
-                  className="col-span-full"
-                >
-                  <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">
-                    Hari atau tempatnya berbeda
-                  </summary>
-                  <div className="grid gap-x-3 gap-y-3 pb-3 sm:grid-cols-2">
-                    <Kolom label="Tanggal" ket="Kosongkan kalau harinya sama.">
-                      <input
-                        type="date"
-                        value={a.tanggal ?? ""}
-                        onChange={(e) =>
-                          ubahBaris("acara", i, { tanggal: e.target.value })
-                        }
-                        className={KOLOM}
-                      />
-                    </Kolom>
-                    <Kolom
-                      label="Nama tempat"
-                      ket="Kosongkan kalau tempatnya sama."
-                    >
-                      <input
-                        maxLength={100}
-                        value={a.tempat ?? ""}
-                        onChange={(e) =>
-                          ubahBaris("acara", i, { tempat: e.target.value })
-                        }
-                        className={KOLOM}
-                      />
-                    </Kolom>
-                    <Kolom label="Alamat" className="sm:col-span-2">
-                      <input
-                        maxLength={200}
-                        value={a.alamat ?? ""}
-                        onChange={(e) =>
-                          ubahBaris("acara", i, { alamat: e.target.value })
-                        }
-                        className={KOLOM}
-                      />
-                    </Kolom>
-                  </div>
-                </details>
-              )}
-            </div>
-          ))}
-          {isi.acara.length < 4 && (
-            <button
-              type="button"
-              onClick={() =>
-                ubah("acara", [
-                  ...isi.acara,
-                  { nama: "", mulai: "", selesai: "" },
-                ])
-              }
-              className={`${gayaTombol("garis")} justify-self-start`}
-            >
-              Tambah acara
-            </button>
-          )}
-          <Kolom label="Nama tempat" className="sm:col-span-2">
-            <input
-              maxLength={100}
-              value={isi.tempat.nama ?? ""}
-              onChange={(e) =>
-                ubah("tempat", { ...isi.tempat, nama: e.target.value })
-              }
-              className={KOLOM}
-            />
-          </Kolom>
-          <Kolom
-            label="Alamat"
-            ket="Dipakai untuk tombol peta, jadi tulis selengkap mungkin."
-            className="sm:col-span-2"
-          >
-            <input
-              maxLength={200}
-              value={isi.tempat.alamat ?? ""}
-              onChange={(e) =>
-                ubah("tempat", { ...isi.tempat, alamat: e.target.value })
-              }
-              className={KOLOM}
-            />
-          </Kolom>
-        </section>
-
-        <section id="foto" data-sorot="galeri" className="mt-10 scroll-mt-40">
-          <h2 className={JUDUL}>Foto</h2>
-          <p className="mt-1 mb-4 text-redup">
-            Foto utama wajib ada sebelum undangan tayang.
-          </p>
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
-            {[
-              ["utama", "Foto utama"],
-              ["wanita", "Mempelai wanita"],
-              ["pria", "Mempelai pria"],
-            ].map(([slot, label]) => (
-              <KotakFoto
-                key={slot}
-                label={label}
-                foto={isi.foto[slot]}
-                alamat={alamat}
-                onGanti={ubahFoto(slot)}
-                onKabar={setKabar}
-              />
-            ))}
-          </div>
-          <h3 className="mt-7 mb-2 font-semibold">
-            Galeri ({isi.foto.galeri.length} dari {batasFoto})
-          </h3>
-          {isi.foto.galeri.length > 0 && (
-            <ul className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {isi.foto.galeri.map((f, i) => (
-                <li key={f.url}>
-                  <div
-                    role="img"
-                    aria-label={`Foto galeri ${i + 1}`}
-                    className="aspect-3/4 rounded"
-                    style={{
-                      background: `url("${alamat(f.url)}") 50% ${f.y}% / cover`,
-                    }}
+        <div className="grid grid-cols-1 gap-4 lg:gap-5">
+          {!onCoba && (
+            <Kartu judul="Tampilan" Ikon={LayoutTemplate}>
+              <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                <Kolom label="Tema">
+                  <select
+                    name="tema_id"
+                    defaultValue={undangan.tema_id}
+                    className={KOLOM}
+                  >
+                    {tema.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.nama}
+                      </option>
+                    ))}
+                  </select>
+                </Kolom>
+                <Kolom label="Lagu">
+                  <PilihLagu
+                    lagu={lagu}
+                    name="lagu_id"
+                    key={laguDraf}
+                    defaultValue={laguDraf ?? undangan.lagu_id ?? ""}
                   />
-                  <div className="mt-1 flex justify-between">
-                    <button
-                      type="button"
-                      disabled={i === 0}
-                      onClick={() => geserGaleri(i, -1)}
-                      aria-label={`Majukan foto galeri ${i + 1}`}
-                      className={TOMBOL_FOTO}
-                    >
-                      <ChevronLeft aria-hidden="true" size={19} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        ubah("foto", {
-                          ...isi.foto,
-                          galeri: isi.foto.galeri.filter((_, n) => n !== i),
-                        })
-                      }
-                      aria-label={`Hapus foto galeri ${i + 1}`}
-                      className={TOMBOL_FOTO}
-                    >
-                      <Trash2 aria-hidden="true" size={17} />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={i === isi.foto.galeri.length - 1}
-                      onClick={() => geserGaleri(i, 1)}
-                      aria-label={`Mundurkan foto galeri ${i + 1}`}
-                      className={TOMBOL_FOTO}
-                    >
-                      <ChevronRight aria-hidden="true" size={19} />
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
+                </Kolom>
+                <input type="hidden" name="slug" value={undangan.slug} />
+              </div>
+            </Kartu>
           )}
-          {sisaGaleri > 0 && (
-            <label
-              className={`${gayaTombol("garis")} focus-within:outline-3 ${mengunggah ? "opacity-60" : ""}`}
+          {["wanita", "pria"].map((siapa) => (
+            <Kartu
+              key={siapa}
+              sorot="mempelai"
+              judul={`Mempelai ${siapa}`}
+              Ikon={UserRound}
             >
-              Tambah foto galeri
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                disabled={mengunggah}
-                onChange={tambahGaleri}
-                className="sr-only"
+              <Orang
+                siapa={siapa}
+                panggilan={undangan[siapa]}
+                isi={isi[siapa]}
+                onUbah={(o) => ubah(siapa, o)}
               />
-            </label>
-          )}
-          <p role="status" className="mt-3 font-semibold empty:hidden">
-            {kabar}
-          </p>
-        </section>
-
-        <section data-sorot="cerita" className="mt-10">
-          <h2 className={JUDUL}>Cerita</h2>
-          <p className="mt-1 mb-4 text-redup">
-            Boleh dikosongkan. Bagian ini tidak tampil kalau kosong.
-          </p>
-          {isi.cerita.map((c, i) => (
-            <div
-              key={i}
-              className="mb-5 grid gap-x-4 gap-y-3 border-b border-garis pb-5 sm:grid-cols-[150px_1fr]"
-            >
-              <Kolom label="Waktu">
-                <input
-                  maxLength={20}
-                  value={c.waktu}
-                  placeholder="2022"
-                  onChange={(e) =>
-                    ubahBaris("cerita", i, { waktu: e.target.value })
-                  }
-                  className={KOLOM}
-                />
-              </Kolom>
-              <Kolom label="Judul">
-                <input
-                  maxLength={80}
-                  value={c.judul}
-                  onChange={(e) =>
-                    ubahBaris("cerita", i, { judul: e.target.value })
-                  }
-                  className={KOLOM}
-                />
-              </Kolom>
-              <Kolom label="Isi" className="sm:col-span-2">
-                <textarea
-                  rows={3}
-                  maxLength={500}
-                  value={c.isi}
-                  onChange={(e) =>
-                    ubahBaris("cerita", i, { isi: e.target.value })
-                  }
-                  className={KOLOM}
-                />
-              </Kolom>
-              <button
-                type="button"
-                onClick={() => buang("cerita", i)}
-                className={`${gayaTombol("teks")} justify-self-start`}
-              >
-                Hapus cerita ini
-              </button>
-            </div>
+            </Kartu>
           ))}
-          {isi.cerita.length < 8 && (
-            <button
-              type="button"
-              onClick={() =>
-                ubah("cerita", [
-                  ...isi.cerita,
-                  { waktu: "", judul: "", isi: "" },
-                ])
-              }
-              className={gayaTombol("garis")}
-            >
-              Tambah cerita
-            </button>
-          )}
-        </section>
-
-        <section className={BAGIAN}>
-          <div className="sm:col-span-2">
-            <h2 className={JUDUL}>Tambahan</h2>
-            <p className="mt-1 text-redup">
-              Semuanya boleh dikosongkan. Yang kosong tidak tampil di undangan.
-            </p>
-          </div>
-          <Kolom
-            label="Kutipan atau ayat"
-            sorot="kutipan"
-            className="sm:col-span-2"
+          <Kartu
+            id="acara"
+            sorot="acara"
+            judul="Acara"
+            ket="Satu kotak untuk satu acara."
+            Ikon={CalendarDays}
+          >
+            <Acara tanggal={undangan.tanggal_acara} isi={isi} setIsi={setIsi} />
+          </Kartu>
+          <Kartu id="foto" sorot="galeri" judul="Foto" Ikon={ImageIcon}>
+            <div className={`mb-5 ${KOTAK}`}>
+              <div className="grid items-center gap-5 sm:grid-cols-[180px_1fr]">
+                <KotakFoto
+                  label="Foto utama"
+                  foto={isi.foto.utama}
+                  alamat={alamat}
+                  onGanti={ubahFoto("utama")}
+                  onKabar={setKabar}
+                />
+                <p className="text-redup max-sm:order-first">
+                  Dipakai untuk sampul dan layar pertama saat undangan dibuka.
+                  Pilih foto berdua yang paling kamu suka. Wajib ada sebelum
+                  undangan tayang.
+                </p>
+              </div>
+            </div>
+            <div className={KOTAK}>
+              <p className="mb-4 text-redup">
+                Foto masing-masing, tampil di bagian kedua mempelai.
+              </p>
+              <div className="grid max-w-md grid-cols-2 gap-4">
+                {[
+                  ["wanita", "Mempelai wanita"],
+                  ["pria", "Mempelai pria"],
+                ].map(([slot, label]) => (
+                  <KotakFoto
+                    key={slot}
+                    label={label}
+                    foto={isi.foto[slot]}
+                    alamat={alamat}
+                    onGanti={ubahFoto(slot)}
+                    onKabar={setKabar}
+                  />
+                ))}
+              </div>
+            </div>
+            <div className={`mt-5 ${KOTAK}`}>
+              <h3 className="mb-3 font-bold">
+                Galeri ({isi.foto.galeri.length} dari {batasFoto})
+              </h3>
+              {isi.foto.galeri.length > 0 && (
+                <ul className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
+                  {isi.foto.galeri.map((f, i) => (
+                    <li key={f.url}>
+                      <div
+                        role="img"
+                        aria-label={`Foto galeri ${i + 1}`}
+                        className="aspect-3/4 rounded"
+                        style={{
+                          background: `url("${alamat(f.url)}") 50% ${f.y}% / cover`,
+                        }}
+                      />
+                      <div className="mt-1 flex justify-between">
+                        <button
+                          type="button"
+                          disabled={i === 0}
+                          onClick={() => geserGaleri(i, -1)}
+                          aria-label={`Majukan foto galeri ${i + 1}`}
+                          className={TOMBOL_FOTO}
+                        >
+                          <ChevronLeft aria-hidden="true" size={19} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            ubah("foto", {
+                              ...isi.foto,
+                              galeri: isi.foto.galeri.filter((_, n) => n !== i),
+                            })
+                          }
+                          aria-label={`Hapus foto galeri ${i + 1}`}
+                          className={TOMBOL_FOTO}
+                        >
+                          <Trash2 aria-hidden="true" size={17} />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={i === isi.foto.galeri.length - 1}
+                          onClick={() => geserGaleri(i, 1)}
+                          aria-label={`Mundurkan foto galeri ${i + 1}`}
+                          className={TOMBOL_FOTO}
+                        >
+                          <ChevronRight aria-hidden="true" size={19} />
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {sisaGaleri > 0 && (
+                <label
+                  className={`${gayaTombol("garis")} focus-within:outline-3 ${mengunggah ? "opacity-60" : ""}`}
+                >
+                  Tambah foto galeri
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    disabled={mengunggah}
+                    onChange={tambahGaleri}
+                    className="sr-only"
+                  />
+                </label>
+              )}
+              <p role="status" className="mt-3 font-semibold empty:hidden">
+                {kabar}
+              </p>
+            </div>
+          </Kartu>
+          {urutanBagian(desain?.susunan, isi.susun)
+            .filter((id) => pilihan[id])
+            .map((id) => {
+              const { isi: badan, ...kartu } = pilihan[id];
+              return (
+                <Kartu
+                  key={id}
+                  sorot={id}
+                  {...kartu}
+                  pakai={dipakai(id)}
+                  onPakai={(nyala) => pakaiBagian(id, nyala)}
+                >
+                  {badan}
+                </Kartu>
+              );
+            })}
+          <Kartu
+            sorot="penutup"
+            judul="Ucapan penutup"
+            ket="Boleh dikosongkan, nanti memakai kalimat bawaan tema."
+            Ikon={Heart}
           >
             <textarea
               rows={3}
-              maxLength={400}
-              value={isi.kutipan.teks ?? ""}
+              aria-label="Ucapan penutup"
+              maxLength={MAKS_KATA.penutup}
+              value={isi.susun.penutup ?? ""}
               onChange={(e) =>
-                ubah("kutipan", { ...isi.kutipan, teks: e.target.value })
+                ubah("susun", { ...isi.susun, penutup: e.target.value })
               }
+              placeholder="Contoh: Terima kasih atas doa dan kehadirannya. Sampai jumpa di hari bahagia kami."
               className={KOLOM}
             />
-          </Kolom>
-          <Kolom
-            label="Sumber kutipan"
-            sorot="kutipan"
-            className="sm:col-span-2"
-          >
-            <input
-              maxLength={80}
-              value={isi.kutipan.sumber ?? ""}
-              onChange={(e) =>
-                ubah("kutipan", { ...isi.kutipan, sumber: e.target.value })
-              }
-              placeholder="Misalnya nama surah atau penulisnya"
-              className={KOLOM}
-            />
-          </Kolom>
-          <Kolom
-            label="Turut mengundang"
-            sorot="turut"
-            ket="Satu nama tiap baris, paling banyak 24."
-            className="sm:col-span-2"
-          >
-            <textarea
-              rows={4}
-              value={isi.turut.join("\n")}
-              onChange={(e) =>
-                ubah("turut", e.target.value.split("\n").slice(0, 24))
-              }
-              placeholder={"Keluarga Besar Bapak …\nKeluarga Besar Ibu …"}
-              className={KOLOM}
-            />
-          </Kolom>
-          <Kolom
-            label="Pesan warna busana"
-            sorot="busana"
-            className="sm:col-span-2"
-          >
-            <input
-              maxLength={160}
-              value={isi.busana.catatan ?? ""}
-              onChange={(e) =>
-                ubah("busana", { ...isi.busana, catatan: e.target.value })
-              }
-              placeholder="Pakai yang nyaman, dengan warna senada ini."
-              className={KOLOM}
-            />
-          </Kolom>
-          <div data-sorot="busana" className="sm:col-span-2">
-            <p className="mb-1.5 font-semibold">Warna busana</p>
-            <div className="flex flex-wrap items-center gap-3">
-              {isi.busana.warna.map((w, i) => (
-                <div key={i} className="flex flex-col items-center">
-                  <input
-                    type="color"
-                    aria-label={`Warna busana ${i + 1}`}
-                    value={w}
-                    onChange={(e) =>
-                      ubah("busana", {
-                        ...isi.busana,
-                        warna: isi.busana.warna.map((x, n) =>
-                          n === i ? e.target.value : x,
-                        ),
-                      })
-                    }
-                    className="size-13 cursor-pointer rounded border border-tepi bg-white p-1"
-                  />
-                  <button
-                    type="button"
-                    aria-label={`Hapus warna busana ${i + 1}`}
-                    onClick={() =>
-                      ubah("busana", {
-                        ...isi.busana,
-                        warna: isi.busana.warna.filter((_, n) => n !== i),
-                      })
-                    }
-                    className={`mt-2 text-sm ${gayaTombol("teks")}`}
-                  >
-                    Hapus
-                  </button>
-                </div>
-              ))}
-              {isi.busana.warna.length < 5 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    ubah("busana", {
-                      ...isi.busana,
-                      warna: [...isi.busana.warna, "#C9B98A"],
-                    })
-                  }
-                  className={gayaTombol("garis")}
-                >
-                  Tambah warna
-                </button>
-              )}
-            </div>
-          </div>
-          <Kolom
-            label="Link siaran langsung"
-            sorot="siaran"
-            ket="YouTube, Instagram, TikTok, atau Zoom."
-            className="sm:col-span-2"
-          >
-            <input
-              type="url"
-              maxLength={300}
-              pattern="https://.+"
-              value={isi.siaran}
-              onChange={(e) => ubah("siaran", e.target.value)}
-              placeholder="https://"
-              className={KOLOM}
-            />
-          </Kolom>
-        </section>
-
-        <EditorAmplop
-          daftar={isi.amplop}
-          alamat={alamat}
-          onUbah={(buat) =>
-            setIsi((lama) => ({ ...lama, amplop: buat(lama.amplop) }))
-          }
-          onTampil={(berkas, url) =>
-            setTampil((lama) => ({ ...lama, [berkas]: url }))
-          }
-        />
+          </Kartu>
+          {onSorot && (
+            <p className="px-1 text-redup">
+              Urutan bagian di atas mengikuti undanganmu. Mau diubah? Buka tab
+              Susun.
+            </p>
+          )}
+        </div>
       </div>
     </Bungkus>
   );

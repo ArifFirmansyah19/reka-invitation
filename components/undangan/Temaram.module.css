@@ -20,7 +20,7 @@
 .gelap {
   position: absolute;
   inset: 0;
-  background: #14110f;
+  background: var(--w-14110f, #14110f);
   opacity: 0.74;
   transition: opacity 1.6s ease;
 }

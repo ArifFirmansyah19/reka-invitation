@@ -105,6 +105,34 @@ const Seruan = ({ isi, x, kiri, atas, onHabis }) => (
   </motion.span>
 );
 
+// Awan kecil tempat Oyen berdiri saat tidak di lantai
+const Awan = ({ ada }) => (
+  <span
+    aria-hidden="true"
+    className={`absolute inset-x-[6%] bottom-[-3%] h-[17%] transition-[opacity,scale] duration-300 ${ada ? "" : "scale-50 opacity-0"}`}
+  >
+    {[
+      [0, 34, 34],
+      [18, 6, 46],
+      [44, 0, 52],
+      [68, 30, 34],
+      [10, 44, 78],
+    ].map(([kiri, atas, lebar], i) => (
+      <i
+        key={i}
+        className="absolute rounded-full bg-radial-[at_40%_22%] from-white from-45% to-[#dfe6f5]"
+        style={{
+          left: `${kiri}%`,
+          top: `${atas}%`,
+          width: `${lebar}%`,
+          height: i === 4 ? "56%" : undefined,
+          aspectRatio: i === 4 ? undefined : 1.5,
+        }}
+      />
+    ))}
+  </span>
+);
+
 const Titik = () => (
   <span aria-hidden="true" className="flex h-7 items-center gap-2 px-1">
     {[0, 1, 2].map((i) => (
@@ -171,6 +199,8 @@ export default function Tutor({
   const [seruan, setSeruan] = useState([]);
   const [bisu, setBisu] = useState(() => ingat("reka-oyen-bisu") === "ya");
   const [arahGelembung, setArahGelembung] = useState("tengah");
+  const [melayang, setMelayang] = useState(false);
+  const tempat = useRef(["tengah"]);
   const layar = useRef(null);
   const kanvas = useRef(null);
   const badan = useRef(null);
@@ -188,7 +218,7 @@ export default function Tutor({
   const lewati = useRef(false);
   const topik = useRef(null);
   const awal = useRef(lanjutan);
-  const colekan = useRef({ n: 0, waktu: 0 });
+  const colekan = useRef({ n: 0, waktu: 0, lalu: "" });
 
   const kini = langkah[ke];
   const pamit = ke === langkah.length;
@@ -241,6 +271,15 @@ export default function Tutor({
     return l < 640 ? tepi : l / 2 - w - 60;
   }, []);
 
+  // Setinggi apa Oyen naik supaya badannya dan gelembungnya tetap terlihat
+  const yTempat = useCallback((atas) => {
+    if (!atas) return 0;
+    const t = window.innerHeight;
+    const badanTinggi = badan.current?.offsetHeight ?? 150;
+    const perlu = max(badanTinggi, window.innerWidth < 768 ? 262 : 300);
+    return t < 600 ? 0 : -max(0, t - BAR - 16 - perlu);
+  }, []);
+
   // Kucingnya, suaranya, jatuhnya, dan kunci gulir halaman
   useEffect(() => {
     document.documentElement.dataset.tutor = "ya";
@@ -252,7 +291,9 @@ export default function Tutor({
     if (!kucing.current) setGambar(true);
     const Audio = window.AudioContext ?? window.webkitAudioContext;
     if (Audio) {
-      suara.current = buatSuara(new Audio());
+      // balanced: cadangan bunyinya lebih panjang, jadi tidak patah di HP yang
+      // sedang sibuk menggambar
+      suara.current = buatSuara(new Audio({ latencyHint: "balanced" }));
       suara.current.bisu(ingat("reka-oyen-bisu") === "ya");
     }
     bicara.current = buatBicara(kata.en);
@@ -456,12 +497,40 @@ export default function Tutor({
         [0.32, 0.05, 0.62, 0.95],
       );
     };
-    const gulir = async () => {
+    // Melompat ke awan, dari awan ke awan, atau turun lagi ke lantai
+    const lompatKeTempat = async (x, y) => {
+      const { x: dx, y: dy } = letak.current;
+      if (abs(y - dy) < 8) return jalan(x);
+      if (diam) {
+        taruh(x, y);
+        return setMelayang(y < 0);
+      }
+      setMelayang(false);
+      k?.pose("lompat", x > dx ? 1 : -1);
+      const busur = 60 + abs(x - dx) * 0.12;
+      await geser(
+        0,
+        1,
+        0.75 + min(0.5, abs(y - dy) / 1600),
+        (n) =>
+          taruh(dx + (x - dx) * n, dy + (y - dy) * n - sin(n * PI) * busur),
+        [0.4, 0.1, 0.5, 1],
+      );
+      taruh(x, y);
+      setMelayang(y < 0);
+      if (y === 0) setDebu((n) => n + 1);
+      k?.pose("mendarat");
+      s?.mendarat();
+      await tunggu(260);
+    };
+    const gulir = async (atas) => {
       const kk = kotakSasaran(kini.sasaran);
       if (!kk) return;
-      const tempat = window.innerHeight - BAR - 190;
+      // Oyen di atas: bagian yang disorot ditaruh di bawahnya, begitu sebaliknya
+      const mulai = atas ? window.innerHeight + yTempat(true) : BAR;
+      const ruang = window.innerHeight - mulai - (atas ? 16 : 190);
       const y =
-        window.scrollY + kk.atas - BAR - max(14, (tempat - kk.tinggi) / 2);
+        window.scrollY + kk.atas - mulai - max(14, (ruang - kk.tinggi) / 2);
       const batas = document.documentElement.scrollHeight - window.innerHeight;
       const tuju = max(0, min(batas, y));
       if (diam) return lompat(tuju);
@@ -509,6 +578,7 @@ export default function Tutor({
         }
       };
       const berkata = async (awal, akhir) => {
+        await bicara.current?.siap;
         await tunggu(bicara.current?.tenang() ?? 0);
         const u = bicara.current?.ucap(kataan.slice(awal, akhir));
         if (!u) {
@@ -551,6 +621,8 @@ export default function Tutor({
 
     // Pergi sambil dikejar, atau mengejar
     async function pergi() {
+      await lompatKeTempat(letak.current.x, 0);
+      k?.gaya(false, false);
       const w = badan.current.offsetWidth;
       const l = window.innerWidth;
       const arah = Math.random() < 0.5 ? 1 : -1;
@@ -723,6 +795,8 @@ export default function Tutor({
         return onSelesai();
       }
       if (tanya) {
+        // Papan ketik butuh tempat, jadi menjawabnya dari lantai
+        if (letak.current.y < 0) await lompatKeTempat(letak.current.x, 0);
         if (tanya.tahap === "isi") {
           k?.pose("dengar");
           await ucap();
@@ -750,11 +824,22 @@ export default function Tutor({
         return;
       }
       setTampil(false);
-      const { sisi } = kini;
+      // Tempatnya diacak, tapi tidak pernah sama dengan yang barusan
+      const lain = kini.tempat.filter((t) => t !== tempat.current.join(" "));
+      const [sisi, naik] = (
+        lain[Math.floor(Math.random() * lain.length)] ?? kini.tempat[0]
+      ).split(" ");
+      const atas = Boolean(naik) && yTempat(true) < -40;
+      tempat.current = atas ? [sisi, "atas"] : [sisi];
+      const gaya = kini.gaya ?? "";
+      k?.gaya(gaya.includes("topi"), gaya.includes("kacamata"));
       setArahGelembung(sisi);
       const tujuan = xSisi(sisi);
       const lama = lamaJalan(tujuan) * 1000;
-      const sampai = Promise.all([gulir(), jalan(tujuan)]);
+      const sampai = Promise.all([
+        gulir(atas),
+        lompatKeTempat(tujuan, yTempat(atas)),
+      ]);
       let bicaraDulu = false;
       if (bicara.current?.telat() && !diam) {
         // Dipanggil sebelum Oyen sampai, supaya jedanya tidak terasa
@@ -806,6 +891,7 @@ export default function Tutor({
     berseru,
     taruh,
     xSisi,
+    yTempat,
   ]);
 
   // Fokusnya pindah ke tombol atau kolom yang sedang dibutuhkan
@@ -826,16 +912,17 @@ export default function Tutor({
       else if (tanya) setTanya(null);
       else akhiri();
     };
-    const ubah = () => taruh(xSisi(kini?.sisi ?? "tengah"));
+    const ubah = () =>
+      taruh(xSisi(tempat.current[0]), letak.current.y < 0 ? yTempat(true) : 0);
     window.addEventListener("keydown", esc);
     window.addEventListener("resize", ubah);
     return () => {
       window.removeEventListener("keydown", esc);
       window.removeEventListener("resize", ubah);
     };
-  }, [akhiri, daftar, kini, tanya, taruh, xSisi]);
+  }, [akhiri, daftar, tanya, taruh, xSisi, yTempat]);
 
-  // Dicolek: geli dulu, lalu manja, dan kaget kalau keseringan
+  // Dicolek: reaksinya acak, dan marah kalau keseringan
   const colek = () => {
     if (ke < 0 || lain) return;
     const c = colekan.current;
@@ -846,19 +933,48 @@ export default function Tutor({
     // Selagi menjelaskan, Oyen cukup bergerak. Suaranya tidak ditumpuk.
     const s = bicara.current?.sibuk() ? null : suara.current;
     navigator.vibrate?.(12);
-    if (c.n % 6 === 0) {
-      k?.sela("kaget", 0.9);
-      berseru(kata("Hei, sudah!", "Hey, enough!"), () => s?.meong());
-    } else if (c.n % 3 === 0) {
-      k?.sela("manja", 1.5);
-      s?.dengkur();
-      seru("♥", -20);
-      seru("♥", 22);
-    } else {
-      k?.sela("geli", 1.15);
-      s?.geli();
-      seru(kata("Hihi, geli!", "Hehe, that tickles!"), (c.n % 2) * 26 - 13);
-    }
+    const REAKSI = {
+      geli: () => {
+        k?.sela("geli", 1.15);
+        s?.geli();
+        seru(kata("Hihi, geli!", "Hehe, that tickles!"), (c.n % 2) * 26 - 13);
+      },
+      tertawa: () => {
+        k?.sela("tertawa", 1.9);
+        s?.tertawa();
+        seru("Hahaha!", 16);
+      },
+      manja: () => {
+        k?.sela("manja", 1.5);
+        s?.dengkur();
+        seru("♥", -20);
+        seru("♥", 22);
+      },
+      kaget: () => {
+        k?.sela("kaget", 0.9);
+        s?.kaget();
+        seru(kata("Eh, kaget!", "Whoa!"));
+      },
+      gaya: () => {
+        k?.gaya(true, true);
+        k?.sela("gaya", 2.2);
+        s?.aha();
+        seru(kata("Keren, kan?", "Cool, right?"));
+      },
+      marah: () => {
+        k?.sela("marah", 2.1);
+        s?.geram();
+        seru(kata("Grrr! Sudah, dong!", "Grrr! Enough!"));
+      },
+    };
+    const pilihan = ["geli", "tertawa", "manja", "kaget", "gaya"].filter(
+      (r) => r !== c.lalu,
+    );
+    c.lalu =
+      c.n > 1 && c.n % 4 === 0
+        ? "marah"
+        : pilihan[Math.floor(Math.random() * pilihan.length)];
+    REAKSI[c.lalu]();
   };
   // Lompat ke langkah mana pun, tidak harus berurutan
   const lompatKe = (i) => {
@@ -1042,10 +1158,13 @@ export default function Tutor({
         className="absolute bottom-(--papan,0px) left-0 w-33 transition-[bottom] max-[379px]:w-27 duration-200 will-change-transform md:w-56"
         style={{ transform: "translate3d(0, -200vh, 0)" }}
       >
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-[24%] bottom-[5%] h-[6%] rounded-[50%] bg-black/30 blur-[5px]"
-        />
+        <Awan ada={melayang} />
+        {!melayang && (
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-[24%] bottom-[5%] h-[6%] rounded-[50%] bg-black/30 blur-[5px]"
+          />
+        )}
         <button
           type="button"
           onClick={colek}

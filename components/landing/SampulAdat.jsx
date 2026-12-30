@@ -74,11 +74,11 @@ const Songket = ({ id, warna }) => (
 /* Minang: rumah gadang, songket marun */
 function Gonjong({ foto, hidup, ...isi }) {
   return (
-    <div className="absolute inset-0 bg-[#4A0F17] text-[#F6E2B8]">
-      <Songket id="songket-minang" warna="#D9A94E" />
-      <div className="absolute inset-x-0 top-0 h-[74cqi] bg-radial from-[#4A0F17] from-45% to-transparent to-75%" />
+    <div className="absolute inset-0 bg-[color:var(--w-4a0f17,#4A0F17)] text-[color:var(--w-f6e2b8,#F6E2B8)]">
+      <Songket id="songket-minang" warna="var(--w-d9a94e,#D9A94E)" />
+      <div className="absolute inset-x-0 top-0 h-[74cqi] bg-radial from-[color:var(--w-4a0f17,#4A0F17)] from-45% to-transparent to-75%" />
       <div
-        className="absolute inset-x-[15cqi] top-[62.5cqi] h-[84cqi] bg-[#E2B65C]"
+        className="absolute inset-x-[15cqi] top-[62.5cqi] h-[84cqi] bg-[color:var(--w-e2b65c,#E2B65C)]"
         style={runcing}
       />
       <div
@@ -87,13 +87,18 @@ function Gonjong({ foto, hidup, ...isi }) {
       >
         <Napas />
       </div>
-      <div className="absolute inset-x-0 bottom-0 h-[62cqi] bg-linear-to-t from-[#4A0F17] from-40% to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-[62cqi] bg-linear-to-t from-[color:var(--w-4a0f17,#4A0F17)] from-40% to-transparent" />
       <Pojok nama="mawar" />
       <Lukisan
         nama="minang"
         className="bottom-[2cqi] -left-[3cqi] w-[106cqi]"
       />
-      {hidup && <Luruh warna={["#F6E2B8", "#C8354A"]} jumlah={6} />}
+      {hidup && (
+        <Luruh
+          warna={["var(--w-f6e2b8,#F6E2B8)", "var(--w-c8354a,#C8354A)"]}
+          jumlah={6}
+        />
+      )}
       <Tulisan
         {...isi}
         huruf="var(--font-pinyon)"
@@ -108,18 +113,23 @@ function Gonjong({ foto, hidup, ...isi }) {
 /* Toraja: fotonya memenuhi layar, tongkonan berdiri di depannya */
 function Tongkonan({ foto, hidup, ...isi }) {
   return (
-    <div className="absolute inset-0 bg-[#EFE3CF] text-[#5A2114]">
+    <div className="absolute inset-0 bg-[color:var(--w-efe3cf,#EFE3CF)] text-[color:var(--w-5a2114,#5A2114)]">
       <div
         className="absolute inset-x-0 top-[44cqi] bottom-0 bg-cover bg-[position:62%_30%] overflow-hidden"
         style={gambar("sunyi", foto)}
       >
         <Napas />
       </div>
-      <div className="absolute inset-x-0 top-[43cqi] h-[34cqi] bg-linear-to-b from-[#EFE3CF] from-15% to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 h-[80cqi] bg-linear-to-t from-[#3A1D14] from-25% to-transparent" />
+      <div className="absolute inset-x-0 top-[43cqi] h-[34cqi] bg-linear-to-b from-[color:var(--w-efe3cf,#EFE3CF)] from-15% to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-[80cqi] bg-linear-to-t from-[color:var(--w-3a1d14,#3A1D14)] from-25% to-transparent" />
       <Pojok nama="anggrek" />
       <Lukisan nama="toraja" className="bottom-[2cqi] left-[5cqi] w-[90cqi]" />
-      {hidup && <Luruh warna={["#E08A4A", "#FFF3E0"]} jumlah={6} />}
+      {hidup && (
+        <Luruh
+          warna={["var(--w-e08a4a,#E08A4A)", "var(--w-fff3e0,#FFF3E0)"]}
+          jumlah={6}
+        />
+      )}
       <Tulisan
         {...isi}
         huruf="var(--font-gilda)"
@@ -134,22 +144,27 @@ function Tongkonan({ foto, hidup, ...isi }) {
 /* Palembang: rumah limas, foto bulat dalam gelang emas */
 function Limas({ foto, hidup, ...isi }) {
   return (
-    <div className="absolute inset-0 bg-[#131F45] text-[#F8DFA0]">
-      <Songket id="songket-limas" warna="#E3B04B" />
-      <div className="absolute inset-x-0 top-0 h-[74cqi] bg-radial from-[#131F45] from-45% to-transparent to-75%" />
+    <div className="absolute inset-0 bg-[color:var(--w-131f45,#131F45)] text-[color:var(--w-f8dfa0,#F8DFA0)]">
+      <Songket id="songket-limas" warna="var(--w-e3b04b,#E3B04B)" />
+      <div className="absolute inset-x-0 top-0 h-[74cqi] bg-radial from-[color:var(--w-131f45,#131F45)] from-45% to-transparent to-75%" />
       <div
-        className="absolute top-[65cqi] left-[15cqi] size-[70cqi] rounded-full border-[1.2cqi] border-[#E3B04B] bg-cover bg-[position:50%_55%] outline-[.5cqi] outline-offset-[1.4cqi] outline-[#E3B04B] overflow-hidden"
+        className="absolute top-[65cqi] left-[15cqi] size-[70cqi] rounded-full border-[1.2cqi] border-[color:var(--w-e3b04b,#E3B04B)] bg-cover bg-[position:50%_55%] outline-[.5cqi] outline-offset-[1.4cqi] outline-[color:var(--w-e3b04b,#E3B04B)] overflow-hidden"
         style={gambar("kendari", foto)}
       >
         <Napas />
       </div>
-      <div className="absolute inset-x-0 bottom-0 h-[58cqi] bg-linear-to-t from-[#131F45] from-45% to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-[58cqi] bg-linear-to-t from-[color:var(--w-131f45,#131F45)] from-45% to-transparent" />
       <Pojok nama="teratai" />
       <Lukisan
         nama="palembang"
         className="bottom-[2cqi] -left-[1cqi] w-[102cqi]"
       />
-      {hidup && <Luruh warna={["#F7A8BD", "#F8DFA0"]} jumlah={6} />}
+      {hidup && (
+        <Luruh
+          warna={["var(--w-f7a8bd,#F7A8BD)", "var(--w-f8dfa0,#F8DFA0)"]}
+          jumlah={6}
+        />
+      )}
       <Tulisan
         {...isi}
         huruf="var(--font-cormorant)"
@@ -164,10 +179,10 @@ function Limas({ foto, hidup, ...isi }) {
 /* Betawi: rumah kebaya, foto di bawah lisplang gigi balang */
 function GigiBalang({ foto, hidup, ...isi }) {
   return (
-    <div className="absolute inset-0 bg-[#FFE08A] text-[#0F4A2A]">
-      <div className="absolute inset-x-[-20cqi] -bottom-[14cqi] h-[52cqi] rounded-[50%] bg-[#0F4A2A]" />
+    <div className="absolute inset-0 bg-[color:var(--w-ffe08a,#FFE08A)] text-[color:var(--w-0f4a2a,#0F4A2A)]">
+      <div className="absolute inset-x-[-20cqi] -bottom-[14cqi] h-[52cqi] rounded-[50%] bg-[color:var(--w-0f4a2a,#0F4A2A)]" />
       <div
-        className="absolute inset-x-[13cqi] top-[62.5cqi] h-[78cqi] bg-white bg-cover bg-[position:50%_50%] ring-[1.4cqi] ring-[#0F7A43] overflow-hidden"
+        className="absolute inset-x-[13cqi] top-[62.5cqi] h-[78cqi] bg-white bg-cover bg-[position:50%_50%] ring-[1.4cqi] ring-[color:var(--w-0f7a43,#0F7A43)] overflow-hidden"
         style={gambar("kendari", foto)}
       >
         <Napas />
@@ -177,12 +192,12 @@ function GigiBalang({ foto, hidup, ...isi }) {
         viewBox="0 0 160 14"
         className="absolute inset-x-[10cqi] top-[60cqi] w-[80cqi]"
       >
-        <path d="M0 0h160v5H0z" fill="#0F7A43" />
+        <path d="M0 0h160v5H0z" fill="var(--w-0f7a43,#0F7A43)" />
         {Array.from({ length: 16 }, (_, i) => (
           <path
             key={i}
             d={`M${i * 10} 5h10l-2 4-3 4-3-4z`}
-            fill={i % 2 ? "#0F7A43" : "#FFC72E"}
+            fill={i % 2 ? "var(--w-0f7a43,#0F7A43)" : "var(--w-ffc72e,#FFC72E)"}
           />
         ))}
       </svg>
@@ -191,7 +206,12 @@ function GigiBalang({ foto, hidup, ...isi }) {
         nama="betawi"
         className="bottom-[3cqi] -left-[2cqi] w-[104cqi]"
       />
-      {hidup && <Luruh warna={["#E2453C", "#FFFFFF"]} jumlah={6} />}
+      {hidup && (
+        <Luruh
+          warna={["var(--w-e2453c,#E2453C)", "var(--w-ffffff,#FFFFFF)"]}
+          jumlah={6}
+        />
+      )}
       <Tulisan
         {...isi}
         huruf="var(--font-gloock)"

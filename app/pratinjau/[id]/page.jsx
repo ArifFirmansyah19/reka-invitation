@@ -4,6 +4,7 @@ import Undangan from "@/components/undangan/Undangan";
 import { ambilUndangan } from "@/lib/admin";
 import { wajibMasuk } from "@/lib/akun";
 import { fontTema } from "@/lib/font";
+import { pelangganBolehEdit } from "@/lib/hakEdit";
 import { ambilBarisTema, ambilKatalog, ambilKontak } from "@/lib/katalog";
 import { ambilSatuSaya } from "@/lib/pengguna";
 import { susunUndangan } from "@/lib/undangan";
@@ -20,8 +21,12 @@ export default async function Pratinjau({ params, searchParams }) {
   const { peran } = await wajibMasuk(`/pratinjau/${id}`);
   const u = await (peran === "pengguna" ? ambilSatuSaya : ambilUndangan)(id);
   if (!u) notFound();
-  const milik =
-    peran === "pengguna" || Boolean(await ambilSatuSaya(id).catch(() => null));
+  // Yang disusun admin tidak diganti temanya oleh pelanggan
+  const punya =
+    peran === "pengguna" ? u : await ambilSatuSaya(id).catch(() => null);
+  const milik = Boolean(
+    punya && (peran !== "pengguna" || pelangganBolehEdit(punya)),
+  );
   const { tema: pilihan } = await searchParams;
   const lain =
     milik && typeof pilihan === "string" && pilihan !== u.tema_id

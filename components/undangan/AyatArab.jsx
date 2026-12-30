@@ -1,0 +1,16 @@
+// Tulisan Arab di atas artinya. tampil: "keduanya", "arab", atau "teks".
+export const pakaiArti = (k) => !k.arab || k.tampil !== "arab";
+
+export default function AyatArab({ k, warna, className = "" }) {
+  if (!k.arab || k.tampil === "teks") return null;
+  return (
+    <p
+      lang="ar"
+      dir="rtl"
+      className={`mx-auto max-w-[21em] font-[family-name:var(--font-arab)] font-normal tracking-normal text-balance ${k.arab.length > 90 ? "text-[25px] leading-[2.05]" : "text-[31px] leading-[1.95]"} ${pakaiArti(k) ? "mb-5" : ""} ${className}`}
+      style={{ color: warna }}
+    >
+      {k.arab}
+    </p>
+  );
+}
