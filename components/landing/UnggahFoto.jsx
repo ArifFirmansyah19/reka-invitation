@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useKata } from "@/lib/bahasa";
 import { FOTO_MAKS, posisiFoto, siapkanFoto } from "@/lib/foto";
 import { FOKUS, TAUTAN } from "./gaya";
 import Ringkas from "./Ringkas";
 
 export default function UnggahFoto({ foto, geser, onFoto, onGeser }) {
+  const kata = useKata();
   const [pesan, setPesan] = useState("");
   const [memproses, setMemproses] = useState(false);
 
@@ -44,10 +46,10 @@ export default function UnggahFoto({ foto, geser, onFoto, onGeser }) {
             <path d="M10 13V3M5.5 7L10 2.5 14.5 7M3 12v5h14v-5" />
           </svg>
           {memproses
-            ? "Menyiapkan foto"
+            ? kata("Menyiapkan foto", "Preparing photos")
             : foto.length
-              ? "Ganti foto"
-              : "Unggah fotomu"}
+              ? kata("Ganti foto", "Change photos")
+              : kata("Unggah fotomu", "Upload your photos")}
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
@@ -80,13 +82,13 @@ export default function UnggahFoto({ foto, geser, onFoto, onGeser }) {
             onClick={() => onFoto([])}
             className={`cursor-pointer ${TAUTAN} ${FOKUS}`}
           >
-            Pakai foto contoh
+            {kata("Pakai foto contoh", "Use sample photos")}
           </button>
         )}
       </div>
       {foto.length > 0 && (
         <label className="flex items-center gap-4 font-semibold">
-          Geser foto
+          {kata("Geser foto", "Move photo")}
           <input
             type="range"
             min="0"
@@ -98,9 +100,16 @@ export default function UnggahFoto({ foto, geser, onFoto, onGeser }) {
         </label>
       )}
       <p className="text-sm text-redup">
-        <Ringkas hp={`Sampai ${FOTO_MAKS} foto, tetap di HP kamu.`}>
-          Sampai {FOTO_MAKS} foto. Fotonya tetap di perangkatmu, tidak dikirim
-          ke mana pun.
+        <Ringkas
+          hp={kata(
+            `Sampai ${FOTO_MAKS} foto, tetap di HP kamu.`,
+            `Up to ${FOTO_MAKS} photos, they stay on your phone.`,
+          )}
+        >
+          {kata(
+            `Sampai ${FOTO_MAKS} foto. Fotonya tetap di perangkatmu, tidak dikirim ke mana pun.`,
+            `Up to ${FOTO_MAKS} photos. They stay on your device and are not sent anywhere.`,
+          )}
         </Ringkas>
       </p>
       <p role="alert" className="font-semibold text-ceri empty:hidden">

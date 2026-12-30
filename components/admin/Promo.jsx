@@ -27,7 +27,7 @@ const JENIS = {
 };
 const LINGKUP = {
   semua: "Semua tema",
-  kelas: "Kelas tertentu",
+  kelas: "Paket tertentu",
   tema: "Tema tertentu",
 };
 
@@ -159,7 +159,7 @@ function FormPromo({ p, kelas, tema, hari, onTutup }) {
         {lingkup !== "semua" && (
           <fieldset>
             <legend className="font-semibold">
-              Pilih {lingkup === "kelas" ? "kelasnya" : "temanya"}
+              Pilih {lingkup === "kelas" ? "paketnya" : "temanya"}
             </legend>
             <div className="grid grid-cols-2 gap-x-4 sm:grid-cols-3">
               {pilihanSasaran.map((x) => (

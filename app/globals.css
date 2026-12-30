@@ -145,3 +145,8 @@ html:has([data-kepala]) {
     transform: translateY(10px);
   }
 }
+
+/* Selama mode tutor, tombol yang melayang memberi tempat untuk Oyen */
+[data-tutor="ya"] :is([data-musik], [data-chat]) {
+  visibility: hidden;
+}

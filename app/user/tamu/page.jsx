@@ -51,7 +51,7 @@ async function Suara({ u }) {
         href={`/user/undangan/${u.id}/suara`}
         className={`mt-4 ${gayaTombol("garis")}`}
       >
-        Atur pesan suara
+        Atur RekaVoice
       </Link>
     </div>
   );

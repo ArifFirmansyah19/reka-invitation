@@ -5,6 +5,7 @@ import { rupiah } from "@/lib/paket";
 import { hariJakarta, sisaHari, uraiTanggal } from "@/lib/tanggal";
 import { waktuAcara } from "./Bagian";
 import GrafikHarian from "./GrafikHarian";
+import NotifHP from "./NotifHP";
 import { DAFTAR } from "./gaya";
 
 const TUGAS = {
@@ -48,7 +49,13 @@ function daftarTugas(pesanan, undangan) {
   ].sort((a, b) => a.sisa - b.sisa);
 }
 
-export default function Ringkasan({ pengguna, pesanan, undangan, kunjungan }) {
+export default function Ringkasan({
+  pengguna,
+  pesanan,
+  undangan,
+  kunjungan,
+  kunciNotif,
+}) {
   const tugas = daftarTugas(pesanan, undangan);
   const aktif = undangan.filter((u) => u.keadaan === "aktif");
   const dekat = aktif.filter((u) => u.sisa >= 0).slice(0, 5);
@@ -108,6 +115,8 @@ export default function Ringkasan({ pengguna, pesanan, undangan, kunjungan }) {
           </Link>
         )}
       </section>
+
+      <NotifHP kunci={kunciNotif} ringkas />
 
       <dl className="mt-8 grid grid-cols-3 divide-x divide-garis border-y border-garis max-lg:mt-4 max-lg:rounded-2xl max-lg:border-0 max-lg:bg-white">
         {angka.map(([nama, nilai, href]) => (

@@ -67,7 +67,8 @@ function PilihBingkai({ d, bingkai, pasangan, kontak, onBeres }) {
       </div>
       <p className="mt-1 mb-4 max-w-[60ch] text-redup">
         Tamu bebas memilih salah satunya sebelum jepret. Nomor 1 tampil lebih
-        dulu.{" "}
+        dulu. Nama dan tulisannya bisa kamu ganti, desainnya tidak bisa
+        direvisi.{" "}
         {terkunci
           ? "Boleh ditukar kapan saja."
           : d.termasuk

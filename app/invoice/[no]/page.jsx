@@ -6,6 +6,7 @@ import TombolCetak from "@/components/admin/TombolCetak";
 import { ambilSatuPesanan } from "@/lib/admin";
 import { wajibMasuk } from "@/lib/akun";
 import {
+  ambilCheckout,
   ambilRekening,
   ambilSatuSaya,
   ambilUndanganSaya,
@@ -21,7 +22,10 @@ export async function generateMetadata({ params }) {
 async function cari(no, peran) {
   if (peran !== "pengguna") return ambilSatuPesanan(no);
   const milik = (await ambilUndanganSaya()).find((u) => String(u.nomor) === no);
-  return milik ? invoiceSaya(await ambilSatuSaya(milik.id)) : null;
+  if (!milik) return null;
+  return invoiceSaya(
+    ...(await Promise.all([ambilSatuSaya(milik.id), ambilCheckout(milik.id)])),
+  );
 }
 
 export default async function Invoice({ params }) {

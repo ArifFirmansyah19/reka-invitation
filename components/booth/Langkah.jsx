@@ -106,7 +106,7 @@ export function LangkahBayar({ nomor, untuk, d, s, dasar, admin }) {
       nomor={nomor}
       judul="Pembayaran"
       beres={d.lunas}
-      terkunci={!d.lunas && !s.tersambung}
+      terkunci={!d.lunas && !s.tersambung && d.induk_lunas}
     >
       {d.termasuk ? (
         <p className="text-redup">
@@ -124,15 +124,26 @@ export function LangkahBayar({ nomor, untuk, d, s, dasar, admin }) {
           {["menunggu", "ditolak"].includes(bukti) && (
             <Status id={bukti === "menunggu" ? "dicek" : bukti} />
           )}
-          {s.tersambung && !admin && (
+          {(s.tersambung || !d.induk_lunas) && !admin && (
             <Link
-              href={`${dasar}/${untuk}/bayar`}
+              href={
+                d.induk_lunas ? `${dasar}/${untuk}/bayar` : `${dasar}/bayar`
+              }
               className={gayaTombol("utama")}
             >
-              {bukti === "menunggu" ? "Lihat pembayaran" : "Bayar"}
+              {bukti === "menunggu"
+                ? "Lihat pembayaran"
+                : d.induk_lunas
+                  ? "Bayar"
+                  : "Checkout"}
             </Link>
           )}
-          {!s.tersambung && !admin && (
+          {!d.induk_lunas && !admin && !bukti && (
+            <p className="w-full text-redup">
+              Dibayar sekalian dengan undangannya.
+            </p>
+          )}
+          {!s.tersambung && d.induk_lunas && !admin && (
             <p className="w-full text-redup">
               Bisa dibayar setelah Google Drive tersambung.
             </p>

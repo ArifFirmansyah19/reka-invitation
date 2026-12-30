@@ -52,7 +52,9 @@ export default async function Pratinjau({ params, searchParams }) {
             khusus: Boolean(u.pesanan.khusus ?? u.pesanan.harga_khusus),
           }}
           dicoba={lain?.id}
-          tayang={u.keadaan === "aktif"}
+          terkunci={
+            peran === "pengguna" && !["draf", "menunggu"].includes(u.status)
+          }
           catatan={undangan.contohFoto ? CONTOH_FOTO : ""}
         />
       ) : (

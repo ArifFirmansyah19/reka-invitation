@@ -15,7 +15,7 @@ export default function CobaTema({
   daftar,
   kini,
   dicoba,
-  tayang,
+  terkunci,
   catatan,
   pesanan,
 }) {
@@ -53,26 +53,26 @@ export default function CobaTema({
             ))}
           </select>
         </label>
-        {dicoba && (
+        {dicoba && terkunci && selisih <= 0 && (
+          <p className="w-full text-sm">
+            Undanganmu sudah tayang. Untuk memakai {nama}, hubungi admin.
+          </p>
+        )}
+        {dicoba && !(terkunci && selisih <= 0) && (
           <TombolAksi
             key={dicoba}
             aksi={selisih > 0 ? naikKelas : pakaiTema}
             data={{ id, tema: dicoba }}
             gaya="utama"
-            yakin={
-              tayang && selisih <= 0
-                ? `Undanganmu sedang tayang. Tampilan untuk tamu langsung berubah jadi ${nama}. Lanjut?`
-                : undefined
-            }
           >
             {selisih > 0
-              ? `Naik kelas, bayar ${rupiah(selisih)}`
+              ? `Naik paket, bayar ${rupiah(selisih)}`
               : "Pakai tema ini"}
           </TombolAksi>
         )}
         {pilih && !pesanan.lunas_pada && !pesanan.khusus && (
           <p className="w-full text-sm">
-            Kelas {pilih.tarif.kelas.nama}, <HargaCoret {...pilih.tarif} />
+            Paket {pilih.tarif.kelas.nama}, <HargaCoret {...pilih.tarif} />
           </p>
         )}
         {catatan && <p className="w-full text-sm text-kuning-tua">{catatan}</p>}

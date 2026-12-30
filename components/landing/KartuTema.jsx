@@ -1,4 +1,4 @@
-import { Eye, PencilLine } from "lucide-react";
+import { Eye, PencilLine, Sparkles } from "lucide-react";
 import Link from "next/link";
 import HargaTema from "@/components/HargaTema";
 import Sampul from "./Sampul";
@@ -9,7 +9,14 @@ const TOMBOL =
 
 // Satu tema di daftar. Saat didekati kursor, sampulnya terangkat dan tombol
 // cobanya berubah warna. Di HP tombolnya langsung terlihat.
-export default function KartuTema({ tema, pasangan, ket = tema.asal }) {
+// berdraf: sampulnya sudah memakai isian pengunjung, jadi tombolnya langsung
+// membuka hasilnya.
+export default function KartuTema({
+  tema,
+  pasangan,
+  ket = tema.asal,
+  berdraf = false,
+}) {
   return (
     <li className="group flex flex-col items-start">
       <Link href={`/tema/${tema.id}`} className={`block w-full ${FOKUS}`}>
@@ -41,12 +48,16 @@ export default function KartuTema({ tema, pasangan, ket = tema.asal }) {
         </Link>
         {tema.siap && (
           <Link
-            href={`/coba?tema=${tema.id}`}
-            aria-label={`Coba isi sendiri tema ${tema.nama}`}
+            href={`/coba?tema=${tema.id}${berdraf ? "&lihat=1" : ""}`}
+            aria-label={`${berdraf ? "Lihat hasil undanganmu dengan" : "Coba isi sendiri"} tema ${tema.nama}`}
             className={`${TOMBOL} border-tinta bg-tinta text-white group-hover:border-ceri group-hover:bg-ceri ${FOKUS}`}
           >
-            <PencilLine aria-hidden="true" size={18} />
-            Coba isi
+            {berdraf ? (
+              <Sparkles aria-hidden="true" size={18} />
+            ) : (
+              <PencilLine aria-hidden="true" size={18} />
+            )}
+            {berdraf ? "Lihat hasil" : "Coba isi"}
           </Link>
         )}
       </div>

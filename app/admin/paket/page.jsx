@@ -2,7 +2,7 @@ import Paket from "@/components/admin/Paket";
 import { ambilPaket, ambilTema } from "@/lib/admin";
 import { wajibPemilik } from "@/lib/akun";
 
-export const metadata = { title: "Kelas dan harga, Admin Reka" };
+export const metadata = { title: "Paket dan harga, Admin Reka" };
 
 export default async function Halaman() {
   await wajibPemilik();

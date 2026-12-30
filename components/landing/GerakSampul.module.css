@@ -78,6 +78,29 @@
   animation: sapa 5s ease-in-out calc(var(--i, 0) * 0.55s) infinite;
 }
 
+/* Anggrek: tangkai panjang yang berayun pelan dari pangkalnya, sedikit
+   memantul di ujungnya. Dua rangkaian memakai tempo yang berbeda. */
+.gerak .anggrek {
+  transform-origin: 104% 6%;
+  animation: anggrek 11s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.gerak .anggrekAtas {
+  transform-origin: 0 0;
+  animation: anggrek 14s cubic-bezier(0.45, 0, 0.55, 1) -5s infinite reverse;
+}
+.sinar {
+  position: absolute;
+  inset: -24cqi;
+  background: radial-gradient(
+    70cqi 90cqi at 70% 20%,
+    rgb(255 250 246 / 0.75),
+    transparent
+  );
+}
+.gerak .sinar {
+  animation: sinar 9s ease-in-out infinite alternate;
+}
+
 /* Bali */
 .gerak .ban {
   animation: ban 4s linear infinite;
@@ -255,6 +278,27 @@
   }
   8% {
     transform: translateY(-1.6cqi) scale(1.05);
+  }
+}
+@keyframes anggrek {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  22% {
+    transform: rotate(-1.5deg) translateY(0.5cqi);
+  }
+  48% {
+    transform: rotate(0.5deg);
+  }
+  74% {
+    transform: rotate(1.7deg) translateY(-0.4cqi);
+  }
+}
+@keyframes sinar {
+  to {
+    opacity: 0.45;
+    transform: translate(-9cqi, 7cqi);
   }
 }
 @keyframes ban {

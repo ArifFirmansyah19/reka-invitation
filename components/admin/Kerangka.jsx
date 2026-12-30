@@ -1,8 +1,14 @@
 "use client";
 
-import { ArrowLeft, ArrowLeftRight, ExternalLink, Plus } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowLeftRight,
+  Bell,
+  ExternalLink,
+  Plus,
+} from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Lambang } from "@/components/landing/Logo";
 import { FOKUS } from "@/components/landing/gaya";
@@ -12,6 +18,19 @@ import TombolKeluar from "./TombolKeluar";
 import { AREA, LAINNYA, aktif } from "./menu";
 
 const BARIS = `flex min-h-11 w-full items-center gap-3 rounded px-3 font-semibold hover:bg-kabut ${FOKUS}`;
+
+const NOTIF = "/admin/notifikasi";
+
+// Angka merah di lonceng dan di menu samping
+const Angka = ({ n, className = "" }) =>
+  n > 0 && (
+    <span
+      className={`grid h-5 min-w-5 place-items-center rounded-full bg-ceri px-1 text-xs leading-none font-bold text-white ring-2 ring-white ${className}`}
+    >
+      {n > 99 ? "99+" : n}
+      <span className="sr-only"> baru</span>
+    </span>
+  );
 
 const Merek = ({ href }) => (
   <Link
@@ -24,7 +43,7 @@ const Merek = ({ href }) => (
 );
 
 // Menu samping di laptop
-function Samping({ area, jalur, pengguna }) {
+function Samping({ area, jalur, pengguna, notif }) {
   return (
     <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-garis bg-white p-4 lg:flex">
       <div className="px-3 pt-2 pb-6">
@@ -51,6 +70,7 @@ function Samping({ area, jalur, pengguna }) {
                 >
                   <Ikon aria-hidden="true" size={19} strokeWidth={2} />
                   {nama}
+                  {href === NOTIF && <Angka n={notif} className="ml-auto" />}
                 </Link>
               ))}
             </div>
@@ -85,7 +105,7 @@ function Samping({ area, jalur, pengguna }) {
   );
 }
 
-function BarAtas({ area, jalur, pengguna }) {
+function BarAtas({ area, jalur, pengguna, notif }) {
   const { judul, kembali } = area.barAtas(jalur);
   return (
     <header className="sticky top-0 z-20 bg-kabut pt-[env(safe-area-inset-top)] lg:hidden">
@@ -111,13 +131,25 @@ function BarAtas({ area, jalur, pengguna }) {
         )}
         {/* Halaman Akun dan Lainnya sudah menampilkan fotonya sendiri */}
         {!kembali && ![LAINNYA, area.akun].includes(jalur) && (
-          <Link
-            href={area.akun}
-            aria-label="Profil saya"
-            className={`ml-auto rounded-full ${FOKUS}`}
-          >
-            <FotoProfil pengguna={pengguna} className="size-10" />
-          </Link>
+          <div className="ml-auto flex items-center gap-1">
+            {notif !== undefined && (
+              <Link
+                href={NOTIF}
+                aria-label={notif ? `Notifikasi, ${notif} baru` : "Notifikasi"}
+                className={`relative grid size-12 place-items-center rounded-full active:bg-tinta/10 ${FOKUS}`}
+              >
+                <Bell aria-hidden="true" size={24} />
+                <Angka n={notif} className="absolute top-1 right-0.5" />
+              </Link>
+            )}
+            <Link
+              href={area.akun}
+              aria-label="Profil saya"
+              className={`rounded-full ${FOKUS}`}
+            >
+              <FotoProfil pengguna={pengguna} className="size-10" />
+            </Link>
+          </div>
         )}
       </div>
     </header>
@@ -178,9 +210,33 @@ function MenuBawah({ area, jalur }) {
 }
 
 // Laptop: menu di samping. HP: bar atas dan menu bawah seperti aplikasi.
-export default function Kerangka({ bagian = "admin", pengguna, children }) {
+// notif hanya diisi di halaman admin: jumlah kabar yang belum dibaca.
+export default function Kerangka({
+  bagian = "admin",
+  pengguna,
+  notif,
+  children,
+}) {
   const area = AREA[bagian];
   const jalur = usePathname();
+  const router = useRouter();
+  const admin = notif !== undefined;
+  // Ada kabar baru, atau aplikasinya dibuka lagi: isi halamannya diperbarui
+  useEffect(() => {
+    if (!admin) return;
+    let ditinggal = 0;
+    const pesan = (e) => e.data === "reka-notif" && router.refresh();
+    const kembali = () => {
+      if (document.hidden) ditinggal = Date.now();
+      else if (ditinggal && Date.now() - ditinggal > 60000) router.refresh();
+    };
+    navigator.serviceWorker?.addEventListener("message", pesan);
+    document.addEventListener("visibilitychange", kembali);
+    return () => {
+      navigator.serviceWorker?.removeEventListener("message", pesan);
+      document.removeEventListener("visibilitychange", kembali);
+    };
+  }, [admin, router]);
   // Didahulukan dari Link supaya halamannya tidak sempat dibuka di aplikasi
   useEffect(() => {
     document.addEventListener("click", jagaTautan, true);
@@ -188,8 +244,8 @@ export default function Kerangka({ bagian = "admin", pengguna, children }) {
   }, []);
   return (
     <div data-aplikasi className="min-h-dvh lg:pl-64">
-      <Samping area={area} jalur={jalur} pengguna={pengguna} />
-      <BarAtas area={area} jalur={jalur} pengguna={pengguna} />
+      <Samping area={area} jalur={jalur} pengguna={pengguna} notif={notif} />
+      <BarAtas area={area} jalur={jalur} pengguna={pengguna} notif={notif} />
       <main className="mx-auto w-full overflow-x-clip max-w-[1180px] px-4 pt-2 pb-[calc(10rem+env(safe-area-inset-bottom))] md:px-8 lg:pt-10 lg:pb-16">
         {children}
       </main>

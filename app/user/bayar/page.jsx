@@ -1,8 +1,23 @@
 import DaftarBayar from "@/components/pengguna/DaftarBayar";
+import { fontTema } from "@/lib/font";
+import { ambilKatalog } from "@/lib/katalog";
 import { ambilUndanganSaya } from "@/lib/pengguna";
+import { alamatBerkas } from "@/lib/supabase";
 
-export const metadata = { title: "Pembayaran, Reka" };
+export const metadata = { title: "Keranjang, Reka" };
 
 export default async function Halaman() {
-  return <DaftarBayar undangan={await ambilUndanganSaya()} />;
+  const [undangan, { tema }] = await Promise.all([
+    ambilUndanganSaya(),
+    ambilKatalog(),
+  ]);
+  return (
+    <div className={fontTema}>
+      <DaftarBayar
+        undangan={undangan}
+        tema={tema}
+        alamatFoto={alamatBerkas("undangan", "")}
+      />
+    </div>
+  );
 }

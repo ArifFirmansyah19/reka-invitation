@@ -57,9 +57,8 @@ export default function BuatUndangan({ tema, paket, awalTema, whatsapp }) {
     setTanggal("");
   };
   const idKelas = tema.find((t) => t.id === idTema)?.tarif.kelas.id;
-  const bisaAdmin = Boolean(
-    paket.find((p) => p.id === idKelas)?.dibuatkan_admin,
-  );
+  const kelas = paket.find((p) => p.id === idKelas);
+  const bisaAdmin = Boolean(kelas?.dibuatkan_admin);
   const kelasAdmin = paket
     .filter((p) => p.dibuatkan_admin)
     .map((p) => p.nama)
@@ -145,7 +144,7 @@ export default function BuatUndangan({ tema, paket, awalTema, whatsapp }) {
               <span>
                 <span className="block font-bold">Saya isi sendiri</span>
                 <span className="text-redup">
-                  Langsung bisa diisi setelah ini.
+                  Bebas diubah kapan saja sebelum tayang.
                 </span>
               </span>
             </label>
@@ -163,8 +162,8 @@ export default function BuatUndangan({ tema, paket, awalTema, whatsapp }) {
                 <span className="block font-bold">Dibuatkan admin</span>
                 <span className="text-redup">
                   {bisaAdmin
-                    ? "Admin menghubungimu lewat WhatsApp untuk minta datanya."
-                    : `Pilih tema kelas ${kelasAdmin} untuk ini.`}
+                    ? `Admin menghubungimu lewat WhatsApp untuk minta datanya. Termasuk ${kelas.revisi} kali revisi.`
+                    : `Pilih tema paket ${kelasAdmin} untuk ini.`}
                 </span>
               </span>
             </label>
@@ -194,7 +193,7 @@ export default function BuatUndangan({ tema, paket, awalTema, whatsapp }) {
           )}
         </fieldset>
         <p className="mt-7 text-redup">
-          Bayarnya nanti, saat undangan mau ditayangkan.
+          Setelah ini masuk ke Keranjang. Checkoutnya kapan saja.
         </p>
       </FormAksi>
     </PilihTemplate>

@@ -3,7 +3,7 @@ import SuaraSaya from "@/components/suara/SuaraSaya";
 import { ambilPesanSuara, ambilTambahan } from "@/lib/pengguna";
 import { SITUS_TAMU } from "@/lib/supabase";
 
-export const metadata = { title: "Pesan suara, Reka" };
+export const metadata = { title: "RekaVoice, Reka" };
 
 export default async function Halaman({ params, searchParams }) {
   const { drive } = await searchParams;

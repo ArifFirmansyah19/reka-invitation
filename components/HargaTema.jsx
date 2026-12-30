@@ -1,3 +1,6 @@
+"use client";
+
+import { useKata } from "@/lib/bahasa";
 import { tanggalPendek } from "@/lib/harga";
 import { rupiah } from "@/lib/paket";
 
@@ -41,11 +44,12 @@ export default function HargaTema({
   redup,
   className = "",
 }) {
+  const kata = useKata();
   if (segera)
     return (
       <p className={className}>
         <span className="inline-block rounded bg-kuning px-2 py-0.5 text-sm leading-snug font-bold text-tinta">
-          Segera hadir
+          {kata("Segera hadir", "Coming soon")}
         </span>
       </p>
     );

@@ -12,7 +12,7 @@ import { uraiTanggal } from "@/lib/tanggal";
 import { SAMPUL_ADAT } from "./SampulAdat";
 import { SAMPUL_BARU } from "./SampulBaru";
 import { gambar, pas } from "./alatSampul";
-import { Luruh, Napas, gaya } from "./GerakSampul";
+import { Luruh, LuruhAnggrek, Napas, gaya } from "./GerakSampul";
 import { LATAR } from "./latar";
 
 const KUNTUM = [
@@ -318,78 +318,51 @@ function Bali({ a, b, panjang, tanggal, foto }) {
   );
 }
 
-function Mawar({ x, y, skala = 1, muda = false }) {
-  const jumlah = muda ? 6 : 5;
-  return (
-    <g transform={`translate(${x} ${y}) scale(${skala})`}>
-      <g className={gaya.mekar}>
-        {Array.from({ length: jumlah }, (_, i) => (
-          <ellipse
-            key={i}
-            cy={muda ? -8 : -9}
-            rx={muda ? 6 : 7}
-            ry={muda ? 9 : 10}
-            transform={`rotate(${(360 / jumlah) * i})`}
-            fill={muda ? "#F48FA8" : "#D8345F"}
-          />
-        ))}
-        <circle r={muda ? 4 : 4.5} fill={muda ? "#FFFFFF" : "#FFD27A"} />
-      </g>
-    </g>
-  );
-}
+// Anggrek bulan putih yang menjuntai di sisi foto. Bunganya potongan foto asli,
+// lihat seni/sumber-foto.md.
+const ANGGREK = "/tema/anggrek";
 
-const DAUN = [
-  [30, 178, -50],
-  [26, 192, -100],
-  [48, 200, 70],
-  [24, 164, -8],
-  [152, 184, 50],
-  [140, 200, -75],
-  [158, 166, 10],
-  [34, 36, -60],
-];
-
-function Bunga({ a, b, tanggal, foto, hidup }) {
+function Bunga({ a, b, panjang, tanggal, foto, hidup }) {
   return (
     <>
-      <div
-        className="absolute inset-x-[13%] top-[7%] h-[55%] rounded-t-[50cqi] bg-size-[142%] bg-[position:42%_0%] overflow-hidden"
-        style={gambar("bunga", foto)}
-      >
-        <Napas />
-      </div>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 180 320"
-        className="absolute inset-0 size-full"
-      >
-        {DAUN.map(([x, y, putar]) => (
-          <path
-            key={`${x}-${y}`}
-            d="M0 0C6-12 6-24 0-34C-6-24-6-12 0 0z"
-            fill="#3E7B5A"
-            transform={`translate(${x} ${y}) rotate(${putar})`}
-          />
-        ))}
-        <Mawar x={26} y={184} skala={1.35} />
-        <Mawar x={48} y={198} skala={1.1} muda />
-        <Mawar x={16} y={160} skala={0.8} muda />
-        <Mawar x={152} y={194} skala={1.2} />
-        <Mawar x={164} y={170} skala={0.95} muda />
-        <Mawar x={130} y={202} skala={0.7} />
-        <Mawar x={36} y={34} skala={0.95} muda />
-        <Mawar x={54} y={18} skala={0.7} />
-      </svg>
-      {hidup && <Luruh warna={["#F48FA8", "#D8345F", "#FFFFFF"]} jumlah={9} />}
-      <div className="absolute inset-x-[4cqi] bottom-[11cqi] text-center whitespace-nowrap text-[#8C1D3F]">
-        <p
-          className="font-[family-name:var(--font-pinyon)] leading-none"
-          style={pas(17, 185, a.length + b.length + 3)}
+      <div className={gaya.sinar} aria-hidden="true" />
+      <div className="absolute top-[13cqi] right-[9cqi] h-[96cqi] w-[63cqi] overflow-hidden rounded-t-full">
+        <div
+          className="absolute inset-0 bg-size-[150%] bg-[position:42%_4%]"
+          style={gambar("bunga", foto)}
         >
-          {a} &amp; {b}
+          <Napas />
+        </div>
+      </div>
+      <span
+        aria-hidden="true"
+        className="absolute top-[9.5cqi] right-[5.5cqi] h-[103cqi] w-[70cqi] rounded-t-full border-[0.35cqi] border-[#6B2337]/45"
+      />
+      <div className="absolute -top-[9cqi] -left-[21cqi] w-[56cqi] -scale-x-100">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`${ANGGREK}/lengkung.webp`}
+          alt=""
+          className={`w-full max-w-none ${gaya.anggrekAtas}`}
+        />
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`${ANGGREK}/juntai.webp`}
+        alt=""
+        className={`absolute -bottom-[2cqi] -left-[12cqi] w-[60cqi] max-w-none drop-shadow-[0_2cqi_3cqi_rgb(74_26_40/0.28)] ${gaya.anggrek}`}
+      />
+      {hidup && <LuruhAnggrek />}
+      <div className="absolute right-[7cqi] bottom-[9cqi] w-[46cqi] text-right text-[#5B1E30]">
+        <p
+          className="font-[family-name:var(--font-gilda)] leading-[1.06] tracking-[-0.02em]"
+          style={pas(14.5, 62, panjang + 1.4)}
+        >
+          {a}
+          <br />
+          &amp; {b}
         </p>
-        <p className="mt-[5cqi] text-[4.6cqi] font-semibold">
+        <p className="mt-[3cqi] text-[4.4cqi] font-semibold">
           {tanggal.pendek}
         </p>
       </div>
@@ -454,7 +427,13 @@ function Sunyi({ a, b, panjang, tanggal, foto }) {
   );
 }
 
-function PanelKomik({ posisi, foto, perbesar }) {
+function PanelKomik({
+  posisi,
+  foto,
+  perbesar,
+  gambar = "santai",
+  ukuran = "290%",
+}) {
   if (foto)
     return (
       <div className="relative overflow-hidden border-[1cqi] border-black contrast-[1.35] grayscale">
@@ -472,7 +451,7 @@ function PanelKomik({ posisi, foto, perbesar }) {
       <div
         className={`absolute inset-0 ${gaya.panel}`}
         style={{
-          background: `radial-gradient(#111 24%, transparent 26%) 0 0 / 1.6cqi 1.6cqi, url("/foto/kstudio.webp") ${posisi} / 290%`,
+          background: `radial-gradient(#111 24%, transparent 26%) 0 0 / 1.6cqi 1.6cqi, url("/foto/${gambar}.webp") ${posisi} / ${ukuran}`,
           backgroundBlendMode: "soft-light",
         }}
       />
@@ -491,7 +470,13 @@ function Komik({ a, b, tanggal, foto, foto2 }) {
         </span>
       </p>
       <PanelKomik posisi="27% 4%" foto={foto} />
-      <PanelKomik posisi="78% 13%" foto={foto2 ?? foto} perbesar={!foto2} />
+      <PanelKomik
+        posisi="17% 44%"
+        gambar="santai-wanita"
+        ukuran="150%"
+        foto={foto2 ?? foto}
+        perbesar={!foto2}
+      />
       <div className="col-span-2 flex flex-col items-center justify-center border-[1cqi] border-black bg-white">
         <p
           className="font-[family-name:var(--font-bangers)] leading-none tracking-[0.02em]"
@@ -512,7 +497,7 @@ function Rilis({ a, b, panjang, tanggal, foto }) {
     <>
       <div
         className="absolute inset-x-[8cqi] top-[9cqi] aspect-square bg-size-[118%] bg-[position:50%_8%] overflow-hidden"
-        style={gambar("kstudio", foto)}
+        style={gambar("santai", foto)}
       >
         <Napas />
       </div>

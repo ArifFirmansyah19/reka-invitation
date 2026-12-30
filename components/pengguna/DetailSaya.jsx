@@ -1,33 +1,57 @@
-import { ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  Camera,
+  ChevronRight,
+  Eye,
+  LockKeyhole,
+  Mic,
+  Shuffle,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { Status, waktuAcara } from "@/components/admin/Bagian";
 import BagikanTautan from "@/components/admin/BagikanTautan";
 import EditorUndangan from "@/components/admin/EditorUndangan";
-import { TombolAksi } from "@/components/admin/Formulir";
+import { FormAksi, TombolAksi } from "@/components/admin/Formulir";
 import HasilTamu from "@/components/admin/HasilTamu";
-import { gayaTombol } from "@/components/admin/gaya";
+import { KOLOM, gayaTombol } from "@/components/admin/gaya";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { HargaCoret } from "@/components/HargaTema";
 import { rupiah } from "@/lib/paket";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import {
-  ajukanSaya,
   hapusUcapanSaya,
   hapusUndanganSaya,
   izinFeedSaya,
+  kirimTestimoni,
   simpanUndanganSaya,
 } from "./aksi";
-import { langkah, statusSaya } from "./langkah";
+import { langkah, panduan, statusSaya } from "./langkah";
+import Panduan from "./Panduan";
 
 const JUDUL = "text-xl font-bold tracking-[-0.02em]";
 
-export default function DetailSaya({ u, tema, lagu, situs, alamatFoto }) {
+export default function DetailSaya({
+  u,
+  tema,
+  lagu,
+  situs,
+  alamatFoto,
+  testimoni,
+  kontak = [],
+}) {
   const { pesanan } = u;
   const lunas = Boolean(pesanan.lunas_pada);
   const bukti = u.pembayaran[0]?.status;
   const dasar = `/user/undangan/${u.id}`;
   const pernahTayang = ["aktif", "habis"].includes(u.keadaan);
   const batal = pesanan.status === "batal";
+  // Setelah tayang isinya dikunci, database juga menolaknya
+  const terkunci = !["draf", "menunggu"].includes(u.status);
+  const sisaRevisi = Math.max(
+    0,
+    pesanan.jatah_revisi - pesanan.revisi_terpakai,
+  );
   const { ket } = langkah({
     ...u,
     lunas_pada: pesanan.lunas_pada,
@@ -35,6 +59,27 @@ export default function DetailSaya({ u, tema, lagu, situs, alamatFoto }) {
     cara: pesanan.cara,
     bayar: bukti,
   });
+  const pandu = panduan(u);
+  const LAINNYA = [
+    {
+      href: `/user/tamu?undangan=${u.id}`,
+      Ikon: Users,
+      nama: "Tamu dan ucapan",
+      ket: "Daftar tamu, jawaban hadir, dan doa",
+    },
+    {
+      href: `${dasar}/booth`,
+      Ikon: Camera,
+      nama: "RekaBooth",
+      ket: "Photobooth di HP tamu",
+    },
+    {
+      href: `${dasar}/suara`,
+      Ikon: Mic,
+      nama: "RekaVoice",
+      ket: "Tamu merekam ucapannya",
+    },
+  ];
   return (
     <>
       <Link href="/user" className={`max-lg:hidden! ${TAUTAN} mb-3 ${FOKUS}`}>
@@ -51,7 +96,7 @@ export default function DetailSaya({ u, tema, lagu, situs, alamatFoto }) {
         {uraiTanggal(u.tanggal_acara).panjang},{" "}
         {waktuAcara(u.sisa).toLowerCase()}
       </p>
-      <div className="mb-8 flex flex-wrap gap-3">
+      <div className="mb-6 flex flex-wrap gap-3">
         <Link
           href={
             u.keadaan === "aktif"
@@ -59,36 +104,57 @@ export default function DetailSaya({ u, tema, lagu, situs, alamatFoto }) {
               : `/pratinjau/${u.id}`
           }
           target="_blank"
-          className={gayaTombol("garis")}
+          className={`whitespace-nowrap max-sm:flex-1 max-sm:px-3! ${gayaTombol("garis")}`}
         >
-          {u.keadaan === "aktif" ? "Buka undangan" : "Lihat pratinjau"}
+          <Eye aria-hidden="true" size={18} />
+          {u.keadaan === "aktif" ? "Buka undangan" : "Lihat hasil"}
         </Link>
         {!batal && (
           <Link
             href={`/pratinjau/${u.id}`}
             target="_blank"
-            className={gayaTombol("garis")}
+            className={`whitespace-nowrap max-sm:flex-1 max-sm:px-3! ${gayaTombol("garis")}`}
           >
+            <Shuffle aria-hidden="true" size={18} />
             Coba tema lain
           </Link>
         )}
-        <Link
-          href={`/user/tamu?undangan=${u.id}`}
-          className={gayaTombol("garis")}
-        >
-          Tamu dan ucapan
-        </Link>
-        <Link href={`${dasar}/booth`} className={gayaTombol("garis")}>
-          RekaBooth
-        </Link>
-        <Link href={`${dasar}/suara`} className={gayaTombol("garis")}>
-          Pesan suara
-        </Link>
+      </div>
+      <div className="mb-10">
+        <Panduan u={u} />
       </div>
 
       <div className="grid gap-x-14 gap-y-10 xl:grid-cols-[1.7fr_1fr]">
         <div className="max-xl:order-last">
-          {!batal && (
+          {!batal && terkunci && (
+            <section className="rounded-2xl bg-white p-5 lg:rounded lg:border lg:border-garis lg:p-6">
+              <h2 className={`flex items-center gap-2.5 ${JUDUL}`}>
+                <LockKeyhole aria-hidden="true" size={21} />
+                Isinya sudah dikunci
+              </h2>
+              <p className="mt-1.5 max-w-[56ch] text-redup">
+                Undanganmu sudah tayang. Kalau ada yang perlu dibetulkan, admin
+                yang mengubahkan.{" "}
+                {sisaRevisi
+                  ? `Sisa revisi: ${sisaRevisi} kali.`
+                  : "Jatah revisimu sudah habis, tanyakan dulu ke admin."}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                {kontak.map((k) => (
+                  <a
+                    key={k.href}
+                    href={k.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={gayaTombol("garis")}
+                  >
+                    WhatsApp {k.nama}
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+          {!batal && !terkunci && (
             <EditorUndangan
               aksi={simpanUndanganSaya}
               pakaiDraf
@@ -114,10 +180,10 @@ export default function DetailSaya({ u, tema, lagu, situs, alamatFoto }) {
         </div>
         <div className="flex flex-col gap-10">
           <section className="rounded border border-garis p-5 max-lg:rounded-2xl max-lg:border-0 max-lg:bg-white">
-            <h2 className={JUDUL}>Penayangan</h2>
-            <p className="mt-1 mb-4 text-redup">{ket}</p>
-            <dl className="mb-5 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5">
-              <dt className="text-redup">Kelas</dt>
+            <h2 className={`mb-4 ${JUDUL}`}>Rincian</h2>
+            {!pandu && <p className="mb-4 text-redup">{ket}</p>}
+            <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5">
+              <dt className="text-redup">Paket</dt>
               <dd className="font-semibold">
                 {pesanan.paket_nama},{" "}
                 <HargaCoret
@@ -130,6 +196,14 @@ export default function DetailSaya({ u, tema, lagu, situs, alamatFoto }) {
                   </span>
                 )}
               </dd>
+              {pesanan.cara === "admin" && (
+                <>
+                  <dt className="text-redup">Revisi admin</dt>
+                  <dd className="font-semibold">
+                    Sisa {sisaRevisi} dari {pesanan.jatah_revisi} kali
+                  </dd>
+                </>
+              )}
               <dt className="text-redup">Pembayaran</dt>
               <dd>
                 <Status
@@ -147,25 +221,37 @@ export default function DetailSaya({ u, tema, lagu, situs, alamatFoto }) {
                 </>
               )}
             </dl>
-            <div className="flex flex-wrap items-center gap-3">
-              {u.keadaan === "draf" && !batal && (
-                <TombolAksi
-                  aksi={ajukanSaya}
-                  data={{ id: u.id }}
-                  gaya={lunas ? "utama" : "garis"}
-                >
-                  {lunas ? "Tayangkan undangan" : "Isinya sudah siap"}
-                </TombolAksi>
-              )}
-              {!lunas && !batal && (
-                <Link href={`${dasar}/bayar`} className={gayaTombol("utama")}>
-                  {bukti === "menunggu"
-                    ? "Lihat pembayaran"
-                    : `Bayar ${rupiah(pesanan.harga)}`}
-                </Link>
-              )}
-            </div>
+            {/* Tombol bayarnya ada di panduan kalau memang sudah gilirannya */}
+            {!lunas && !batal && !pandu?.diBayar && (
+              <Link
+                href={`${dasar}/bayar`}
+                className={`mt-5 ${gayaTombol("garis")}`}
+              >
+                {bukti === "menunggu" ? "Lihat pembayaran" : "Checkout"}
+              </Link>
+            )}
           </section>
+          <ul className="rounded border border-garis px-5 max-lg:rounded-2xl max-lg:border-0 max-lg:bg-white">
+            {LAINNYA.map(({ href, Ikon, nama, ket: isi }) => (
+              <li key={href} className="border-b border-garis last:border-0">
+                <Link
+                  href={href}
+                  className={`flex min-h-16 items-center gap-4 py-3 transition-colors hover:text-ceri ${FOKUS}`}
+                >
+                  <Ikon aria-hidden="true" size={22} className="shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block font-bold">{nama}</span>
+                    <span className="block text-sm text-redup">{isi}</span>
+                  </span>
+                  <ChevronRight
+                    aria-hidden="true"
+                    size={20}
+                    className="ml-auto shrink-0 text-redup"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
           {!batal && (
             <section>
               <h2 className={JUDUL}>Tampil di Instagram Reka</h2>
@@ -201,6 +287,34 @@ export default function DetailSaya({ u, tema, lagu, situs, alamatFoto }) {
             <section>
               <h2 className={`mb-4 ${JUDUL}`}>Bagikan</h2>
               <BagikanTautan alamat={`${situs}/u/${u.slug}`} />
+            </section>
+          )}
+          {pernahTayang && (
+            <section>
+              <h2 id="judul-cerita" className={JUDUL}>
+                Ceritakan pengalamanmu
+              </h2>
+              <p className="mt-1 mb-4 text-redup">
+                {testimoni?.status === "tampil"
+                  ? "Ceritamu tampil di halaman depan Reka. Kalau diubah, admin mengeceknya lagi."
+                  : testimoni?.status === "menunggu"
+                    ? "Ceritamu sedang dicek admin."
+                    : "Boleh tampil di halaman depan Reka bersama nama panggilanmu dan pasangan, setelah dicek admin."}
+              </p>
+              <FormAksi aksi={kirimTestimoni} tombol="Kirim cerita">
+                <input type="hidden" name="id" value={u.id} />
+                <textarea
+                  name="isi"
+                  aria-labelledby="judul-cerita"
+                  required
+                  minLength={10}
+                  maxLength={280}
+                  rows={4}
+                  defaultValue={testimoni?.isi}
+                  placeholder="Bagian mana yang paling membantu?"
+                  className={KOLOM}
+                />
+              </FormAksi>
             </section>
           )}
           {pernahTayang && <HasilTamu u={u} aksiHapus={hapusUcapanSaya} />}

@@ -401,7 +401,7 @@ export default function EditorUndangan({
         onUbah={(o) => ubah("pria", o)}
       />
 
-      <section className={BAGIAN}>
+      <section id="acara" className={`scroll-mt-20 ${BAGIAN}`}>
         <h2 className={`${JUDUL} sm:col-span-2`}>Acara</h2>
         <Kolom label="Tanggal">
           <input
@@ -553,7 +553,7 @@ export default function EditorUndangan({
         </Kolom>
       </section>
 
-      <section className="mt-10">
+      <section id="foto" className="mt-10 scroll-mt-20">
         <h2 className={JUDUL}>Foto</h2>
         <p className="mt-1 mb-4 text-redup">
           Foto utama wajib ada sebelum undangan tayang.

@@ -13,8 +13,10 @@ const IZIN = [
   ["Mengerjakan pesanan dan mencatat pembayaran", "Ya", "Ya"],
   ["Membuat, menyetujui, dan mematikan undangan", "Ya", "Ya"],
   ["Mengatur tema dan musik", "Ya", "Ya"],
+  ["Menerima notifikasi pesanan dan pembayaran", "Ya", "Ya"],
   ["Melihat halaman keuangan", "Ya", "Tidak"],
-  ["Mengubah kelas, harga, promo, dan pengaturan", "Ya", "Tidak"],
+  ["Mencadangkan dan memulihkan data", "Ya", "Tidak"],
+  ["Mengubah paket, harga, promo, dan pengaturan", "Ya", "Tidak"],
   ["Menghapus pesanan yang belum lunas", "Ya", "Tidak"],
 ];
 

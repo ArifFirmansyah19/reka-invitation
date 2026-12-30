@@ -31,8 +31,8 @@ function FormBantuan({ t, kelompok, onTutup }) {
         <input type="hidden" name="bawaan" value={t.bawaan ?? ""} />
         {IKUT_PAKET.includes(t.bawaan) && (
           <p className="rounded bg-kuning-muda px-4 py-3 text-kuning-tua max-lg:rounded-xl">
-            Jawaban bawaannya mengikuti harga dan kelas secara otomatis. Setelah
-            kamu ubah, angkanya harus diganti sendiri kalau kelasnya berubah.
+            Jawaban bawaannya mengikuti harga dan paket secara otomatis. Setelah
+            kamu ubah, angkanya harus diganti sendiri kalau paketnya berubah.
           </p>
         )}
         {t.bawaan ? (

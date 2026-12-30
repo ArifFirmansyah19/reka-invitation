@@ -57,23 +57,27 @@ export async function pesanUndangan(_, isi) {
 const GALAT_SIMPAN = {
   dipakai: SLUG_DIPAKAI,
   tema: { galat: "Tema itu sudah tidak tersedia. Pilih yang lain." },
-  foto: { galat: "Jumlah foto melewati batas kelas undanganmu." },
+  foto: { galat: "Jumlah foto melewati batas paket undanganmu." },
   kelas_naik: {
     galat:
-      "Kelas tema itu lebih tinggi. Tekan Coba tema lain untuk naik kelas dan membayar selisihnya.",
+      "Paket tema itu lebih tinggi. Tekan Coba tema lain untuk naik paket dan membayar selisihnya.",
   },
   kelas_dicek: {
     galat:
-      "Pembayaranmu sedang dicek, jadi belum bisa pindah ke tema beda kelas.",
+      "Pembayaranmu sedang dicek, jadi belum bisa pindah ke tema beda paket.",
   },
   kelas_admin: {
     galat:
-      "Undangan ini dibuatkan admin, dan kelas tema itu belum termasuk jasa admin.",
+      "Undangan ini dibuatkan admin, dan paket tema itu belum termasuk jasa admin.",
   },
   kelas_foto: {
-    galat: "Galerimu melebihi batas foto kelas tema itu. Kurangi fotonya dulu.",
+    galat: "Galerimu melebihi batas foto paket tema itu. Kurangi fotonya dulu.",
   },
   batal: { galat: "Pesanan undangan ini sudah dibatalkan." },
+  tayang: {
+    galat:
+      "Undanganmu sudah tayang, jadi isinya dikunci. Minta admin membetulkannya.",
+  },
 };
 
 // Hanya temanya yang diganti, isinya tetap
@@ -106,10 +110,39 @@ export async function naikKelas(_, isi) {
     p_tema: teks(isi, "tema"),
   });
   if (data === "dicek")
-    return { galat: "Pembayaran naik kelas sebelumnya masih dicek admin." };
+    return { galat: "Pembayaran naik paket sebelumnya masih dicek admin." };
   if (data !== "ok") return GAGAL;
   revalidatePath("/user", "layout");
   redirect(`/user/undangan/${id}/naik/bayar`);
+}
+
+const HASIL_CHECKOUT = {
+  wa: "Nomor WhatsApp belum ada. Isi dulu di Akun saya, atau pilih email.",
+  belum_bisa: "RekaBooth dan RekaVoice belum bisa dipesan sekarang.",
+  bingkai: "Ada template yang sudah tidak tersedia. Pilih yang lain.",
+  banyak: "Paling banyak 10 template.",
+  menunggu: "Pembayaran RekaBooth sedang dicek, jadi belum bisa diubah.",
+  dicek: "Pembayaranmu sedang dicek admin.",
+  lunas: "Pesanan ini sudah lunas.",
+  batal: "Pesanan ini sudah dibatalkan.",
+};
+
+// Menyimpan tambahan dan tujuan invoice, lalu lanjut ke pembayaran. Jumlahnya
+// dihitung database.
+export async function lanjutBayar(_, isi) {
+  const id = teks(isi, "id");
+  if (!UUID.test(id)) return GAGAL;
+  const pecah = (nama) => teks(isi, nama, 450).split(",").filter(Boolean);
+  const { data } = await rpcSaya("atur_checkout", {
+    p_undangan: id,
+    p_booth: pecah("booth"),
+    p_suara: teks(isi, "suara") === "ya",
+    p_invoice: pecah("invoice"),
+  });
+  if (data !== "ok")
+    return HASIL_CHECKOUT[data] ? { galat: HASIL_CHECKOUT[data] } : GAGAL;
+  revalidatePath("/user", "layout");
+  redirect(`/user/undangan/${id}/bayar?langkah=bayar`);
 }
 
 const HASIL_KODE = {
@@ -158,6 +191,23 @@ export async function izinFeedSaya(_, isi) {
   return selesai("Pilihanmu tersimpan.");
 }
 
+const HASIL_TESTIMONI = {
+  belum_tayang: { galat: "Bisa ditulis setelah undanganmu tayang." },
+  panjang: { galat: "Tulis 10 sampai 280 huruf, ya." },
+};
+
+export async function kirimTestimoni(_, isi) {
+  const id = teks(isi, "id");
+  if (!UUID.test(id)) return GAGAL;
+  const { data } = await rpcSaya("kirim_testimoni", {
+    p_undangan: id,
+    p_isi: teks(isi, "isi", 400),
+  });
+  if (data !== "ok") return HASIL_TESTIMONI[data] ?? GAGAL;
+  revalidatePath("/admin/testimoni");
+  return selesai("Terima kasih! Tampil setelah dicek admin.");
+}
+
 export async function ajukanSaya(_, isi) {
   const u = await ambilSatuSaya(teks(isi, "id"));
   if (!u) return GAGAL;
@@ -195,7 +245,7 @@ const HASIL_BUKTI = {
   sudah_ada: { galat: "Bukti sebelumnya masih dicek admin." },
   berubah: {
     galat:
-      "Harganya baru saja berubah karena promo. Muat ulang halaman ini, lalu cek jumlahnya.",
+      "Jumlahnya baru saja berubah. Muat ulang halaman ini, lalu cek totalnya.",
   },
   lunas: { galat: "Ini sudah lunas." },
   batal: { galat: "Pesanan ini sudah dibatalkan." },
@@ -212,13 +262,13 @@ export async function kirimBukti(_, isi) {
   const untuk = teks(isi, "untuk");
   const fungsiBukti = Object.hasOwn(TAMBAHAN, untuk)
     ? `kirim_bukti_${untuk}`
-    : "kirim_bukti";
+    : "kirim_bukti_checkout";
   const { data } = await rpcSaya(fungsiBukti, {
     p_undangan: id,
     p_tujuan: tujuan,
     p_bukti: bukti,
     p_catatan: teks(isi, "catatan", 300),
-    ...(fungsiBukti === "kirim_bukti" && {
+    ...(fungsiBukti === "kirim_bukti_checkout" && {
       p_jumlah: angka(isi, "jumlah", 0, 100000000),
     }),
   });

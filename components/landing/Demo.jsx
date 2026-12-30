@@ -1,12 +1,14 @@
 "use client";
 
-import { PencilLine } from "lucide-react";
+import { Check, LayoutGrid, PencilLine } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { useKatalog } from "@/components/Katalog";
 import { AWALAN_YOUTUBE, PAKAI_YOUTUBE } from "@/lib/youtube";
-import { bawaDariDepan } from "@/lib/draf";
+import { useKata } from "@/lib/bahasa";
+import SimpanDraf from "@/components/coba/SimpanDraf";
 import TombolBuka from "@/components/undangan/TombolBuka";
 import { hitungMundur, uraiTanggal } from "@/lib/tanggal";
 import GantiLagu from "./GantiLagu";
@@ -21,7 +23,7 @@ import {
   FOKUS_TERANG,
   JUDUL,
   TAUTAN,
-  TOMBOL_UTAMA,
+  TOMBOL_GARIS,
   WADAH,
 } from "./gaya";
 import { sapaNama } from "./sapaan";
@@ -30,9 +32,10 @@ import Ringkas from "./Ringkas";
 const KOLOM = `min-h-13 w-full rounded max-lg:rounded-xl border-[1.5px] border-tepi bg-white px-4 text-lg text-tinta ${FOKUS}`;
 
 // laptop: isian pelengkap, tidak ditampilkan di HP supaya halamannya pendek
-function Kolom({ id, label, lebar, laptop, children }) {
+function Kolom({ id, label, lebar, laptop, tutor, children }) {
   return (
     <div
+      data-tutor={tutor}
       className={`flex min-w-0 flex-col gap-1.5 ${lebar ? "sm:col-span-2" : ""} ${laptop ? "max-sm:hidden" : ""}`}
     >
       <label htmlFor={id} className="font-semibold">
@@ -44,6 +47,7 @@ function Kolom({ id, label, lebar, laptop, children }) {
 }
 
 function IsiUndangan({ tema, pasangan, tamu, pemutar, onTutup }) {
+  const kata = useKata();
   // Saat undangan sedang ditutup, videonya langsung dilepas supaya tidak dobel
   const masihTampil = useIsPresent();
   const [sekarang] = useState(() => Date.now());
@@ -67,7 +71,7 @@ function IsiUndangan({ tema, pasangan, tamu, pemutar, onTutup }) {
       <div
         tabIndex={0}
         role="region"
-        aria-label="Isi undangan"
+        aria-label={kata("Isi undangan", "Invitation")}
         className="h-full overflow-y-auto [scrollbar-width:none]"
       >
         <div
@@ -158,7 +162,7 @@ function IsiUndangan({ tema, pasangan, tamu, pemutar, onTutup }) {
             onClick={onTutup}
             className={`self-center ${TAUTAN_TERANG} ${FOKUS_TERANG}`}
           >
-            Kembali ke sampul
+            {kata("Kembali ke sampul", "Back to cover")}
           </button>
         </div>
       </div>
@@ -189,8 +193,12 @@ export default function Demo({
   terbuka,
   onBuka,
   onTutup,
+  tersimpan,
+  bawa,
 }) {
-  const tamu = isian.tamu.trim() || "Tamu undangan";
+  const kata = useKata();
+  const router = useRouter();
+  const tamu = isian.tamu.trim() || kata("Tamu undangan", "Dear guest");
   const pakaiYouTube = lagu.startsWith(AWALAN_YOUTUBE);
   const tempelSendiri = lagu === AWALAN_YOUTUBE;
   const tautanSalah = tempelSendiri && tautanLagu.trim() !== "" && !idVideo;
@@ -202,8 +210,6 @@ export default function Demo({
     (nama) => [nama, katalog.lagu.filter((l) => l.kelompok === nama)],
   );
   const ubah = (nama) => (e) => onUbah(nama, e.target.value);
-  // Yang sudah diisi di sini ikut ke halaman coba dan ke pesanan
-  const bawa = () => bawaDariDepan({ isian, foto, geser, idTema: tema.id });
 
   return (
     <section id="demo" className={`${WADAH} py-18 lg:py-28`}>
@@ -212,13 +218,24 @@ export default function Demo({
           {sapaNama(
             isian,
             { wanita: "Naya", pria: "Raka" },
-            "Kalau namamu yang tertulis di sini?",
+            kata(
+              "Kalau namamu yang tertulis di sini?",
+              "What if it had your names?",
+            ),
+            kata.en,
           )}
         </h2>
         <p className="mt-4 max-w-[60ch] text-lg text-pretty text-redup">
-          <Ringkas hp="Tidak perlu daftar, langsung coba.">
-            Tidak perlu daftar. Buka undangannya untuk mendengar musik dan
-            melihat isinya seperti tamu.
+          <Ringkas
+            hp={kata(
+              "Isi sekali, langsung terpasang di semua tema.",
+              "Type once, see it on every theme.",
+            )}
+          >
+            {kata(
+              "Isi sekali, langsung terpasang di semua tema. Tidak perlu daftar, drafnya tersimpan di perangkatmu.",
+              "Type once and it shows on every theme. No sign-up needed, your draft stays on your device.",
+            )}
           </Ringkas>
         </p>
       </div>
@@ -231,7 +248,11 @@ export default function Demo({
       <div className="mt-10 grid grid-cols-1 items-start gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-24">
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4">
-            <Kolom id="demo-wanita" label="Mempelai wanita">
+            <Kolom
+              tutor="nama"
+              id="demo-wanita"
+              label={kata("Mempelai wanita", "Bride")}
+            >
               <input
                 id="demo-wanita"
                 type="text"
@@ -242,7 +263,11 @@ export default function Demo({
                 className={KOLOM}
               />
             </Kolom>
-            <Kolom id="demo-pria" label="Mempelai pria">
+            <Kolom
+              tutor="nama"
+              id="demo-pria"
+              label={kata("Mempelai pria", "Groom")}
+            >
               <input
                 id="demo-pria"
                 type="text"
@@ -253,7 +278,7 @@ export default function Demo({
                 className={KOLOM}
               />
             </Kolom>
-            <Kolom id="demo-tanggal" label="Tanggal" laptop>
+            <Kolom id="demo-tanggal" label={kata("Tanggal", "Date")} laptop>
               <input
                 id="demo-tanggal"
                 type="date"
@@ -262,7 +287,11 @@ export default function Demo({
                 className={KOLOM}
               />
             </Kolom>
-            <Kolom id="demo-tamu" label="Nama tamu" laptop>
+            <Kolom
+              id="demo-tamu"
+              label={kata("Nama tamu", "Guest name")}
+              laptop
+            >
               <input
                 id="demo-tamu"
                 type="text"
@@ -273,7 +302,7 @@ export default function Demo({
                 className={KOLOM}
               />
             </Kolom>
-            <Kolom id="demo-lagu" label="Lagu" laptop lebar>
+            <Kolom id="demo-lagu" label={kata("Lagu", "Song")} laptop lebar>
               <select
                 id="demo-lagu"
                 value={lagu}
@@ -341,7 +370,7 @@ export default function Demo({
                 onGanti={onLagu}
               />
             )}
-            <div className="max-sm:hidden sm:col-span-2">
+            <div className="col-span-2">
               <UnggahFoto
                 foto={foto}
                 geser={geser}
@@ -352,12 +381,22 @@ export default function Demo({
           </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <SimpanDraf
+              tutor="simpan"
+              daftar={katalog.tema}
+              isian={pasangan}
+              simpan={bawa}
+              onKosong={() => document.getElementById("demo-wanita")?.focus()}
+              onJelajah={() => router.push("/tema")}
+              className="max-sm:w-full"
+            />
             <Link
               href={`/register?lanjut=${encodeURIComponent(`/user/buat?tema=${tema.id}`)}`}
               onClick={bawa}
-              className={`${TOMBOL_UTAMA} ${FOKUS}`}
+              data-tutor="pesan"
+              className={`${TOMBOL_GARIS} max-sm:w-full ${FOKUS}`}
             >
-              Pakai tema ini
+              {kata("Pesan tema ini", "Order this theme")}
             </Link>
             <Link
               href={`/coba?tema=${tema.id}&cara=lengkap`}
@@ -365,9 +404,42 @@ export default function Demo({
               className={`${TAUTAN} ${FOKUS}`}
             >
               <PencilLine aria-hidden="true" size={18} />
-              Coba edit lengkap
+              {kata("Isi lebih lengkap", "Fill in everything")}
             </Link>
-            <p className="text-redup">Bayar nanti, saat siap disebar.</p>
+            {tersimpan ? (
+              <div
+                role="status"
+                className="flex w-full flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-hijau-muda px-4 py-3.5 text-hijau-gelap lg:rounded"
+              >
+                <p className="flex min-w-0 flex-1 basis-52 gap-2.5">
+                  <Check
+                    aria-hidden="true"
+                    size={20}
+                    strokeWidth={3}
+                    className="mt-0.5 shrink-0 text-hijau"
+                  />
+                  {kata(
+                    "Draf tersimpan, dan dipakai di semua tema.",
+                    "Draft saved, and used on every theme.",
+                  )}
+                </p>
+                <Link
+                  href="/tema"
+                  onClick={bawa}
+                  className={`max-sm:w-full ${TAUTAN} ${FOKUS}`}
+                >
+                  <LayoutGrid aria-hidden="true" size={18} />
+                  {kata("Bandingkan semua tema", "Compare all themes")}
+                </Link>
+              </div>
+            ) : (
+              <p className="text-redup">
+                {kata(
+                  "Bayar nanti, saat siap disebar.",
+                  "Pay later, when you are ready to share.",
+                )}
+              </p>
+            )}
           </div>
         </div>
 
@@ -391,10 +463,12 @@ export default function Demo({
                 style={{ backgroundColor: tema.gelap }}
               >
                 <span className="block text-sm">
-                  Kepada Yth. <b style={{ color: tema.aksen }}>{tamu}</b>
+                  {kata("Kepada Yth.", "Dear")}{" "}
+                  <b style={{ color: tema.aksen }}>{tamu}</b>
                 </span>
                 <TombolBuka
                   sebagai="span"
+                  teks={kata("Buka undangan", "Open invitation")}
                   className="mt-2 min-h-10! px-5! text-[15px]! group-hover:bg-current/15"
                   style={{ color: tema.aksen }}
                 />

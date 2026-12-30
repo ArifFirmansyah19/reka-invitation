@@ -246,7 +246,7 @@ export function Embun({ a, b, tanggal, foto, hidup, langsung, saatSiap }) {
 
 // Ruangan yang lampunya dinyalakan pelan: foto redup, nama, dan tanggal saja
 export function Temaram({ a, b, tanggal, foto, hidup, langsung, saatSiap }) {
-  const alamat = foto?.url ?? "/foto/kstudio.webp";
+  const alamat = foto?.url ?? "/foto/kendari.webp";
   const [gambar] = useState(() => [alamat]);
   const siap = useSiap(gambar, hidup);
   useKabar(siap, saatSiap);

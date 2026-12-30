@@ -33,7 +33,7 @@ export const LATAR = {
   ronce: "#23281F",
   siger: "#D9DADA",
   bali: "#6B1546",
-  bunga: "#FBE3E6",
+  bunga: "linear-gradient(168deg, #F1E4DF, #DDBEB6 58%, #C99F97)",
   rimba: "#17301F",
   sunyi: "#E9E6E2",
   komik: "#FFFFFF",

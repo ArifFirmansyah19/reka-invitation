@@ -2,18 +2,23 @@ import {
   Aperture,
   BadgePercent,
   Banknote,
+  Bell,
   CircleHelp,
   CircleUser,
+  DatabaseBackup,
   FileText,
   Images,
   LayoutDashboard,
+  ListChecks,
   MailOpen,
   Menu,
+  MessageSquareQuote,
   Music,
   Palette,
   ReceiptText,
   Settings,
   ShieldCheck,
+  ShoppingBag,
   SquarePen,
   Tag,
   Users,
@@ -26,6 +31,7 @@ export const MENU = [
   {
     isi: [
       { href: "/admin", nama: "Ringkasan", Ikon: LayoutDashboard },
+      { href: "/admin/notifikasi", nama: "Notifikasi", Ikon: Bell },
       { href: "/admin/pesanan", nama: "Pesanan", Ikon: ReceiptText },
       { href: "/admin/buat", nama: "Buat undangan", Ikon: SquarePen },
       { href: "/admin/undangan", nama: "Undangan", Ikon: MailOpen },
@@ -41,6 +47,7 @@ export const MENU = [
       { href: "/admin/musik", nama: "Musik", Ikon: Music },
       { href: "/admin/rekabooth", nama: "RekaBooth", Ikon: Aperture },
       { href: "/admin/konten", nama: "Konten Instagram", Ikon: Images },
+      { href: "/admin/testimoni", nama: "Testimoni", Ikon: MessageSquareQuote },
       { href: "/admin/bantuan", nama: "Bantuan", Ikon: CircleHelp },
     ],
   },
@@ -48,10 +55,11 @@ export const MENU = [
     nama: "Khusus pemilik",
     pemilik: true,
     isi: [
-      { href: "/admin/paket", nama: "Kelas dan harga", Ikon: Tag },
+      { href: "/admin/paket", nama: "Paket dan harga", Ikon: Tag },
       { href: "/admin/promo", nama: "Promo", Ikon: BadgePercent },
       { href: "/admin/keuangan", nama: "Keuangan", Ikon: Wallet },
       { href: "/admin/tim", nama: "Tim admin", Ikon: ShieldCheck },
+      { href: "/admin/cadangan", nama: "Cadangan", Ikon: DatabaseBackup },
       { href: "/admin/pengaturan", nama: "Pengaturan", Ikon: Settings },
     ],
   },
@@ -80,7 +88,7 @@ function barAdmin(jalur) {
   if (/^\/admin\/undangan\/[^/]+\/booth/.test(jalur))
     return { judul: "RekaBooth", kembali: jalur.replace("/booth", "") };
   if (/^\/admin\/undangan\/[^/]+\/suara/.test(jalur))
-    return { judul: "Pesan suara", kembali: jalur.replace("/suara", "") };
+    return { judul: "RekaVoice", kembali: jalur.replace("/suara", "") };
   if (jalur.startsWith("/admin/undangan/"))
     return { judul: "Detail undangan", kembali: "/admin/undangan" };
   if (jalur === "/admin/rekabooth/coba")
@@ -114,9 +122,8 @@ const MENU_PENGGUNA = [
       { href: "/user/buat", nama: "Buat undangan", Ikon: SquarePen },
       {
         href: "/user/bayar",
-        nama: "Pembayaran",
-        pendek: "Bayar",
-        Ikon: Banknote,
+        nama: "Keranjang",
+        Ikon: ShoppingBag,
       },
       {
         href: "/user/akun",
@@ -124,6 +131,7 @@ const MENU_PENGGUNA = [
         pendek: "Akun",
         Ikon: CircleUser,
       },
+      { href: "/cara-pesan", nama: "Cara pesan", Ikon: ListChecks },
       { href: "/bantuan", nama: "Bantuan", Ikon: CircleHelp },
     ],
   },
@@ -135,11 +143,11 @@ function barPengguna(jalur) {
     if (jalur.endsWith("/booth/bayar"))
       return { judul: "Bayar RekaBooth", kembali: `${satu}/booth` };
     if (jalur.endsWith("/suara/bayar"))
-      return { judul: "Bayar pesan suara", kembali: `${satu}/suara` };
-    if (jalur.endsWith("/suara"))
-      return { judul: "Pesan suara", kembali: satu };
+      return { judul: "Bayar RekaVoice", kembali: `${satu}/suara` };
+    if (jalur.endsWith("/suara")) return { judul: "RekaVoice", kembali: satu };
     if (jalur.endsWith("/booth")) return { judul: "RekaBooth", kembali: satu };
-    if (jalur.endsWith("/bayar")) return { judul: "Bayar", kembali: satu };
+    if (jalur.endsWith("/bayar"))
+      return { judul: "Checkout", kembali: "/user/bayar" };
     return { judul: "Atur undangan", kembali: "/user" };
   }
   if (jalur === "/user/booth") return { judul: "RekaBooth", kembali: "/user" };

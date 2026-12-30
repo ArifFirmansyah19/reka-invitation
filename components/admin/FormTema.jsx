@@ -107,7 +107,7 @@ export default function FormTema({
     fotoContoh: foto.tampil
       ? [{ url: foto.tampil, posisi: `50% ${foto.y}%` }]
       : dariGambar && sampul.bingkai !== "tanpa"
-        ? [{ url: "/foto/kstudio.webp", posisi: "50% 12%" }]
+        ? [{ url: "/foto/santai.webp", posisi: "50% 12%" }]
         : [],
   };
 

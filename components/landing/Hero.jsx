@@ -4,8 +4,17 @@ import { Pause, Play } from "lucide-react";
 import { useInView, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
 import { useKatalog } from "@/components/Katalog";
+import { useKata } from "@/lib/bahasa";
+import { rupiah } from "@/lib/paket";
+import { mulaiTutor } from "./Kepala";
 import RodaTema from "./RodaTema";
-import { FOKUS_TERANG, TOMBOL_GARIS, TOMBOL_TERANG, WADAH } from "./gaya";
+import {
+  FOKUS_TERANG,
+  TAUTAN_TERANG,
+  TOMBOL_GARIS,
+  TOMBOL_TERANG,
+  WADAH,
+} from "./gaya";
 import { useSalam } from "./sapaan";
 import Ringkas from "./Ringkas";
 
@@ -17,7 +26,12 @@ const JEDA_GERAK = 6500;
 // berganti kalau rodanya diputar pengunjung, supaya isian pengunjung tidak terganggu.
 export default function Hero({ tema: awal, pasangan, onPilih, onWarna }) {
   const { tema: TEMA } = useKatalog();
-  const salam = useSalam();
+  const kata = useKata();
+  const salam = useSalam(kata.en);
+  // Harga termurah dari tema yang sudah bisa dipesan
+  const mulai = Math.min(
+    ...TEMA.filter((t) => t.siap).map((t) => t.tarif.harga),
+  );
   const [warna, setWarna] = useState(awal.gelap);
   const [putar, setPutar] = useState(true);
   const [ditahan, setDitahan] = useState(false);
@@ -36,26 +50,56 @@ export default function Hero({ tema: awal, pasangan, onPilih, onWarna }) {
       >
         <div className="flex flex-col gap-6">
           <h1 className="max-w-[12ch] text-[clamp(44px,6.6vw,96px)] leading-none font-bold tracking-[-0.045em] text-balance [word-spacing:0.05em]">
-            Undangan digital sesuai seleramu.
+            {kata(
+              "Undangan digital sesuai seleramu.",
+              "Digital invitations, your style.",
+            )}
           </h1>
           <p className="max-w-[40ch] text-xl leading-normal">
-            <Ringkas hp={`${salam} Edit sendiri, atau titip ke admin.`}>
-              {salam} Mau yang floral, adat, minimalis, atau komik? Edit
-              sendiri, bayar, langsung jadi. Atau titip ke admin, terima beres.
+            {salam}{" "}
+            <Ringkas
+              hp={kata(
+                `Isi sendiri mulai ${rupiah(mulai)}, atau dibuatkan admin.`,
+                `Do it yourself from ${rupiah(mulai)}, or leave it to us.`,
+              )}
+            >
+              {kata(
+                `Mau yang floral, adat, minimalis, atau komik? Isi sendiri mulai ${rupiah(mulai)}, atau dibuatkan admin. Bayarnya nanti, saat siap disebar.`,
+                `Floral, traditional, minimalist, or comic? Do it yourself from ${rupiah(mulai)}, or leave it to us. Pay later, when you are ready to share it.`,
+              )}
             </Ringkas>
           </p>
           <div className="flex flex-wrap gap-3">
             <a href="#coba" className={`${TOMBOL_TERANG} ${FOKUS_TERANG}`}>
-              Coba gratis
+              {kata("Coba gratis", "Try it free")}
             </a>
             <a href="#tema" className={`${TOMBOL_GARIS} ${FOKUS_TERANG}`}>
-              Lihat semua tema
+              {kata("Lihat semua tema", "See all themes")}
             </a>
           </div>
+          <button
+            type="button"
+            onClick={mulaiTutor}
+            className={`-mt-2 self-start pl-2! ${TAUTAN_TERANG} ${FOKUS_TERANG}`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/tutor/oyen.webp"
+              alt=""
+              width="33"
+              height="46"
+              className="-mt-5 h-11.5 w-auto"
+            />
+            {kata(
+              "Baru di sini? Ditemani Oyen",
+              "New here? Let Oyen guide you",
+            )}
+          </button>
         </div>
 
         <div
           ref={ref}
+          data-tutor="roda"
           onPointerEnter={(e) => e.pointerType === "mouse" && setDitahan(true)}
           onPointerLeave={() => setDitahan(false)}
           className="flex min-w-0 flex-col items-center"
@@ -86,7 +130,9 @@ export default function Hero({ tema: awal, pasangan, onPilih, onWarna }) {
               ) : (
                 <Play aria-hidden="true" size={14} />
               )}
-              {putar ? "Berhenti dulu" : "Putar otomatis"}
+              {putar
+                ? kata("Berhenti dulu", "Pause")
+                : kata("Putar otomatis", "Autoplay")}
             </button>
           )}
         </div>

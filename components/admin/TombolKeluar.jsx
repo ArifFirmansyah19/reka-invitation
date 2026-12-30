@@ -2,6 +2,7 @@
 
 import { LogOut } from "lucide-react";
 import { useState } from "react";
+import { matikanNotif } from "@/lib/pemberitahuan";
 
 export default function TombolKeluar({ className }) {
   const [keluar, setKeluar] = useState(false);
@@ -11,6 +12,8 @@ export default function TombolKeluar({ className }) {
       disabled={keluar}
       onClick={async () => {
         setKeluar(true);
+        // HP yang sudah keluar tidak boleh lagi menerima kabar pelanggan
+        await matikanNotif().catch(() => null);
         const hasil = await fetch("/api/auth/logout", {
           method: "POST",
         }).catch(() => null);

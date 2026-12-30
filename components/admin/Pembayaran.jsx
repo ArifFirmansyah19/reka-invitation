@@ -5,9 +5,11 @@ import { useState } from "react";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { rupiah } from "@/lib/paket";
+import { barisTagihan } from "@/lib/tagihan";
 import { TAMBAHAN } from "@/lib/tambahan";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { Kepala, Kosong, Status } from "./Bagian";
+import KirimInvoice from "./KirimInvoice";
 import { FormAksi, Jendela, Kolom, TombolAksi } from "./Formulir";
 import TombolIkon from "./TombolIkon";
 import TombolTambah from "./TombolTambah";
@@ -22,6 +24,7 @@ const pasangan = ({ pesanan: p }) =>
 function Bukti({ b }) {
   const p = b.pesanan;
   const [tolak, setTolak] = useState(false);
+  const rincian = barisTagihan(b.rincian, p.paket_nama);
   const wa = tautanWhatsApp(
     p.whatsapp,
     `Halo ${p.nama}, soal bukti bayar undangan ${pasangan(b)}:`,
@@ -55,17 +58,28 @@ function Bukti({ b }) {
         <p className="text-3xl font-extrabold tracking-[-0.03em]">
           {rupiah(b.jumlah)}
         </p>
+        {rincian.length > 1 && (
+          <ul className="mt-1.5 max-w-72">
+            {rincian.map((r) => (
+              <li key={r.id} className="flex justify-between gap-4">
+                <span>{r.nama}</span>
+                <span className="tabular-nums">{rupiah(r.harga)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
         <p className="mt-1">
           Ke {b.tujuan}, dikirim{" "}
           {uraiTanggal(hariJakarta(b.dibuat_pada)).pendek}
         </p>
         {b.catatan && <p className="mt-1 text-redup">Catatan: {b.catatan}</p>}
-        {b.untuk === "undangan" && b.jumlah !== p.harga && (
-          <p className="mt-1 font-semibold text-ceri">
-            Harga pesanannya sekarang {rupiah(p.harga)}.
-          </p>
-        )}
-        <div className="mt-1 flex flex-wrap gap-x-5">
+        {b.untuk === "undangan" &&
+          (b.rincian.undangan ?? b.jumlah) !== p.harga && (
+            <p className="mt-1 font-semibold text-ceri">
+              Harga pesanannya sekarang {rupiah(p.harga)}.
+            </p>
+          )}
+        <div className="mt-2 flex flex-wrap gap-2">
           <Link
             href={`/admin/pesanan/${p.nomor}`}
             className={`${TAUTAN} ${FOKUS}`}
@@ -259,6 +273,8 @@ function FormRekening({ r, alamatFoto, onTutup }) {
 export default function Pembayaran({
   pembayaran,
   rekening,
+  invoice,
+  situs,
   pemilik,
   alamatFoto,
 }) {
@@ -295,6 +311,8 @@ export default function Pembayaran({
           ))}
         </ul>
       </section>
+
+      <KirimInvoice daftar={invoice} situs={situs} />
 
       <section className="mt-10">
         <h2 className={JUDUL}>Rekening dan QRIS</h2>
@@ -361,6 +379,8 @@ export default function Pembayaran({
                   </Link>
                   <p className="text-sm text-redup wrap-anywhere">
                     {TAMBAHAN[b.untuk] && `${TAMBAHAN[b.untuk].nama}, `}
+                    {b.rincian.booth && "dengan RekaBooth, "}
+                    {b.rincian.suara && "dengan RekaVoice, "}
                     {rupiah(b.jumlah)}, {b.tujuan}
                     {b.alasan && `. ${b.alasan}`}
                   </p>

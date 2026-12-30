@@ -2,21 +2,26 @@
 
 import { motion } from "motion/react";
 import { useEffect, useId, useRef } from "react";
-import { KELOMPOK, kelompokAda } from "@/lib/bingkai";
+import { useKata } from "@/lib/bahasa";
+import { KELOMPOK, KELOMPOK_EN, kelompokAda, sebagian } from "@/lib/bingkai";
 
 // Tombol kelompok template: Adat Nusantara, Bunga, dan seterusnya.
+// batas: hanya sebanyak ini yang tampil, yang dipilih selalu ikut.
 // denganSemua menambah tombol "Semua", nilainya teks kosong.
 export default function PilihKelompok({
   semua,
   dipilih,
   terkunci,
   denganSemua,
+  batas,
   onPilih,
   className = "",
 }) {
   const ref = useRef(null);
   const tanda = useId();
-  const ada = kelompokAda(semua);
+  const kata = useKata();
+  const lengkap = kelompokAda(semua);
+  const ada = sebagian(lengkap, dipilih, batas);
 
   // Tombol yang dipilih digeser ke tengah kalau tertutup di HP
   useEffect(() => {
@@ -35,7 +40,7 @@ export default function PilihKelompok({
       ref={ref}
       role="group"
       aria-label="Kelompok template"
-      className={`relative flex gap-2 overflow-x-auto [scrollbar-width:none] ${className}`}
+      className={`relative flex gap-2 overflow-x-auto py-1 [scrollbar-width:none] ${className}`}
     >
       {[...(denganSemua ? [""] : []), ...ada].map((k) => (
         <button
@@ -55,7 +60,9 @@ export default function PilihKelompok({
               transition={{ type: "spring", stiffness: 380, damping: 34 }}
             />
           )}
-          <span className="relative">{KELOMPOK[k] ?? "Semua"}</span>
+          <span className="relative">
+            {(kata.en ? KELOMPOK_EN : KELOMPOK)[k] ?? kata("Semua", "All")}
+          </span>
         </button>
       ))}
     </motion.div>

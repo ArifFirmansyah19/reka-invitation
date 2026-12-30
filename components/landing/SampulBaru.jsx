@@ -40,7 +40,7 @@ function Playlist({ a, b, tanggal, foto }) {
     <div className="absolute inset-0 bg-linear-to-b from-[#C2543C] via-[#5B2438] via-52% to-[#1E1020] px-[8cqi] pt-[10cqi] text-[#FFF1E4]">
       <div
         className="relative mx-auto aspect-square w-[74cqi] bg-size-[128%] bg-[position:50%_8%] shadow-[0_4cqi_10cqi_rgb(0_0_0/0.4)] overflow-hidden"
-        style={gambar("kstudio", foto)}
+        style={gambar("santai", foto)}
       >
         <Napas />
       </div>
@@ -196,7 +196,7 @@ function Obrolan({ a, b, tanggal, foto, hidup }) {
       <div className="flex items-center gap-[3cqi] bg-[#3B2A7E] px-[5cqi] pt-[8cqi] pb-[4cqi] text-white">
         <span
           className="size-[13cqi] shrink-0 rounded-full bg-size-[230%] bg-[position:46%_8%]"
-          style={gambar("kstudio", foto)}
+          style={gambar("santai", foto)}
         />
         <div className="min-w-0 leading-tight">
           <p
@@ -220,7 +220,7 @@ function Obrolan({ a, b, tanggal, foto, hidup }) {
         <Balon urut={1} nama={b} warna="#23766A" className="p-[1.500cqi]!">
           <span
             className="mt-[1cqi] block h-[34cqi] w-[56cqi] rounded-[2.200cqi] bg-size-[115%] bg-[position:50%_12%]"
-            style={gambar("kstudio", foto)}
+            style={gambar("santai", foto)}
           />
           <span className="block px-[2cqi] pt-[2cqi] pb-[1cqi]">
             {tanggal.pendek}, kami menikah!
@@ -317,7 +317,7 @@ function Gulir({ a, b, tanggal, foto, hidup }) {
     <div className="absolute inset-0 text-white">
       <div
         className="absolute inset-0 bg-size-[auto_112%] bg-[position:46%_6%] overflow-hidden"
-        style={gambar("kstudio", foto)}
+        style={gambar("santai", foto)}
       >
         <Napas />
       </div>
@@ -440,7 +440,7 @@ function Studio({ a, b, tanggal, foto, hidup }) {
       <div className="absolute inset-x-[9cqi] top-[11cqi] h-[143cqi] bg-[#F3EDE2] shadow-[0_3cqi_8cqi_rgb(0_0_0/0.25)]">
         <div
           className="relative h-[96cqi] bg-size-[auto_112%] bg-[position:46%_4%] overflow-hidden"
-          style={gambar("kstudio", foto)}
+          style={gambar("santai", foto)}
         >
           <Napas />
         </div>

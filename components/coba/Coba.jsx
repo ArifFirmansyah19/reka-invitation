@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, RotateCcw, X } from "lucide-react";
+import { Check, Eye, RotateCcw, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import HargaTema from "@/components/HargaTema";
@@ -31,19 +31,22 @@ import {
   simpanCoba,
 } from "@/lib/draf";
 import { siapkanFoto } from "@/lib/foto";
+import { untukSampul } from "@/lib/useDraf";
 import { PESAN } from "./Layar";
+import SemuaHasil from "./SemuaHasil";
+import SimpanDraf from "./SimpanDraf";
 import Ringkas from "@/components/landing/Ringkas";
 
 const CARA = [
   {
     id: "singkat",
-    nama: "Edit singkat",
+    nama: "Isi singkat",
     hp: "Nama, tanggal, foto.",
     ket: "Nama, tanggal, dan foto. Sisanya pakai contoh.",
   },
   {
     id: "lengkap",
-    nama: "Edit lengkap",
+    nama: "Isi lengkap",
     hp: "Semua isinya.",
     ket: "Semua isinya bisa diubah, sama seperti setelah memesan.",
   },
@@ -69,6 +72,7 @@ function EditSingkat({ baris, onUbah }) {
     <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
       <Kolom label="Mempelai wanita">
         <input
+          id="coba-wanita"
           maxLength={20}
           autoComplete="off"
           value={baris.wanita}
@@ -109,6 +113,7 @@ export default function Coba({
   lagu,
   awalTema,
   awalCara,
+  awalLihat = false,
 }) {
   const [idTema, setIdTema] = useState(awalTema);
   const [cara, setCara] = useState(awalCara);
@@ -116,7 +121,8 @@ export default function Coba({
   const [tamu, setTamu] = useState("Om Hendra");
   const [nilaiLagu, setNilaiLagu] = useState("");
   // Di HP hasilnya dibuka satu layar penuh
-  const [lihat, setLihat] = useState(false);
+  const [lihat, setLihat] = useState(awalLihat);
+  const [tersimpan, setTersimpan] = useState(false);
   const [putaran, setPutaran] = useState(0);
   const [siap, setSiap] = useState(0);
   // Naik setiap isiannya diganti dari luar formulir, supaya formulirnya ikut
@@ -191,19 +197,20 @@ export default function Coba({
   const berisi = termuat && adaIsinya(saring(baris));
   useEffect(() => {
     if (!berisi) return;
-    const jam = setTimeout(simpan, 500);
+    const jam = setTimeout(() => simpan().then(() => setTersimpan(true)), 500);
     return () => clearTimeout(jam);
   }, [berisi, simpan]);
   const ulangi = async () => {
     await hapusDraf();
     setBaris(AWAL_COBA);
     setNilaiLagu("");
+    setTersimpan(false);
     setVersi((n) => n + 1);
   };
 
   // Halaman di belakang tidak ikut bergulir selama hasilnya dibuka di HP
   useEffect(() => {
-    if (!lihat) return;
+    if (!lihat || window.matchMedia("(min-width: 64rem)").matches) return;
     const lama = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
     return () => {
@@ -242,6 +249,7 @@ export default function Coba({
             wanita: bahan.data.wanita.panggilan,
             pria: bahan.data.pria.panggilan,
             tanggal: bahan.data.tanggal,
+            foto: untukSampul(baris).foto,
           }}
           onPilih={pilihTema}
         />
@@ -250,7 +258,7 @@ export default function Coba({
           <div>
             <fieldset>
               <legend className="mb-2 font-semibold">
-                Mau mencoba sejauh apa?
+                Mau isi seberapa banyak?
               </legend>
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 {CARA.map((c) => (
@@ -275,8 +283,24 @@ export default function Coba({
               </div>
             </fieldset>
 
-            <div className="mt-8 mb-5 grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
-              <Kolom label="Nama tamu">
+            <div className="mt-8">
+              {cara === "singkat" ? (
+                <EditSingkat baris={baris} onUbah={ubah} />
+              ) : (
+                <EditorUndangan
+                  key={versi}
+                  undangan={baris}
+                  batasFoto={batasFoto}
+                  alamatFoto=""
+                  onCoba={ubah}
+                />
+              )}
+            </div>
+            <div className="mt-5 grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+              <Kolom
+                label="Contoh nama tamu"
+                ket="Untuk melihat sapaan di undanganmu."
+              >
                 <input
                   maxLength={40}
                   autoComplete="off"
@@ -300,27 +324,52 @@ export default function Coba({
                 </select>
               </Kolom>
             </div>
-            {cara === "singkat" ? (
-              <EditSingkat baris={baris} onUbah={ubah} />
-            ) : (
-              <EditorUndangan
-                key={versi}
-                undangan={baris}
-                batasFoto={batasFoto}
-                alamatFoto=""
-                onCoba={ubah}
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <SimpanDraf
+                daftar={daftar}
+                isian={untukSampul(baris)}
+                simpan={async () => {
+                  if (!berisi) return false;
+                  await simpan();
+                  setTersimpan(true);
+                  return true;
+                }}
+                onKosong={() => document.getElementById("coba-wanita")?.focus()}
+                onJelajah={() =>
+                  document
+                    .getElementById("semua-hasil")
+                    ?.scrollIntoView({ block: "start" })
+                }
+                className="max-sm:w-full"
               />
-            )}
-            {berisi && (
-              <button
-                type="button"
-                onClick={ulangi}
-                className={`mt-8 ${TAUTAN} ${FOKUS}`}
-              >
-                <RotateCcw aria-hidden="true" size={18} />
-                Mulai dari awal
-              </button>
-            )}
+              {berisi && (
+                <button
+                  type="button"
+                  onClick={ulangi}
+                  className={`${TAUTAN} ${FOKUS}`}
+                >
+                  <RotateCcw aria-hidden="true" size={18} />
+                  Mulai dari awal
+                </button>
+              )}
+              <p role="status" className="flex w-full items-center gap-2">
+                {berisi && tersimpan ? (
+                  <>
+                    <Check
+                      aria-hidden="true"
+                      size={18}
+                      strokeWidth={3}
+                      className="shrink-0 text-hijau"
+                    />
+                    Draf tersimpan di perangkat ini selama 7 hari.
+                  </>
+                ) : (
+                  <span className="text-redup">
+                    Isi namamu dulu. Drafnya tersimpan sendiri di perangkat ini.
+                  </span>
+                )}
+              </p>
+            </div>
           </div>
 
           <div
@@ -352,11 +401,24 @@ export default function Coba({
                 onClick={() => berisi && simpan()}
                 className={`${TOMBOL_KECIL} ${FOKUS}`}
               >
-                Pakai tema ini
+                Pesan tema ini
               </Link>
             </div>
           </div>
         </div>
+
+        <SemuaHasil
+          daftar={daftar}
+          dipilih={tema.id}
+          isian={untukSampul(baris)}
+          onPilih={(id) => {
+            pilihTema(id);
+            // HP: langsung satu layar penuh. Laptop: hasilnya ada di atas.
+            setLihat(true);
+            if (window.matchMedia("(min-width: 64rem)").matches)
+              bingkai.current?.scrollIntoView({ block: "center" });
+          }}
+        />
 
         {/* HP: tombol selalu terjangkau di bawah layar */}
         <div className="fixed inset-x-0 bottom-0 z-30 flex gap-3 border-t border-tinta/15 bg-white px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
@@ -373,7 +435,7 @@ export default function Coba({
             onClick={() => berisi && simpan()}
             className={`${TOMBOL_GARIS} flex-1 px-3! ${FOKUS}`}
           >
-            Pakai tema ini
+            Pesan tema ini
           </Link>
         </div>
       </main>

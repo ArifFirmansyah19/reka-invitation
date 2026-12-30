@@ -138,8 +138,8 @@ function Limas({ foto, hidup, ...isi }) {
       <Songket id="songket-limas" warna="#E3B04B" />
       <div className="absolute inset-x-0 top-0 h-[74cqi] bg-radial from-[#131F45] from-45% to-transparent to-75%" />
       <div
-        className="absolute top-[65cqi] left-[15cqi] size-[70cqi] rounded-full border-[1.2cqi] border-[#E3B04B] bg-cover bg-[position:50%_4%] outline-[.5cqi] outline-offset-[1.4cqi] outline-[#E3B04B] overflow-hidden"
-        style={gambar("kstudio", foto)}
+        className="absolute top-[65cqi] left-[15cqi] size-[70cqi] rounded-full border-[1.2cqi] border-[#E3B04B] bg-cover bg-[position:50%_55%] outline-[.5cqi] outline-offset-[1.4cqi] outline-[#E3B04B] overflow-hidden"
+        style={gambar("kendari", foto)}
       >
         <Napas />
       </div>
@@ -167,8 +167,8 @@ function GigiBalang({ foto, hidup, ...isi }) {
     <div className="absolute inset-0 bg-[#FFE08A] text-[#0F4A2A]">
       <div className="absolute inset-x-[-20cqi] -bottom-[14cqi] h-[52cqi] rounded-[50%] bg-[#0F4A2A]" />
       <div
-        className="absolute inset-x-[13cqi] top-[62.5cqi] h-[78cqi] bg-white bg-cover bg-[position:50%_0%] ring-[1.4cqi] ring-[#0F7A43] overflow-hidden"
-        style={gambar("kstudio", foto)}
+        className="absolute inset-x-[13cqi] top-[62.5cqi] h-[78cqi] bg-white bg-cover bg-[position:50%_50%] ring-[1.4cqi] ring-[#0F7A43] overflow-hidden"
+        style={gambar("kendari", foto)}
       >
         <Napas />
       </div>

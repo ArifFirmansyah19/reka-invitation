@@ -146,7 +146,7 @@ export default function Pengaturan({ atur, lagu, google }) {
           </Kolom>
           <Kolom
             label="Harga RekaBooth per template"
-            ket="Dikali jumlah template yang dipilih. Untuk undangan yang kelasnya belum termasuk RekaBooth. Pesanan lama tetap memakai harga lama."
+            ket="Dikali jumlah template yang dipilih. Untuk undangan yang paketnya belum termasuk RekaBooth. Pesanan lama tetap memakai harga lama."
           >
             <input
               name="harga_booth"
@@ -159,7 +159,7 @@ export default function Pengaturan({ atur, lagu, google }) {
             />
           </Kolom>
           <Kolom
-            label="Harga pesan suara"
+            label="Harga RekaVoice"
             ket="Untuk semua undangan yang mau menerima pesan suara tamu."
           >
             <input

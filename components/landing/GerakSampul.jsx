@@ -47,6 +47,36 @@ export const Luruh = ({ warna, bentuk = "kelopak", jumlah = 7 }) => (
   </div>
 );
 
+// Kelopak anggrek dari foto: sedikit, besar, dan jatuhnya lambat.
+// letak dari kiri, lebar, lama jatuh, ayunan, gambar
+const KELOPAK_ANGGREK = [
+  [12, 7, 17, 15, 1],
+  [38, 5, 22, -12, 3],
+  [60, 6.4, 19, 13, 2],
+  [82, 4.6, 24, -16, 1],
+  [26, 4.2, 26, 10, 2],
+];
+export const LuruhAnggrek = ({ jumlah = 5 }) => (
+  <div aria-hidden="true" className={gaya.hujan}>
+    {KELOPAK_ANGGREK.slice(0, jumlah).map(([kiri, lebar, lama, ayun, n], i) => (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        key={kiri}
+        src={`/tema/anggrek/kelopak-${n}.webp`}
+        alt=""
+        className={gaya.jatuh}
+        style={{
+          left: `${kiri}%`,
+          width: `${lebar}cqi`,
+          animationDuration: `${lama}s`,
+          animationDelay: `${-((i * 5.3) % lama)}s`,
+          "--ayun": `${ayun}cqi`,
+        }}
+      />
+    ))}
+  </div>
+);
+
 // Hati kecil yang naik dan menghilang, misalnya dari tombol suka
 export const HatiNaik = ({ warna, className }) => (
   <div aria-hidden="true" className={`absolute ${className}`}>

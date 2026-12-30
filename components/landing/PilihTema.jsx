@@ -1,10 +1,16 @@
+"use client";
+
+import { useKata } from "@/lib/bahasa";
 import Sampul from "./Sampul";
 
 // Sampul kecil semua tema yang siap dipakai, bisa digeser ke samping
 export default function PilihTema({ daftar, dipilih, pasangan, onPilih }) {
+  const kata = useKata();
   return (
-    <fieldset className="mt-8 min-w-0">
-      <legend className="font-semibold">Pilih tema</legend>
+    <fieldset data-tutor="pilih-tema" className="mt-8 min-w-0">
+      <legend className="font-semibold">
+        {kata("Pilih tema", "Pick a theme")}
+      </legend>
       <div className="-mx-5 mt-1 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pt-2 pb-3 [scrollbar-width:none] md:-mx-10 md:scroll-px-10 md:px-10 lg:-mx-2 lg:scroll-px-2 lg:px-2 lg:[scrollbar-width:thin]">
         {daftar.map((t) => (
           <label
@@ -28,6 +34,7 @@ export default function PilihTema({ daftar, dipilih, pasangan, onPilih }) {
                 wanita={pasangan.wanita}
                 pria={pasangan.pria}
                 tanggal={pasangan.tanggal}
+                foto={pasangan.foto}
               />
             </span>
             <span className="mt-2.5 block text-sm leading-tight font-medium peer-checked:font-bold peer-checked:text-ceri">

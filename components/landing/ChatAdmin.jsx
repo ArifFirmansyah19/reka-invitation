@@ -5,46 +5,83 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useKatalog } from "@/components/Katalog";
+import { useKata } from "@/lib/bahasa";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { rupiah } from "@/lib/paket";
-import { FOKUS, TAUTAN, pilihan } from "./gaya";
+import { DASAR, FOKUS, TAUTAN, UKURAN, pilihan } from "./gaya";
 
-const TANYA_CEPAT = [
-  "Berapa harganya?",
-  "Bisa dibuatkan?",
-  "Apa itu RekaBooth?",
+const tanyaCepat = (kata) => [
+  kata("Berapa harganya?", "How much is it?"),
+  kata("Bisa dibuatkan?", "Can you make it for me?"),
+  kata("Apa itu RekaBooth?", "What is RekaBooth?"),
 ];
 
 // Jawaban otomatis untuk pertanyaan umum. Selebihnya diteruskan ke WhatsApp.
-function jawab(pertanyaan, adaWhatsApp, paket) {
+function jawab(pertanyaan, adaWhatsApp, paket, kata) {
   const teks = pertanyaan.toLowerCase();
-  if (/booth|foto|drive/.test(teks))
-    return "RekaBooth itu photobooth di HP tamu. Fotonya langsung memakai bingkai pilihanmu dan masuk ke Google Drive kamu.";
-  if (/harga|paket|bayar|biaya/.test(teks))
-    return `Harganya mengikuti kelas temanya: ${paket.map((p) => `${p.nama} ${rupiah(p.tarif.harga)}`).join(", ")}. Semuanya sekali bayar.`;
+  if (/booth|foto|photo|drive/.test(teks))
+    return kata(
+      "RekaBooth itu photobooth di HP tamu. Fotonya langsung memakai bingkai pilihanmu dan masuk ke Google Drive kamu.",
+      "RekaBooth is a photobooth on your guests' phones. Photos get the frame you picked and go to your Google Drive.",
+    );
+  if (/harga|paket|bayar|biaya|price|cost|much|pay/.test(teks)) {
+    const daftar = paket
+      .map((p) => `${p.nama} ${rupiah(p.tarif.harga)}`)
+      .join(", ");
+    return kata(
+      `Harganya mengikuti paket temanya: ${daftar}. Semuanya sekali bayar.`,
+      `The price depends on the theme's package: ${daftar}. All one-time payments.`,
+    );
+  }
   const dibuatkan = paket.filter((p) => p.dibuatkan_admin).map((p) => p.nama);
-  if (/buat|admin|titip|beres/.test(teks) && dibuatkan.length)
-    return `Bisa, di kelas ${dibuatkan.join(" dan ")}. Siapkan nama, tanggal, tempat, dan fotonya, sisanya admin yang kerjakan. Kalau mau edit sendiri, semua kelas bisa.`;
+  if (
+    /buat|admin|titip|beres|revisi|make|team|revision/.test(teks) &&
+    dibuatkan.length
+  )
+    return kata(
+      `Bisa, di ${dibuatkan.length === paket.length ? "semua paket" : `paket ${dibuatkan.join(", ")}`}. Siapkan nama, tanggal, tempat, dan fotonya, sisanya admin yang kerjakan. Revisinya ${paket[0].revisi} sampai ${paket.at(-1).revisi} kali, tergantung paketnya. Mau edit sendiri juga bisa.`,
+      `Yes, in ${dibuatkan.length === paket.length ? "every package" : dibuatkan.join(", ")}. Prepare the names, date, venue, and photos, and we do the rest. You get ${paket[0].revisi} to ${paket.at(-1).revisi} revisions, depending on the package. You can also edit it yourself.`,
+    );
   return adaWhatsApp
-    ? "Pertanyaan ini perlu dijawab admin. Lanjut di WhatsApp, ya."
-    : "Saya baru bisa menjawab soal harga, pembuatan undangan, dan RekaBooth.";
+    ? kata(
+        "Pertanyaan ini perlu dijawab admin. Lanjut di WhatsApp, ya.",
+        "Our team can answer that one. Please continue on WhatsApp.",
+      )
+    : kata(
+        "Saya baru bisa menjawab soal harga, pembuatan undangan, dan RekaBooth.",
+        "I can only answer about pricing, making invitations, and RekaBooth.",
+      );
 }
 
-const sapaan = (nama) => [
+const sapaan = (nama, kata) => [
   {
     dariSaya: false,
-    teks: `Halo, ini jawaban otomatis ${nama}. Mau tanya soal apa?`,
+    teks: kata(
+      `Halo, ini jawaban otomatis ${nama}. Mau tanya soal apa?`,
+      `Hi, this is an automatic reply from ${nama}. What would you like to know?`,
+    ),
   },
 ];
 
 export default function ChatAdmin({ terbuka, onGanti }) {
+  const kata = useKata();
   const { admin: ADMIN, paket } = useKatalog();
   const [nomorAdmin, setNomorAdmin] = useState(0);
   const [pesan, setPesan] = useState("");
-  const [obrolan, setObrolan] = useState(() => sapaan(ADMIN[0].nama));
+  const [obrolan, setObrolan] = useState(() => sapaan(ADMIN[0].nama, kata));
   const daftarRef = useRef(null);
   const tombolRef = useRef(null);
-  const whatsapp = tautanWhatsApp(ADMIN[nomorAdmin].whatsapp);
+  // Pertanyaan terakhir ikut terbawa, jadi tidak perlu diketik ulang
+  const terakhir = obrolan.findLast((b) => b.dariSaya)?.teks;
+  const whatsapp = tautanWhatsApp(
+    ADMIN[nomorAdmin].whatsapp,
+    terakhir
+      ? kata(
+          `Halo, saya mau tanya. ${terakhir}`,
+          `Hi, I have a question. ${terakhir}`,
+        )
+      : kata(undefined, "Hi, I would like to ask about your invitations."),
+  );
 
   useEffect(() => {
     const daftar = daftarRef.current;
@@ -57,14 +94,14 @@ export default function ChatAdmin({ terbuka, onGanti }) {
     setObrolan((lama) => [
       ...lama,
       { dariSaya: true, teks: bersih },
-      { dariSaya: false, teks: jawab(bersih, Boolean(whatsapp), paket) },
+      { dariSaya: false, teks: jawab(bersih, Boolean(whatsapp), paket, kata) },
     ]);
     setPesan("");
   };
 
   const pilihAdmin = (i) => {
     setNomorAdmin(i);
-    setObrolan(sapaan(ADMIN[i].nama));
+    setObrolan(sapaan(ADMIN[i].nama, kata));
   };
 
   const saatTombol = (e) => {
@@ -76,6 +113,7 @@ export default function ChatAdmin({ terbuka, onGanti }) {
 
   return (
     <div
+      data-chat
       onKeyDown={saatTombol}
       className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-3"
     >
@@ -83,7 +121,7 @@ export default function ChatAdmin({ terbuka, onGanti }) {
         {terbuka && (
           <motion.div
             role="dialog"
-            aria-label="Chat admin"
+            aria-label={kata("Chat admin", "Chat with us")}
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.97 }}
@@ -93,13 +131,16 @@ export default function ChatAdmin({ terbuka, onGanti }) {
             <div className="flex gap-2 border-b-[1.5px] border-tinta p-3">
               {ADMIN.map((admin, i) => (
                 <button
-                  key={admin.nama}
+                  key={i}
                   type="button"
                   aria-pressed={i === nomorAdmin}
                   onClick={() => pilihAdmin(i)}
                   className={`min-h-11 flex-1 ${pilihan(i === nomorAdmin)} ${FOKUS}`}
                 >
-                  {admin.nama}
+                  <span className="min-w-0 text-sm leading-tight">
+                    <span className="block text-base">Admin {i + 1}</span>
+                    {admin.nama !== `Admin ${i + 1}` && admin.nama}
+                  </span>
                 </button>
               ))}
             </div>
@@ -122,7 +163,7 @@ export default function ChatAdmin({ terbuka, onGanti }) {
               ))}
             </div>
             <div className="flex flex-wrap gap-2 px-3.5 pb-3">
-              {TANYA_CEPAT.map((tanya) => (
+              {tanyaCepat(kata).map((tanya) => (
                 <button
                   key={tanya}
                   type="button"
@@ -142,8 +183,8 @@ export default function ChatAdmin({ terbuka, onGanti }) {
             >
               <input
                 type="text"
-                aria-label="Tulis pesan"
-                placeholder="Tulis pesan"
+                aria-label={kata("Tulis pesan", "Write a message")}
+                placeholder={kata("Tulis pesan", "Write a message")}
                 autoComplete="off"
                 maxLength={300}
                 value={pesan}
@@ -154,7 +195,7 @@ export default function ChatAdmin({ terbuka, onGanti }) {
                 type="submit"
                 className={`min-h-12 cursor-pointer rounded max-lg:rounded-xl bg-ceri px-5 font-bold text-white hover:bg-ceri-tua ${FOKUS}`}
               >
-                Kirim
+                {kata("Kirim", "Send")}
               </button>
             </form>
             <div className="mx-3.5 mb-3.5 flex flex-wrap gap-2">
@@ -163,15 +204,15 @@ export default function ChatAdmin({ terbuka, onGanti }) {
                   href={whatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${TAUTAN} ${FOKUS}`}
+                  className={`flex-1 ${DASAR} ${UKURAN.kecil} bg-hijau-gelap whitespace-nowrap text-white hover:bg-hijau-tua ${FOKUS}`}
                 >
                   <MessageCircle aria-hidden="true" size={18} />
-                  WhatsApp
+                  {kata("Chat di WhatsApp", "Chat on WhatsApp")}
                 </a>
               )}
               <Link href="/bantuan" className={`${TAUTAN} ${FOKUS}`}>
                 <LifeBuoy aria-hidden="true" size={18} />
-                Bantuan
+                {kata("Bantuan", "Help")}
               </Link>
             </div>
           </motion.div>
@@ -182,7 +223,7 @@ export default function ChatAdmin({ terbuka, onGanti }) {
         ref={tombolRef}
         type="button"
         aria-expanded={terbuka}
-        title="Chat admin"
+        title={kata("Chat admin", "Chat with us")}
         onClick={() => onGanti(!terbuka)}
         className={`inline-flex min-h-13 min-w-13 cursor-pointer items-center justify-center gap-2.5 rounded-full border-[1.5px] border-white bg-tinta text-base font-bold 2xl:px-5 text-white ${FOKUS}`}
       >
@@ -200,7 +241,7 @@ export default function ChatAdmin({ terbuka, onGanti }) {
         </svg>
         {/* Tulisannya hanya di layar lebar, supaya tidak menutupi isi halaman */}
         <span className="max-2xl:sr-only">
-          {terbuka ? "Tutup" : "Chat admin"}
+          {terbuka ? kata("Tutup", "Close") : kata("Chat admin", "Chat")}
         </span>
       </button>
     </div>

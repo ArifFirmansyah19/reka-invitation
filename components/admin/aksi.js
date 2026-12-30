@@ -22,7 +22,14 @@ import {
 } from "@/lib/isian";
 import { dbSaya, tokenSaya } from "@/lib/pengguna";
 import { TANDA_KATALOG } from "@/lib/katalog";
-import { hapusBerkas, izinUnggah, panggil, simpanSesi } from "@/lib/supabase";
+import {
+  fungsi,
+  hapusBerkas,
+  izinUnggah,
+  panggil,
+  simpanSesi,
+  tautanRahasia,
+} from "@/lib/supabase";
 import { BANK } from "@/lib/bank";
 import { TOPIK } from "@/lib/bantuan";
 import { BINGKAI, KELOMPOK } from "@/lib/bingkai";
@@ -60,6 +67,29 @@ export async function catatIzinFeed(_, isi) {
   if (data === "ditolak")
     return { galat: "Pasangan ini sudah memilih tidak mengizinkan." };
   return data === "ok" ? selesai("Izinnya tercatat.") : GAGAL;
+}
+
+/* Testimoni pelanggan */
+
+export async function aturTestimoni(_, isi) {
+  await wajibAdmin();
+  const id = teks(isi, "id");
+  const tindakan = teks(isi, "tindakan");
+  if (!UUID.test(id)) return GAGAL;
+  if (tindakan === "hapus") {
+    const hasil = await dbAdmin(`testimoni?id=eq.${id}`, { metode: "DELETE" });
+    return berhasil(hasil) ? selesai("Testimoni dihapus.", true) : GAGAL;
+  }
+  const status = tindakan === "tampilkan" ? "tampil" : "tolak";
+  const hasil = await ubah("testimoni", id, {
+    status,
+    diproses_pada: new Date().toISOString(),
+  });
+  if (!berhasil(hasil)) return GAGAL;
+  return selesai(
+    status === "tampil" ? "Tampil di halaman depan." : "Disembunyikan.",
+    true,
+  );
 }
 
 /* Unggahan */
@@ -320,7 +350,7 @@ export async function simpanTema(_, isi) {
   };
   if (!baris.nama || !baris.kategori)
     return { galat: "Nama dan jenis tema wajib diisi." };
-  if (!baris.paket_id) return { galat: "Pilih kelas temanya dulu." };
+  if (!baris.paket_id) return { galat: "Pilih paket temanya dulu." };
   if (!WARNA.test(baris.gelap) || !WARNA.test(baris.aksen))
     return { galat: "Pilih kedua warnanya dulu." };
   if (desain === "gambar") {
@@ -412,7 +442,7 @@ async function aturKatalog(tabel, isi) {
     if (!data) return GAGAL;
     if (data.length === 1 && data[0].id === id)
       return {
-        galat: `Ini satu-satunya ${tabel === "paket" ? "kelas" : tabel} yang aktif, jadi harus tetap ada.`,
+        galat: `Ini satu-satunya ${tabel} yang aktif, jadi harus tetap ada.`,
       };
   }
   const tindakan = TINDAKAN_KATALOG[nama];
@@ -420,7 +450,7 @@ async function aturKatalog(tabel, isi) {
   if (hasil.pesan === "kelas_dipakai")
     return {
       galat:
-        "Masih ada tema di kelas ini. Pindahkan temanya ke kelas lain dulu.",
+        "Masih ada tema di paket ini. Pindahkan temanya ke paket lain dulu.",
     };
   if (!berhasil(hasil)) return GAGAL;
   return selesai(tindakan.pesan, true);
@@ -453,7 +483,7 @@ export async function simpanPaket(_, isi) {
     rekabooth: centang(isi, "rekabooth"),
     utama: centang(isi, "utama"),
   };
-  if (!baris.nama) return { galat: "Nama kelas belum diisi." };
+  if (!baris.nama) return { galat: "Nama paket belum diisi." };
   if (baris.harga === null)
     return { galat: "Harga ditulis angka saja, misalnya 99000." };
   if (tamu && !baris.batas_tamu)
@@ -477,7 +507,7 @@ export async function simpanPaket(_, isi) {
       isi: { utama: false },
     });
   return selesai(
-    "Kelas tersimpan. Pesanan lama tetap memakai harga lama.",
+    "Paket tersimpan. Pesanan lama tetap memakai harga lama.",
     true,
   );
 }
@@ -773,6 +803,15 @@ export async function aturPesanan(_, isi) {
   return selesai(TINDAKAN_PESANAN[tindakan]);
 }
 
+export async function invoiceTerkirim(_, isi) {
+  const id = teks(isi, "id");
+  if (!UUID.test(id)) return GAGAL;
+  const hasil = await ubah("pesanan", id, {
+    invoice_dikirim_pada: new Date().toISOString(),
+  });
+  return berhasil(hasil) ? selesai("Invoice ditandai terkirim.") : GAGAL;
+}
+
 export async function ubahHarga(_, isi) {
   const id = teks(isi, "id");
   // Dikosongkan berarti kembali ke harga normal
@@ -1029,4 +1068,97 @@ export async function aturTim(_, isi) {
     isi: { p_user: id, p_tindakan: tindakan },
   });
   return data === "ok" ? selesai(pesan) : galatTim(data);
+}
+
+/* Notifikasi di perangkat admin */
+
+const GALAT_NOTIF = {
+  belum_pasang: "Nyalakan dulu notifikasinya di perangkat ini.",
+  sering: "Sudah lima kali dicoba. Tunggu 10 menit, lalu coba lagi.",
+};
+const rpcNotif = async (nama, isi) =>
+  (await dbAdmin(`rpc/${nama}`, { metode: "POST", isi })).data;
+
+export async function pasangNotif(l) {
+  await wajibAdmin();
+  const hasil = await rpcNotif("notif_pasang", {
+    p_alamat: String(l?.alamat ?? ""),
+    p_p256dh: String(l?.p256dh ?? ""),
+    p_auth: String(l?.auth ?? ""),
+  });
+  return hasil === "ok" ? { pesan: "Menyala." } : GAGAL;
+}
+
+export async function cabutNotif(alamat) {
+  await wajibAdmin();
+  await rpcNotif("notif_cabut", { p_alamat: String(alamat ?? "") });
+}
+
+export async function cobaNotif() {
+  await wajibAdmin();
+  const hasil = await rpcNotif("notif_coba");
+  return hasil === "ok"
+    ? { pesan: "Dikirim. Biasanya muncul dalam beberapa detik." }
+    : { galat: GALAT_NOTIF[hasil] ?? GAGAL.galat };
+}
+
+export async function bacaNotif() {
+  await wajibAdmin();
+  await rpcNotif("notif_dibaca");
+  revalidatePath("/admin", "layout");
+}
+
+/* Cadangan database, khusus pemilik */
+
+const cadangan = async (isi) =>
+  fungsi("cadangan", isi, await tokenAdmin(), 60000);
+
+export async function cadangkanSekarang() {
+  await wajibPemilik();
+  const hasil = await cadangan({ tindakan: "sekarang" });
+  if (!hasil?.ok) return GAGAL;
+  return selesai(
+    hasil.sama
+      ? "Tidak ada yang berubah sejak cadangan terakhir."
+      : "Cadangan tersimpan.",
+  );
+}
+
+export async function unduhCadangan(id) {
+  await wajibPemilik();
+  if (!UUID.test(String(id))) return GAGAL;
+  const { data } = await dbAdmin(`cadangan?select=berkas&id=eq.${id}`);
+  const berkas = data?.[0]?.berkas;
+  if (!berkas) return GAGAL;
+  const { [berkas]: alamat } = await tautanRahasia(
+    "cadangan",
+    [berkas],
+    await tokenAdmin(),
+  );
+  if (!alamat) return GAGAL;
+  await dbAdmin("rpc/cadangan_diunduh", { metode: "POST", isi: { p_id: id } });
+  revalidatePath("/admin/cadangan");
+  return { alamat: `${alamat}&download=${encodeURIComponent(berkas)}` };
+}
+
+export async function pulihkanCadangan(_, isi) {
+  await wajibPemilik();
+  const id = teks(isi, "id");
+  const mode = teks(isi, "mode");
+  if (!UUID.test(id) || !["hilang", "timpa"].includes(mode)) return GAGAL;
+  const hasil = await cadangan({ tindakan: "pulih", id, mode });
+  if (!hasil?.ok) return GAGAL;
+  const kembali = Object.values(hasil.rinci ?? {}).reduce(
+    (n, t) => n + t.kembali,
+    0,
+  );
+  const gagal = hasil.gagal
+    ? ` ${hasil.gagal} data tidak bisa kembali, biasanya karena akunnya sudah dihapus.`
+    : "";
+  return selesai(
+    kembali
+      ? `${kembali} data dikembalikan.${gagal}`
+      : `Tidak ada yang perlu dikembalikan.${gagal}`,
+    true,
+  );
 }

@@ -1,0 +1,1126 @@
+"use client";
+
+import {
+  ArrowLeft,
+  ArrowRight,
+  MessageCircleQuestion,
+  Search,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
+import { AnimatePresence, animate, motion } from "motion/react";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useKatalog } from "@/components/Katalog";
+import Sampul from "@/components/landing/Sampul";
+import { FOKUS, TAUTAN, TOMBOL_KECIL } from "@/components/landing/gaya";
+import { useKata } from "@/lib/bahasa";
+import { isiBantuan } from "@/lib/bantuan";
+import { tanyaInggris } from "@/lib/bantuanInggris";
+import { jawab } from "@/lib/oyen/jawab";
+import { buatKarakter } from "@/lib/oyen/karakter";
+import { BENTUK_MULUT, buatSuara } from "@/lib/oyen/suara";
+import { TANGGAL_CONTOH } from "@/lib/tanggal";
+import { langkahTutor } from "./langkahTutor";
+
+const BAR = 60; // tinggi bilah di atas
+const HALUS = [0.45, 0, 0.2, 1];
+const { abs, max, min, sin, cos, PI } = Math;
+const lompat = (y) => window.scrollTo({ top: y, behavior: "instant" });
+const hemat = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Penyimpanan browser bisa ditolak, pilihannya cukup kembali ke awal
+const ingat = (kunci, nilai) => {
+  try {
+    if (nilai === undefined) return localStorage.getItem(kunci);
+    localStorage.setItem(kunci, nilai);
+  } catch {}
+  return null;
+};
+
+// Tiga adegan penutup yang bergiliran
+const ADEGAN = ["anjing", "lebah", "kupu"];
+const adeganBerikut = () => {
+  const n = (Number(ingat("reka-oyen-adegan")) || 0) % ADEGAN.length;
+  ingat("reka-oyen-adegan", String(n + 1));
+  return ADEGAN[n];
+};
+
+// Gabungan kotak semua sasaran yang terlihat, dalam koordinat layar
+function kotakSasaran(sasaran) {
+  const kotak = (sasaran ?? [])
+    .flatMap((s) => [...document.querySelectorAll(s)])
+    .map((e) => e.getBoundingClientRect())
+    .filter((k) => k.width > 4 && k.height > 4);
+  if (!kotak.length) return null;
+  const kiri = min(...kotak.map((k) => k.left));
+  const atas = min(...kotak.map((k) => k.top));
+  return {
+    kiri,
+    atas,
+    lebar: max(...kotak.map((k) => k.right)) - kiri,
+    tinggi: max(...kotak.map((k) => k.bottom)) - atas,
+  };
+}
+
+// Kepulan debu saat Oyen mendarat atau berlari
+const Debu = () => (
+  <span aria-hidden="true" className="absolute inset-x-0 bottom-2">
+    {[-1, 1].flatMap((s) =>
+      [0, 1, 2].map((i) => (
+        <motion.span
+          key={`${s}${i}`}
+          className="absolute bottom-0 left-1/2 size-5 rounded-full bg-white/90"
+          initial={{ x: "-50%", scale: 0.3, opacity: 1 }}
+          animate={{
+            x: s * (38 + i * 24),
+            y: -8 - i * 7,
+            scale: 1.5 - i * 0.3,
+            opacity: 0,
+          }}
+          transition={{ duration: 0.65, ease: "easeOut" }}
+        />
+      )),
+    )}
+  </span>
+);
+
+// Seruan dan hati kecil yang melayang dari kepala Oyen
+const Seruan = ({ isi, x, kiri, atas, onHabis }) => (
+  <motion.span
+    aria-hidden="true"
+    className="pointer-events-none absolute z-10 text-2xl font-extrabold whitespace-nowrap text-white [text-shadow:0_2px_0_#b80f3a,0_0_10px_rgb(31_27_29/0.5)] md:text-3xl"
+    style={{ left: kiri, top: atas }}
+    initial={{ opacity: 0, x: "-50%", y: 14, scale: 0.4 }}
+    animate={{ opacity: [0, 1, 1, 0], y: -78, scale: 1, rotate: x / 5 }}
+    transition={{ duration: 1.25, ease: "easeOut" }}
+    onAnimationComplete={onHabis}
+  >
+    {isi}
+  </motion.span>
+);
+
+const Titik = () => (
+  <span aria-hidden="true" className="flex h-7 items-center gap-2 px-1">
+    {[0, 1, 2].map((i) => (
+      <motion.span
+        key={i}
+        className="size-2.5 rounded-full bg-ceri"
+        animate={{ y: [0, -7, 0], opacity: [0.4, 1, 0.4] }}
+        transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15 }}
+      />
+    ))}
+  </span>
+);
+
+// Mode tutor: Oyen jatuh dari atas, memegang kendali halaman depan, menjawab
+// pertanyaan, lalu pamit. onPeraga mengisi nama contoh tanpa menyentuh draf
+// pengunjung, onTema(n) memakai tema ke-n, dan onSelesai memulihkan semuanya.
+export default function Tutor({ onPeraga, onTema, onSelesai, onChat }) {
+  const kata = useKata();
+  const katalog = useKatalog();
+  const [langkah] = useState(() => langkahTutor(kata));
+  const bahan = useMemo(
+    () => ({
+      kata,
+      katalog,
+      bantuan: kata.en
+        ? tanyaInggris(katalog.paket)
+        : isiBantuan(katalog).flatMap((k) => k.isi),
+    }),
+    [kata, katalog],
+  );
+  // -1: baru jatuh. Sebanyak langkah: pamit.
+  const [ke, setKe] = useState(-1);
+  // null: sedang tur. Selain itu tahapnya: isi, pikir, atau jawab.
+  const [tanya, setTanya] = useState(null);
+  const [ketikan, setKetikan] = useState("");
+  const [tampil, setTampil] = useState(false);
+  const [debu, setDebu] = useState(0);
+  const [gambar, setGambar] = useState(false);
+  const [lain, setLain] = useState(null);
+  const [seruan, setSeruan] = useState([]);
+  const [bisu, setBisu] = useState(() => ingat("reka-oyen-bisu") === "ya");
+  const [arahGelembung, setArahGelembung] = useState("tengah");
+  const layar = useRef(null);
+  const kanvas = useRef(null);
+  const badan = useRef(null);
+  const sorot = useRef(null);
+  const lainEl = useRef(null);
+  const tokohLain = useRef(null);
+  const kucing = useRef(null);
+  const suara = useRef(null);
+  const letak = useRef({ x: 0, y: 0 });
+  const kotak = useRef(null);
+  const lanjut = useRef(null);
+  const kolom = useRef(null);
+  const terucap = useRef(null);
+  const belum = useRef(null);
+  const lewati = useRef(false);
+  const colekan = useRef({ n: 0, waktu: 0 });
+
+  const kini = langkah[ke];
+  const pamit = ke === langkah.length;
+  const teks = pamit
+    ? kata(
+        "Terima kasih sudah ditemani Oyen. Sampai jumpa, meong!",
+        "Thanks for letting me tag along. See you, meow!",
+      )
+    : tanya?.tahap === "isi"
+      ? kata(
+          "Mau cari apa? Ketik saja, Oyen bantu carikan.",
+          "Looking for something? Type it and I'll find it.",
+        )
+      : tanya?.tahap === "pikir"
+        ? ""
+        : (tanya?.hasil?.teks ?? kini?.teks ?? "");
+
+  const taruh = useCallback((x, y = 0) => {
+    letak.current = { x, y };
+    if (badan.current)
+      badan.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  }, []);
+  const seru = useCallback((isi, x = 0) => {
+    const k = badan.current?.getBoundingClientRect();
+    if (!k) return;
+    // Teriakan panjang digeser ke dalam supaya tidak terpotong tepi layar
+    const l = window.innerWidth;
+    const setengah = isi.length * (l < 768 ? 7 : 9) + 12;
+    const kiri = max(setengah, min(l - setengah, k.left + k.width / 2 + x));
+    const atas = k.top + k.height * 0.1;
+    setSeruan((lama) => [
+      ...lama.slice(-7),
+      { id: Math.random(), isi, x, kiri, atas },
+    ]);
+  }, []);
+  const xSisi = useCallback((sisi) => {
+    const l = window.innerWidth;
+    const w = badan.current?.offsetWidth ?? 130;
+    const tepi = max(10, min(l * 0.07, (l - 1200) / 2));
+    if (sisi === "kiri") return tepi;
+    if (sisi === "kanan") return l - w - tepi;
+    return l < 640 ? tepi : l / 2 - w - 60;
+  }, []);
+
+  // Kucingnya, suaranya, jatuhnya, dan kunci gulir halaman
+  useEffect(() => {
+    document.documentElement.dataset.tutor = "ya";
+    const c = kanvas.current;
+    const rapat = min(window.devicePixelRatio || 1, 1.5);
+    c.width = Math.round(c.offsetWidth * rapat);
+    c.height = Math.round(c.offsetHeight * rapat);
+    kucing.current = buatKarakter(c);
+    if (!kucing.current) setGambar(true);
+    const Audio = window.AudioContext ?? window.webkitAudioContext;
+    if (Audio) {
+      suara.current = buatSuara(new Audio());
+      suara.current.bisu(ingat("reka-oyen-bisu") === "ya");
+    }
+
+    const el = layar.current;
+    const tahan = (e) => e.preventDefault();
+    el.addEventListener("wheel", tahan, { passive: false });
+    el.addEventListener("touchmove", tahan, { passive: false });
+    const bangun = () => suara.current?.bangun();
+    el.addEventListener("pointerdown", bangun);
+    const tombol = (e) => {
+      if (e.target.tagName === "INPUT") return;
+      if (
+        ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"].includes(
+          e.key,
+        )
+      )
+        e.preventDefault();
+    };
+    window.addEventListener("keydown", tombol);
+    // Papan ketik HP menutupi bagian bawah, jadi Oyen naik ke atasnya
+    const vv = window.visualViewport;
+    const naik = () =>
+      el.style.setProperty(
+        "--papan",
+        `${max(0, window.innerHeight - vv.height - vv.offsetTop)}px`,
+      );
+    vv?.addEventListener("resize", naik);
+    vv?.addEventListener("scroll", naik);
+
+    const x = xSisi("tengah");
+    let jam;
+    let gerak;
+    if (hemat()) {
+      taruh(x);
+      jam = setTimeout(() => setKe(0), 300);
+    } else {
+      const tinggi = window.innerHeight + 60;
+      taruh(x, -tinggi);
+      kucing.current?.pose("jatuh");
+      jam = setTimeout(() => suara.current?.jatuh(), 350);
+      gerak = animate(-tinggi, 0, {
+        duration: 0.95,
+        delay: 0.35,
+        ease: [0.55, 0, 0.9, 0.55],
+        onUpdate: (y) => taruh(x, y),
+        onComplete: () => {
+          kucing.current?.pose("mendarat");
+          suara.current?.mendarat();
+          setDebu(1);
+          navigator.vibrate?.(25);
+          jam = setTimeout(() => {
+            suara.current?.meong();
+            kucing.current?.mulut(0.7, 1);
+            jam = setTimeout(() => {
+              kucing.current?.mulut(0);
+              setKe(0);
+            }, 650);
+          }, 700);
+        },
+      });
+    }
+    return () => {
+      delete document.documentElement.dataset.tutor;
+      el.removeEventListener("wheel", tahan);
+      el.removeEventListener("touchmove", tahan);
+      el.removeEventListener("pointerdown", bangun);
+      window.removeEventListener("keydown", tombol);
+      vv?.removeEventListener("resize", naik);
+      vv?.removeEventListener("scroll", naik);
+      clearTimeout(jam);
+      gerak?.stop();
+      kucing.current?.selesai();
+      suara.current?.tutup();
+    };
+  }, [taruh, xSisi]);
+
+  // Pitbul, lebah, atau kupu-kupu di adegan penutup
+  useEffect(() => {
+    if (!lain) return;
+    const c = lainEl.current.querySelector("canvas");
+    const rapat = min(window.devicePixelRatio || 1, 1.5);
+    c.width = Math.round(c.offsetWidth * rapat);
+    c.height = Math.round(c.offsetHeight * rapat);
+    const t = buatKarakter(c, lain);
+    tokohLain.current = t;
+    return () => {
+      t?.selesai();
+      tokohLain.current = null;
+    };
+  }, [lain]);
+
+  // Oyen melirik ke kursor, lalu kembali menatap ke depan
+  useEffect(() => {
+    let jam;
+    const lihat = (e) => {
+      const k = badan.current?.getBoundingClientRect();
+      if (!k) return;
+      const batas = (n) => max(-1, min(1, n));
+      kucing.current?.lirik(
+        batas((e.clientX - k.left - k.width / 2) / 380),
+        batas((e.clientY - k.top - k.height * 0.36) / 380),
+      );
+      clearTimeout(jam);
+      jam = setTimeout(() => kucing.current?.lirik(0, 0), 2600);
+    };
+    window.addEventListener("pointermove", lihat);
+    window.addEventListener("pointerdown", lihat);
+    return () => {
+      clearTimeout(jam);
+      window.removeEventListener("pointermove", lihat);
+      window.removeEventListener("pointerdown", lihat);
+    };
+  }, []);
+
+  // Sorotannya mengikuti sasaran tiap bingkai, juga selama halaman bergeser
+  const sasaran = tanya ? null : kini?.sasaran;
+  useEffect(() => {
+    let id;
+    const ikut = () => {
+      id = requestAnimationFrame(ikut);
+      const s = sorot.current;
+      if (!s) return;
+      const k = kotakSasaran(sasaran);
+      if (!k) {
+        s.style.opacity = "0";
+        kotak.current = null;
+        return;
+      }
+      const jarak = 10;
+      const atas = max(BAR + 4, k.atas - jarak);
+      const bawah = min(window.innerHeight + 40, k.atas + k.tinggi + jarak);
+      const tuju = [
+        max(-20, k.kiri - jarak),
+        atas,
+        min(window.innerWidth + 40, k.lebar + jarak * 2),
+        max(30, bawah - atas),
+      ];
+      const lama = kotak.current;
+      kotak.current = lama ? lama.map((n, i) => n + (tuju[i] - n) * 0.2) : tuju;
+      const [x, y, w, h] = kotak.current;
+      s.style.opacity = "1";
+      s.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      s.style.width = `${w}px`;
+      s.style.height = `${h}px`;
+    };
+    id = requestAnimationFrame(ikut);
+    return () => cancelAnimationFrame(id);
+  }, [sasaran]);
+
+  // Satu adegan: bergeser dan berjalan ke tempatnya, bicara, memperagakan,
+  // menjawab pertanyaan, atau pamit
+  useEffect(() => {
+    if (ke < 0) return;
+    let batal = false;
+    const pewaktu = new Set();
+    const gerakan = [];
+    const tunggu = (ms) =>
+      new Promise((ok) => {
+        const id = setTimeout(() => {
+          pewaktu.delete(id);
+          if (!batal) ok();
+        }, ms);
+        pewaktu.add(id);
+      });
+    const geser = (dari, tuju, detik, ubah, ease = HALUS) => {
+      if (abs(tuju - dari) < 0.001) return Promise.resolve();
+      gerakan.push(
+        animate(dari, tuju, { duration: detik, ease, onUpdate: ubah }),
+      );
+      return tunggu(detik * 1000);
+    };
+    const diam = hemat();
+    const k = kucing.current;
+    const s = suara.current;
+    const jalan = async (x, laju = 300) => {
+      const dari = letak.current.x;
+      if (abs(x - dari) < 8) return;
+      if (diam) return taruh(x);
+      k?.pose("jalan", x > dari ? 1 : -1);
+      await geser(
+        dari,
+        x,
+        min(2.6, 0.35 + abs(x - dari) / laju),
+        (n) => taruh(n),
+        [0.32, 0.05, 0.62, 0.95],
+      );
+    };
+    const gulir = async () => {
+      const kk = kotakSasaran(kini.sasaran);
+      if (!kk) return;
+      const tempat = window.innerHeight - BAR - 190;
+      const y =
+        window.scrollY + kk.atas - BAR - max(14, (tempat - kk.tinggi) / 2);
+      const batas = document.documentElement.scrollHeight - window.innerHeight;
+      const tuju = max(0, min(batas, y));
+      if (diam) return lompat(tuju);
+      const jauh = abs(tuju - window.scrollY);
+      if (jauh < 2) return;
+      await geser(window.scrollY, tuju, min(1.7, 0.6 + jauh / 2600), lompat);
+    };
+    // Huruf muncul bersamaan dengan mulut dan suaranya
+    const ucap = async () => {
+      setTampil(true);
+      lewati.current = false;
+      await tunggu(60);
+      const tulis = (n) => {
+        if (terucap.current) terucap.current.textContent = teks.slice(0, n);
+        if (belum.current) belum.current.textContent = teks.slice(n);
+      };
+      tulis(0);
+      if (diam) return tulis(teks.length);
+      let lalu = " ";
+      for (let i = 0; i < teks.length; i++) {
+        if (lewati.current) break;
+        tulis(i + 1);
+        const h = teks[i].toLowerCase();
+        const hidup = /\d/.test(h) ? "aiueo"[h % 5] : h;
+        const bentuk = BENTUK_MULUT[hidup];
+        if (bentuk) {
+          k?.mulut(...bentuk);
+          if (!BENTUK_MULUT[lalu]) {
+            const sisa = teks.slice(i);
+            const akhir = sisa.search(/[.!?]/);
+            s?.suku(hidup, {
+              awal: /[\s]/.test(teks[i - 1] ?? " "),
+              naik: sisa[akhir] === "?" && akhir < 4,
+            });
+          }
+          await tunggu(64);
+        } else if (/[.!?]/.test(h) && /\s/.test(teks[i + 1] ?? " ")) {
+          k?.mulut(0.01);
+          await tunggu(250);
+        } else if (h === ",") {
+          k?.mulut(0.01);
+          await tunggu(140);
+        } else {
+          k?.mulut(/[mbp]/.test(h) ? 0.02 : 0.2);
+          await tunggu(26);
+        }
+        lalu = hidup;
+      }
+      tulis(teks.length);
+      k?.mulut(0);
+    };
+
+    // Pergi sambil dikejar, atau mengejar
+    async function pergi() {
+      const w = badan.current.offsetWidth;
+      const l = window.innerWidth;
+      const arah = Math.random() < 0.5 ? 1 : -1;
+      const luar = arah > 0 ? l + 40 : -w - 40;
+      if (!k || diam) return jalan(luar);
+      const jenis = adeganBerikut();
+      setLain(jenis);
+      await tunggu(140);
+      const t = tokohLain.current;
+      const el = lainEl.current;
+      if (!t || !el) return jalan(luar);
+      const lw = el.offsetWidth;
+      const tempel = (x, y) => {
+        el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      };
+      const lama = max(
+        1.15,
+        abs(luar - letak.current.x) / (l < 640 ? 300 : 560),
+      );
+      const awalX = letak.current.x;
+      const jejak = async () => {
+        for (let i = 0; i < 5; i++) {
+          setDebu((n) => n + 1);
+          await tunggu((lama * 1000) / 5);
+        }
+      };
+
+      if (jenis === "anjing") {
+        const mulai = arah > 0 ? -lw - 30 : l + 30;
+        tempel(mulai, 0);
+        t.pose("buru", arah);
+        s?.guk();
+        k.lirik(-arah, 0);
+        await tunggu(420);
+        k.pose("kaget");
+        s?.kaget();
+        seru("!", 0);
+        await tunggu(950);
+        k.lirik(0, 0);
+        k.pose("lari", arah);
+        s?.teriak();
+        seru(kata("Waaa! Kabur!", "Aaah! Run!"));
+        jejak();
+        const kejar = async () => {
+          await tunggu(180);
+          s?.guk();
+          await geser(
+            mulai,
+            arah > 0 ? l + lw : -lw * 2,
+            lama + 0.75,
+            (x) => tempel(x, -abs(sin(x / 38)) * 12),
+            [0.35, 0, 0.75, 0.85],
+          );
+        };
+        await Promise.all([
+          geser(
+            awalX,
+            luar,
+            lama,
+            (x) => taruh(x, -abs(sin(x / 30)) * 10),
+            [0.4, 0, 0.7, 0.7],
+          ),
+          kejar(),
+        ]);
+        return;
+      }
+
+      // Kepala Oyen, dihitung dari kiri bawah layar
+      const kepala = () => [
+        letak.current.x + w / 2 - lw / 2,
+        letak.current.y - w * 0.98 + lw / 2,
+      ];
+      const dariX = arah > 0 ? -lw - 20 : l + 20;
+      const dariY = -window.innerHeight * 0.62;
+      const datang = (detik, putaran, jari) =>
+        geser(
+          0,
+          1,
+          detik,
+          (n) => {
+            const [hx, hy] = kepala();
+            const m = min(1, n * 1.7);
+            const halus = m * m * (3 - 2 * m);
+            const a = n * PI * 2 * putaran;
+            const x = dariX + (hx + cos(a) * jari * arah * -1 - dariX) * halus;
+            const y = dariY + (hy + sin(a * 1.5) * jari * 0.36 - dariY) * halus;
+            tempel(x, y + sin(n * 40) * 5);
+            t.pose("terbang", -sin(a) * -arah > 0 ? 1 : -1);
+            k.lirik(
+              max(-1, min(1, (x - hx) / 90)),
+              max(-1, min(1, (y - hy) / 90)),
+            );
+          },
+          "linear",
+        );
+
+      if (jenis === "lebah") {
+        s?.dengung(2.4 + lama + 0.6);
+        k.pose("diam");
+        const sapa = datang(2.4, 2, w * 0.62);
+        await tunggu(1100);
+        k.pose("kaget");
+        s?.kaget();
+        seru("!?", 0);
+        await sapa;
+        k.lirik(0, 0);
+        k.pose("lari", arah);
+        t.pose("terbang", arah);
+        s?.teriak();
+        seru(kata("Jangan sengat aku!", "Don't sting me!"));
+        jejak();
+        await geser(
+          awalX,
+          luar + arah * lw,
+          lama + 0.2,
+          (x) => {
+            taruh(x, -abs(sin(x / 30)) * 10);
+            const [hx, hy] = kepala();
+            tempel(hx - arah * w * 0.62, hy + sin(x / 26) * 20);
+          },
+          [0.4, 0, 0.7, 0.7],
+        );
+        await tunggu(150);
+        return;
+      }
+
+      s?.kelip();
+      k.pose("diam");
+      await datang(2.6, 1, w * 0.5);
+      const [hx, hy] = kepala();
+      t.pose("hinggap");
+      k.pose("manja");
+      s?.dengkur();
+      seru("♥", -22);
+      seru("♥", 24);
+      await geser(0, 1, 1.5, (n) =>
+        tempel(
+          hx - cos(n * PI) * w * 0.42 * -arah,
+          hy - w * 0.36 + sin(n * 9) * 6,
+        ),
+      );
+      k.lirik(0, 0);
+      k.pose("kejar", arah);
+      t.pose("terbang", arah);
+      s?.aha();
+      seru(kata("Tunggu, cantik!", "Wait for me!"));
+      await geser(
+        awalX,
+        luar + arah * lw,
+        lama * 1.5,
+        (x) => {
+          taruh(x, -abs(sin(x / 46)) * 40);
+          tempel(
+            x + w / 2 - lw / 2 + arah * w * 0.6,
+            -w * 1.12 + lw / 2 + sin(x / 34) * 30,
+          );
+        },
+        [0.35, 0, 0.75, 0.9],
+      );
+    }
+
+    async function mainkan() {
+      if (pamit) {
+        setTampil(false);
+        k?.pose("terimakasih");
+        await tunggu(300);
+        await ucap();
+        await tunggu(700);
+        setTampil(false);
+        await tunggu(150);
+        await pergi();
+        return onSelesai();
+      }
+      if (tanya) {
+        if (tanya.tahap === "isi") {
+          k?.pose("dengar");
+          await ucap();
+          return;
+        }
+        if (tanya.tahap === "pikir") {
+          k?.pose("pikir");
+          s?.pikir();
+          await tunggu(1500);
+          setTanya({ tahap: "jawab", hasil: jawab(tanya.isi, bahan) });
+          return;
+        }
+        const { pose } = tanya.hasil;
+        if (pose === "bingung") k?.pose("bingung");
+        else {
+          k?.pose("aha");
+          s?.aha();
+          if (pose === "manja") seru("♥", 12);
+          await tunggu(650);
+          k?.pose(pose === "aha" ? "jelaskan" : pose);
+        }
+        await ucap();
+        return;
+      }
+      setTampil(false);
+      const { sisi } = kini;
+      setArahGelembung(sisi);
+      await Promise.all([gulir(), jalan(xSisi(sisi))]);
+      const arah = sisi === "kanan" ? -1 : 1;
+      k?.pose(kini.pose, arah);
+      ucap();
+      await kini.aksi?.({
+        tunggu,
+        pose: (nama) => k?.pose(nama, arah),
+        peraga: onPeraga,
+        tema: onTema,
+        tekan: (p) => document.querySelector(p)?.click(),
+        tombol: (p, key) =>
+          document.querySelector(p)?.dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key,
+              bubbles: true,
+              cancelable: true,
+            }),
+          ),
+      });
+    }
+    mainkan();
+    return () => {
+      batal = true;
+      pewaktu.forEach(clearTimeout);
+      gerakan.forEach((g) => g.stop());
+      k?.mulut(0);
+    };
+  }, [
+    ke,
+    kini,
+    pamit,
+    teks,
+    tanya,
+    bahan,
+    kata,
+    langkah,
+    onPeraga,
+    onTema,
+    onSelesai,
+    seru,
+    taruh,
+    xSisi,
+  ]);
+
+  // Fokusnya pindah ke tombol atau kolom yang sedang dibutuhkan
+  useEffect(() => {
+    if (!tampil) return;
+    const tuju = tanya?.tahap === "isi" ? kolom.current : lanjut.current;
+    tuju?.focus({ preventScroll: true });
+  }, [tampil, tanya, ke]);
+
+  const akhiri = useCallback(() => {
+    setTanya(null);
+    setKe(langkah.length);
+  }, [langkah]);
+  useEffect(() => {
+    const esc = (e) => {
+      if (e.key !== "Escape") return;
+      if (tanya) setTanya(null);
+      else akhiri();
+    };
+    const ubah = () => taruh(xSisi(kini?.sisi ?? "tengah"));
+    window.addEventListener("keydown", esc);
+    window.addEventListener("resize", ubah);
+    return () => {
+      window.removeEventListener("keydown", esc);
+      window.removeEventListener("resize", ubah);
+    };
+  }, [akhiri, kini, tanya, taruh, xSisi]);
+
+  // Dicolek: geli dulu, lalu manja, dan kaget kalau keseringan
+  const colek = () => {
+    if (ke < 0 || lain) return;
+    const c = colekan.current;
+    const t = Date.now();
+    c.n = t - c.waktu < 2600 ? c.n + 1 : 1;
+    c.waktu = t;
+    const k = kucing.current;
+    const s = suara.current;
+    navigator.vibrate?.(12);
+    if (c.n % 6 === 0) {
+      k?.sela("kaget", 0.9);
+      s?.meong();
+      seru(kata("Hei, sudah!", "Hey, enough!"));
+    } else if (c.n % 3 === 0) {
+      k?.sela("manja", 1.5);
+      s?.dengkur();
+      seru("♥", -20);
+      seru("♥", 22);
+    } else {
+      k?.sela("geli", 1.15);
+      s?.geli();
+      seru(kata("Hihi, geli!", "Hehe, that tickles!"), (c.n % 2) * 26 - 13);
+    }
+  };
+  const kirim = (isi) => {
+    if (!isi.trim()) return kolom.current?.focus();
+    setKetikan("");
+    setTanya({ tahap: "pikir", isi });
+  };
+  const gantiBisu = () => {
+    ingat("reka-oyen-bisu", bisu ? "tidak" : "ya");
+    suara.current?.bisu(!bisu);
+    setBisu(!bisu);
+  };
+
+  const terakhir = ke === langkah.length - 1;
+  const kanan = arahGelembung === "kanan";
+  const hasil = tanya?.hasil;
+  const maju = max(0, min(ke + 1, langkah.length));
+  return (
+    <motion.div
+      ref={layar}
+      role="dialog"
+      aria-label={kata("Mode tutor", "Guided tour")}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      className="fixed inset-0 z-[60] touch-none overflow-hidden text-tinta select-none"
+    >
+      {/* Di luar sorotan halamannya digelapkan. Tanpa sasaran, gelap semuanya. */}
+      <div
+        aria-hidden="true"
+        className={`absolute inset-0 bg-tinta/55 transition-opacity duration-300 ${sasaran ? "opacity-0" : "opacity-100"}`}
+      />
+      <div
+        ref={sorot}
+        aria-hidden="true"
+        className="absolute top-0 left-0 rounded-2xl opacity-0 shadow-[0_0_0_3px_#ffc83f,0_0_0_200vmax_rgb(31_27_29/0.55)]"
+      />
+
+      <div className="absolute inset-x-0 top-0 z-10 flex h-[60px] items-center gap-3 bg-white px-4 shadow-[0_2px_14px_rgb(31_27_29/0.2)] md:gap-4 md:px-6">
+        <span className="font-bold whitespace-nowrap max-[380px]:hidden">
+          {kata("Mode tutor", "Guided tour")}
+        </span>
+        <span
+          role="progressbar"
+          aria-label={kata("Kemajuan", "Progress")}
+          aria-valuemin={0}
+          aria-valuemax={langkah.length}
+          aria-valuenow={maju}
+          className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-garis"
+        >
+          <span
+            className="block h-full rounded-full bg-ceri transition-[width] duration-500"
+            style={{ width: `${(maju / langkah.length) * 100}%` }}
+          />
+        </span>
+        <button
+          type="button"
+          onClick={gantiBisu}
+          aria-pressed={bisu}
+          aria-label={
+            bisu
+              ? kata("Nyalakan suara Oyen", "Unmute Oyen")
+              : kata("Matikan suara Oyen", "Mute Oyen")
+          }
+          className={`px-3! ${TAUTAN} ${FOKUS}`}
+        >
+          {bisu ? (
+            <VolumeX aria-hidden="true" size={20} />
+          ) : (
+            <Volume2 aria-hidden="true" size={20} />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={akhiri}
+          disabled={pamit}
+          className={`disabled:opacity-50 ${TAUTAN} ${FOKUS}`}
+        >
+          <X aria-hidden="true" size={18} />
+          <span className="max-sm:hidden">
+            {kata("Akhiri sesi tutor", "End the tour")}
+          </span>
+          <span className="sm:hidden">{kata("Akhiri", "End")}</span>
+        </button>
+      </div>
+
+      {lain && (
+        <div
+          key={lain}
+          ref={lainEl}
+          aria-hidden="true"
+          className={`pointer-events-none absolute bottom-0 left-0 will-change-transform ${lain === "anjing" ? "w-37 md:w-62" : "w-17 md:w-26"}`}
+          style={{ transform: "translate3d(0, -300vh, 0)" }}
+        >
+          <canvas
+            className={`block w-full ${lain === "anjing" ? "aspect-[1/1.15]" : "aspect-square"}`}
+          />
+        </div>
+      )}
+
+      <div
+        ref={badan}
+        className="absolute bottom-(--papan,0px) left-0 w-33 transition-[bottom] duration-200 will-change-transform md:w-56"
+        style={{ transform: "translate3d(0, -200vh, 0)" }}
+      >
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-[24%] bottom-[5%] h-[6%] rounded-[50%] bg-black/30 blur-[5px]"
+        />
+        <button
+          type="button"
+          onClick={colek}
+          aria-label={kata("Colek Oyen", "Poke Oyen")}
+          className="relative block w-full cursor-pointer rounded-[40%] outline-none focus-visible:ring-3 focus-visible:ring-kuning"
+        >
+          {gambar ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src="/tutor/oyen.webp" alt="" className="w-full" />
+          ) : (
+            <canvas ref={kanvas} className="block aspect-[1/1.15] w-full" />
+          )}
+        </button>
+        {debu > 0 && <Debu key={debu} />}
+        <AnimatePresence mode="wait">
+          {tampil && (
+            <motion.div
+              key={ke}
+              initial={{ opacity: 0, scale: 0.8, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{
+                opacity: 0,
+                scale: 0.92,
+                transition: { duration: 0.12 },
+              }}
+              transition={{ type: "spring", stiffness: 340, damping: 24 }}
+              className={`absolute bottom-5 flex w-[calc(100vw-9.75rem)] max-w-88 flex-col rounded-2xl bg-white p-3.5 text-[15px] leading-snug shadow-[0_14px_36px_-10px_rgb(31_27_29/0.55)] md:bottom-16 md:p-5 md:text-lg md:leading-snug ${
+                kanan
+                  ? "right-full origin-bottom-right max-md:-mr-2"
+                  : "left-full origin-bottom-left max-md:-ml-2"
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`absolute bottom-12 size-4 rotate-45 bg-white ${kanan ? "-right-1.5" : "-left-1.5"}`}
+              />
+              {tanya?.tahap === "pikir" ? (
+                <>
+                  <Titik />
+                  <span role="status" className="sr-only">
+                    {kata("Oyen sedang berpikir", "Oyen is thinking")}
+                  </span>
+                </>
+              ) : (
+                // Tulisan yang belum diucapkan menahan ukuran gelembungnya.
+                // Ditekan: langsung tampil semua.
+                <p
+                  key={teks}
+                  className="relative"
+                  onClick={() => {
+                    lewati.current = true;
+                  }}
+                >
+                  <span className="sr-only" aria-live="polite">
+                    {teks}
+                  </span>
+                  <span aria-hidden="true">
+                    <span ref={terucap} />
+                    <span ref={belum} className="opacity-0">
+                      {teks}
+                    </span>
+                  </span>
+                </p>
+              )}
+
+              {tanya?.tahap === "isi" && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    kirim(ketikan);
+                  }}
+                  className="mt-3"
+                >
+                  <div className="flex gap-2">
+                    <input
+                      ref={kolom}
+                      value={ketikan}
+                      onChange={(e) => setKetikan(e.target.value)}
+                      maxLength={80}
+                      enterKeyHint="search"
+                      autoComplete="off"
+                      aria-label={kata("Pertanyaanmu", "Your question")}
+                      placeholder={kata("Misalnya: jawa", "E.g. flowers")}
+                      className={`min-h-11 w-full min-w-0 flex-1 rounded-xl border-[1.5px] border-tepi px-3 text-base select-text placeholder:text-redup ${FOKUS}`}
+                    />
+                    <button
+                      type="submit"
+                      aria-label={kata("Cari", "Search")}
+                      className={`min-h-11! px-3! ${TOMBOL_KECIL} ${FOKUS}`}
+                    >
+                      <Search aria-hidden="true" size={19} />
+                    </button>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {[
+                      kata("Tema bunga", "Flowers"),
+                      kata("Harga", "Price"),
+                      kata("Cara bayar", "How to order"),
+                    ].map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => kirim(c)}
+                        className={`min-h-9 cursor-pointer rounded-full bg-ceri-muda px-3 text-sm font-semibold text-ceri ${FOKUS}`}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setTanya(null)}
+                    className={`mt-2 w-full ${TAUTAN} ${FOKUS}`}
+                  >
+                    {kata("Kembali ke tur", "Back to the tour")}
+                  </button>
+                </form>
+              )}
+
+              {hasil && (
+                <>
+                  {hasil.tema?.length > 0 && (
+                    <ul className="mt-3 grid grid-cols-3 gap-2">
+                      {hasil.tema.map((t) => (
+                        <li key={t.id}>
+                          <Link
+                            href={`/tema/${t.id}`}
+                            className={`block text-center ${FOKUS}`}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="block overflow-hidden rounded-lg"
+                            >
+                              <Sampul
+                                tema={t}
+                                wanita="Naya"
+                                pria="Raka"
+                                tanggal={TANGGAL_CONTOH}
+                              />
+                            </span>
+                            <span className="mt-1 block truncate text-xs font-bold md:text-sm">
+                              {t.nama}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <div className="mt-3 flex flex-wrap gap-2 empty:hidden">
+                    {hasil.tombol?.map((t) =>
+                      t.href ? (
+                        <Link
+                          key={t.label}
+                          href={t.href}
+                          className={`flex-1 whitespace-nowrap ${TAUTAN} ${FOKUS}`}
+                        >
+                          {t.label}
+                        </Link>
+                      ) : (
+                        <button
+                          key={t.label}
+                          type="button"
+                          onClick={() => {
+                            setTanya(null);
+                            setKe(langkah.findIndex((x) => x.id === t.langkah));
+                          }}
+                          className={`flex-1 whitespace-nowrap ${TAUTAN} ${FOKUS}`}
+                        >
+                          {t.label}
+                        </button>
+                      ),
+                    )}
+                    {hasil.chat && (
+                      <button
+                        type="button"
+                        onClick={onChat}
+                        className={`flex-1 ${TAUTAN} ${FOKUS}`}
+                      >
+                        {kata("Chat admin", "Chat with us")}
+                      </button>
+                    )}
+                  </div>
+                  <div className="mt-2 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setTanya(null)}
+                      className={`flex-1 px-2! ${TAUTAN} ${FOKUS}`}
+                    >
+                      {kata("Lanjut tur", "Tour")}
+                    </button>
+                    <button
+                      ref={lanjut}
+                      type="button"
+                      onClick={() => setTanya({ tahap: "isi" })}
+                      className={`min-h-11! flex-1 px-2! ${TOMBOL_KECIL} ${FOKUS}`}
+                    >
+                      {kata("Tanya lagi", "Ask more")}
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {!pamit && !tanya && (
+                <div className="mt-3 flex items-center gap-2">
+                  {ke > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setKe(ke - 1)}
+                      aria-label={kata("Sebelumnya", "Back")}
+                      className={`px-3! ${TAUTAN} ${FOKUS}`}
+                    >
+                      <ArrowLeft aria-hidden="true" size={19} />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setTanya({ tahap: "isi" })}
+                    aria-label={kata("Tanya Oyen", "Ask Oyen")}
+                    className={`px-3! ${TAUTAN} ${FOKUS}`}
+                  >
+                    <MessageCircleQuestion aria-hidden="true" size={20} />
+                    <span className="max-md:hidden">
+                      {kata("Tanya", "Ask")}
+                    </span>
+                  </button>
+                  <button
+                    ref={lanjut}
+                    type="button"
+                    onClick={() => setKe(ke + 1)}
+                    className={`min-h-11! flex-1 px-3! ${TOMBOL_KECIL} ${FOKUS}`}
+                  >
+                    {terakhir
+                      ? kata("Selesai", "Finish")
+                      : ke === 0
+                        ? kata("Ayo mulai", "Let's go")
+                        : kata("Lanjut", "Next")}
+                    {!terakhir && <ArrowRight aria-hidden="true" size={19} />}
+                  </button>
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+      {seruan.map((p) => (
+        <Seruan
+          key={p.id}
+          isi={p.isi}
+          x={p.x}
+          kiri={p.kiri}
+          atas={p.atas}
+          onHabis={() => setSeruan((lama) => lama.filter((x) => x.id !== p.id))}
+        />
+      ))}
+    </motion.div>
+  );
+}

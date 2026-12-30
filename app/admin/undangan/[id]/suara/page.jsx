@@ -4,7 +4,7 @@ import { wajibAdmin } from "@/lib/akun";
 import { ambilPesanSuara, ambilTambahan } from "@/lib/pengguna";
 import { SITUS_TAMU } from "@/lib/supabase";
 
-export const metadata = { title: "Pesan suara, Admin Reka" };
+export const metadata = { title: "RekaVoice, Admin Reka" };
 
 export default async function Halaman({ params, searchParams }) {
   await wajibAdmin();

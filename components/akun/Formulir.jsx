@@ -4,7 +4,12 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { FOKUS, TAUTAN, TOMBOL_UTAMA } from "@/components/landing/gaya";
+import {
+  FOKUS,
+  TAUTAN,
+  TAUTAN_TEKS,
+  TOMBOL_UTAMA,
+} from "@/components/landing/gaya";
 import Halaman from "./Halaman";
 import IkonGoogle from "./IkonGoogle";
 import {
@@ -170,7 +175,8 @@ function Penyedia({ lanjut, atau }) {
 const denganLanjut = (jalur, lanjut) =>
   lanjut ? `${jalur}?lanjut=${encodeURIComponent(lanjut)}` : jalur;
 
-export function FormMasuk({ lanjut, pesan }) {
+// google: tombolnya hanya tampil kalau masuk dengan Google sudah diaktifkan
+export function FormMasuk({ lanjut, pesan, google }) {
   const [hasil, kirim] = useActionState(masuk, {});
   return (
     <Halaman
@@ -183,7 +189,9 @@ export function FormMasuk({ lanjut, pesan }) {
           <Kotak>{PESAN[pesan]}</Kotak>
         </div>
       )}
-      <Penyedia lanjut={lanjut} atau="atau pakai email atau WhatsApp" />
+      {google && (
+        <Penyedia lanjut={lanjut} atau="atau pakai email atau WhatsApp" />
+      )}
       <form action={kirim} className="flex flex-col gap-4 pendek:gap-3">
         <input type="hidden" name="lanjut" value={lanjut} />
         <Kolom
@@ -247,7 +255,7 @@ function CekEmail({ email, lanjut }) {
   );
 }
 
-export function FormDaftar({ lanjut }) {
+export function FormDaftar({ lanjut, google }) {
   const [hasil, kirim] = useActionState(daftar, {});
 
   if (hasil.terkirim)
@@ -259,7 +267,7 @@ export function FormDaftar({ lanjut }) {
       judul="Buat akun dulu."
       ket="Gratis. Bayar nanti, saat undangannya siap disebar."
     >
-      <Penyedia lanjut={lanjut} atau="atau pakai email" />
+      {google && <Penyedia lanjut={lanjut} atau="atau pakai email" />}
       <form action={kirim} className="flex flex-col gap-4 pendek:gap-3">
         <input type="hidden" name="lanjut" value={lanjut} />
         <Kolom
@@ -281,6 +289,25 @@ export function FormDaftar({ lanjut }) {
         />
         {hasil.galat && <Kotak galat>{hasil.galat}</Kotak>}
         <Tombol menunggu="Membuat akun">Daftar</Tombol>
+        <p className="text-[15px] text-tinta/75">
+          Dengan mendaftar, kamu setuju dengan{" "}
+          <Link
+            href="/ketentuan"
+            target="_blank"
+            className={`${TAUTAN_TEKS} ${FOKUS}`}
+          >
+            ketentuan
+          </Link>{" "}
+          dan{" "}
+          <Link
+            href="/privasi"
+            target="_blank"
+            className={`${TAUTAN_TEKS} ${FOKUS}`}
+          >
+            privasi
+          </Link>{" "}
+          Reka.
+        </p>
       </form>
       <p className="mt-3 pendek:mt-1.5">
         Sudah punya akun?{" "}

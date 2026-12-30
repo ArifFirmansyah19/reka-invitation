@@ -35,6 +35,7 @@ function hentikanBingkai() {
 // atur(), jadi yang langsung membuka halaman lain tidak tiba-tiba dengar musik.
 export function PenyediaMusik({ children }) {
   const alamat = usePathname();
+  const en = alamat === "/en";
   const [info, setInfo] = useState(() => terakhir);
   const [alamatLama, setAlamatLama] = useState(alamat);
   const musik = useMusik({
@@ -67,7 +68,7 @@ export function PenyediaMusik({ children }) {
   return (
     <Konteks value={{ ...musik, lagu: info.lagu, atur: setInfo }}>
       {children}
-      {(info.lagu || alamat === "/") && (
+      {(info.lagu || alamat === "/" || en) && (
         <button
           type="button"
           data-musik
@@ -95,7 +96,13 @@ export function PenyediaMusik({ children }) {
             {!musik.nyala && <path d="M2 2l16 16" />}
           </svg>
           <span className="max-2xl:sr-only">
-            {musik.nyala ? "Matikan musik" : "Putar musik"}
+            {musik.nyala
+              ? en
+                ? "Stop music"
+                : "Matikan musik"
+              : en
+                ? "Play music"
+                : "Putar musik"}
           </span>
         </button>
       )}

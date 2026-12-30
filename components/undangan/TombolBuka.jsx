@@ -9,6 +9,7 @@ const KAPSUL =
 export default function TombolBuka({
   sebagai: Wadah = "button",
   className = "",
+  teks = "Buka undangan",
   ...lain
 }) {
   return (
@@ -18,7 +19,7 @@ export default function TombolBuka({
       {...lain}
     >
       <Mail aria-hidden="true" size={20} className="shrink-0" />
-      Buka undangan
+      {teks}
     </Wadah>
   );
 }

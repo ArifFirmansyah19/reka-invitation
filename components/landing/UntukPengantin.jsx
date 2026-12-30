@@ -8,42 +8,68 @@ import {
   useInView,
   useReducedMotion,
 } from "motion/react";
+import { useKata } from "@/lib/bahasa";
 import Ringkas from "./Ringkas";
 import { JUDUL, WADAH } from "./gaya";
 
 // Contoh saja. Angka dan namanya tidak diambil dari pelanggan sungguhan.
-const TAMU = [
+const tamuContoh = (kata) => [
   {
     nama: "Tante Mira",
     hadir: true,
-    pesan: "Selamat ya, semoga rukun selalu.",
+    pesan: kata("Selamat ya, semoga rukun selalu.", "Wishing you both joy."),
   },
-  { nama: "Dimas", hadir: true, pesan: "Akhirnya! Sampai ketemu di sana." },
-  { nama: "Bu Ratih", hadir: false, pesan: "Maaf belum bisa, doa dari jauh." },
-  { nama: "Om Hendra", hadir: true, pesan: "Kami sekeluarga pasti datang." },
-  { nama: "Lala", hadir: true, pesan: "Aku siapkan tisu dari sekarang." },
+  {
+    nama: "Dimas",
+    hadir: true,
+    pesan: kata("Akhirnya! Sampai ketemu di sana.", "Finally! See you there."),
+  },
+  {
+    nama: "Bu Ratih",
+    hadir: false,
+    pesan: kata("Maaf belum bisa, doa dari jauh.", "Sorry, sending love."),
+  },
+  {
+    nama: "Om Hendra",
+    hadir: true,
+    pesan: kata("Kami sekeluarga pasti datang.", "The whole family is coming."),
+  },
+  {
+    nama: "Lala",
+    hadir: true,
+    pesan: kata("Aku siapkan tisu dari sekarang.", "Bringing tissues already."),
+  },
 ];
 const JEDA = 2200;
 const TAMPIL = 3;
 
-const DAPAT = [
+const dapat = (kata) => [
   {
     Ikon: Send,
-    judul: "Kirim lewat WhatsApp",
-    hp: "Nama tiap tamu terisi sendiri.",
-    ket: "Unggah daftar tamu dari Excel, nama mereka terisi sendiri di pesan dan undangannya.",
+    judul: kata("Kirim lewat WhatsApp", "Send it on WhatsApp"),
+    hp: kata("Nama tiap tamu terisi sendiri.", "Each guest sees their name."),
+    ket: kata(
+      "Unggah daftar tamu dari Excel, nama mereka terisi sendiri di pesan dan undangannya.",
+      "Upload your guest list from Excel. Names fill in by themselves in the message and the invitation.",
+    ),
   },
   {
     Ikon: UserCheck,
-    judul: "Lihat siapa yang hadir",
-    hp: "Jumlahnya langsung terhitung.",
-    ket: "Jawaban tamu masuk ke akunmu, jumlahnya langsung terhitung untuk katering.",
+    judul: kata("Lihat siapa yang hadir", "See who is coming"),
+    hp: kata("Jumlahnya langsung terhitung.", "Counted for you."),
+    ket: kata(
+      "Jawaban tamu masuk ke akunmu, jumlahnya langsung terhitung untuk katering.",
+      "Replies land in your account, already counted for your caterer.",
+    ),
   },
   {
     Ikon: MessageCircleHeart,
-    judul: "Simpan semua doa",
-    hp: "Ucapan terkumpul di satu tempat.",
-    ket: "Ucapan mereka terkumpul di satu tempat, bisa dibaca lagi kapan saja.",
+    judul: kata("Simpan semua doa", "Keep every wish"),
+    hp: kata("Ucapan terkumpul di satu tempat.", "All in one place."),
+    ket: kata(
+      "Ucapan mereka terkumpul di satu tempat, bisa dibaca lagi kapan saja.",
+      "Their messages stay in one place, to read again anytime.",
+    ),
   },
 ];
 
@@ -58,6 +84,8 @@ const Angka = ({ nilai, nama }) => (
 
 // Jawaban tamu masuk satu per satu, dan angkanya ikut bertambah
 function Peraga() {
+  const kata = useKata();
+  const TAMU = tamuContoh(kata);
   const ref = useRef(null);
   const terlihat = useInView(ref, { amount: 0.4 });
   const diam = useReducedMotion();
@@ -81,13 +109,16 @@ function Peraga() {
       <div className="flex items-center justify-between gap-3">
         <p className="text-lg font-bold">Naya &amp; Raka</p>
         <p className="rounded bg-kabut px-2 py-0.5 text-sm text-redup">
-          Contoh tampilan
+          {kata("Contoh tampilan", "Sample")}
         </p>
       </div>
       <div className="mt-4 grid grid-cols-3 gap-4 rounded-xl bg-biru-muda p-4 text-biru-gelap">
-        <Angka nilai={hadir} nama="akan hadir" />
-        <Angka nilai={9 + urut - (hadir - 118)} nama="belum bisa" />
-        <Angka nilai={240 + urut} nama="kali dibuka" />
+        <Angka nilai={hadir} nama={kata("akan hadir", "coming")} />
+        <Angka
+          nilai={9 + urut - (hadir - 118)}
+          nama={kata("belum bisa", "not coming")}
+        />
+        <Angka nilai={240 + urut} nama={kata("kali dibuka", "opens")} />
       </div>
       <div className="relative mt-4 h-57 overflow-hidden">
         <AnimatePresence initial={false}>
@@ -114,7 +145,9 @@ function Peraga() {
                 <span
                   className={`shrink-0 rounded px-2 py-0.5 text-sm font-bold ${t.hadir ? "bg-hijau-muda text-hijau-tua" : "bg-kabut text-redup"}`}
                 >
-                  {t.hadir ? "Hadir" : "Belum bisa"}
+                  {t.hadir
+                    ? kata("Hadir", "Coming")
+                    : kata("Belum bisa", "Can't")}
                 </span>
               </motion.div>
             );
@@ -127,6 +160,7 @@ function Peraga() {
 
 // Yang didapat pengantin setelah undangannya disebar
 export default function UntukPengantin() {
+  const kata = useKata();
   return (
     <section aria-labelledby="judul-pengantin" className="bg-biru-lembut">
       <div
@@ -134,10 +168,10 @@ export default function UntukPengantin() {
       >
         <div>
           <h2 id="judul-pengantin" className={JUDUL}>
-            Siapa saja yang bakal datang?
+            {kata("Siapa saja yang bakal datang?", "So, who is coming?")}
           </h2>
           <ul className="mt-10 grid gap-6">
-            {DAPAT.map(({ Ikon, judul, hp, ket }) => (
+            {dapat(kata).map(({ Ikon, judul, hp, ket }) => (
               <li key={judul} className="flex gap-4">
                 <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-biru-gelap text-white">
                   <Ikon aria-hidden="true" size={22} />

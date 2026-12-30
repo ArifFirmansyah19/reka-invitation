@@ -12,6 +12,9 @@ export default async function BayarTambahan({ untuk, id }) {
   const d = await ambilTambahan(untuk, id);
   if (!d) notFound();
   if (!d[untuk] || d.termasuk) redirect(`/user/undangan/${d.id}/${untuk}`);
+  // Selama undangannya belum lunas, semuanya dibayar sekaligus di checkout
+  if (untuk !== "naik" && !d.induk_lunas)
+    redirect(`/user/undangan/${d.id}/bayar`);
   const u = {
     id: d.id,
     pasangan: d.pasangan,
@@ -20,7 +23,7 @@ export default async function BayarTambahan({ untuk, id }) {
       nomor: d.nomor,
       harga: d.harga,
       ket: d.naik
-        ? `Selisih ke kelas ${d.naik.kelas}. Setelah lunas, temanya berganti ke ${d.naik.tema_nama}.`
+        ? `Selisih ke paket ${d.naik.kelas}. Setelah lunas, temanya berganti ke ${d.naik.tema_nama}.`
         : "",
       lunas_pada: d[untuk].lunas_pada,
       status: d.batal ? "batal" : "",

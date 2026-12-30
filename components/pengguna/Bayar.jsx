@@ -1,19 +1,35 @@
 "use client";
 
-import { ArrowLeft, Check, Copy, ImageUp } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  ImageUp,
+  Mail,
+  MessageCircle,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Status } from "@/components/admin/Bagian";
 import { FormAksi, Kolom } from "@/components/admin/Formulir";
 import { KOLOM, gayaTombol } from "@/components/admin/gaya";
 import { unggahFoto } from "@/components/admin/unggah";
-import { FOKUS, TAUTAN } from "@/components/landing/gaya";
+import { Berhasil } from "@/components/coba/SimpanDraf";
+import { FOKUS, TAUTAN, TAUTAN_TEKS } from "@/components/landing/gaya";
 import { HargaCoret } from "@/components/HargaTema";
+import { tautanWhatsApp } from "@/lib/kontak";
 import { rupiah } from "@/lib/paket";
+import {
+  barisTagihan,
+  suratInvoice,
+  totalTagihan,
+  tulisInvoice,
+} from "@/lib/tagihan";
 import { TAMBAHAN } from "@/lib/tambahan";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
-import KodePromo from "./KodePromo";
+import Tahap from "./Tahap";
 import { kirimBukti } from "./aksi";
+import { kurangIsi } from "./langkah";
 
 const JUDUL = "text-xl font-bold tracking-[-0.02em]";
 const KARTU = "rounded-2xl bg-white p-5 lg:rounded lg:border lg:border-garis";
@@ -82,7 +98,7 @@ const Tujuan = ({ r, alamatFoto }) => (
   </li>
 );
 
-function KirimBukti({ u, rekening, untuk }) {
+function KirimBukti({ u, jumlah, rekening, untuk }) {
   const [foto, setFoto] = useState(null);
   const [proses, setProses] = useState(false);
   const [kabar, setKabar] = useState("");
@@ -109,7 +125,7 @@ function KirimBukti({ u, rekening, untuk }) {
       <h2 className={JUDUL}>Kirim bukti bayar</h2>
       <input type="hidden" name="id" value={u.id} />
       <input type="hidden" name="untuk" value={untuk} />
-      <input type="hidden" name="jumlah" value={u.pesanan.harga} />
+      <input type="hidden" name="jumlah" value={jumlah} />
       <input type="hidden" name="bukti" value={foto?.berkas ?? ""} />
       <label
         className={`mt-4 grid cursor-pointer place-items-center gap-2 rounded-xl border-2 border-dashed border-tepi p-5 text-center font-semibold outline-offset-3 focus-within:outline-3 focus-within:outline-ceri ${foto ? "" : "min-h-40"}`}
@@ -161,10 +177,102 @@ function KirimBukti({ u, rekening, untuk }) {
   );
 }
 
+// Sesudah bukti dikirim: tanda berhasil, invoice, dan yang bisa dikerjakan
+// sambil menunggu
+function Selesai({ u, baris, invoice, lunas, kontak }) {
+  const { nomor } = u.pesanan;
+  const isi = tulisInvoice({
+    pasangan: u.pasangan,
+    nomor,
+    baris,
+    lunas,
+    alamat: invoice.alamat,
+  });
+  const kurang = kurangIsi(u.isi).map(([nama]) => nama);
+  const perluDrive =
+    lunas && baris.find((b) => b.id === "booth" || b.id === "suara");
+  return (
+    <section className={`${KARTU} text-center`}>
+      <Berhasil />
+      <h1 className="mt-2 text-[28px] leading-tight font-bold tracking-[-0.03em] text-balance">
+        {lunas ? "Pembayaranmu diterima" : "Pesananmu sudah masuk"}
+      </h1>
+      <p className="mx-auto mt-2 max-w-[42ch] text-pretty text-redup">
+        {lunas
+          ? `Pesanan no. ${nomor} sudah lunas. Terima kasih!`
+          : `Pesanan no. ${nomor}. Admin mengecek pembayaranmu, biasanya di hari yang sama.`}
+      </p>
+      <div className="mx-auto mt-5 grid max-w-sm gap-2.5">
+        {perluDrive ? (
+          <Link
+            href={`/user/undangan/${u.id}/${perluDrive.id}`}
+            className={gayaTombol("utama")}
+          >
+            Atur {perluDrive.nama}
+          </Link>
+        ) : (
+          <Link href={`/user/undangan/${u.id}`} className={gayaTombol("utama")}>
+            {kurang.length && u.pesanan.cara !== "admin"
+              ? "Lengkapi isi undangan"
+              : "Buka undangan saya"}
+          </Link>
+        )}
+        {invoice.ke.includes("wa") && invoice.whatsapp && (
+          <a
+            href={tautanWhatsApp(invoice.whatsapp, isi)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={gayaTombol("garis")}
+          >
+            <MessageCircle aria-hidden="true" size={19} />
+            Kirim invoice ke WhatsApp saya
+          </a>
+        )}
+        {invoice.ke.includes("email") && invoice.email && (
+          <a
+            href={suratInvoice(invoice.email, nomor, isi)}
+            className={gayaTombol("garis")}
+          >
+            <Mail aria-hidden="true" size={19} />
+            Kirim invoice ke email saya
+          </a>
+        )}
+        <Link
+          href={`/invoice/${nomor}`}
+          target="_blank"
+          className={gayaTombol("garis")}
+        >
+          Lihat invoice
+        </Link>
+      </div>
+      {!lunas && kontak.length > 0 && (
+        <p className="mt-5 text-redup">
+          Mau lebih cepat?{" "}
+          {kontak.map((k, i) => (
+            <span key={k.href}>
+              {i > 0 && ", "}
+              <a
+                href={k.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${TAUTAN_TEKS} ${FOKUS}`}
+              >
+                Kabari {k.nama}
+              </a>
+            </span>
+          ))}
+        </p>
+      )}
+    </section>
+  );
+}
+
 // untuk: "undangan", "booth", atau "suara". Tagihan tambahan tidak punya invoice
-// sendiri.
+// sendiri. tagihan dan invoice hanya ada untuk undangan.
 export default function Bayar({
   u,
+  tagihan,
+  invoice,
   rekening,
   foto,
   alamatFoto,
@@ -173,10 +281,14 @@ export default function Bayar({
 }) {
   const tambahan = TAMBAHAN[untuk]?.nama;
   const { pesanan, pembayaran } = u;
+  const baris = barisTagihan(tagihan, pesanan.paket_nama);
+  const jumlah = tambahan ? pesanan.harga : totalTagihan(tagihan);
+  const hemat = (pesanan.harga_normal ?? pesanan.harga) - pesanan.harga;
   const lunas = Boolean(pesanan.lunas_pada);
   const terakhir = pembayaran[0];
   const dicek = !lunas && terakhir?.status === "menunggu";
   const bisaBayar = !lunas && !dicek && pesanan.status !== "batal";
+  const selesai = !tambahan && (lunas || dicek);
   return (
     <>
       <Link
@@ -186,16 +298,30 @@ export default function Bayar({
         <ArrowLeft aria-hidden="true" size={18} />
         {tambahan ? `Kembali ke ${tambahan}` : "Kembali ke undangan"}
       </Link>
+      {!tambahan && pesanan.status !== "batal" && (
+        <Tahap kini={selesai ? 2 : 1} />
+      )}
+      {selesai && (
+        <div className="mb-4">
+          <Selesai
+            u={u}
+            baris={baris}
+            invoice={invoice}
+            lunas={lunas}
+            kontak={kontak}
+          />
+        </div>
+      )}
       <section className="rounded-3xl bg-ceri-tua p-5 text-white lg:rounded-lg lg:p-7">
         <h1 className="text-white/85">
           {tambahan
             ? `${tambahan} untuk undangan ${u.pasangan}`
-            : `Undangan ${u.pasangan}, kelas ${pesanan.paket_nama}`}
+            : `Total pesanan ${u.pasangan}`}
         </h1>
         <p className="mt-1 text-4xl font-extrabold tracking-[-0.035em]">
           <HargaCoret
-            normal={pesanan.harga_normal ?? pesanan.harga}
-            harga={pesanan.harga}
+            normal={jumlah + hemat}
+            harga={jumlah}
             redup="text-white/80"
             susun
           />
@@ -203,8 +329,18 @@ export default function Bayar({
         {pesanan.promo_nama && (
           <p className="mt-1">Promo {pesanan.promo_nama}</p>
         )}
+        {baris.length > 1 && (
+          <ul className="mt-3 max-w-sm border-t border-white/25 pt-2.5">
+            {baris.map((b) => (
+              <li key={b.id} className="flex justify-between gap-4 py-0.5">
+                <span>{b.nama}</span>
+                <span className="tabular-nums">{rupiah(b.harga)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
         {pesanan.ket && <p className="mt-1">{pesanan.ket}</p>}
-        <p className="mt-2 text-lg font-semibold">
+        <p className={`mt-2 text-lg font-semibold ${selesai ? "hidden" : ""}`}>
           {lunas
             ? "Sudah lunas. Terima kasih!"
             : dicek
@@ -224,11 +360,13 @@ export default function Bayar({
         </p>
       )}
 
-      {bisaBayar && !tambahan && !pesanan.khusus && (
-        <KodePromo
-          id={u.id}
-          terpasang={pesanan.promo_nama && pesanan.kode_promo}
-        />
+      {bisaBayar && !tambahan && (
+        <Link
+          href={`/user/undangan/${u.id}/bayar?langkah=pesanan`}
+          className={`mt-3 ${TAUTAN} ${FOKUS}`}
+        >
+          Ubah pesanan
+        </Link>
       )}
       {bisaBayar && rekening.length === 0 && (
         <p className={`mt-4 ${KARTU}`}>
@@ -247,41 +385,32 @@ export default function Bayar({
                 ))}
               </ul>
             </section>
-            <KirimBukti u={u} rekening={rekening} untuk={untuk} />
+            <KirimBukti
+              u={u}
+              jumlah={jumlah}
+              rekening={rekening}
+              untuk={untuk}
+            />
           </>
         )}
-        {(dicek || (!bisaBayar && !tambahan)) && (
+        {dicek && tambahan && (
           <section className={KARTU}>
-            <h2 className={JUDUL}>
-              {dicek ? "Mau lebih cepat?" : "Bukti pembelian"}
-            </h2>
+            <h2 className={JUDUL}>Mau lebih cepat?</h2>
             <p className="mt-1 mb-4 text-redup">
-              {dicek
-                ? "Biasanya dicek di hari yang sama. Bisa juga kabari admin langsung."
-                : "Invoicenya bisa dicetak atau disimpan sebagai PDF."}
+              Biasanya dicek di hari yang sama. Bisa juga kabari admin langsung.
             </p>
             <div className="flex flex-wrap gap-3">
-              {dicek &&
-                kontak.map((k) => (
-                  <a
-                    key={k.href}
-                    href={k.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={gayaTombol("garis")}
-                  >
-                    WhatsApp {k.nama}
-                  </a>
-                ))}
-              {!tambahan && (
-                <Link
-                  href={`/invoice/${pesanan.nomor}`}
+              {kontak.map((k) => (
+                <a
+                  key={k.href}
+                  href={k.href}
                   target="_blank"
+                  rel="noopener noreferrer"
                   className={gayaTombol("garis")}
                 >
-                  Lihat invoice
-                </Link>
-              )}
+                  WhatsApp {k.nama}
+                </a>
+              ))}
             </div>
           </section>
         )}

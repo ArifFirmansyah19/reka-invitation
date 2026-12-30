@@ -28,6 +28,7 @@ import {
   Turut,
   Ucapan,
 } from "./Bagian";
+import Anggrek from "./Anggrek";
 import { HubungiReka } from "./BagianSeulanga";
 import Gulir from "./Gulir";
 import Kayon, { BukaKayon } from "./Kayon";
@@ -62,8 +63,9 @@ const SUSUNAN = {
   tayang: Tayang,
   obrolan: Obrolan,
   temaram: Temaram,
+  anggrek: Anggrek,
 };
-// Tema yang memasang tombol "Pakai tema ini" di tempatnya sendiri
+// Tema yang memasang tombol "Pesan tema ini" di tempatnya sendiri
 const PEMUTAR_SENDIRI = new Set(["playlist", "tayang", "obrolan"]);
 // Adegan yang main di atas sampul saat undangan dibuka
 const PEMBUKA = { kayon: BukaKayon, regol: BukaRegol, tamansari: BukaTaman };
@@ -172,7 +174,7 @@ export default function Undangan({
       href={`/register?lanjut=${encodeURIComponent(`/user/buat?tema=${tema.id}`)}`}
       className={`inline-flex min-h-13 flex-col justify-center rounded-full bg-tinta px-5.5 py-1.5 text-center leading-tight font-bold text-white ring-[1.5px] ring-white ${FOKUS_TERANG}`}
     >
-      Pakai tema ini
+      Pesan tema ini
       {tema.tarif && (
         <span className="text-sm font-medium">
           {tema.tarif.kelas.nama}, {rupiah(tema.tarif.harga)}

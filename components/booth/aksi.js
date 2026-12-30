@@ -72,7 +72,7 @@ export async function pesanSuara(_, isi) {
   if (!UUID.test(id)) return GAGAL;
   const { data } = await rpcSaya("pesan_suara", { p_undangan: id });
   if (data === "batal") return { galat: "Pesanan undangan ini dibatalkan." };
-  return data === "ok" ? selesai("Pesan suara dipasang.") : GAGAL;
+  return data === "ok" ? selesai("RekaVoice dipasang.") : GAGAL;
 }
 
 const KABAR = {

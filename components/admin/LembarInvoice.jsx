@@ -1,5 +1,6 @@
-import { Lambang } from "@/components/landing/Logo";
+import { BENTUK, Lambang } from "@/components/landing/Logo";
 import { rupiah } from "@/lib/paket";
+import { tambahanInvoice } from "@/lib/tagihan";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { nomorInvoice } from "./Bagian";
 
@@ -18,14 +19,44 @@ export const tulisCaraBayar = (rekening, tambahan = "") =>
     .filter(Boolean)
     .join("\n");
 
+// Tanda air di belakang isi invoice, ikut tercetak
+const TandaAir = () => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 400 200"
+    className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto w-[min(92%,560px)] -translate-y-1/2 fill-ceri opacity-[0.075] [print-color-adjust:exact]"
+  >
+    <g transform="rotate(-18 200 100)">
+      <path
+        fillRule="evenodd"
+        d={BENTUK}
+        transform="translate(164 14) scale(1.1)"
+      />
+      <text
+        x="200"
+        y="132"
+        textAnchor="middle"
+        fontSize="44"
+        fontWeight="800"
+        letterSpacing="-1.5"
+      >
+        reka.invitation
+      </text>
+    </g>
+  </svg>
+);
+
 // Isi invoice, dipakai di halaman Invoice dan di halaman cetak. tandaKosong
 // mengingatkan admin kalau cara bayar belum diisi, tidak dipakai saat dicetak.
 export default function LembarInvoice({ p, caraBayar, tandaKosong = false }) {
   const lunas = Boolean(p.lunas_pada);
   const batal = p.status === "batal";
   const potongan = Math.max(0, p.harga_normal - p.harga);
+  const tambahan = tambahanInvoice(p);
+  const total = tambahan.reduce((n, t) => n + t.harga, p.harga);
   return (
-    <article className="@container">
+    <article className="@container relative isolate">
+      <TandaAir />
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b-2 border-tinta pb-6">
         <p className="flex items-center gap-3 text-2xl font-extrabold tracking-[-0.04em]">
           <Lambang className="size-12 [print-color-adjust:exact]" />
@@ -93,6 +124,21 @@ export default function LembarInvoice({ p, caraBayar, tandaKosong = false }) {
               </td>
             </tr>
           )}
+          {tambahan.map((t) => (
+            <tr key={t.id} className="border-b border-garis">
+              <td className="py-3 pr-4 font-bold">
+                {t.nama}
+                {t.pilihan?.length > 0 && (
+                  <span className="block font-normal">
+                    {t.pilihan.length} template
+                  </span>
+                )}
+              </td>
+              <td className="py-3 text-right whitespace-nowrap">
+                {rupiah(t.harga)}
+              </td>
+            </tr>
+          ))}
         </tbody>
         <tfoot>
           <tr className="text-xl font-bold">
@@ -100,7 +146,7 @@ export default function LembarInvoice({ p, caraBayar, tandaKosong = false }) {
               Total
             </th>
             <td className="py-4 text-right whitespace-nowrap">
-              {rupiah(p.harga)}
+              {rupiah(total)}
             </td>
           </tr>
         </tfoot>

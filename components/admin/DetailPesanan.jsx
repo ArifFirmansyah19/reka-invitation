@@ -75,7 +75,7 @@ export default function DetailPesanan({ p, pemilik }) {
             )}
           </Baris>
           <Baris nama="Tanggal pesan">{uraiTanggal(p.masuk).panjang}</Baris>
-          <Baris nama="Kelas dan harga">
+          <Baris nama="Paket dan harga">
             {p.paket_nama},{" "}
             <HargaCoret normal={p.harga_normal} harga={p.harga} />
             {(p.promo_nama || p.harga_khusus !== null) && (
@@ -99,7 +99,7 @@ export default function DetailPesanan({ p, pemilik }) {
             {p.revisi_terpakai} dari {p.jatah_revisi} kali
             {p.revisi_terpakai > p.jatah_revisi && (
               <span className="block font-normal text-ceri">
-                Sudah melewati jatah kelasnya.
+                Sudah melewati jatah paketnya.
               </span>
             )}
           </Baris>

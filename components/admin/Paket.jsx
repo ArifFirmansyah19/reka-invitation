@@ -20,16 +20,16 @@ const PILIHAN = [
   ["musik_amplop", "Musik dan amplop digital"],
   ["dibuatkan_admin", "Bisa dibuatkan admin"],
   ["rekabooth", "RekaBooth sudah termasuk"],
-  ["utama", "Tandai sebagai kelas andalan"],
+  ["utama", "Tandai sebagai paket andalan"],
 ];
 
 function FormPaket({ paket, onTutup }) {
   return (
     <Jendela
-      judul={paket.id ? `Ubah kelas ${paket.nama}` : "Tambah kelas"}
+      judul={paket.id ? `Ubah paket ${paket.nama}` : "Tambah paket"}
       onTutup={onTutup}
     >
-      <FormAksi aksi={simpanPaket} tombol="Simpan kelas" onBerhasil={onTutup}>
+      <FormAksi aksi={simpanPaket} tombol="Simpan paket" onBerhasil={onTutup}>
         <input type="hidden" name="id" value={paket.id ?? ""} />
         <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
           <Kolom label="Nama">
@@ -55,7 +55,7 @@ function FormPaket({ paket, onTutup }) {
           </Kolom>
           <Kolom
             label="Ringkasan"
-            ket="Tampil di kartu harga versi HP. Sesuaikan kalau isi kelasnya berubah."
+            ket="Tampil di kartu harga versi HP. Sesuaikan kalau isi paketnya berubah."
             className="sm:col-span-2"
           >
             <textarea
@@ -110,10 +110,10 @@ export default function Paket({ paket, jumlah }) {
   return (
     <>
       <Kepala
-        judul="Kelas dan harga"
-        aksi={<TombolTambah apa="kelas" onClick={() => setDibuka({})} />}
+        judul="Paket dan harga"
+        aksi={<TombolTambah apa="paket" onClick={() => setDibuka({})} />}
       >
-        Harga undangan mengikuti kelas temanya. Kelas tiap tema dipilih di menu
+        Harga undangan mengikuti paket temanya. Paket tiap tema dipilih di menu
         Tema. Pesanan yang sudah masuk tetap memakai harga lamanya.
       </Kepala>
       <ul className={DAFTAR}>
@@ -132,7 +132,7 @@ export default function Paket({ paket, jumlah }) {
               </p>
               <p className="text-sm text-redup">{jumlah[p.id] ?? 0} tema</p>
               {p.utama && (
-                <p className="text-sm font-semibold text-ceri">Kelas andalan</p>
+                <p className="text-sm font-semibold text-ceri">Paket andalan</p>
               )}
             </div>
             <dl className="grid gap-x-8 text-sm max-lg:order-3 max-lg:col-span-2 sm:grid-cols-2">
@@ -152,7 +152,7 @@ export default function Paket({ paket, jumlah }) {
                 aktif={p.aktif}
                 aksi={aturPaket}
                 onUbah={() => setDibuka(p)}
-                yakinHapus={`Hapus kelas ${p.nama} dari daftar? Pesanan lama tidak berubah.`}
+                yakinHapus={`Hapus paket ${p.nama} dari daftar? Pesanan lama tidak berubah.`}
                 className="-mr-2.5"
               />
             </div>

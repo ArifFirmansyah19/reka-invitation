@@ -29,6 +29,10 @@ export const STATUS = {
   izin: { nama: "Boleh dipakai", kelas: HIJAU },
   tanya: { nama: "Belum menjawab", kelas: KUNING },
   tolak: { nama: "Tidak boleh", kelas: MERAH },
+  // Testimoni
+  tampil: { nama: "Tampil", kelas: HIJAU },
+  sembunyi: { nama: "Disembunyikan", kelas: ABU },
+  baru: { nama: "Perlu dicek", kelas: KUNING },
   contoh: { nama: "Contoh", kelas: ABU },
 };
 

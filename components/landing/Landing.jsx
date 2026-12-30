@@ -1,13 +1,23 @@
 "use client";
 
 import { LifeBuoy } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Tanya } from "@/components/Bantuan";
 import { useKatalog } from "@/components/Katalog";
 import { useMusikSitus } from "@/components/Musik";
+import { useKata } from "@/lib/bahasa";
 import { isiBantuan } from "@/lib/bantuan";
+import { tanyaInggris } from "@/lib/bantuanInggris";
+import {
+  adaIsinya,
+  ambilDraf,
+  bawaDariDepan,
+  bukaCoba,
+  saring,
+} from "@/lib/draf";
 import { posisiFoto } from "@/lib/foto";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { cariLagu } from "@/lib/lagu";
@@ -25,6 +35,7 @@ import Katalog from "./Katalog";
 import Kepala from "./Kepala";
 import PemutarYouTube from "./PemutarYouTube";
 import RekaBooth from "./RekaBooth";
+import Testimoni from "./Testimoni";
 import UntukPengantin from "./UntukPengantin";
 import {
   FOKUS,
@@ -36,6 +47,9 @@ import {
   WADAH,
 } from "./gaya";
 import Ringkas from "./Ringkas";
+
+// Kucing pemandunya baru dimuat saat mode tutor dibuka
+const Tutor = dynamic(() => import("@/components/tutor/Tutor"), { ssr: false });
 
 const CONTOH = {
   wanita: "Naya",
@@ -51,25 +65,53 @@ const KOSONG = {
 // Pertanyaan yang paling menentukan jadi tidaknya memesan
 const TANYA = ["cara-bayar", "coba-tema", "dibuatkan", "masa-aktif", "wa"];
 
-// Isian dan foto disimpan terpisah untuk tiap tema, jadi mencoba satu tema tidak
-// mengubah tema lainnya.
-function useCobaan(idTema) {
-  const [semua, setSemua] = useState({});
+// Satu isian untuk semua tema. Begitu ada yang diubah, disimpan sebagai draf di
+// perangkat pengunjung, jadi halaman tema, halaman coba, dan pesanannya memakai
+// isian yang sama.
+function useIsian(idTema) {
+  const [isi, setIsi] = useState(KOSONG);
+  const [diubah, setDiubah] = useState(false);
+  const [tersimpan, setTersimpan] = useState(false);
   const dipakai = useRef([]);
-  // Foto lama dibuang dari memori begitu tidak dipakai tema mana pun
   useEffect(() => {
-    const kini = Object.values(semua).flatMap((c) => c.foto.map((f) => f.url));
+    let batal = false;
+    ambilDraf().then((d) => {
+      if (batal || !d || !adaIsinya(saring(d.baris))) return;
+      const { wanita, pria, tanggal_acara, isi: lama } = bukaCoba(d);
+      const { utama, galeri } = lama.foto;
+      setIsi({
+        isian: { ...KOSONG.isian, wanita, pria, tanggal: tanggal_acara },
+        foto: utama ? [utama, ...galeri] : [],
+        geser: utama?.y ?? KOSONG.geser,
+      });
+      setTersimpan(true);
+    });
+    return () => {
+      batal = true;
+    };
+  }, []);
+  // Foto lama dibuang dari memori begitu tidak dipakai lagi
+  useEffect(() => {
+    const kini = isi.foto.map((f) => f.url);
     dipakai.current
       .filter((url) => !kini.includes(url))
       .forEach((url) => URL.revokeObjectURL(url));
     dipakai.current = kini;
-  }, [semua]);
-  const ubah = (buat) =>
-    setSemua((lama) => {
-      const awal = lama[idTema] ?? KOSONG;
-      return { ...lama, [idTema]: { ...awal, ...buat(awal) } };
-    });
-  return [semua[idTema] ?? KOSONG, ubah];
+  }, [isi.foto]);
+  const bawa = useCallback(
+    () => bawaDariDepan({ ...isi, idTema }),
+    [isi, idTema],
+  );
+  useEffect(() => {
+    if (!diubah) return;
+    const jam = setTimeout(() => bawa().then(setTersimpan), 500);
+    return () => clearTimeout(jam);
+  }, [diubah, bawa]);
+  const ubah = (buat) => {
+    setDiubah(true);
+    setIsi((lama) => ({ ...lama, ...buat(lama) }));
+  };
+  return { ...isi, ubah, bawa, tersimpan };
 }
 
 // Menu dan bagian paling atas berganti warna pada saat yang sama. Dipisah
@@ -93,13 +135,20 @@ function Atas({ tema, onPilih, children }) {
 }
 
 export default function Landing({ situs, kontak }) {
+  const kata = useKata();
   const katalog = useKatalog();
   // Pemutarnya dipasang di luar halaman ini, jadi lagunya tetap jalan saat
   // pindah halaman
   const musik = useMusikSitus();
   const { atur } = musik;
   const [idTema, setIdTema] = useState(
-    () => (katalog.tema.find((t) => t.siap) ?? katalog.tema[0]).id,
+    // Yang pertama terlihat Temaram. Kalau dimatikan, tema siap yang teratas.
+    () =>
+      (
+        katalog.tema.find((t) => t.siap && t.id === "temaram") ??
+        katalog.tema.find((t) => t.siap) ??
+        katalog.tema[0]
+      ).id,
   );
   const [lagu, setLagu] = useState(() => musik.lagu || katalog.laguBawaan);
   const [tautanLagu, setTautanLagu] = useState("");
@@ -108,7 +157,47 @@ export default function Landing({ situs, kontak }) {
   const [temaTerbuka, setTemaTerbuka] = useState(null);
 
   const tema = katalog.tema.find((t) => t.id === idTema) ?? katalog.tema[0];
-  const [{ isian, foto, geser }, ubahCobaan] = useCobaan(tema.id);
+  const milik = useIsian(tema.id);
+  const { foto, geser, ubah, bawa, tersimpan } = milik;
+  // Selama mode tutor, namanya diganti contoh. Draf pengunjung tidak disentuh.
+  const [tutor, setTutor] = useState(false);
+  const [peraga, setPeraga] = useState(null);
+  const temaKini = useRef(idTema);
+  const temaAwal = useRef(null);
+  useEffect(() => {
+    temaKini.current = idTema;
+  }, [idTema]);
+  const isian = peraga ? { ...milik.isian, ...peraga } : milik.isian;
+  useEffect(() => {
+    const mulai = () => {
+      temaAwal.current = temaKini.current;
+      setTutor(true);
+    };
+    window.addEventListener("reka:tutor", mulai);
+    const alamat = new URL(window.location.href);
+    let jam;
+    if (alamat.searchParams.has("tutor")) {
+      alamat.searchParams.delete("tutor");
+      window.history.replaceState(null, "", alamat);
+      jam = setTimeout(mulai, 600);
+    }
+    return () => {
+      window.removeEventListener("reka:tutor", mulai);
+      clearTimeout(jam);
+    };
+  }, []);
+  const gantiTema = useCallback(
+    (n) => {
+      const siap = katalog.tema.filter((t) => t.siap);
+      setIdTema(siap[n % siap.length].id);
+    },
+    [katalog.tema],
+  );
+  const selesaiTutor = useCallback(() => {
+    setTutor(false);
+    setPeraga(null);
+    if (temaAwal.current) setIdTema(temaAwal.current);
+  }, []);
   // Kolom yang dikosongkan tetap menampilkan contoh, supaya undangan tidak rusak
   const pasangan = {
     wanita: isian.wanita.trim() || CONTOH.wanita,
@@ -135,7 +224,9 @@ export default function Landing({ situs, kontak }) {
     atur({ lagu, idVideo, laguCadangan: tema.lagu, judul: judulLagu });
   }, [atur, lagu, idVideo, tema.lagu, judulLagu]);
 
-  const semuaTanya = isiBantuan(katalog).flatMap((k) => k.isi);
+  const semuaTanya = kata.en
+    ? tanyaInggris(katalog.paket)
+    : isiBantuan(katalog).flatMap((k) => k.isi);
   const tanya = TANYA.map((id) => semuaTanya.find((t) => t.id === id)).filter(
     Boolean,
   );
@@ -143,24 +234,24 @@ export default function Landing({ situs, kontak }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <PitaPromo {...katalog} />
+      <PitaPromo {...katalog} en={kata.en} />
       <Atas tema={tema} onPilih={setIdTema}>
         <CobaDulu pasangan={CONTOH} situs={situs} />
-        <Katalog pasangan={CONTOH} />
+        <Katalog pasangan={pasangan} />
         <Demo
           tema={tema}
           isian={isian}
           pasangan={pasangan}
           onUbah={(nama, nilai) =>
-            ubahCobaan((lama) => ({
+            ubah((lama) => ({
               isian: { ...lama.isian, [nama]: nilai },
             }))
           }
           onPilih={setIdTema}
           foto={foto}
           geser={geser}
-          onFoto={(baru) => ubahCobaan(() => ({ foto: baru, geser: 40 }))}
-          onGeser={(nilai) => ubahCobaan(() => ({ geser: nilai }))}
+          onFoto={(baru) => ubah(() => ({ foto: baru, geser: 40 }))}
+          onGeser={(nilai) => ubah(() => ({ geser: nilai }))}
           lagu={lagu}
           onLagu={(id) => {
             setLagu(id);
@@ -178,6 +269,8 @@ export default function Landing({ situs, kontak }) {
             musik.nyalakan();
           }}
           onTutup={() => setTemaTerbuka(null)}
+          tersimpan={tersimpan}
+          bawa={bawa}
         />
         <DuaCara onChat={() => setChatTerbuka(true)} />
         <UntukPengantin />
@@ -189,11 +282,11 @@ export default function Landing({ situs, kontak }) {
         >
           <div>
             <h2 id="judul-tanya" className={JUDUL}>
-              Masih ada yang bikin penasaran?
+              {kata("Masih ada yang bikin penasaran?", "Still wondering?")}
             </h2>
             <Link href="/bantuan" className={`mt-4 ${TAUTAN} ${FOKUS}`}>
               <LifeBuoy aria-hidden="true" size={18} />
-              Lihat semua bantuan
+              {kata("Lihat semua bantuan", "See the help page")}
             </Link>
           </div>
           <div className="border-t-2 border-tinta">
@@ -203,18 +296,27 @@ export default function Landing({ situs, kontak }) {
           </div>
         </section>
 
+        <Testimoni />
+
         <section className="bg-ceri text-white">
           <div
             className={`${WADAH} flex flex-wrap items-center justify-between gap-x-12 gap-y-8 py-14 lg:py-18`}
           >
             <div>
               <h2 className={`${JUDUL} max-w-[18ch]`}>
-                Masih ragu? Ngobrol dulu saja.
+                {kata(
+                  "Masih ragu? Ngobrol dulu saja.",
+                  "Not sure yet? Just say hi.",
+                )}
               </h2>
               <p className="mt-4 max-w-[44ch] text-lg text-white/90">
-                <Ringkas hp="Tidak harus jadi pesan.">
-                  Tanya soal tema, harga, atau tanggalnya. Tidak harus jadi
-                  pesan.
+                <Ringkas
+                  hp={kata("Tidak harus jadi pesan.", "No need to order.")}
+                >
+                  {kata(
+                    "Tanya soal tema, harga, atau tanggalnya. Tidak harus jadi pesan.",
+                    "Ask about themes, prices, or your date. No need to order.",
+                  )}
                 </Ringkas>
               </p>
             </div>
@@ -224,7 +326,7 @@ export default function Landing({ situs, kontak }) {
                 onClick={() => setChatTerbuka(true)}
                 className={`${TOMBOL_TERANG} ${FOKUS_TERANG}`}
               >
-                Mulai chat
+                {kata("Mulai chat", "Start a chat")}
               </button>
               {whatsapp && (
                 <a
@@ -233,7 +335,7 @@ export default function Landing({ situs, kontak }) {
                   rel="noopener noreferrer"
                   className={`${TOMBOL_GARIS} ${FOKUS_TERANG}`}
                 >
-                  Buka WhatsApp
+                  {kata("Buka WhatsApp", "Open WhatsApp")}
                 </a>
               )}
             </div>
@@ -261,6 +363,19 @@ export default function Landing({ situs, kontak }) {
       )}
 
       <ChatAdmin terbuka={chatTerbuka} onGanti={setChatTerbuka} />
+      <AnimatePresence>
+        {tutor && (
+          <Tutor
+            onPeraga={setPeraga}
+            onTema={gantiTema}
+            onSelesai={selesaiTutor}
+            onChat={() => {
+              selesaiTutor();
+              setChatTerbuka(true);
+            }}
+          />
+        )}
+      </AnimatePresence>
     </MotionConfig>
   );
 }

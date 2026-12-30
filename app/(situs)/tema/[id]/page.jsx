@@ -154,7 +154,7 @@ export default async function DetailTema({ params }) {
                   href={`/register?lanjut=${encodeURIComponent(`/user/buat?tema=${tema.id}`)}`}
                   className={`${TOMBOL_GARIS} ${FOKUS}`}
                 >
-                  Pakai tema ini
+                  Pesan tema ini
                 </Link>
               )}
             </div>

@@ -32,7 +32,7 @@ export default function SuaraSaya({
       </Link>
       <section className="mb-5 rounded-3xl bg-ceri-tua p-5 text-white lg:rounded-lg lg:p-8">
         <h1 className="text-[32px] leading-none font-extrabold tracking-[-0.045em] md:text-5xl">
-          Pesan suara
+          RekaVoice
         </h1>
         <p className="mt-2.5 max-w-[50ch] text-white/90">
           {d.siap
@@ -60,7 +60,7 @@ export default function SuaraSaya({
 
       {d.batal ? (
         <p>
-          Pesanan undangan ini dibatalkan, jadi pesan suara tidak bisa dipakai.
+          Pesanan undangan ini dibatalkan, jadi RekaVoice tidak bisa dipakai.
         </p>
       ) : !s ? (
         <div className="rounded-2xl bg-white p-5 lg:max-w-3xl lg:rounded lg:border lg:border-garis lg:p-6">
@@ -109,7 +109,7 @@ export default function SuaraSaya({
             ) : (
               <p className="text-redup">
                 {!s.aktif
-                  ? "Pesan suara ini sedang dimatikan admin."
+                  ? "RekaVoice sedang dimatikan admin."
                   : s.tersambung && d.lunas && !tayang
                     ? "Menyala begitu undanganmu tayang."
                     : "Menyala setelah langkah di atas beres."}
@@ -125,7 +125,7 @@ export default function SuaraSaya({
                     tindakan: s.aktif ? "nonaktifkan" : "aktifkan",
                   }}
                 >
-                  {s.aktif ? "Matikan pesan suara ini" : "Nyalakan lagi"}
+                  {s.aktif ? "Matikan RekaVoice" : "Nyalakan lagi"}
                 </TombolAksi>
               </div>
             )}

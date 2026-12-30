@@ -11,9 +11,9 @@ export const metadata = {
     "Isi nama, tanggal, dan fotomu, lalu lihat hasil undangannya sebelum memesan. Tidak perlu daftar.",
 };
 
-// /coba?tema=bunga&cara=lengkap
+// /coba?tema=bunga&cara=lengkap&lihat=1. lihat: langsung buka hasilnya di HP
 export default async function HalamanCoba({ searchParams }) {
-  const [katalog, { tema: pilihan, cara }] = await Promise.all([
+  const [katalog, { tema: pilihan, cara, lihat }] = await Promise.all([
     ambilKatalog(),
     searchParams,
   ]);
@@ -27,6 +27,7 @@ export default async function HalamanCoba({ searchParams }) {
         paket={katalog.paket}
         lagu={katalog.lagu}
         awalTema={(siap.find((t) => t.id === pilihan) ?? siap[0]).id}
+        awalLihat={lihat === "1"}
         awalCara={cara === "lengkap" ? "lengkap" : "singkat"}
       />
       <Footer kontak={await ambilKontak()} />
