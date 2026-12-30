@@ -32,8 +32,8 @@ export default function UnggahFoto({ foto, geser, onFoto, onGeser }) {
 
   return (
     <div className="flex flex-col gap-3 rounded max-lg:rounded-xl border-[1.5px] border-dashed border-tepi p-4 sm:col-span-2">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded max-lg:rounded-xl border-[1.5px] border-tinta px-5 font-bold outline-offset-3 transition-colors hover:bg-tinta hover:text-white has-focus-visible:outline-3 has-focus-visible:outline-ceri">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded max-lg:rounded-xl border-[1.5px] border-tinta px-5 font-bold max-sm:px-4 outline-offset-3 transition-colors hover:bg-tinta hover:text-white has-focus-visible:outline-3 has-focus-visible:outline-ceri">
           <svg
             aria-hidden="true"
             width="20"
@@ -58,34 +58,38 @@ export default function UnggahFoto({ foto, geser, onFoto, onGeser }) {
             className="sr-only"
           />
         </label>
-        {foto.map((f, i) => (
-          <button
-            key={f.url}
-            type="button"
-            aria-pressed={i === 0}
-            aria-label={
-              i === 0
-                ? "Foto 1, dipakai di sampul"
-                : `Jadikan foto ${i + 1} sampul`
-            }
-            onClick={() => jadikanSampul(i)}
-            className={`size-12 cursor-pointer rounded bg-cover ${i === 0 ? "ring-3 ring-ceri ring-offset-2" : ""} ${FOKUS}`}
-            style={{
-              backgroundImage: `url("${f.url}")`,
-              backgroundPosition: posisiFoto(f, 40),
-            }}
-          />
-        ))}
         {foto.length > 0 && (
           <button
             type="button"
             onClick={() => onFoto([])}
             className={`cursor-pointer ${TAUTAN} ${FOKUS}`}
           >
-            {kata("Pakai foto contoh", "Use sample photos")}
+            {kata("Foto contoh", "Sample photos")}
           </button>
         )}
       </div>
+      {foto.length > 0 && (
+        <div className="-mx-4 flex [scrollbar-width:none] gap-3 overflow-x-auto px-4 py-1.5">
+          {foto.map((f, i) => (
+            <button
+              key={f.url}
+              type="button"
+              aria-pressed={i === 0}
+              aria-label={
+                i === 0
+                  ? "Foto 1, dipakai di sampul"
+                  : `Jadikan foto ${i + 1} sampul`
+              }
+              onClick={() => jadikanSampul(i)}
+              className={`size-14 shrink-0 cursor-pointer rounded-lg bg-cover ${i === 0 ? "ring-3 ring-ceri ring-offset-2" : ""} ${FOKUS}`}
+              style={{
+                backgroundImage: `url("${f.url}")`,
+                backgroundPosition: posisiFoto(f, 40),
+              }}
+            />
+          ))}
+        </div>
+      )}
       {foto.length > 0 && (
         <label className="flex items-center gap-4 font-semibold">
           {kata("Geser foto", "Move photo")}
@@ -102,8 +106,12 @@ export default function UnggahFoto({ foto, geser, onFoto, onGeser }) {
       <p className="text-sm text-redup">
         <Ringkas
           hp={kata(
-            `Sampai ${FOTO_MAKS} foto, tetap di HP kamu.`,
-            `Up to ${FOTO_MAKS} photos, they stay on your phone.`,
+            foto.length > 1
+              ? "Ketuk foto untuk dijadikan sampul."
+              : `Sampai ${FOTO_MAKS} foto, tetap di HP kamu.`,
+            foto.length > 1
+              ? "Tap a photo to use it on the cover."
+              : `Up to ${FOTO_MAKS} photos, they stay on your phone.`,
           )}
         >
           {kata(

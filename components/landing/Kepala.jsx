@@ -19,6 +19,7 @@ import { useEffect, useState } from "react";
 import { useKata } from "@/lib/bahasa";
 import { Lambang } from "./Logo";
 import { FOKUS, WADAH } from "./gaya";
+import { panasiSuara } from "@/lib/oyen/bicara";
 
 const menuAtas = (kata, depan) => [
   { href: "/tema", label: kata("Tema", "Themes"), Ikon: LayoutGrid },
@@ -45,7 +46,10 @@ const BERANDA = { href: "/", label: "Home", Ikon: House };
 // Jarak gulir ke #bagian diatur di globals.css lewat data-kepala.
 // Tombol Mode tutor: di halaman depan langsung mulai, dari halaman lain pindah ke
 // halaman depan dulu.
-export const mulaiTutor = () => window.dispatchEvent(new Event("reka:tutor"));
+export const mulaiTutor = () => {
+  panasiSuara();
+  window.dispatchEvent(new Event("reka:tutor"));
+};
 
 export default function Kepala({ warna }) {
   const kata = useKata();
@@ -98,7 +102,9 @@ export default function Kepala({ warna }) {
       className={`sticky top-0 z-40 transition-colors ease-in-out ${warna ? "" : "border-b border-tinta/15"} ${menyatu ? "text-white duration-1000" : "bg-white text-tinta duration-300"}`}
       style={menyatu ? { backgroundColor: warna } : undefined}
     >
-      <div className={`${WADAH} flex h-16 items-center gap-6 lg:gap-8`}>
+      <div
+        className={`${WADAH} flex h-16 items-center gap-6 max-[359px]:gap-3 lg:gap-8`}
+      >
         <Link
           href={depan}
           onClick={tutup}
@@ -150,7 +156,7 @@ export default function Kepala({ warna }) {
         )}
         <Link
           href="/login"
-          className={`inline-flex min-h-11 items-center rounded max-lg:rounded-xl px-5 font-bold transition-colors ${menyatu ? "bg-white text-tinta hover:bg-white/85" : "bg-tinta text-white hover:bg-tinta/85"} ${FOKUS}`}
+          className={`inline-flex min-h-11 items-center rounded max-lg:rounded-xl px-5 font-bold transition-colors max-[359px]:px-3.5 ${menyatu ? "bg-white text-tinta hover:bg-white/85" : "bg-tinta text-white hover:bg-tinta/85"} ${FOKUS}`}
         >
           {kata("Masuk", "Log in")}
         </Link>

@@ -238,12 +238,12 @@ export default function PeragaEdit() {
     >
       <div className="grid grid-cols-2 gap-3 px-5 sm:gap-4 sm:px-6">
         <Kotak
-          label={kata("Mempelai wanita", "Bride")}
+          label={kata("Panggilan wanita", "Bride")}
           isi={wanita}
           aktif={ketik <= a.length}
         />
         <Kotak
-          label={kata("Mempelai pria", "Groom")}
+          label={kata("Panggilan pria", "Groom")}
           isi={pria}
           aktif={ketik > a.length && langkah < TUNJUK_TANGGAL}
         />

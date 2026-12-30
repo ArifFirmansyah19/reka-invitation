@@ -186,6 +186,23 @@ export default function Landing({ situs, kontak }) {
       clearTimeout(jam);
     };
   }, []);
+  // Di HP, tombol musik dan chat menepi saat digulir ke bawah supaya tidak
+  // menutupi isian, lalu kembali saat digulir ke atas
+  useEffect(() => {
+    const akar = document.documentElement;
+    let lalu = window.scrollY;
+    const gulir = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - lalu) < 12) return;
+      akar.toggleAttribute("data-menepi", y > lalu && y > 240);
+      lalu = y;
+    };
+    window.addEventListener("scroll", gulir, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", gulir);
+      akar.removeAttribute("data-menepi");
+    };
+  }, []);
   const gantiTema = useCallback(
     (n) => {
       const siap = katalog.tema.filter((t) => t.siap);

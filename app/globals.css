@@ -150,3 +150,16 @@ html:has([data-kepala]) {
 [data-tutor="ya"] :is([data-musik], [data-chat]) {
   visibility: hidden;
 }
+
+/* Di HP, tombol yang melayang menepi selama halaman digulir ke bawah */
+@media (max-width: 1023px) {
+  button[data-musik],
+  [data-chat] {
+    transition: translate 0.3s ease-out;
+  }
+  [data-menepi] button[data-musik]:not(:focus-visible),
+  [data-menepi]
+    [data-chat]:not(:has([role="dialog"])):not(:has(:focus-visible)) {
+    translate: 0 6rem;
+  }
+}

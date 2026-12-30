@@ -245,18 +245,20 @@ export default function Demo({
         pasangan={pasangan}
         onPilih={onPilih}
       />
-      <div className="mt-10 grid grid-cols-1 items-start gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-24">
+      <div className="mt-4 grid sm:mt-10 grid-cols-1 items-start gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-24">
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4">
             <Kolom
               tutor="nama"
               id="demo-wanita"
-              label={kata("Mempelai wanita", "Bride")}
+              label={kata("Panggilan wanita", "Bride's name")}
             >
               <input
                 id="demo-wanita"
                 type="text"
-                maxLength={12}
+                maxLength={20}
+                aria-describedby="demo-panggilan"
+                placeholder={kata("Alfina", "Emma")}
                 autoComplete="off"
                 value={isian.wanita}
                 onChange={ubah("wanita")}
@@ -266,18 +268,29 @@ export default function Demo({
             <Kolom
               tutor="nama"
               id="demo-pria"
-              label={kata("Mempelai pria", "Groom")}
+              label={kata("Panggilan pria", "Groom's name")}
             >
               <input
                 id="demo-pria"
                 type="text"
-                maxLength={12}
+                maxLength={20}
+                aria-describedby="demo-panggilan"
+                placeholder={kata("Arif", "James")}
                 autoComplete="off"
                 value={isian.pria}
                 onChange={ubah("pria")}
                 className={KOLOM}
               />
             </Kolom>
+            <p
+              id="demo-panggilan"
+              className="col-span-2 -mt-2.5 text-sm text-redup"
+            >
+              {kata(
+                "Cukup nama panggilan. Nama lengkap diisi nanti.",
+                "First names or nicknames. Full names come later.",
+              )}
+            </p>
             <Kolom id="demo-tanggal" label={kata("Tanggal", "Date")} laptop>
               <input
                 id="demo-tanggal"

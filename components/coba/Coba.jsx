@@ -70,7 +70,7 @@ function EditSingkat({ baris, onUbah }) {
   const y = foto.utama?.y ?? 40;
   return (
     <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
-      <Kolom label="Mempelai wanita">
+      <Kolom label="Nama panggilan wanita" ket="Nama lengkap diisi nanti.">
         <input
           id="coba-wanita"
           maxLength={20}
@@ -80,7 +80,7 @@ function EditSingkat({ baris, onUbah }) {
           className={KOLOM}
         />
       </Kolom>
-      <Kolom label="Mempelai pria">
+      <Kolom label="Nama panggilan pria">
         <input
           maxLength={20}
           autoComplete="off"

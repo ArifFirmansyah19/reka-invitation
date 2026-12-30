@@ -53,7 +53,7 @@ export const langkahTutor = (kata) => [
     sisi: "kanan",
     pose: "ketik",
     teks: kata(
-      "Aku ketik nama kalian di sini, ya. Lihat, semua sampulnya ikut berubah!",
+      "Aku ketik namamu di sini, ya. Lihat, semua sampulnya ikut berubah!",
       "Let me type some names here. See? Every cover changes with them!",
     ),
     aksi: async ({ tunggu, peraga, pose }) => {
