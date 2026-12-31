@@ -9,7 +9,7 @@ import { ambilBarisTema, ambilKatalog, ambilKontak } from "@/lib/katalog";
 import { ambilSatuSaya } from "@/lib/pengguna";
 import { susunUndangan } from "@/lib/undangan";
 
-const CONTOH_FOTO = "Fotonya masih contoh. Unggah foto utama dulu.";
+const CONTOH_FOTO = "Fotonya masih contoh. Unggah foto sampul dulu.";
 
 export const metadata = { title: "Hasil undangan, Reka" };
 

@@ -106,7 +106,7 @@ const WAJIB = [
   ["tanggal acara", "acara", (_, u) => u.tanggal_acara],
   ["jam acara", "acara", (isi) => acaraSiap(isi.acara).length],
   ["nama tempat", "acara", (isi) => isi.tempat?.nama],
-  ["foto utama", "foto", (isi) => isi.foto?.utama?.url],
+  ["foto sampul", "foto", (isi) => isi.foto?.utama?.url],
 ];
 
 export const sebut = (daftar) =>
@@ -129,7 +129,7 @@ const DATA_ADMIN = [
   ["jam acara", (isi) => isi.acara?.some((a) => a.mulai)],
   ["nama tempat", (isi) => isi.tempat?.nama],
   ["alamat tempat", (isi) => isi.tempat?.alamat],
-  ["foto utama", (isi) => isi.foto?.utama?.url],
+  ["foto sampul", (isi) => isi.foto?.utama?.url],
 ];
 export const kurangData = (u) => {
   const nyata = tanpaPengganti(u);

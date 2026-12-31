@@ -22,6 +22,7 @@ import JagaSesi from "./JagaSesi";
 import MenuSamping from "./MenuSamping";
 import Ditolak from "./Ditolak";
 import TombolKeluar from "./TombolKeluar";
+import Pulihkan from "@/components/studio/Pulihkan";
 import { KABAR_CHAT, bukaSinyal } from "@/lib/sinyal";
 import {
   AREA,
@@ -524,6 +525,7 @@ export default function Kerangka({
     <div data-aplikasi className="min-h-dvh lg:pl-64">
       <JagaSesi />
       <Ditolak jalur={jalur} />
+      <Pulihkan jalur={jalur} admin={bagian === "admin"} />
       <Samping
         area={area}
         jalur={jalur}

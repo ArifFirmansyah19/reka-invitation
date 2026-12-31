@@ -23,7 +23,8 @@ import { Pengunggah, unggahFoto } from "@/components/admin/unggah";
 import Kartu from "@/components/isian/Kartu";
 import { FOKUS } from "@/components/landing/gaya";
 import { AWAL_COBA, susunCoba } from "@/lib/coba";
-import { adaIsinya, ambilDraf, hapusDraf, saring, tulisDraf } from "@/lib/draf";
+import { adaIsinya, ambilDraf, hapusDraf, saring } from "@/lib/draf";
+import { ambilKerja, hapusKerja, tandaiKerja, tulisKerja } from "@/lib/kerja";
 import { batasFotoTema } from "@/lib/batasFoto";
 import { NAMA_KOSONG, tanpaPengganti } from "@/lib/kosong";
 import { rupiah } from "@/lib/paket";
@@ -33,6 +34,7 @@ import DaftarTema from "./DaftarTema";
 import Pemesan, { PEMESAN_KOSONG } from "./Pemesan";
 import PilihWarna from "./PilihWarna";
 import PratinjauHp from "./PratinjauHp";
+import { TanyaPulihkan } from "./Pulihkan";
 import SimpanDulu from "./SimpanDulu";
 
 const TAB = [
@@ -162,53 +164,89 @@ export default function Studio({
     return hasil;
   }, []);
 
-  /* Draf di perangkat ini, hanya untuk undangan yang belum pernah disimpan */
+  /* Isian yang belum tersimpan waktu aplikasinya tertutup, dan draf dari
+     halaman Coba untuk undangan yang benar-benar baru */
   const [termuat, setTermuat] = useState(Boolean(undangan));
+  // Sebelum ditanyakan, catatan lamanya tidak boleh tertimpa
+  const [diperiksa, setDiperiksa] = useState(false);
+  const [tawaran, setTawaran] = useState(null);
+  const bawaDariCoba = async () => {
+    const d = await ambilDraf();
+    // Catatan Studio versi lama, sekarang disimpan terpisah
+    if (!d || d.studio || admin) return;
+    if (!awalTema && daftar.some((t) => t.id === d.idTema)) {
+      setIdTema(d.idTema);
+      sudahPilih.current = true;
+      setTab((lama) => (lama === "tema" ? "isi" : lama));
+    }
+    const s = saring(d.baris);
+    if (!adaIsinya(s)) return;
+    setProses("Memasukkan foto dari halaman Coba");
+    const { foto, amplop, gagal } = await unggahDraf(
+      { foto: s.foto, amplop: s.isi.amplop },
+      batas,
+      async (file) => ({ url: (await unggah("undangan", file)).berkas }),
+    );
+    setBaris({
+      wanita: s.wanita,
+      pria: s.pria,
+      tanggal_acara: s.tanggal,
+      isi: isiAwal({ ...s.isi, amplop, foto }),
+    });
+    if (lagu.some((l) => l.id === d.idLagu)) setIdLagu(d.idLagu);
+    setVersi((n) => n + 1);
+    setProses("");
+    setKabar(
+      gagal
+        ? { galat: `${gagal} foto belum terunggah. Tambahkan lagi, ya.` }
+        : { pesan: "Isianmu dari halaman Coba sudah masuk." },
+    );
+  };
+  const pulihkan = (d) => {
+    if (daftar.some((t) => t.id === d.idTema)) setIdTema(d.idTema);
+    sudahPilih.current = true;
+    setTab((lama) => (lama === "tema" ? "isi" : lama));
+    setBaris({ ...d.baris, isi: isiAwal(d.baris.isi) });
+    setIdLagu(d.idLagu);
+    if (undangan) setSlug(d.slug);
+    if (d.pemesan) setPemesan(d.pemesan);
+    setVersi((n) => n + 1);
+    setKabar({ pesan: "Isianmu sudah dipulihkan." });
+    setTawaran(null);
+    setTermuat(true);
+    setDiperiksa(true);
+  };
+  const mulaiBiasa = async () => {
+    setTawaran(null);
+    await hapusKerja();
+    if (!undangan) await bawaDariCoba();
+    setTermuat(true);
+    setDiperiksa(true);
+  };
   useEffect(() => {
-    if (undangan) return;
     let batal = false;
     (async () => {
-      const d = await ambilDraf();
-      const milikStudio = d?.studio === (admin ? "admin" : "pengguna");
-      if (batal || !d || (!milikStudio && (admin || d.studio)))
-        return setTermuat(true);
-      if (!awalTema && daftar.some((t) => t.id === d.idTema)) {
-        setIdTema(d.idTema);
-        sudahPilih.current = true;
-        setTab((lama) => (lama === "tema" ? "isi" : lama));
-      }
-      if (milikStudio) {
-        setBaris({ ...d.baris, isi: isiAwal(d.baris.isi) });
-        setIdLagu(d.idLagu ?? IKUT);
-        if (d.pemesan) setPemesan(d.pemesan);
-        setKabar({ pesan: "Melanjutkan draf terakhirmu." });
-        setVersi((n) => n + 1);
-        return setTermuat(true);
-      }
-      const s = saring(d.baris);
-      if (!adaIsinya(s)) return setTermuat(true);
-      setProses("Memasukkan foto dari halaman Coba");
-      const { foto, amplop, gagal } = await unggahDraf(
-        { foto: s.foto, amplop: s.isi.amplop },
-        batas,
-        async (file) => ({ url: (await unggah("undangan", file)).berkas }),
-      );
+      const d = await ambilKerja();
       if (batal) return;
-      setBaris({
-        wanita: s.wanita,
-        pria: s.pria,
-        tanggal_acara: s.tanggal,
-        isi: isiAwal({ ...s.isi, amplop, foto }),
-      });
-      if (lagu.some((l) => l.id === d.idLagu)) setIdLagu(d.idLagu);
-      setVersi((n) => n + 1);
-      setProses("");
-      setKabar(
-        gagal
-          ? { galat: `${gagal} foto belum terunggah. Tambahkan lagi, ya.` }
-          : { pesan: "Isianmu dari halaman Coba sudah masuk." },
-      );
+      const milikIni =
+        d && d.admin === admin && (d.id || "") === (undangan?.id ?? "");
+      // Sesudah itu disimpan dari perangkat lain: yang tersimpan lebih baru
+      const kalah =
+        undangan && d && Date.parse(undangan.updated_at) > d.waktu + 5000;
+      if (milikIni && !kalah) {
+        const diminta = new URLSearchParams(window.location.search).has(
+          "pulih",
+        );
+        if (diminta) pulihkan(d);
+        else setTawaran(d);
+        return;
+      }
+      if (milikIni) return mulaiBiasa();
+      if (!undangan) await bawaDariCoba();
+      if (batal) return;
       setTermuat(true);
+      // Catatan undangan lain dibiarkan sampai ada yang diisi di sini
+      setDiperiksa(true);
     })();
     return () => {
       batal = true;
@@ -216,21 +254,45 @@ export default function Studio({
     // Cukup sekali saat halaman dibuka
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => tandaiKerja(), []);
+  // Dicatat sebentar setelah berhenti mengetik, dan langsung begitu
+  // aplikasinya ditinggal
+  const catat = useRef(null);
+  const pernahCatat = useRef(false);
   useEffect(() => {
-    if (id || !termuat || !berubah) return;
-    const jam = setTimeout(
-      () =>
-        tulisDraf({
-          studio: admin ? "admin" : "pengguna",
-          idTema,
-          idLagu,
-          pemesan: admin ? pemesan : undefined,
-          baris,
-        }),
-      600,
-    );
+    if (!diperiksa) return;
+    if (!wajibSimpan) {
+      catat.current = null;
+      if (pernahCatat.current) hapusKerja();
+      pernahCatat.current = false;
+      return;
+    }
+    catat.current = () => {
+      pernahCatat.current = true;
+      catat.current = null;
+      return tulisKerja({
+        id,
+        admin,
+        idTema,
+        idLagu,
+        slug,
+        pemesan: admin ? pemesan : undefined,
+        baris,
+      });
+    };
+    const jam = setTimeout(() => catat.current?.(), 500);
     return () => clearTimeout(jam);
-  }, [id, termuat, berubah, admin, idTema, idLagu, pemesan, baris]);
+  }, [diperiksa, wajibSimpan, id, admin, idTema, idLagu, slug, pemesan, baris]);
+  useEffect(() => {
+    const segera = () => document.hidden && catat.current?.();
+    const tutup = () => catat.current?.();
+    document.addEventListener("visibilitychange", segera);
+    window.addEventListener("pagehide", tutup);
+    return () => {
+      document.removeEventListener("visibilitychange", segera);
+      window.removeEventListener("pagehide", tutup);
+    };
+  }, []);
 
   // Belum disimpan: ditanya dulu sebelum menutup, pindah halaman, atau menekan
   // tombol kembali di HP. lanjut: yang dikerjakan setelah tersimpan.
@@ -383,7 +445,8 @@ export default function Studio({
       });
       return true;
     }
-    await hapusDraf();
+    catat.current = null;
+    await Promise.all([hapusDraf(), hapusKerja()]);
     lewat.current = true;
     if (!ditinggal)
       router.replace(`${dasar}/undangan/${hasil.id}/edit?bagian=${tab}&baru=1`);
@@ -607,7 +670,7 @@ export default function Studio({
               memilih
                 ? "Bagian yang belum kamu isi memakai contoh."
                 : !baris.isi.foto.utama
-                  ? "Fotonya masih contoh. Unggah foto utama dulu."
+                  ? "Foto sampulnya masih contoh. Unggah fotomu dulu."
                   : ""
             }
             onTutup={() => setLihat(false)}
@@ -638,12 +701,24 @@ export default function Studio({
           <TombolSimpan className="px-2!" />
         </div>
       </div>
+      {tawaran && (
+        <TanyaPulihkan
+          baru={!undangan}
+          onYa={() => pulihkan(tawaran)}
+          onTutup={() => pulihkan(tawaran)}
+          onTidak={mulaiBiasa}
+        />
+      )}
       {tanya && (
         <SimpanDulu
           galat={tanya.gagal && (kabar?.galat ?? "Belum tersimpan. Coba lagi.")}
           proses={Boolean(proses)}
           onSimpan={simpanLaluPergi}
-          onBiarkan={() => pergi(tanya.tujuan)}
+          onBiarkan={async () => {
+            catat.current = null;
+            await hapusKerja();
+            pergi(tanya.tujuan);
+          }}
           onTutup={() => setTanya(null)}
         />
       )}

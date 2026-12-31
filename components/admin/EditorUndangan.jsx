@@ -8,12 +8,15 @@ import {
   Gift,
   Heart,
   Image as ImageIcon,
+  Images,
   LayoutTemplate,
   Palette,
+  Pencil,
   Plus,
   Quote,
   Radio,
   Trash2,
+  TriangleAlert,
   UserRound,
   Users,
 } from "lucide-react";
@@ -22,6 +25,8 @@ import Acara from "@/components/isian/Acara";
 import { warnai } from "@/lib/palet";
 import { tanpaPengganti } from "@/lib/kosong";
 import { saranWarna } from "@/lib/saranWarna";
+import FotoSunting, { Penyunting } from "@/components/foto/FotoSunting";
+import { FOKUS } from "@/components/landing/gaya";
 import Busana from "@/components/isian/Busana";
 import Kartu, { KOTAK } from "@/components/isian/Kartu";
 import Kutipan from "@/components/isian/Kutipan";
@@ -247,7 +252,7 @@ export default function EditorUndangan({
       setMengunggah(false);
       setDariDraf(
         gagal
-          ? `Isian dari Coba isi sudah masuk, tapi ${gagal} foto belum terunggah. Tambahkan lagi di bagian Foto, lalu tekan ${namaTombol}.`
+          ? `Isian dari Coba isi sudah masuk, tapi ${gagal} foto belum terunggah. Tambahkan lagi, lalu tekan ${namaTombol}.`
           : `Isian dari Coba isi sudah masuk. Periksa dulu, lalu tekan ${namaTombol} di bawah.`,
       );
     });
@@ -267,8 +272,8 @@ export default function EditorUndangan({
       ...lama,
       [bagian]: lama[bagian].filter((_, n) => n !== i),
     }));
-  const ubahFoto = (slot) => (foto, url) => {
-    if (url) setTampil((lama) => ({ ...lama, [foto.url]: url }));
+  const ubahFoto = (slot) => (foto, baru) => {
+    if (baru) setTampil((lama) => ({ ...lama, ...baru }));
     setIsi((lama) => ({ ...lama, foto: { ...lama.foto, [slot]: foto } }));
   };
   const alamat = (url) =>
@@ -282,10 +287,23 @@ export default function EditorUndangan({
       return { ...lama, foto: { ...lama.foto, galeri } };
     });
 
+  const [lebih, setLebih] = useState("");
+  // Nomor foto galeri yang sedang disunting
+  const [suntingKe, setSuntingKe] = useState(null);
   const tambahGaleri = async (e) => {
-    const file = [...e.target.files].slice(0, sisaGaleri);
+    const file = [...e.target.files];
     e.target.value = "";
     if (!file.length) return;
+    setLebih("");
+    // Kelebihan satu saja, tidak ada yang dimasukkan. Lebih jelas daripada
+    // sebagian masuk tanpa tahu yang mana.
+    if (file.length > sisaGaleri) {
+      setKabar("");
+      setLebih(
+        `Kamu memilih ${file.length} foto, padahal tinggal bisa ${sisaGaleri} lagi. Belum ada yang ditambahkan. Pilih ulang, paling banyak ${sisaGaleri} foto.`,
+      );
+      return;
+    }
     setMengunggah(true);
     setKabar("Menyiapkan foto galeri.");
     let pesan = onCoba
@@ -305,6 +323,8 @@ export default function EditorUndangan({
     }
     setKabar(pesan);
     setMengunggah(false);
+    // Pratinjaunya langsung pindah ke galeri
+    onSorot?.("galeri");
   };
 
   const temaKini = desain ?? tema?.find?.((t) => t.id === undangan.tema_id);
@@ -538,6 +558,21 @@ export default function EditorUndangan({
               </div>
             </Kartu>
           )}
+          <Kartu
+            id="foto"
+            judul="Foto sampul"
+            ket="Layar pertama yang dilihat tamu. Wajib ada sebelum tayang."
+            Ikon={ImageIcon}
+          >
+            <FotoSunting
+              label="Foto sampul"
+              ket="Pilih foto berdua yang paling kamu suka."
+              foto={isi.foto.utama}
+              alamat={alamat}
+              kertas="9:16"
+              onGanti={ubahFoto("utama")}
+            />
+          </Kartu>
           {["wanita", "pria"].map((siapa) => (
             <Kartu
               key={siapa}
@@ -546,6 +581,15 @@ export default function EditorUndangan({
               judul={`Mempelai ${siapa}`}
               Ikon={UserRound}
             >
+              <div className={`mb-5 ${KOTAK}`}>
+                <FotoSunting
+                  label={`Foto mempelai ${siapa}`}
+                  foto={isi.foto[siapa]}
+                  alamat={alamat}
+                  kertas="3:4"
+                  onGanti={ubahFoto(siapa)}
+                />
+              </div>
               <Orang
                 siapa={siapa}
                 panggilan={undangan[siapa]}
@@ -563,59 +607,55 @@ export default function EditorUndangan({
           >
             <Acara tanggal={undangan.tanggal_acara} isi={isi} setIsi={setIsi} />
           </Kartu>
-          <Kartu id="foto" sorot="galeri" judul="Foto" Ikon={ImageIcon}>
-            <div className={`mb-5 ${KOTAK}`}>
-              <div className="grid items-center gap-5 sm:grid-cols-[180px_1fr]">
-                <KotakFoto
-                  label="Foto utama"
-                  foto={isi.foto.utama}
-                  alamat={alamat}
-                  onGanti={ubahFoto("utama")}
-                  onKabar={setKabar}
-                />
-                <p className="text-redup max-sm:order-first">
-                  Dipakai untuk sampul dan layar pertama saat undangan dibuka.
-                  Pilih foto berdua yang paling kamu suka. Wajib ada sebelum
-                  undangan tayang.
-                </p>
-              </div>
-            </div>
-            <div className={KOTAK}>
-              <p className="mb-4 text-redup">
-                Foto masing-masing, tampil di bagian kedua mempelai.
+          <Kartu
+            id="galeri"
+            sorot="galeri"
+            judul="Galeri"
+            ket="Foto lain untuk album di undangan."
+            Ikon={Images}
+          >
+            <div>
+              <p className="mb-3 flex flex-wrap items-baseline gap-x-2">
+                <span className="font-semibold">
+                  {isi.foto.galeri.length} dari {batasFoto} foto
+                </span>
+                <span className="text-sm text-redup">
+                  {sisaGaleri > 0
+                    ? `Masih bisa tambah ${sisaGaleri}.`
+                    : "Sudah penuh. Hapus salah satu kalau mau mengganti."}
+                </span>
               </p>
-              <div className="grid max-w-md grid-cols-2 gap-4">
-                {[
-                  ["wanita", "Mempelai wanita"],
-                  ["pria", "Mempelai pria"],
-                ].map(([slot, label]) => (
-                  <KotakFoto
-                    key={slot}
-                    label={label}
-                    foto={isi.foto[slot]}
-                    alamat={alamat}
-                    onGanti={ubahFoto(slot)}
-                    onKabar={setKabar}
+              {lebih && (
+                <p
+                  role="alert"
+                  className="mb-3 flex items-start gap-2.5 rounded-xl bg-kuning-muda p-4 font-semibold text-kuning-tua"
+                >
+                  <TriangleAlert
+                    aria-hidden="true"
+                    size={20}
+                    className="mt-0.5 shrink-0"
                   />
-                ))}
-              </div>
-            </div>
-            <div className={`mt-5 ${KOTAK}`}>
-              <h3 className="mb-3 font-bold">
-                Galeri ({isi.foto.galeri.length} dari {batasFoto})
-              </h3>
+                  {lebih}
+                </p>
+              )}
               {isi.foto.galeri.length > 0 && (
                 <ul className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
                   {isi.foto.galeri.map((f, i) => (
                     <li key={f.url}>
-                      <div
-                        role="img"
-                        aria-label={`Foto galeri ${i + 1}`}
-                        className="aspect-3/4 rounded"
+                      <button
+                        type="button"
+                        onClick={() => setSuntingKe(i)}
+                        aria-label={`Edit foto galeri ${i + 1}`}
+                        className={`relative block aspect-3/4 w-full cursor-pointer rounded-lg ${FOKUS}`}
                         style={{
                           background: `url("${alamat(f.url)}") 50% ${f.y}% / cover`,
                         }}
-                      />
+                      >
+                        <span className="absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded-full bg-tinta/80 px-2.5 py-1 text-sm font-semibold text-white">
+                          <Pencil aria-hidden="true" size={13} />
+                          Edit
+                        </span>
+                      </button>
                       <div className="mt-1 flex justify-between">
                         <button
                           type="button"
@@ -628,12 +668,14 @@ export default function EditorUndangan({
                         </button>
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            setLebih("");
+                            setKabar("");
                             ubah("foto", {
                               ...isi.foto,
                               galeri: isi.foto.galeri.filter((_, n) => n !== i),
-                            })
-                          }
+                            });
+                          }}
                           aria-label={`Hapus foto galeri ${i + 1}`}
                           className={TOMBOL_FOTO}
                         >
@@ -671,6 +713,27 @@ export default function EditorUndangan({
               <p role="status" className="mt-3 font-semibold empty:hidden">
                 {kabar}
               </p>
+              {isi.foto.galeri[suntingKe] && (
+                <Penyunting
+                  judul={`Foto galeri ${suntingKe + 1}`}
+                  foto={isi.foto.galeri[suntingKe]}
+                  alamat={alamat}
+                  kertas="3:4"
+                  onGanti={(foto, baru) => {
+                    setTampil((lama) => ({ ...lama, ...baru }));
+                    setIsi((lama) => ({
+                      ...lama,
+                      foto: {
+                        ...lama.foto,
+                        galeri: lama.foto.galeri.map((f, n) =>
+                          n === suntingKe ? foto : f,
+                        ),
+                      },
+                    }));
+                  }}
+                  onTutup={() => setSuntingKe(null)}
+                />
+              )}
             </div>
           </Kartu>
           {urutanBagian(desain?.susunan, isi.susun)
