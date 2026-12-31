@@ -24,7 +24,9 @@ export default async function BayarTambahan({ untuk, id }) {
       harga: d.harga,
       ket: d.naik
         ? `Selisih ke paket ${d.naik.kelas}. Setelah lunas, temanya berganti ke ${d.naik.tema_nama}.`
-        : "",
+        : d.template
+          ? `${d.template.nama?.join(", ")}. Setelah pembayaranmu diterima, templatenya masuk sendiri ke RekaBooth di undanganmu.`
+          : "",
       lunas_pada: d[untuk].lunas_pada,
       status: d.batal ? "batal" : "",
     },

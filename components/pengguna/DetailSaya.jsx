@@ -251,7 +251,9 @@ export default function DetailSaya({
                 />
                 {pesanan.promo_nama && (
                   <span className="block font-normal text-redup">
-                    Promo {pesanan.promo_nama}
+                    Promo {pesanan.promo_nama}, hemat{" "}
+                    {rupiah(pesanan.harga_normal - pesanan.harga)}
+                    {lunas && ". Harga ini tidak berubah lagi."}
                   </span>
                 )}
               </dd>

@@ -1,37 +1,48 @@
-import Link from "next/link";
-import { Kepala, Kosong } from "@/components/admin/Bagian";
-import { gayaTombol } from "@/components/admin/gaya";
+import { Ajakan, Kepala } from "@/components/admin/Bagian";
 import { ambilUndanganSaya } from "@/lib/pengguna";
 import PilihUndangan from "./PilihUndangan";
 
-// Pintu masuk layanan tambahan dari menu: pilih undangan yang aktif dulu.
+const keterangan = (u, jalur) =>
+  u.tambahan_lunas?.[jalur] !== undefined
+    ? "Sudah terpasang"
+    : u.tambahan?.[jalur] !== undefined
+      ? "Dipilih, belum dibayar"
+      : "";
+
+// Pintu masuk layanan tambahan dari menu: pilih undangannya dulu, yang sudah
+// aktif di atas. Untuk draf, tambahannya ikut dibayar di Checkout.
 // jalur: bagian akhir alamatnya, misalnya "booth".
-export default async function PilihTambahan({ nama, jalur }) {
+export default async function PilihTambahan({ nama, jalur, Ikon }) {
   const semua = await ambilUndanganSaya();
-  const aktif = semua.filter((u) => u.keadaan === "aktif");
+  const bisa = semua
+    .filter(
+      (u) =>
+        ["aktif", "menunggu", "draf"].includes(u.keadaan) &&
+        u.status_pesanan !== "batal",
+    )
+    .sort((a, b) => (b.keadaan === "aktif") - (a.keadaan === "aktif"));
   return (
     <>
       <Kepala judul={nama}>
-        {aktif.length > 0 && "Pilih undangannya dulu."}
+        {bisa.length > 0 && "Pilih undangannya dulu."}
       </Kepala>
-      {aktif.length ? (
+      {bisa.length ? (
         <PilihUndangan
-          undangan={aktif}
+          undangan={bisa}
+          status
+          ket={(u) => keterangan(u, jalur)}
           tujuan={(u) => `/user/undangan/${u.id}/${jalur}`}
         />
       ) : (
-        <>
-          <Kosong>
-            Belum ada undangan yang aktif. {nama} bisa dibuka dari sini setelah
-            undanganmu tayang.
-          </Kosong>
-          <Link
-            href={semua.length ? "/user/draf" : "/user/buat"}
-            className={`mt-4 ${gayaTombol("utama")}`}
-          >
-            {semua.length ? "Lihat draf undangan" : "Buat undangan"}
-          </Link>
-        </>
+        <Ajakan
+          Ikon={Ikon}
+          judul="Belum ada undangan"
+          href="/user/buat"
+          tombol="Buat undangan"
+          buat
+        >
+          {nama} dipasang di undanganmu, jadi buat dulu undangannya.
+        </Ajakan>
       )}
     </>
   );

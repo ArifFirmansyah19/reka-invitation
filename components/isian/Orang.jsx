@@ -1,5 +1,6 @@
 "use client";
 
+import { besarAwal, rapikanNama } from "@/lib/nama";
 import { useState } from "react";
 import { Kolom } from "@/components/admin/Formulir";
 import { KOLOM, gayaTombol } from "@/components/admin/gaya";
@@ -86,6 +87,9 @@ function OrangTua({ siapa, isi, onUbah }) {
               autoComplete="off"
               value={isi.nama ?? ""}
               onChange={(e) => onUbah({ ...isi, nama: e.target.value })}
+              onBlur={rapikanNama((e) =>
+                onUbah({ ...isi, nama: e.target.value }),
+              )}
               placeholder={`Contoh: ${contoh}`}
               className={KOLOM}
             />
@@ -96,6 +100,9 @@ function OrangTua({ siapa, isi, onUbah }) {
               autoComplete="off"
               value={isi.gelar ?? ""}
               onChange={(e) => onUbah({ ...isi, gelar: e.target.value })}
+              onBlur={rapikanNama((e) =>
+                onUbah({ ...isi, gelar: e.target.value }),
+              )}
               placeholder={
                 siapa === "ayah"
                   ? "Contoh: H. atau Dr."
@@ -178,7 +185,7 @@ function Keluarga({ siapa, isi, onUbah }) {
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:col-span-2">
         <p className="min-w-0 flex-1 basis-56 text-redup">
           {kalimat
-            ? `Di undangan: ${kalimat}`
+            ? `Di undangan: ${kalimat}${kalimat.includes(" dari ") ? "" : ". Tambahkan nama orang tua supaya lebih lengkap."}`
             : "Isi salah satu nama, nanti kalimatnya tersusun sendiri."}
         </p>
         <button
@@ -204,16 +211,25 @@ export default function Orang({ siapa, panggilan, isi, onUbah }) {
           maxLength={20}
           autoComplete="off"
           defaultValue={panggilan}
+          onBlur={(e) => {
+            e.target.value = besarAwal(e.target.value);
+          }}
           placeholder={`Contoh: ${contoh.panggilan}`}
           className={KOLOM}
         />
       </Kolom>
-      <Kolom label="Nama lengkap dan gelar">
+      <Kolom
+        label="Nama lengkap dan gelar"
+        ket="Gelarnya tampil lebih kecil di bawah nama."
+      >
         <input
           maxLength={80}
           autoComplete="off"
           value={isi.lengkap ?? ""}
           onChange={(e) => onUbah({ ...isi, lengkap: e.target.value })}
+          onBlur={rapikanNama((e) =>
+            onUbah({ ...isi, lengkap: e.target.value }),
+          )}
           placeholder={`Contoh: ${contoh.lengkap}`}
           className={KOLOM}
         />

@@ -5,19 +5,21 @@ import {
   CirclePlay,
   ExternalLink,
   PencilLine,
+  Plus,
   QrCode,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Jendela, TombolAksi } from "@/components/admin/Formulir";
 import { gayaTombol } from "@/components/admin/gaya";
-import { TAUTAN_TEKS, FOKUS, TAUTAN } from "@/components/landing/gaya";
+import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { rupiah } from "@/lib/paket";
 import { pasangTulisan } from "@/lib/susunan";
 import CaraKerja from "./CaraKerja";
 import { KabarDrive, Langkah, LangkahBayar, LangkahDrive } from "./Langkah";
 import MiniStrip from "./MiniStrip";
-import PilihKelompok from "./PilihKelompok";
+import KisiTemplate, { BarPilihan } from "./KisiTemplate";
+import { PilihTambahan, TambahanMenunggu, bisaTambah } from "./TambahTemplate";
 import SalinLink from "./SalinLink";
 import UbahTulisan from "./UbahTulisan";
 import { aturTambahan, pilihTemplate, simpanTulisan } from "./aksi";
@@ -25,7 +27,7 @@ import { aturTambahan, pilihTemplate, simpanTulisan } from "./aksi";
 // Setelah lunas, jumlah template mengikuti yang sudah dibayar
 const sudahDibayar = (d) => !d.termasuk && Boolean(d.booth?.lunas_pada);
 
-function PilihBingkai({ d, bingkai, pasangan, kontak, onBeres }) {
+function PilihBingkai({ d, bingkai, pasangan, onBeres }) {
   const maks = d.jatah;
   const terkunci = sudahDibayar(d);
   // Urutannya mengikuti urutan dipilih, dan begitu juga yang dilihat tamu
@@ -35,7 +37,6 @@ function PilihBingkai({ d, bingkai, pasangan, kontak, onBeres }) {
     );
     return lama.length ? lama : [bingkai[0].id];
   });
-  const [kelompok, setKelompok] = useState("");
   const penuh = pilih.length >= maks;
   const tekan = (id) =>
     setPilih((lama) =>
@@ -75,65 +76,16 @@ function PilihBingkai({ d, bingkai, pasangan, kontak, onBeres }) {
             ? "Bisa diganti kapan saja."
             : `Harganya ${rupiah(d.satuan)} per template. Setelah dibayar masih bisa ditukar.`}
       </p>
-      {terkunci && maks < 10 && (
-        <p className="-mt-2 mb-4 max-w-[60ch] text-redup">
-          Mau tambah template? {rupiah(d.satuan)} per template, lewat admin.
-          {kontak && (
-            <>
-              {" "}
-              <a
-                href={kontak}
-                target="_blank"
-                rel="noreferrer"
-                className={`${TAUTAN_TEKS} ${FOKUS}`}
-              >
-                Chat admin
-              </a>
-            </>
-          )}
-        </p>
-      )}
-      <PilihKelompok
-        semua={bingkai}
-        dipilih={kelompok}
-        denganSemua
-        onPilih={setKelompok}
-        className="mb-4 max-lg:-mx-4 max-lg:px-4"
+      <KisiTemplate
+        bingkai={bingkai}
+        pilih={pilih}
+        penuh={penuh}
+        pasangan={pasangan}
+        onTekan={tekan}
       />
-      <div
-        role="group"
-        aria-label="Template RekaBooth"
-        className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
-      >
-        {bingkai
-          .filter((b) => !kelompok || b.kelompok === kelompok)
-          .map((b) => {
-            const nomor = pilih.indexOf(b.id) + 1;
-            return (
-              <button
-                key={b.id}
-                type="button"
-                aria-pressed={nomor > 0}
-                disabled={!nomor && penuh}
-                onClick={() => tekan(b.id)}
-                className={`relative cursor-pointer rounded-2xl p-1.5 text-left disabled:opacity-45 ${FOKUS} ${nomor ? "bg-ceri text-white" : "bg-white lg:bg-kabut"}`}
-              >
-                <MiniStrip bingkai={b} pasangan={pasangan} />
-                {nomor > 0 && (
-                  <span className="absolute top-3 right-3 grid size-8 place-items-center rounded-full bg-ceri font-bold ring-2 ring-white">
-                    {nomor}
-                  </span>
-                )}
-                <span className="block px-1.5 pt-2 pb-1 font-bold">
-                  {b.nama}
-                </span>
-              </button>
-            );
-          })}
-      </div>
-      <div className="sticky bottom-0 -mx-4 mt-6 flex items-center justify-between gap-x-5 bg-kabut/95 px-4 py-3 max-lg:bottom-[calc(4.6rem+env(safe-area-inset-bottom))] lg:mx-0 lg:justify-start lg:bg-white/95 lg:px-0">
-        <p role="status" className="leading-tight font-semibold">
-          {d.termasuk || terkunci ? (
+      <BarPilihan
+        ringkas={
+          d.termasuk || terkunci ? (
             `${pilih.length} dari ${maks} dipilih`
           ) : (
             <>
@@ -144,8 +96,9 @@ function PilihBingkai({ d, bingkai, pasangan, kontak, onBeres }) {
                 {rupiah(pilih.length * d.satuan)}
               </span>
             </>
-          )}
-        </p>
+          )
+        }
+      >
         <TombolAksi
           aksi={async (lama, isi) => {
             const hasil = await pilihTemplate(lama, isi);
@@ -161,7 +114,7 @@ function PilihBingkai({ d, bingkai, pasangan, kontak, onBeres }) {
               ? "Pakai RekaBooth"
               : "Pesan RekaBooth"}
         </TombolAksi>
-      </div>
+      </BarPilihan>
     </section>
   );
 }
@@ -204,12 +157,12 @@ export default function BoothSaya({
   alamat,
   dasar,
   kabar,
-  kontak,
   admin = false,
 }) {
   const b = d.booth;
   const [cara, setCara] = useState(!b && !admin);
   const [ganti, setGanti] = useState(false);
+  const [tambah, setTambah] = useState(false);
   const [menulis, setMenulis] = useState(false);
   const pasangan = { wanita: d.wanita, pria: d.pria, tanggal: d.tanggal_acara };
   const tulisan = b?.tulisan ?? {};
@@ -223,6 +176,9 @@ export default function BoothSaya({
     pria: tulisan.pria || d.pria,
   };
   const tayang = d.keadaan === "aktif";
+  // Jatah yang sudah dibayar dipakai dulu lewat Ganti template
+  const sisaJatah = sudahDibayar(d) && b.pilihan.length < d.jatah;
+  const boleh = sudahDibayar(d) && !admin && !d.tambah && bisaTambah(d);
 
   return (
     <>
@@ -264,12 +220,18 @@ export default function BoothSaya({
         <p>
           Pesanan undangan ini dibatalkan, jadi RekaBooth tidak bisa dipakai.
         </p>
+      ) : tambah && b ? (
+        <PilihTambahan
+          d={d}
+          bingkai={bingkai}
+          pasangan={pasangan}
+          onBatal={() => setTambah(false)}
+        />
       ) : !b || ganti ? (
         <PilihBingkai
           d={d}
           bingkai={bingkai}
           pasangan={pasangan}
-          kontak={kontak}
           onBeres={() => setGanti(false)}
         />
       ) : (
@@ -284,6 +246,16 @@ export default function BoothSaya({
               ))}
             </ul>
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+              {boleh && (
+                <button
+                  type="button"
+                  onClick={() => (sisaJatah ? setGanti(true) : setTambah(true))}
+                  className={gayaTombol("utama")}
+                >
+                  <Plus aria-hidden="true" size={20} strokeWidth={2.6} />
+                  Tambah template
+                </button>
+              )}
               {dipilih.length > 0 && (
                 <button
                   type="button"
@@ -304,6 +276,21 @@ export default function BoothSaya({
                   : "Ganti atau tambah template"}
               </button>
             </div>
+            {sisaJatah && !admin && (
+              <p className="mt-3 text-redup">
+                Masih ada {d.jatah - b.pilihan.length} template yang sudah
+                dibayar dan belum dipilih.
+              </p>
+            )}
+            {d.tambah && (
+              <TambahanMenunggu
+                d={d}
+                bingkai={bingkai}
+                dasar={dasar}
+                admin={admin}
+                onUbah={() => setTambah(true)}
+              />
+            )}
           </Langkah>
 
           <LangkahDrive nomor={2} untuk="booth" d={d} s={b} admin={admin} />
@@ -364,7 +351,7 @@ export default function BoothSaya({
             )}
             {admin && (
               <div className="mt-4 flex flex-wrap gap-3 border-t border-garis pt-4">
-                {sudahDibayar(d) && d.jatah < 10 && (
+                {sudahDibayar(d) && !d.tambah && d.jatah < 10 && (
                   <TombolAksi
                     aksi={aturTambahan}
                     data={{ id: d.id, untuk: "booth", tindakan: "tambah" }}

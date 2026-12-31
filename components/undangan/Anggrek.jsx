@@ -18,6 +18,7 @@ import {
 } from "./Bagian";
 import { bagianBiasa } from "./Rangkai";
 import Susun from "./Susun";
+import NamaLengkap from "./NamaLengkap";
 
 const ANGGREK = "var(--w-6b2337,#6B2337)";
 // Bagian bertulisan dirapatkan, supaya tidak ada ruang kosong yang panjang
@@ -108,7 +109,7 @@ function Mempelai({ tema, orang, foto, kanan }) {
           className="text-[34px] leading-[1.12] text-balance"
           style={{ fontFamily: tema.font, color: ANGGREK }}
         >
-          {orang.lengkap}
+          <NamaLengkap nama={orang.lengkap} />
         </h2>
         <p className="mt-2">{orang.keluarga}</p>
         <Instagram nama={orang.instagram} />

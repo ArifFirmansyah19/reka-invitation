@@ -53,12 +53,13 @@ export async function proxy(request) {
     return akhiri(request, akses, segar, dibuka);
 
   // Alamat halaman depan ditulis langsung padahal masih masuk: kembali ke
-  // halamannya sendiri. Lewat tombol di dalam Reka, misalnya Buka website,
-  // tetap boleh.
+  // halamannya sendiri. Lewat tombol Buka website tetap boleh, juga dari
+  // aplikasi ke browser.
   if (
     ["/", "/en"].includes(request.nextUrl.pathname) &&
     dibuka &&
-    request.headers.get("sec-fetch-site") !== "same-origin"
+    request.headers.get("sec-fetch-site") !== "same-origin" &&
+    request.nextUrl.searchParams.get("dari") !== "aplikasi"
   )
     return NextResponse.redirect(new URL("/buka", request.url));
 

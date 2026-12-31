@@ -4,6 +4,8 @@
 @custom-variant pendek (@media (max-height: 860px));
 /* Laptop yang membuka Reka lewat browser, bukan aplikasi yang dipasang */
 @custom-variant web-laptop (@media (display-mode: browser) and (hover: hover) and (pointer: fine));
+/* Reka yang dibuka dari ikonnya, jadi sudah terpasang */
+@custom-variant terpasang (@media (display-mode: standalone));
 
 /* Sejauh mana nama sudah ditulis cahaya, dipakai tema Seulanga */
 @property --tulis {

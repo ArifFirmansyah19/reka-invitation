@@ -4,6 +4,7 @@ import { motion, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef, useState } from "react";
 import { FOKUS } from "@/components/landing/gaya";
 import { uraiTanggal } from "@/lib/tanggal";
+import NamaLengkap from "./NamaLengkap";
 import { HitungMundur, Instagram } from "./Bagian";
 import GambarTema from "./GambarTema";
 import { potongan } from "./Penuh";
@@ -117,7 +118,7 @@ function Orang({ tema, foto, orang }) {
         className="mt-5 text-[46px] leading-none text-balance"
         style={{ fontFamily: tema.font, color: tema.aksen }}
       >
-        {orang.lengkap}
+        <NamaLengkap nama={orang.lengkap} />
       </h2>
       <p className="mx-auto mt-3 max-w-[30ch] text-balance">{orang.keluarga}</p>
       <Instagram nama={orang.instagram} />

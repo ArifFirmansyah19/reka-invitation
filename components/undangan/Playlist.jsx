@@ -31,6 +31,7 @@ import {
 } from "./Sosial";
 import { SatuBagian } from "./Susun";
 import AyatArab, { pakaiArti } from "./AyatArab";
+import NamaLengkap from "./NamaLengkap";
 
 const NADA = {
   tombol:
@@ -261,7 +262,7 @@ function Artis({ orang, foto, kanan }) {
       />
       <div className={kanan ? "pr-6" : "pl-6"}>
         <h3 className="mt-4 text-[27px] leading-[1.12] font-extrabold tracking-[-0.03em] text-balance text-[color:var(--w-ffc58a,#FFC58A)]">
-          {orang.lengkap}
+          <NamaLengkap nama={orang.lengkap} />
         </h3>
         {orang.keluarga && (
           <p className="mt-2 max-w-[32ch]">{orang.keluarga}</p>

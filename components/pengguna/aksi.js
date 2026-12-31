@@ -1,5 +1,6 @@
 "use server";
 
+import { besarAwal } from "@/lib/nama";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -42,8 +43,8 @@ export async function pesanUndangan(_, isi) {
   const wa = nomorWa(teks(isi, "whatsapp", 30));
   if (wa === null) return WA_SALAH;
   const p = {
-    wanita: teks(isi, "wanita", 20),
-    pria: teks(isi, "pria", 20),
+    wanita: besarAwal(teks(isi, "wanita", 20)),
+    pria: besarAwal(teks(isi, "pria", 20)),
     tanggal: teks(isi, "tanggal"),
     tema_id: teks(isi, "tema_id"),
     cara: teks(isi, "cara"),

@@ -1,5 +1,6 @@
 "use client";
 
+import { rapikanNama } from "@/lib/nama";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { FormAksi, Kolom } from "@/components/admin/Formulir";
@@ -108,6 +109,7 @@ export default function BuatUndangan({
                 placeholder="Alfina"
                 value={wanita}
                 onChange={(e) => setWanita(e.target.value)}
+                onBlur={rapikanNama((e) => setWanita(e.target.value))}
                 className={KOLOM}
               />
             </Kolom>
@@ -119,6 +121,7 @@ export default function BuatUndangan({
                 placeholder="Arif"
                 value={pria}
                 onChange={(e) => setPria(e.target.value)}
+                onBlur={rapikanNama((e) => setPria(e.target.value))}
                 className={KOLOM}
               />
             </Kolom>

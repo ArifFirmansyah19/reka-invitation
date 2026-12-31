@@ -1,7 +1,5 @@
-import Link from "next/link";
-import { Kepala } from "@/components/admin/Bagian";
+import { Kepala, TombolBuat } from "@/components/admin/Bagian";
 import DaftarUndangan from "@/components/admin/DaftarUndangan";
-import { gayaTombol } from "@/components/admin/gaya";
 import { ambilDaftarUndangan, ambilTema } from "@/lib/admin";
 import { SITUS_TAMU } from "@/lib/supabase";
 
@@ -18,11 +16,7 @@ export default async function Halaman({ searchParams }) {
       <Kepala
         judul="Undangan"
         aksiHp={false}
-        aksi={
-          <Link href="/admin/buat" className={gayaTombol("utama")}>
-            Buat undangan
-          </Link>
-        }
+        aksi={<TombolBuat href="/admin/buat" />}
       />
       <DaftarUndangan
         key={String(status)}

@@ -23,7 +23,15 @@ import MenuSamping from "./MenuSamping";
 import Ditolak from "./Ditolak";
 import TombolKeluar from "./TombolKeluar";
 import { KABAR_CHAT, bukaSinyal } from "@/lib/sinyal";
-import { AREA, LAINNYA, aktif, mengedit, obrolan, setinggiLayar } from "./menu";
+import {
+  AREA,
+  LAINNYA,
+  aktif,
+  didalam,
+  mengedit,
+  obrolan,
+  setinggiLayar,
+} from "./menu";
 import { useSubmenu } from "./useSubmenu";
 
 const NOTIF = "/admin/notifikasi";
@@ -53,12 +61,14 @@ function ButirSamping({
   m: { href, nama, Ikon },
   jalur,
   className = "",
+  kini = aktif(jalur, href),
+  onClick,
   children,
 }) {
-  const kini = aktif(jalur, href);
   return (
     <Link
       href={href}
+      onClick={onClick}
       aria-current={kini ? "page" : undefined}
       className={`flex min-h-10 items-center gap-3 rounded px-3 font-semibold ${FOKUS} ${
         kini ? "bg-ceri text-white" : "text-tinta hover:bg-kabut"
@@ -71,22 +81,31 @@ function ButirSamping({
   );
 }
 
-// Menu yang punya submenu. Namanya membuka halamannya, panahnya membuka dan
-// menutup submenu.
+// Menu yang punya submenu. Namanya membuka halaman dan submenunya, panahnya
+// hanya submenunya.
 function Cabang({ m, jalur }) {
   const [buka, setBuka] = useSubmenu(m, jalur);
   const id = useId();
+  const disini = aktif(jalur, m.href);
+  // Saat tertutup, barisnya ditandai kalau halamannya ada di dalamnya
+  const kini = disini || (!buka && didalam(jalur, m));
   return (
     <>
       <div className="relative">
-        <ButirSamping m={m} jalur={jalur} className="pr-11" />
+        <ButirSamping
+          m={m}
+          jalur={jalur}
+          kini={kini}
+          className="pr-11"
+          onClick={() => setBuka(disini ? !buka : true)}
+        />
         <button
           type="button"
           aria-label={`Submenu ${m.nama}`}
           aria-expanded={buka}
           aria-controls={id}
           onClick={() => setBuka(!buka)}
-          className={`absolute inset-y-0 right-0 grid w-10 cursor-pointer place-items-center rounded ${FOKUS} ${aktif(jalur, m.href) ? "text-white" : "text-redup hover:text-tinta"}`}
+          className={`absolute inset-y-0 right-0 grid w-10 cursor-pointer place-items-center rounded ${FOKUS} ${kini ? "text-white" : "text-redup hover:text-tinta"}`}
         >
           <ChevronDown
             aria-hidden="true"
@@ -347,7 +366,6 @@ function Tab({ href, nama, Ikon, menyala }) {
 const KUNCI_MENU = "reka-kenal-menu";
 
 function MenuBawah({ area, jalur, pengguna, angka }) {
-  const { kembali } = area.barAtas(jalur);
   const [buka, setBuka] = useState(false);
   // Sekali saja, sampai menunya pernah dibuka
   const [kenalkan, setKenalkan] = useState(false);
@@ -364,13 +382,13 @@ function MenuBawah({ area, jalur, pengguna, angka }) {
       localStorage.setItem(KUNCI_MENU, "ya");
     } catch {}
   };
-  const tab = ({ href, nama, pendek, Ikon }) => (
+  const tab = (m) => (
     <Tab
-      key={href}
-      href={href}
-      nama={pendek ?? nama}
-      Ikon={Ikon}
-      menyala={aktif(jalur, href) || kembali === href}
+      key={m.href}
+      href={m.href}
+      nama={m.pendek ?? m.nama}
+      Ikon={m.Ikon}
+      menyala={didalam(jalur, m)}
     />
   );
   return (

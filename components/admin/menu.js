@@ -81,7 +81,7 @@ export const MENU = [
   },
 ];
 
-const BERANDA = ["/admin", "/user"];
+const BERANDA = ["/admin", "/user", "/"];
 export const aktif = (jalur, href) =>
   BERANDA.includes(href)
     ? jalur === href ||
@@ -280,6 +280,8 @@ function barPengguna(jalur) {
       return { judul: "Edit undangan", kembali: satu };
     if (jalur.endsWith("/booth/bayar"))
       return { judul: "Bayar RekaBooth", kembali: `${satu}/booth` };
+    if (jalur.endsWith("/template/bayar"))
+      return { judul: "Bayar template", kembali: `${satu}/booth` };
     if (jalur.endsWith("/suara/bayar"))
       return { judul: "Bayar RekaVoice", kembali: `${satu}/suara` };
     if (jalur.endsWith("/galeri/bayar"))

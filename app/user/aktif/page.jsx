@@ -1,6 +1,5 @@
-import Link from "next/link";
-import { Kepala, Kosong } from "@/components/admin/Bagian";
-import { gayaTombol } from "@/components/admin/gaya";
+import { CircleCheckBig } from "lucide-react";
+import { Ajakan, Kepala } from "@/components/admin/Bagian";
 import KartuSaya from "@/components/pengguna/KartuSaya";
 import { ambilUndanganSaya } from "@/lib/pengguna";
 
@@ -26,12 +25,15 @@ export default async function Halaman() {
           ))}
         </ul>
       ) : (
-        <>
-          <Kosong>Belum ada undangan yang tayang.</Kosong>
-          <Link href="/user/draf" className={`mt-4 ${gayaTombol("utama")}`}>
-            Lihat draf undangan
-          </Link>
-        </>
+        <Ajakan
+          Ikon={CircleCheckBig}
+          judul="Belum ada yang tayang"
+          href={semua.length ? "/user/draf" : "/user/buat"}
+          tombol={semua.length ? "Lihat draf undangan" : "Buat undangan"}
+          buat={!semua.length}
+        >
+          Undangan yang sudah bisa dibuka tamu akan muncul di sini.
+        </Ajakan>
       )}
       {selesai.length > 0 && (
         <section className="mt-9">

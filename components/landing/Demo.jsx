@@ -1,5 +1,6 @@
 "use client";
 
+import { rapikanNama } from "@/lib/nama";
 import { Check, LayoutGrid, PencilLine } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -262,6 +263,7 @@ export default function Demo({
                 autoComplete="off"
                 value={isian.wanita}
                 onChange={ubah("wanita")}
+                onBlur={rapikanNama(ubah("wanita"))}
                 className={KOLOM}
               />
             </Kolom>
@@ -279,6 +281,7 @@ export default function Demo({
                 autoComplete="off"
                 value={isian.pria}
                 onChange={ubah("pria")}
+                onBlur={rapikanNama(ubah("pria"))}
                 className={KOLOM}
               />
             </Kolom>

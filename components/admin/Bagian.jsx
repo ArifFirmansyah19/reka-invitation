@@ -1,3 +1,7 @@
+import { Plus } from "lucide-react";
+import Link from "next/link";
+import { gayaTombol } from "./gaya";
+
 // Potongan tampilan yang dipakai di semua halaman admin
 const KUNING = "bg-kuning-muda text-kuning-tua";
 const MERAH = "bg-ceri-muda text-ceri";
@@ -91,6 +95,36 @@ export function Kosong({ children }) {
     </p>
   );
 }
+
+// Halaman yang masih kosong: satu kartu berisi penjelasan dan langkah
+// berikutnya. buat: tombolnya memulai sesuatu yang baru, jadi diberi tanda +.
+export function Ajakan({ Ikon, judul, children, href, tombol, buat }) {
+  return (
+    <section className="flex flex-col items-center rounded-3xl bg-white px-6 py-12 text-center lg:rounded-lg lg:border lg:border-garis lg:py-16">
+      <span className="grid size-18 place-items-center rounded-3xl bg-ceri-muda text-ceri">
+        <Ikon aria-hidden="true" size={34} strokeWidth={1.8} />
+      </span>
+      <h2 className="mt-5 text-2xl leading-tight font-bold tracking-[-0.025em] text-balance">
+        {judul}
+      </h2>
+      {children && (
+        <p className="mt-2 max-w-[34ch] text-balance text-redup">{children}</p>
+      )}
+      <Link href={href} className={`mt-6 ${gayaTombol("utama")}`}>
+        {buat && <Plus aria-hidden="true" size={20} strokeWidth={2.6} />}
+        {tombol}
+      </Link>
+    </section>
+  );
+}
+
+// Tombol yang membuat undangan baru, bentuknya sama di semua halaman
+export const TombolBuat = ({ href }) => (
+  <Link href={href} className={gayaTombol("utama")}>
+    <Plus aria-hidden="true" size={20} strokeWidth={2.6} />
+    Buat undangan
+  </Link>
+);
 
 export function Baris({ nama, children }) {
   return (

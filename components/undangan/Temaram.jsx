@@ -21,6 +21,7 @@ import gaya from "./Temaram.module.css";
 import TombolBuka, { KepadaTamu } from "./TombolBuka";
 import Susun, { useJudul } from "./Susun";
 import AyatArab, { pakaiArti } from "./AyatArab";
+import NamaLengkap from "./NamaLengkap";
 
 // Sampul satu layar. Saat dibuka, tulisannya pergi dan lampunya menyala: foto
 // yang sama sudah menunggu di bawahnya dengan cahaya penuh.
@@ -128,7 +129,9 @@ function Orang({ orang, latar }) {
       aria-label={orang.lengkap}
       className="justify-end pb-28"
     >
-      <Nama className="text-[46px]">{orang.lengkap}</Nama>
+      <Nama className="text-[46px]">
+        <NamaLengkap nama={orang.lengkap} />
+      </Nama>
       <motion.p {...masuk(0.5)} className="mt-4 max-w-[28ch] text-lg">
         {orang.keluarga}
       </motion.p>

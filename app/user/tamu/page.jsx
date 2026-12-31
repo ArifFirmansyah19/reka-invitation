@@ -1,6 +1,6 @@
-import { ChevronRight, Megaphone } from "lucide-react";
+import { ChevronRight, Megaphone, Users } from "lucide-react";
 import Link from "next/link";
-import { Kepala, Kosong } from "@/components/admin/Bagian";
+import { Ajakan, Kepala, Kosong } from "@/components/admin/Bagian";
 import { gayaTombol } from "@/components/admin/gaya";
 import { FOKUS } from "@/components/landing/gaya";
 import JawabanTamu from "@/components/pengguna/JawabanTamu";
@@ -53,13 +53,15 @@ export default async function Halaman({ searchParams }) {
     return (
       <>
         <Kepala judul="Tamu" />
-        <Kosong>
-          Belum ada undangan. Jawaban hadir dan doa dari tamu akan muncul di
-          sini.
-        </Kosong>
-        <Link href="/user/buat" className={`mt-4 ${gayaTombol("utama")}`}>
-          Buat undangan
-        </Link>
+        <Ajakan
+          Ikon={Users}
+          judul="Belum ada undangan"
+          href="/user/buat"
+          tombol="Buat undangan"
+          buat
+        >
+          Jawaban hadir dan doa dari tamu akan muncul di sini.
+        </Ajakan>
       </>
     );
   const dipilih = undangan.find((u) => u.id === minta) ?? undangan[0];

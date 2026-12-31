@@ -4,9 +4,9 @@ import {
   ArrowLeftRight,
   ChevronDown,
   ChevronRight,
+  Download,
   ExternalLink,
   Search,
-  Smartphone,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -14,7 +14,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { FOKUS } from "@/components/landing/gaya";
 import FotoProfil from "./FotoProfil";
 import TombolKeluar from "./TombolKeluar";
-import { aktif, ratakan } from "./menu";
+import { aktif, didalam, ratakan } from "./menu";
 import { useSubmenu } from "./useSubmenu";
 
 // Warna ikon per kelompok, supaya letaknya gampang diingat
@@ -29,6 +29,8 @@ const KARTU = "overflow-hidden rounded-2xl bg-white";
 function Cabang({ m: { nama, ket, Ikon, ...m }, jalur, warna, children }) {
   const [buka, setBuka] = useSubmenu(m, jalur);
   const id = useId();
+  // Tertutup, tapi halaman yang dibuka ada di dalamnya: barisnya tetap ditandai
+  const didalamnya = !buka && didalam(jalur, m);
   return (
     <>
       <button
@@ -36,7 +38,7 @@ function Cabang({ m: { nama, ket, Ikon, ...m }, jalur, warna, children }) {
         aria-expanded={buka}
         aria-controls={id}
         onClick={() => setBuka(!buka)}
-        className={`flex min-h-16 w-full cursor-pointer items-center gap-3.5 border-b border-garis/70 px-3.5 py-2 text-left active:bg-kabut ${FOKUS}`}
+        className={`flex min-h-16 w-full cursor-pointer items-center gap-3.5 border-b border-garis/70 px-3.5 py-2 text-left active:bg-kabut ${didalamnya ? "bg-ceri-muda/60" : ""} ${FOKUS}`}
       >
         <span
           className={`grid size-11 shrink-0 place-items-center rounded-xl ${warna}`}
@@ -225,12 +227,17 @@ export default function MenuSamping({
                   href: "/",
                   nama: "Buka website",
                   Ikon: ExternalLink,
-                  kelas: "web-laptop:hidden",
+                  kelas: "web-laptop:hidden terpasang:border-0",
                 },
                 "bg-kabut text-tinta",
               )}
               {baris(
-                { href: "/aplikasi", nama: "Pasang di HP", Ikon: Smartphone },
+                {
+                  href: "/aplikasi",
+                  nama: "Pasang aplikasi",
+                  Ikon: Download,
+                  kelas: "terpasang:hidden",
+                },
                 "bg-kabut text-tinta",
               )}
             </div>

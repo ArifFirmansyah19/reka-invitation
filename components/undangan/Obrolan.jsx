@@ -35,6 +35,7 @@ import {
 } from "./Sosial";
 import Susun, { useJudul } from "./Susun";
 import AyatArab, { pakaiArti } from "./AyatArab";
+import NamaLengkap from "./NamaLengkap";
 
 const NADA = {
   tombol: "bg-[color:var(--w-5a3fc0,#5A3FC0)] text-white",
@@ -140,7 +141,7 @@ function Kontak({ orang, foto }) {
       />
       <div className="px-2.5 pt-3 pb-2">
         <h3 className="text-xl leading-[1.15] font-extrabold tracking-[-0.02em] text-balance">
-          {orang.lengkap}
+          <NamaLengkap nama={orang.lengkap} />
         </h3>
         {orang.keluarga && (
           <p className="mt-1 leading-snug">{orang.keluarga}</p>

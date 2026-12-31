@@ -69,8 +69,8 @@ const hari = (w) => {
 // "hari ini 21.20" untuk keterangan terakhir terlihat
 const terlihat = (w) => `${hari(w).toLowerCase()} pukul ${jam(w)}`;
 
-// Admin lebih dari satu, jadi namanya ditulis di atas pesan pertamanya. Admin
-// melihat nama rekannya, bukan namanya sendiri.
+// Admin lebih dari satu, jadi sebutannya (Admin 1) ditulis di atas pesan pertamanya. Admin
+// melihat sebutan rekannya, bukan sebutannya sendiri.
 const namaPengirim = (p, sebelum, untuk) => {
   if (!p.dari || (untuk && p.milikku)) return "";
   const sama =
@@ -337,7 +337,8 @@ export default function RuangChat({
       if (!untuk && !d.admin) return;
       clearTimeout(jeda);
       if (d.henti) return setMengetik("");
-      const nama = String(d.nama ?? "").slice(0, 30);
+      // Pelanggan cukup tahu adminnya, bukan nama orangnya
+      const nama = untuk ? String(d.nama ?? "").slice(0, 30) : "Admin";
       setMengetik(
         d.admin && untuk
           ? `${nama || "Admin lain"} sedang membalas`
@@ -517,7 +518,7 @@ export default function RuangChat({
   };
 
   const online = orang ? orang.online : admin.some((a) => a.online);
-  const adminOnline = admin.filter((a) => a.online).map((a) => depan(a.nama));
+  const adminOnline = admin.filter((a) => a.online).map((a) => a.nama);
   const status = !siap
     ? ""
     : orang

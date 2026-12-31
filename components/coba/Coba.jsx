@@ -1,5 +1,6 @@
 "use client";
 
+import { rapikanNama } from "@/lib/nama";
 import { Check, Eye, RotateCcw, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -84,6 +85,7 @@ function EditSingkat({ baris, onUbah }) {
           autoComplete="off"
           value={baris.wanita}
           onChange={(e) => onUbah({ wanita: e.target.value })}
+          onBlur={rapikanNama((e) => onUbah({ wanita: e.target.value }))}
           className={KOLOM}
         />
       </Kolom>
@@ -93,6 +95,7 @@ function EditSingkat({ baris, onUbah }) {
           autoComplete="off"
           value={baris.pria}
           onChange={(e) => onUbah({ pria: e.target.value })}
+          onBlur={rapikanNama((e) => onUbah({ pria: e.target.value }))}
           className={KOLOM}
         />
       </Kolom>

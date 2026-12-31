@@ -1,8 +1,8 @@
 import {
   ArrowLeftRight,
   ChevronRight,
+  Download,
   ExternalLink,
-  Smartphone,
 } from "lucide-react";
 import Link from "next/link";
 import { FOKUS } from "@/components/landing/gaya";
@@ -69,7 +69,12 @@ export default function Lainnya({ pengguna }) {
           Ikon={ExternalLink}
           kelas="web-laptop:hidden"
         />
-        <Baris href="/aplikasi" nama="Pasang di HP" Ikon={Smartphone} />
+        <Baris
+          href="/aplikasi"
+          nama="Pasang aplikasi"
+          Ikon={Download}
+          kelas="terpasang:hidden"
+        />
       </div>
       <TombolKeluar
         className={`flex min-h-14 items-center justify-center gap-2.5 font-bold text-ceri active:bg-kabut ${KARTU} ${FOKUS}`}

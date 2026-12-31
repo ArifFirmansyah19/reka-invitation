@@ -1,6 +1,6 @@
-import { FileText } from "lucide-react";
+import { FileText, History } from "lucide-react";
 import Link from "next/link";
-import { Kepala, Kosong, Status } from "@/components/admin/Bagian";
+import { Ajakan, Kepala, Status } from "@/components/admin/Bagian";
 import { gayaTombol } from "@/components/admin/gaya";
 import { rupiah } from "@/lib/paket";
 import { totalTagihan } from "@/lib/tagihan";
@@ -45,6 +45,11 @@ function Pesanan({ u, tema, alamatFoto }) {
         <p className="mt-2 text-xl font-extrabold tracking-[-0.03em] tabular-nums">
           {rupiah(total)}
         </p>
+        {u.promo_nama && (
+          <p className="text-sm font-semibold text-hijau-tua">
+            Promo {u.promo_nama}, hemat {rupiah(u.harga_normal - u.harga)}
+          </p>
+        )}
         {lunas && (
           <p className="text-sm text-redup">
             Lunas {uraiTanggal(hariJakarta(u.lunas_pada)).pendek}
@@ -98,12 +103,14 @@ export default function Riwayat({ undangan, tema, alamatFoto }) {
           ))}
         </ul>
       ) : (
-        <>
-          <Kosong>Belum ada pesanan.</Kosong>
-          <Link href="/user/tema" className={`mt-4 ${gayaTombol("utama")}`}>
-            Lihat tema
-          </Link>
-        </>
+        <Ajakan
+          Ikon={History}
+          judul="Belum ada pesanan"
+          href="/user/tema"
+          tombol="Lihat tema"
+        >
+          Pesanan dan invoicemu akan muncul di sini.
+        </Ajakan>
       )}
     </>
   );

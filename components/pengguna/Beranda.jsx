@@ -3,6 +3,7 @@ import {
   CircleCheckBig,
   FilePenLine,
   Palette,
+  Plus,
   SquarePen,
 } from "lucide-react";
 import Link from "next/link";
@@ -108,8 +109,9 @@ export default function Beranda({ undangan }) {
           </p>
           <Link
             href="/user/buat"
-            className="mt-5 inline-flex min-h-13 items-center rounded-xl bg-white px-6 font-bold text-tinta outline-offset-3 hover:bg-kabut focus-visible:outline-3 focus-visible:outline-white"
+            className="mt-5 inline-flex min-h-13 items-center gap-2 rounded-xl bg-white px-6 font-bold text-tinta outline-offset-3 hover:bg-kabut focus-visible:outline-3 focus-visible:outline-white"
           >
+            <Plus aria-hidden="true" size={20} strokeWidth={2.6} />
             Mulai buat
           </Link>
         </section>

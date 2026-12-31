@@ -26,6 +26,7 @@ import {
 } from "./Sosial";
 import { SatuBagian } from "./Susun";
 import AyatArab, { pakaiArti } from "./AyatArab";
+import NamaLengkap from "./NamaLengkap";
 
 const NADA = {
   tombol: "bg-[color:var(--w-2a3bd8,#2A3BD8)] text-white",
@@ -167,7 +168,7 @@ function Pemeran({ orang, foto, peran }) {
         {peran}
       </p>
       <h3 className="mt-0.5 text-xl leading-[1.15] font-extrabold tracking-[-0.02em] wrap-anywhere">
-        {orang.lengkap}
+        <NamaLengkap nama={orang.lengkap} />
       </h3>
       {orang.keluarga && (
         <p className="mt-1.5 text-[15px] leading-snug">{orang.keluarga}</p>

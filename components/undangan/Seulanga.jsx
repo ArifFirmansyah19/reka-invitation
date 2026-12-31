@@ -31,6 +31,7 @@ import gaya from "./Rumoh.module.css";
 import TombolBuka from "./TombolBuka";
 import Susun from "./Susun";
 import AyatArab, { pakaiArti } from "./AyatArab";
+import NamaLengkap from "./NamaLengkap";
 
 // Lama adegan masuk lewat pintu rumah, dalam detik
 const MASUK = 3.08;
@@ -551,7 +552,7 @@ function Orang({ tema, foto, orang }) {
           className="mt-6 text-[52px] leading-none text-balance"
           style={{ fontFamily: tema.font, color: tema.aksen }}
         >
-          {orang.lengkap}
+          <NamaLengkap nama={orang.lengkap} />
         </h2>
         <p className="mx-auto mt-3 max-w-[30ch] text-balance">
           {orang.keluarga}

@@ -1,6 +1,6 @@
-import { ArrowLeftRight } from "lucide-react";
+import { ArrowLeftRight, Megaphone } from "lucide-react";
 import Link from "next/link";
-import { Kepala, Kosong } from "@/components/admin/Bagian";
+import { Ajakan, Kepala } from "@/components/admin/Bagian";
 import { gayaTombol } from "@/components/admin/gaya";
 import PilihUndangan from "@/components/pengguna/PilihUndangan";
 import WaBlast from "@/components/tamu/WaBlast";
@@ -90,20 +90,21 @@ export default async function Halaman({ searchParams }) {
         />
       </>
     );
+  const lewat = semua.some((u) => u.keadaan === "aktif");
   return (
     <>
       <Kepala judul="WA Blast" />
-      <Kosong>
-        {semua.some((u) => u.keadaan === "aktif")
-          ? "Acaramu sudah lewat, jadi data tamunya sudah dihapus."
-          : "Belum ada undangan yang tayang. Begitu tayang, kamu bisa mengirimnya ke semua tamu dari sini."}
-      </Kosong>
-      <Link
+      <Ajakan
+        Ikon={Megaphone}
+        judul={lewat ? "Acaramu sudah lewat" : "Belum ada undangan aktif"}
         href={semua.length ? "/user/draf" : "/user/buat"}
-        className={`mt-4 ${gayaTombol("utama")}`}
+        tombol={semua.length ? "Lihat draf undangan" : "Buat undangan"}
+        buat={!semua.length}
       >
-        {semua.length ? "Lihat draf undangan" : "Buat undangan"}
-      </Link>
+        {lewat
+          ? "Data tamunya sudah dihapus."
+          : "Begitu tayang, kamu bisa mengirimnya ke semua tamu dari sini."}
+      </Ajakan>
     </>
   );
 }

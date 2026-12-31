@@ -34,6 +34,7 @@ import {
 } from "./Sosial";
 import Susun, { useJudul } from "./Susun";
 import AyatArab, { pakaiArti } from "./AyatArab";
+import NamaLengkap from "./NamaLengkap";
 
 const NADA = {
   tombol:
@@ -178,9 +179,9 @@ function Orang({ orang, foto, sapaan }) {
         <Tempel className="text-[15px]">{sapaan}</Tempel>
       </p>
       <h2
-        className={`mt-3 ${orang.lengkap.length > 26 ? "text-[28px]" : "text-[38px]"} leading-[1.06] font-extrabold tracking-[-0.04em] text-balance`}
+        className={`mt-3 text-[38px] leading-[1.06] font-extrabold tracking-[-0.04em] text-balance`}
       >
-        {orang.lengkap}
+        <NamaLengkap nama={orang.lengkap} />
       </h2>
       {orang.keluarga && <p className="mt-2.5 text-lg">{orang.keluarga}</p>}
       <Instagram nama={orang.instagram} className="no-underline!" />

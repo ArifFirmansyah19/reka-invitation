@@ -2,12 +2,13 @@
 
 import { ChevronDown, Printer } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useKata } from "@/lib/bahasa";
 import { sebagian } from "@/lib/bingkai";
 import { rupiah } from "@/lib/paket";
 import KodeQr from "@/components/booth/KodeQr";
+import MiniStrip from "@/components/booth/MiniStrip";
 import PilihKelompok from "@/components/booth/PilihKelompok";
 import { useKatalog } from "@/components/Katalog";
 import StripBooth from "./StripBooth";
@@ -20,6 +21,55 @@ import {
   pilihan,
 } from "./gaya";
 import Ringkas from "./Ringkas";
+
+// Di HP templatenya dipilih dari gambarnya, digeser ke samping. Namanya saja
+// tidak cukup, karena stripnya belum kelihatan waktu memilih.
+function GambarTemplate({ daftar, dipilih, pasangan, onPilih, label }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const wadah = ref.current;
+    const el = wadah.querySelector('[aria-pressed="true"]');
+    if (el)
+      wadah.scrollTo({
+        left: el.offsetLeft - (wadah.clientWidth - el.offsetWidth) / 2,
+        behavior: "smooth",
+      });
+  }, [dipilih]);
+  return (
+    <div
+      ref={ref}
+      role="group"
+      aria-label={label}
+      className="relative -mx-5 flex items-start gap-3 overflow-x-auto px-5 py-1 [scrollbar-width:none] md:-mx-10 md:px-10 lg:hidden"
+    >
+      {daftar.map((b) => {
+        const aktif = b.id === dipilih;
+        return (
+          <button
+            key={b.id}
+            type="button"
+            aria-pressed={aktif}
+            onClick={() => onPilih(b.id)}
+            className={`w-19 shrink-0 cursor-pointer rounded-xl ${FOKUS}`}
+          >
+            <span
+              className={`block h-27 overflow-hidden rounded-xl border-3 transition-colors ${aktif ? "border-tinta" : "border-transparent"}`}
+            >
+              <span className="block overflow-hidden rounded-lg">
+                <MiniStrip bingkai={b} pasangan={pasangan} pas />
+              </span>
+            </span>
+            <span
+              className={`mt-1.5 block text-sm leading-tight ${aktif ? "font-extrabold" : "font-medium"}`}
+            >
+              {b.nama}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 // Pilihan yang langsung terlihat. Sisanya dibuka lewat tombol.
 const AWAL = 4;
@@ -46,6 +96,18 @@ export default function RekaBooth({ pasangan, situs }) {
     setJepretan((n) => n + 1);
   };
 
+  const jepret = (
+    <motion.button
+      type="button"
+      data-tutor="jepret"
+      whileTap={{ scale: 0.94 }}
+      onClick={() => setJepretan((n) => n + 1)}
+      className={`max-sm:px-3! ${TOMBOL_UTAMA} ${FOKUS}`}
+    >
+      {kata("Jepret lagi", "Snap again")}
+    </motion.button>
+  );
+
   return (
     <section
       id="booth"
@@ -53,9 +115,9 @@ export default function RekaBooth({ pasangan, situs }) {
       style={{ backgroundColor: bingkai.latar }}
     >
       <div
-        className={`${WADAH} grid items-center gap-13 py-18 max-md:gap-9 max-md:py-14 lg:grid-cols-[1.1fr_1fr] lg:py-28`}
+        className={`${WADAH} grid items-center gap-13 py-18 max-lg:gap-6 max-md:py-12 lg:grid-cols-[1.1fr_1fr] lg:py-28`}
       >
-        <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6 max-lg:gap-4">
           <h2 className="text-[clamp(54px,9vw,132px)] leading-[0.92] font-extrabold tracking-[-0.06em]">
             RekaBooth
           </h2>
@@ -78,7 +140,7 @@ export default function RekaBooth({ pasangan, situs }) {
               {kata(", sekali bayar", ", one-time payment")}
             </span>
             .
-            <span className="block text-base font-medium">
+            <span className="block text-base font-medium max-lg:hidden">
               {kata(
                 "Pilih templatenya, ganti namanya.",
                 "Pick a template, add your names.",
@@ -91,13 +153,29 @@ export default function RekaBooth({ pasangan, situs }) {
             onPilih={(k) =>
               gantiBingkai(daftar.find((b) => b.kelompok === k).id)
             }
+            className="-mx-5 min-w-0 px-5 md:-mx-10 md:px-10 lg:hidden"
+          />
+          <GambarTemplate
+            key={bingkai.kelompok}
+            daftar={sekelompok}
+            dipilih={bingkai.id}
+            pasangan={pasangan}
+            onPilih={gantiBingkai}
+            label={kata("Pilih bingkai", "Pick a frame")}
+          />
+          <PilihKelompok
+            semua={daftar}
+            dipilih={bingkai.kelompok}
+            onPilih={(k) =>
+              gantiBingkai(daftar.find((b) => b.kelompok === k).id)
+            }
             batas={semua ? 0 : AWAL}
-            className="min-w-0 max-md:-mx-5 max-md:px-5 md:flex-wrap"
+            className="min-w-0 flex-wrap max-lg:hidden"
           />
           <div
             role="group"
             aria-label={kata("Pilih bingkai", "Pick a frame")}
-            className="flex flex-wrap gap-2.5"
+            className="flex flex-wrap gap-2.5 max-lg:hidden"
           >
             {sekelompok
               .filter((b) => tampil.includes(b.id))
@@ -128,23 +206,7 @@ export default function RekaBooth({ pasangan, situs }) {
               />
             </button>
           </div>
-          <div className="flex gap-3">
-            <motion.button
-              type="button"
-              data-tutor="jepret"
-              whileTap={{ scale: 0.94 }}
-              onClick={() => setJepretan((n) => n + 1)}
-              className={`max-sm:px-4! ${TOMBOL_UTAMA} ${FOKUS}`}
-            >
-              {kata("Jepret lagi", "Snap again")}
-            </motion.button>
-            <Link
-              href={coba}
-              className={`max-sm:px-4! lg:hidden ${TOMBOL_GARIS} ${FOKUS}`}
-            >
-              {kata("Coba di kameramu", "Try your camera")}
-            </Link>
-          </div>
+          <div className="flex max-lg:hidden">{jepret}</div>
           {/* Di laptop kodenya discan pakai HP. Di HP cukup ditekan. */}
           <div className="flex items-center gap-5 max-lg:hidden">
             <KodeQr
@@ -194,6 +256,15 @@ export default function RekaBooth({ pasangan, situs }) {
                 jepretan={jepretan}
               />
             </motion.div>
+          </div>
+          <div className="mt-6 grid w-full max-w-100 grid-cols-[2fr_3fr] gap-3 lg:hidden">
+            {jepret}
+            <Link
+              href={coba}
+              className={`max-sm:px-3! ${TOMBOL_GARIS} ${FOKUS}`}
+            >
+              {kata("Coba di kameramu", "Try your camera")}
+            </Link>
           </div>
         </div>
       </div>

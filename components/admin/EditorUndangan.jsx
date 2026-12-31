@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import { useContext, useEffect, useRef, useState } from "react";
 import Acara from "@/components/isian/Acara";
+import { warnai } from "@/lib/palet";
+import { saranWarna } from "@/lib/saranWarna";
 import Busana from "@/components/isian/Busana";
 import Kartu, { KOTAK } from "@/components/isian/Kartu";
 import Kutipan from "@/components/isian/Kutipan";
@@ -300,6 +302,10 @@ export default function EditorUndangan({
     setMengunggah(false);
   };
 
+  const temaKini = desain ?? tema?.find?.((t) => t.id === undangan.tema_id);
+  const berwarna = temaKini?.gelap && warnai(temaKini, isi.warna);
+  const warnaTema = berwarna && [berwarna.gelap, berwarna.aksen];
+
   // Bagian yang boleh tidak dipakai. Dimatikan berarti disembunyikan dari
   // undangan, isiannya tetap ada kalau nanti dinyalakan lagi.
   const [dibuka, setDibuka] = useState([]);
@@ -321,6 +327,9 @@ export default function EditorUndangan({
     ubah("susun", { ...isi.susun, sembunyi });
     if (id === "cerita" && nyala && !isi.cerita.length)
       ubah("cerita", [CERITA_KOSONG]);
+    // Langsung dipilihkan yang cocok dengan temanya, nanti boleh diganti
+    if (id === "busana" && nyala && !berisi.busana && warnaTema)
+      ubah("busana", { ...isi.busana, warna: saranWarna(warnaTema)[0].warna });
   };
   const pilihan = {
     kutipan: {
@@ -408,7 +417,13 @@ export default function EditorUndangan({
       judul: "Warna busana",
       ket: "Warna baju yang disarankan untuk tamu.",
       Ikon: Palette,
-      isi: <Busana isi={isi.busana} onUbah={(b) => ubah("busana", b)} />,
+      isi: (
+        <Busana
+          isi={isi.busana}
+          warnaTema={warnaTema}
+          onUbah={(b) => ubah("busana", b)}
+        />
+      ),
     },
     siaran: {
       judul: "Siaran langsung",

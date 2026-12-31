@@ -29,6 +29,7 @@ import {
 } from "./Sosial";
 import Susun, { useJudul } from "./Susun";
 import AyatArab, { pakaiArti } from "./AyatArab";
+import NamaLengkap from "./NamaLengkap";
 
 const NADA = {
   tombol: "bg-[color:var(--w-0b4f46,#0B4F46)] text-white",
@@ -426,7 +427,7 @@ export default function Linimasa({
               }
             >
               <h2 className="text-2xl leading-[1.15] font-extrabold tracking-[-0.03em] text-balance">
-                {orang.lengkap}
+                <NamaLengkap nama={orang.lengkap} />
               </h2>
               {orang.keluarga && <p className="mt-1.5">{orang.keluarga}</p>}
               <Instagram

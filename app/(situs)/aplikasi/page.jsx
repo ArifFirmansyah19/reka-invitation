@@ -5,7 +5,7 @@ import { Lambang } from "@/components/landing/Logo";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 
 export const metadata = {
-  title: "Pasang aplikasi Reka di HP",
+  title: "Pasang aplikasi Reka",
   description: "Pasang Reka di layar HP tanpa lewat Play Store atau App Store.",
 };
 
@@ -14,7 +14,7 @@ export default function HalamanAplikasi() {
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-6 py-14">
       <Lambang className="size-20" />
       <h1 className="mt-8 text-[34px] leading-[1.1] font-bold tracking-[-0.035em] text-balance">
-        Pasang Reka di HP
+        Pasang aplikasi Reka
       </h1>
       <p className="mt-3 mb-8 text-lg text-redup">
         Ikonnya muncul di layar HP dan dibuka satu layar penuh. Tidak perlu Play

@@ -1,7 +1,5 @@
-import Link from "next/link";
-import { Kepala } from "@/components/admin/Bagian";
+import { Kepala, TombolBuat } from "@/components/admin/Bagian";
 import DaftarPesanan from "@/components/admin/DaftarPesanan";
-import { gayaTombol } from "@/components/admin/gaya";
 import { ambilPesanan } from "@/lib/admin";
 
 export const metadata = { title: "Pesanan, Admin Reka" };
@@ -13,11 +11,7 @@ export default async function Halaman({ searchParams }) {
       <Kepala
         judul="Pesanan"
         aksiHp={false}
-        aksi={
-          <Link href="/admin/buat" className={gayaTombol("utama")}>
-            Buat undangan
-          </Link>
-        }
+        aksi={<TombolBuat href="/admin/buat" />}
       />
       <DaftarPesanan
         key={String(status)}

@@ -1,6 +1,5 @@
-import Link from "next/link";
-import { Kepala, Kosong } from "@/components/admin/Bagian";
-import { gayaTombol } from "@/components/admin/gaya";
+import { MessageSquareQuote } from "lucide-react";
+import { Ajakan, Kepala } from "@/components/admin/Bagian";
 import PilihUndangan from "@/components/pengguna/PilihUndangan";
 import Testimoni from "@/components/pengguna/Testimoni";
 import { fontTema } from "@/lib/font";
@@ -60,18 +59,15 @@ export default async function Halaman({ searchParams }) {
           }
         />
       ) : (
-        <>
-          <Kosong>
-            Testimoni bisa dikirim untuk tema yang sudah kamu beli dan
-            undangannya sudah tayang.
-          </Kosong>
-          <Link
-            href={semua.length ? "/user/draf" : "/user/buat"}
-            className={`mt-4 ${gayaTombol("utama")}`}
-          >
-            {semua.length ? "Lihat draf undangan" : "Buat undangan"}
-          </Link>
-        </>
+        <Ajakan
+          Ikon={MessageSquareQuote}
+          judul="Belum bisa menulis testimoni"
+          href={semua.length ? "/user/draf" : "/user/buat"}
+          tombol={semua.length ? "Lihat draf undangan" : "Buat undangan"}
+          buat={!semua.length}
+        >
+          Testimoni dibuka setelah undanganmu dibayar dan tayang.
+        </Ajakan>
       )}
     </>
   );

@@ -27,6 +27,7 @@ import {
 } from "@/lib/tagihan";
 import { TAMBAHAN } from "@/lib/tambahan";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
+import SegarkanSendiri from "./SegarkanSendiri";
 import Tahap from "./Tahap";
 import { kirimBukti } from "./aksi";
 import { kurangIsi } from "./langkah";
@@ -404,8 +405,10 @@ export default function Bayar({
         {dicek && tambahan && (
           <section className={KARTU}>
             <h2 className={JUDUL}>Mau lebih cepat?</h2>
+            <SegarkanSendiri />
             <p className="mt-1 mb-4 text-redup">
-              Biasanya dicek di hari yang sama. Bisa juga kabari admin langsung.
+              Biasanya dicek 3 sampai 5 menit, malam hari bisa lebih lama.
+              Halaman ini berubah sendiri begitu diterima.
             </p>
             <div className="flex flex-wrap gap-3">
               {kontak.map((k) => (

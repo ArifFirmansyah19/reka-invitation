@@ -1,6 +1,5 @@
-import Link from "next/link";
-import { Kepala, Kosong } from "@/components/admin/Bagian";
-import { gayaTombol } from "@/components/admin/gaya";
+import { FilePenLine } from "lucide-react";
+import { Ajakan, Kepala, TombolBuat } from "@/components/admin/Bagian";
 import KartuSaya from "@/components/pengguna/KartuSaya";
 import { ambilUndanganSaya } from "@/lib/pengguna";
 
@@ -15,11 +14,7 @@ export default async function Halaman() {
       <Kepala
         judul="Draf undangan"
         aksiHp={false}
-        aksi={
-          <Link href="/user/buat" className={gayaTombol("utama")}>
-            Buat undangan
-          </Link>
-        }
+        aksi={draf.length > 0 && <TombolBuat href="/user/buat" />}
       >
         {draf.length > 0 && "Belum tayang, jadi tamu belum bisa membukanya."}
       </Kepala>
@@ -30,15 +25,15 @@ export default async function Halaman() {
           ))}
         </ul>
       ) : (
-        <>
-          <Kosong>Tidak ada draf.</Kosong>
-          <Link
-            href="/user/buat"
-            className={`mt-4 lg:hidden! ${gayaTombol("utama")}`}
-          >
-            Buat undangan
-          </Link>
-        </>
+        <Ajakan
+          Ikon={FilePenLine}
+          judul="Tidak ada draf"
+          href="/user/buat"
+          tombol="Buat undangan"
+          buat
+        >
+          Undangan yang belum tayang akan muncul di sini.
+        </Ajakan>
       )}
     </>
   );

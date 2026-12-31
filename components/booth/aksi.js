@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { GAGAL, UUID, teks } from "@/lib/isian";
 import { rpcSaya, tokenSaya } from "@/lib/pengguna";
 import { fungsi } from "@/lib/supabase";
@@ -35,6 +36,31 @@ export async function pilihTemplate(_, isi) {
     };
   if (data === "batal") return { galat: "Pesanan undangan ini dibatalkan." };
   return data === "ok" ? selesai("Template tersimpan.") : GAGAL;
+}
+
+const GALAT_TAMBAH = {
+  banyak: "Semuanya paling banyak 10 template.",
+  bingkai: "Ada template yang sudah kamu punya atau tidak tersedia lagi.",
+  dicek: "Pembayaran template sebelumnya masih dicek. Tunggu sebentar, ya.",
+  sisa: "Masih ada template yang sudah dibayar dan belum dipilih. Pakai itu dulu.",
+  batal: "Pesanan undangan ini dibatalkan.",
+};
+
+// Menambah template setelah RekaBooth lunas. Harganya dihitung database.
+// Pilihan kosong berarti tidak jadi menambah.
+export async function tambahTemplate(_, isi) {
+  const id = teks(isi, "id");
+  if (!UUID.test(id)) return GAGAL;
+  const pilihan = teks(isi, "pilihan", 450).split(",").filter(Boolean);
+  const { data } = await rpcSaya("tambah_template", {
+    p_undangan: id,
+    p_pilihan: pilihan,
+  });
+  if (data !== "ok")
+    return GALAT_TAMBAH[data] ? { galat: GALAT_TAMBAH[data] } : GAGAL;
+  const hasil = selesai("Tambahannya dibatalkan.");
+  if (!pilihan.length) return hasil;
+  redirect(`/user/undangan/${id}/template/bayar`);
 }
 
 // Isinya diperiksa lagi di database: panjang, jumlah baris, dan kepemilikan

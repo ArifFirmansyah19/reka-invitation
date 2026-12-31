@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { FOKUS, FOKUS_TERANG } from "@/components/landing/gaya";
 import { petaAman } from "@/lib/peta";
 import { uraiTanggal } from "@/lib/tanggal";
+import NamaLengkap from "./NamaLengkap";
 import { useJudul } from "./Susun";
 import { kirimUcapan } from "./aksi";
 import AyatArab, { pakaiArti } from "./AyatArab";
@@ -232,8 +233,10 @@ export function Mempelai({ tema, data }) {
               style={{ background: tema.mempelai[i] }}
             />
           )}
-          <div>
-            <Judul tema={tema}>{orang.lengkap}</Judul>
+          <div className="px-6">
+            <Judul tema={tema}>
+              <NamaLengkap nama={orang.lengkap} />
+            </Judul>
           </div>
           <p className="mt-2">{orang.keluarga}</p>
           <Instagram nama={orang.instagram} />

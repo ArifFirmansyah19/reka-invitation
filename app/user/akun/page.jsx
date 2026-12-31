@@ -1,12 +1,12 @@
 import {
   Aperture,
   CircleHelp,
+  Download,
   ExternalLink,
   LayoutDashboard,
   ListChecks,
   Megaphone,
   MessageCircle,
-  Smartphone,
 } from "lucide-react";
 import Link from "next/link";
 import Profil from "@/components/admin/Profil";
@@ -57,9 +57,9 @@ export default async function Halaman() {
           <ExternalLink aria-hidden="true" size={20} />
           Buka website
         </Link>
-        <Link href="/aplikasi" className={BARIS}>
-          <Smartphone aria-hidden="true" size={20} />
-          Pasang di HP
+        <Link href="/aplikasi" className={`terpasang:hidden ${BARIS}`}>
+          <Download aria-hidden="true" size={20} />
+          Pasang aplikasi
         </Link>
         <TombolKeluar className={`w-full text-ceri ${BARIS}`} />
       </div>

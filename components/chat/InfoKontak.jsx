@@ -82,8 +82,8 @@ function InfoAdmin({ admin, kontak }) {
   return (
     <>
       <p className="text-redup">
-        Pesanmu dibaca semua admin. Yang membalas terlihat dari namanya. Foto
-        dan dokumen terhapus otomatis setelah 3 hari, jadi unduh dulu yang
+        Pesanmu dibaca semua admin. Yang membalas tertulis di atas pesannya.
+        Foto dan dokumen terhapus otomatis setelah 3 hari, jadi unduh dulu yang
         penting.
       </p>
       <ul className="mt-3">

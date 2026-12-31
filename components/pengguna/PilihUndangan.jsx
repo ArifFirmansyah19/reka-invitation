@@ -1,11 +1,13 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { Status } from "@/components/admin/Bagian";
 import { FOKUS } from "@/components/landing/gaya";
 import { uraiTanggal } from "@/lib/tanggal";
 
 // Kartu undangan untuk dipilih dulu sebelum masuk ke RekaBooth, WA Blast, dan
-// lainnya. tujuan(u): alamatnya. ket(u): satu baris tambahan.
-export default function PilihUndangan({ undangan, tujuan, ket }) {
+// lainnya. tujuan(u): alamatnya. ket(u): satu baris tambahan. status: tampilkan
+// aktif atau drafnya.
+export default function PilihUndangan({ undangan, tujuan, ket, status }) {
   return (
     <ul className="grid gap-3 lg:grid-cols-2 lg:gap-5">
       {undangan.map((u) => (
@@ -25,7 +27,12 @@ export default function PilihUndangan({ undangan, tujuan, ket }) {
               <span className="mt-1 block text-redup">
                 {uraiTanggal(u.tanggal_acara).panjang}
               </span>
-              {ket && (
+              {status && (
+                <span className="mt-2 block">
+                  <Status id={u.keadaan === "aktif" ? "aktif" : "draf"} />
+                </span>
+              )}
+              {ket?.(u) && (
                 <span className="mt-1 block font-semibold text-hijau-tua">
                   {ket(u)}
                 </span>
