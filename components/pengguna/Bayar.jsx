@@ -198,7 +198,7 @@ function Selesai({ u, baris, invoice, lunas, kontak }) {
     lunas,
     alamat: invoice.alamat,
   });
-  const kurang = kurangIsi(u.isi).map(([nama]) => nama);
+  const kurang = kurangIsi(u).map(([nama]) => nama);
   const perluDrive = lunas && baris.find((b) => b.id !== "undangan");
   return (
     <section className={`${KARTU} text-center`}>

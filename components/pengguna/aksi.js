@@ -4,6 +4,7 @@ import { besarAwal } from "@/lib/nama";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import {
+  BELUM_LENGKAP,
   GAGAL,
   HASIL_TAYANG,
   SLUG_DIPAKAI,
@@ -64,6 +65,7 @@ export async function pesanUndangan(_, isi) {
 }
 
 const GALAT_SIMPAN = {
+  belum_lengkap: BELUM_LENGKAP,
   ...MILIK,
   dipakai: SLUG_DIPAKAI,
   tema: { galat: "Tema itu sudah tidak tersedia. Pilih yang lain." },
@@ -190,7 +192,9 @@ async function simpanIsi(isi) {
   if (data !== "ok") return GALAT_SIMPAN[data ?? pesan] ?? GAGAL;
   const buangan = fotoBuangan(lama.isi, baris.isi);
   if (buangan.length) await hapusBerkas("undangan", buangan, await tokenSaya());
-  return { u: { ...lama, ...baris } };
+  // Begitu namanya diisi, alamat undangannya dibuat ulang oleh database
+  const { data: kini } = await rpcSaya("satu_undangan_saya", { p_id: id });
+  return { u: { ...lama, ...baris, slug: kini?.slug ?? baris.slug } };
 }
 
 // Halaman Studio. Tanpa id berarti undangannya baru dibuat sekarang, sekaligus
@@ -234,7 +238,7 @@ export async function kirimDataAdmin(_, isi) {
   if (galat) return { galat };
   if (teks(isi, "simpan") === "ya")
     return selesai("Tersimpan. Lanjutkan kapan saja.");
-  const kurang = kurangData(u.isi);
+  const kurang = kurangData(u);
   if (kurang.length) {
     revalidatePath("/user", "layout");
     return {

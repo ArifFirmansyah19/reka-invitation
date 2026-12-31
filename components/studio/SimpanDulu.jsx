@@ -4,38 +4,26 @@ import { Save } from "lucide-react";
 import { Jendela } from "@/components/admin/Formulir";
 import { gayaTombol } from "@/components/admin/gaya";
 
-const TULISAN = {
-  keluar: [
-    "Pekerjaanmu belum disimpan",
-    "Simpan sebagai draf dulu? Kalau dibiarkan, perubahan terakhirmu hilang.",
-    "Biarkan, keluar saja",
-  ],
-  tema: [
-    "Simpan draf dulu",
-    "Setelah tersimpan, datamu bisa dicoba di semua template.",
-    "Nanti saja",
-  ],
-  lihat: [
-    "Simpan draf dulu",
-    "Setelah tersimpan, kamu bisa melihat hasilnya.",
-    "Nanti saja",
-  ],
-};
-
-// Muncul kalau ada yang belum tersimpan. onBiarkan hanya untuk keluar: pergi
-// tanpa menyimpan.
+// Muncul saat mau meninggalkan halaman dengan isian yang belum tersimpan.
+// Menyimpannya wajib. Keluar tanpa menyimpan baru ditawarkan kalau
+// penyimpanannya gagal, supaya tidak terjebak di sini.
 export default function SimpanDulu({
-  jenis,
+  galat,
   proses,
   onSimpan,
   onBiarkan,
   onTutup,
 }) {
-  const [judul, ket, tidak] = TULISAN[jenis];
   return (
-    <Jendela judul={judul} onTutup={onTutup}>
-      <p className="mb-5 text-pretty text-redup">{ket}</p>
-      <div className="grid gap-3 sm:grid-cols-2">
+    <Jendela judul="Simpan dulu sebelum pindah" onTutup={onTutup}>
+      <p className="text-pretty text-redup">
+        Isian terakhirmu belum tersimpan. Yang masih kosong bisa dilengkapi
+        kapan saja.
+      </p>
+      <p role="alert" className="mt-3 font-semibold text-ceri empty:hidden">
+        {!proses && galat}
+      </p>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <button
           type="button"
           disabled={proses}
@@ -43,16 +31,26 @@ export default function SimpanDulu({
           className={gayaTombol("utama")}
         >
           <Save aria-hidden="true" size={19} />
-          {proses ? "Menyimpan" : "Ya, simpan draf"}
+          {proses ? "Menyimpan" : "Simpan dan lanjut"}
         </button>
         <button
           type="button"
           disabled={proses}
-          onClick={jenis === "keluar" ? onBiarkan : onTutup}
+          onClick={onTutup}
           className={gayaTombol("garis")}
         >
-          {tidak}
+          Tetap di sini
         </button>
+        {galat && (
+          <button
+            type="button"
+            disabled={proses}
+            onClick={onBiarkan}
+            className={`sm:col-span-2 ${gayaTombol("teks")}`}
+          >
+            Keluar tanpa menyimpan
+          </button>
+        )}
       </div>
     </Jendela>
   );

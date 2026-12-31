@@ -206,7 +206,7 @@ export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
     pesanan.harga + (d.bisa ? hargaBooth : 0),
   );
   const hemat = pesanan.harga_normal - pesanan.harga;
-  const kurang = kurangIsi(u.isi).map(([nama]) => nama);
+  const kurang = kurangIsi(u).map(([nama]) => nama);
   const tekanBooth = (id) =>
     setBooth((lama) =>
       lama.includes(id)

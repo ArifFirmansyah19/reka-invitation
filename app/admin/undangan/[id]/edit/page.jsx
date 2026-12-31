@@ -13,7 +13,7 @@ export const metadata = { title: "Edit undangan, Admin Reka" };
 
 export default async function Halaman({ params, searchParams }) {
   const { id } = await params;
-  const { bagian, baru, lihat } = await searchParams;
+  const { bagian, baru } = await searchParams;
   const [u, katalog, lagu, akun] = await Promise.all([
     ambilUndangan(id),
     ambilKatalog(),
@@ -33,7 +33,6 @@ export default async function Halaman({ params, searchParams }) {
         lagu={lagu(u.lagu_id)}
         awalTab={bagian}
         baruTersimpan={baru === "1"}
-        awalLihat={lihat === "1"}
         alamatFoto={alamatBerkas("undangan", "")}
         simpan={simpanStudioAdmin}
       />

@@ -223,7 +223,11 @@ export default function Acara({ tanggal, isi, setIsi }) {
     // Acara kedua naik jadi yang pertama, jadi hari dan tempatnya ikut naik
     if (pengganti?.tanggal) {
       const kolom = ref.current.querySelector('[name="tanggal"]');
-      kolom.value = pengganti.tanggal;
+      // Lewat pengisi aslinya, supaya React menganggapnya diketik
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      ).set.call(kolom, pengganti.tanggal);
       kolom.dispatchEvent(new Event("input", { bubbles: true }));
     }
     setIsi((lama) => {

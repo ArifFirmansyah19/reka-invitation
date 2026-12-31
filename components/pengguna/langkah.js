@@ -1,4 +1,5 @@
 import { acaraSiap } from "@/lib/isian";
+import { tanpaPengganti } from "@/lib/kosong";
 
 // Langkah berikutnya untuk satu undangan, dari sudut pandang pemiliknya.
 // bayar adalah status bukti terakhir: menunggu, diterima, atau ditolak.
@@ -101,6 +102,8 @@ export const keadaanBayar = (u) =>
 
 // Yang wajib ada sebelum tayang: nama, dan bagian formulir tempat mengisinya
 const WAJIB = [
+  ["nama panggilan", "mempelai", (_, u) => u.wanita && u.pria],
+  ["tanggal acara", "acara", (_, u) => u.tanggal_acara],
   ["jam acara", "acara", (isi) => acaraSiap(isi.acara).length],
   ["nama tempat", "acara", (isi) => isi.tempat?.nama],
   ["foto utama", "foto", (isi) => isi.foto?.utama?.url],
@@ -111,11 +114,16 @@ export const sebut = (daftar) =>
     ? daftar.join("")
     : `${daftar.slice(0, -1).join(", ")} dan ${daftar.at(-1)}`;
 
-export const kurangIsi = (isi) => WAJIB.filter(([, , ada]) => !ada(isi));
+export const kurangIsi = (u) => {
+  const nyata = tanpaPengganti(u);
+  return WAJIB.filter(([, , ada]) => !ada(u.isi, nyata));
+};
 
 // Yang dibutuhkan admin supaya bisa menyusun tanpa bertanya lagi. Sama dengan
 // yang diperiksa database di kirim_data_admin.
 const DATA_ADMIN = [
+  ["nama panggilan", (_, u) => u.wanita && u.pria],
+  ["tanggal acara", (_, u) => u.tanggal_acara],
   ["nama lengkap mempelai wanita", (isi) => isi.wanita?.lengkap],
   ["nama lengkap mempelai pria", (isi) => isi.pria?.lengkap],
   ["jam acara", (isi) => isi.acara?.some((a) => a.mulai)],
@@ -123,8 +131,12 @@ const DATA_ADMIN = [
   ["alamat tempat", (isi) => isi.tempat?.alamat],
   ["foto utama", (isi) => isi.foto?.utama?.url],
 ];
-export const kurangData = (isi) =>
-  DATA_ADMIN.filter(([, ada]) => !ada(isi)).map(([nama]) => nama);
+export const kurangData = (u) => {
+  const nyata = tanpaPengganti(u);
+  return DATA_ADMIN.filter(([, ada]) => !ada(u.isi, nyata)).map(
+    ([nama]) => nama,
+  );
+};
 
 // Empat langkah di halaman undangan: isi, bayar, tayangkan, sebar. kini adalah
 // langkah yang sedang dikerjakan. null kalau undangannya tidak jalan lagi.
@@ -133,7 +145,7 @@ export function panduan(u) {
   if (pesanan.status === "batal" || ["habis", "nonaktif"].includes(u.keadaan))
     return null;
   const alamat = `/user/undangan/${u.id}`;
-  const kurang = kurangIsi(u.isi);
+  const kurang = kurangIsi(u);
   const terisi = !kurang.length;
   const lunas = Boolean(pesanan.lunas_pada);
   const bukti = u.pembayaran[0]?.status;

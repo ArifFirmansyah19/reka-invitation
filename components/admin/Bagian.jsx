@@ -135,14 +135,17 @@ export function Baris({ nama, children }) {
   );
 }
 
+// Lebih dari 1000 tahun lagi berarti tanggalnya belum diisi
 export const waktuAcara = (sisa) =>
-  sisa < 0
-    ? `${-sisa} hari lalu`
-    : sisa === 0
-      ? "Hari ini"
-      : sisa === 1
-        ? "Besok"
-        : `${sisa} hari lagi`;
+  sisa > 365000
+    ? "bisa menyusul"
+    : sisa < 0
+      ? `${-sisa} hari lalu`
+      : sisa === 0
+        ? "Hari ini"
+        : sisa === 1
+          ? "Besok"
+          : `${sisa} hari lagi`;
 
 export const nomorInvoice = (p) => `INV-${p.masuk.slice(0, 4)}-${p.nomor}`;
 

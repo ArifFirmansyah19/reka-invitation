@@ -25,6 +25,7 @@ import { FOKUS } from "@/components/landing/gaya";
 import { AWAL_COBA, susunCoba } from "@/lib/coba";
 import { adaIsinya, ambilDraf, hapusDraf, saring, tulisDraf } from "@/lib/draf";
 import { batasFotoTema } from "@/lib/batasFoto";
+import { NAMA_KOSONG, tanpaPengganti } from "@/lib/kosong";
 import { rupiah } from "@/lib/paket";
 import { unggahDraf } from "@/lib/unggahDraf";
 import { untukSampul } from "@/lib/useDraf";
@@ -41,12 +42,10 @@ const TAB = [
   { id: "pemesan", nama: "Pemesan", Ikon: User, admin: true },
 ];
 const IKUT = "ikut";
-const barisAwal = (u) => ({
-  wanita: u?.wanita ?? "",
-  pria: u?.pria ?? "",
-  tanggal_acara: u?.tanggal_acara ?? "",
-  isi: isiAwal(u?.isi ?? {}),
-});
+const barisAwal = (u) => {
+  const { wanita, pria, tanggal_acara } = tanpaPengganti(u);
+  return { wanita, pria, tanggal_acara, isi: isiAwal(u?.isi ?? {}) };
+};
 
 // Selama memilih template, bagian yang belum diisi dipinjam dari contoh supaya
 // templatenya terlihat utuh. Tidak pernah ikut tersimpan.
@@ -80,7 +79,6 @@ export default function Studio({
   awalTema,
   awalTab,
   baruTersimpan = false,
-  awalLihat = false,
   alamatFoto,
   simpan,
 }) {
@@ -101,7 +99,10 @@ export default function Studio({
   const [pemesan, setPemesan] = useState(() => ({
     ...PEMESAN_KOSONG,
     ...(pesanan && {
-      nama: pesanan.nama,
+      // Dibuat waktu nama mempelainya belum diisi: disusun ulang saat disimpan
+      nama: Object.values(NAMA_KOSONG).some((n) => pesanan.nama.includes(n))
+        ? ""
+        : pesanan.nama,
       whatsapp: pesanan.whatsapp && `+${pesanan.whatsapp}`,
       email: pesanan.email,
       catatan: pesanan.catatan,
@@ -115,7 +116,7 @@ export default function Studio({
         : "tema",
   );
   const [versi, setVersi] = useState(0);
-  const [lihat, setLihat] = useState(awalLihat);
+  const [lihat, setLihat] = useState(false);
   const [sorot, setSorot] = useState(null);
   const [proses, setProses] = useState("");
   const [kabar, setKabar] = useState(
@@ -135,13 +136,18 @@ export default function Studio({
       ? Math.max(0, tema.tarif.normal - pesanan.harga_normal)
       : 0;
 
-  // Ganti-ganti template bebas, asalkan isinya sudah tersimpan
-  const kunciIsi = JSON.stringify([baris, idLagu, slug, pemesan]);
-  const kunci = `${idTema}${kunciIsi}`;
-  const [isiTersimpan, setIsiTersimpan] = useState(kunciIsi);
-  const isiBerubah = kunciIsi !== isiTersimpan;
+  // Tema bebas diganti kapan saja. Simpan hanya diwajibkan sebelum pergi dari
+  // halaman ini.
+  const kunciDengan = (alamat) =>
+    `${idTema}${JSON.stringify([baris, idLagu, alamat, pemesan])}`;
+  const kunci = kunciDengan(slug);
   const [tersimpan, setTersimpan] = useState(kunci);
   const berubah = kunci !== tersimpan;
+  // Undangan baru yang belum diisi apa-apa, baru melihat-lihat tema, boleh
+  // langsung ditinggal
+  const kunciIsi = JSON.stringify([baris, idLagu, pemesan]);
+  const [isiMula] = useState(kunciIsi);
+  const wajibSimpan = undangan ? berubah : kunciIsi !== isiMula;
 
   // Peringatannya hilang begitu isiannya diperbaiki
   useEffect(() => setKabar((lama) => (lama?.galat ? null : lama)), [kunci]);
@@ -233,7 +239,7 @@ export default function Studio({
   const kotor = useRef(false);
   const lewat = useRef(false);
   useEffect(() => {
-    kotor.current = termuat && berubah;
+    kotor.current = termuat && wajibSimpan;
     if (!kotor.current) return;
     // Satu jejak tambahan, supaya tombol kembali bisa ditahan
     if (!penjaga.current) {
@@ -247,7 +253,7 @@ export default function Studio({
         return;
       e.preventDefault();
       e.stopPropagation();
-      setTanya({ jenis: "keluar", tujuan: a.href });
+      setTanya({ tujuan: a.href });
     };
     // Sesinya habis: isian yang belum disimpan ditahan dulu di halaman ini
     const tahan = (e) => e.preventDefault();
@@ -259,7 +265,7 @@ export default function Studio({
       window.removeEventListener("beforeunload", tutup);
       document.removeEventListener("click", pindah, true);
     };
-  }, [termuat, berubah]);
+  }, [termuat, wajibSimpan]);
   useEffect(() => {
     const kembali = () => {
       if (!penjaga.current || lewat.current) return;
@@ -267,7 +273,7 @@ export default function Studio({
       if (!kotor.current) return window.history.back();
       penjaga.current = true;
       window.history.pushState(null, "", window.location.href);
-      setTanya({ jenis: "keluar", tujuan: null });
+      setTanya({ tujuan: null });
     };
     window.addEventListener("popstate", kembali);
     return () => window.removeEventListener("popstate", kembali);
@@ -313,10 +319,6 @@ export default function Studio({
       setSorot((lama) => ({ id: bagian, kali: (lama?.kali ?? 0) + 1 })),
     [],
   );
-  const kalauTersimpan = (jenis, lanjut) => {
-    if (isiBerubah) setTanya({ jenis, lanjut });
-    else lanjut();
-  };
   const bukaTab = (baru) => {
     setTab(baru);
     // Isi tab yang baru dimulai dari atas
@@ -324,10 +326,6 @@ export default function Studio({
     const batasAtas = atas - (window.innerWidth < 1024 ? 64 : 80);
     if (window.scrollY > batasAtas) window.scrollTo({ top: batasAtas });
   };
-  const pindahTab = (baru) =>
-    baru === "tema" && tab !== "tema"
-      ? kalauTersimpan("tema", () => bukaTab(baru))
-      : bukaTab(baru);
   const pilihTema = (baru) => {
     setIdTema(baru);
     setKabar(null);
@@ -342,33 +340,15 @@ export default function Studio({
     setIdTema(daftar[(i + arah + daftar.length) % daftar.length].id);
   };
 
-  const geserTema = (arah) => kalauTersimpan("tema", () => gantiTema(arah));
-
-  // Hasilnya true kalau tersimpan. sesudah: { tujuan, lihat, bagian } untuk
-  // undangan baru, yang pindah ke alamatnya sendiri setelah tersimpan.
-  const kirim = async (sesudah = {}) => {
-    const kosong = [
-      ["wanita", "nama panggilan mempelai wanita"],
-      ["pria", "nama panggilan mempelai pria"],
-      ["tanggal_acara", "tanggal acara"],
-    ].find(([nama]) => !baris[nama].trim());
-    if (kosong) {
-      setKabar({ galat: `Isi ${kosong[1]} dulu, ya.` });
-      setTab("isi");
-      setLihat(false);
-      requestAnimationFrame(() =>
-        wadah.current
-          .querySelector(
-            `[name="${kosong[0] === "tanggal_acara" ? "tanggal" : kosong[0]}"]`,
-          )
-          ?.focus(),
-      );
-      return false;
+  // Bisa kapan saja, isiannya boleh menyusul. Hasilnya true kalau tersimpan.
+  // pergi: undangan baru tidak perlu dibuka lagi, halamannya mau ditinggal.
+  const kirim = async ({ pergi: ditinggal = false } = {}) => {
+    if (undangan && !berubah) {
+      setKabar({ pesan: "Sudah tersimpan." });
+      return true;
     }
     setProses("Menyimpan");
     setKabar(null);
-    const kunciKini = kunci;
-    const kunciIsiKini = kunciIsi;
     const data = new FormData();
     const isian = {
       id,
@@ -394,8 +374,8 @@ export default function Studio({
       return false;
     }
     if (undangan) {
-      setTersimpan(kunciKini);
-      setIsiTersimpan(kunciIsiKini);
+      // Alamatnya bisa dibuat ulang di server begitu namanya diisi
+      setTersimpan(kunciDengan(hasil.slug || slug));
       setKabar({
         pesan: selisih
           ? `Isinya tersimpan. Tema ${tema.nama} dipasang setelah naik paket.`
@@ -405,25 +385,15 @@ export default function Studio({
     }
     await hapusDraf();
     lewat.current = true;
-    if (!("tujuan" in sesudah))
-      router.replace(
-        `${dasar}/undangan/${hasil.id}/edit?bagian=${sesudah.bagian ?? tab}&baru=1${sesudah.lihat ? "&lihat=1" : ""}`,
-      );
+    if (!ditinggal)
+      router.replace(`${dasar}/undangan/${hasil.id}/edit?bagian=${tab}&baru=1`);
     return true;
   };
-  const simpanDanLanjut = async () => {
-    const { jenis, tujuan, lanjut } = tanya;
-    const jadi = await kirim(
-      jenis === "keluar"
-        ? { tujuan }
-        : jenis === "lihat"
-          ? { lihat: true }
-          : { bagian: "tema" },
-    );
-    setTanya(null);
-    if (!jadi) return;
-    if (jenis === "keluar") pergi(tujuan);
-    else if (undangan) lanjut();
+  const simpanLaluPergi = async () => {
+    const { tujuan } = tanya;
+    if (await kirim({ pergi: true })) pergi(tujuan);
+    // Gagal, misalnya internet putus: baru boleh keluar tanpa menyimpan
+    else setTanya({ tujuan, gagal: true });
   };
 
   // Editor memegang isian lainnya, jadi dimuat ulang supaya warnanya ikut
@@ -448,7 +418,7 @@ export default function Studio({
     <button
       type="button"
       onClick={() => kirim()}
-      disabled={Boolean(proses) || (Boolean(undangan) && !berubah)}
+      disabled={Boolean(proses)}
       className={`${gayaTombol("utama")} ${className}`}
     >
       <Save aria-hidden="true" size={19} />
@@ -491,7 +461,7 @@ export default function Studio({
                   type="button"
                   role="tab"
                   aria-selected={tab === idTab}
-                  onClick={() => pindahTab(idTab)}
+                  onClick={() => bukaTab(idTab)}
                   className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-1.5 text-[15px] font-bold whitespace-nowrap transition-colors lg:px-4 lg:text-base ${tab === idTab ? "bg-tinta text-white" : "hover:bg-white/70"} ${FOKUS}`}
                 >
                   <Ikon
@@ -614,7 +584,7 @@ export default function Studio({
                   mode={tab === "susun" ? "susun" : "isi"}
                   desain={tema}
                   onSorot={sorotkan}
-                  onLihat={() => kalauTersimpan("lihat", () => setLihat(true))}
+                  onLihat={() => setLihat(true)}
                 />
               )}
             </div>
@@ -641,7 +611,7 @@ export default function Studio({
                   : ""
             }
             onTutup={() => setLihat(false)}
-            onGeser={geserTema}
+            onGeser={gantiTema}
             warna={baris.isi.warna}
             onWarna={gantiWarna}
           />
@@ -659,7 +629,7 @@ export default function Studio({
         <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
-            onClick={() => kalauTersimpan("lihat", () => setLihat(true))}
+            onClick={() => setLihat(true)}
             className={`px-2! ${gayaTombol("garis")}`}
           >
             <Eye aria-hidden="true" size={20} />
@@ -670,9 +640,9 @@ export default function Studio({
       </div>
       {tanya && (
         <SimpanDulu
-          jenis={tanya.jenis}
+          galat={tanya.gagal && (kabar?.galat ?? "Belum tersimpan. Coba lagi.")}
           proses={Boolean(proses)}
-          onSimpan={simpanDanLanjut}
+          onSimpan={simpanLaluPergi}
           onBiarkan={() => pergi(tanya.tujuan)}
           onTutup={() => setTanya(null)}
         />

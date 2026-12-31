@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { dbAdmin, tokenAdmin } from "@/lib/admin";
 import { wajibAdmin, wajibMasuk, wajibPemilik } from "@/lib/akun";
 import {
+  BELUM_LENGKAP,
   GAGAL,
   HASIL_TAYANG,
   SLUG_DIPAKAI,
@@ -34,6 +35,7 @@ import {
 } from "@/lib/supabase";
 import { PAKET_SUPABASE } from "@/lib/penyimpanan";
 import { MILIK } from "@/lib/hakEdit";
+import { NAMA_KOSONG } from "@/lib/kosong";
 import { BANK, KELOMPOK_BANK } from "@/lib/bank";
 import { bacaSosial } from "@/lib/sosial";
 import { AGAMA } from "@/lib/kutipan";
@@ -877,7 +879,7 @@ function bacaPemesan(isi) {
     p: {
       nama:
         teks(isi, "nama", 80) ||
-        `${teks(isi, "wanita", 20)} & ${teks(isi, "pria", 20)}`,
+        `${teks(isi, "wanita", 20) || NAMA_KOSONG.wanita} & ${teks(isi, "pria", 20) || NAMA_KOSONG.pria}`,
       email,
       whatsapp,
       catatan: teks(isi, "catatan", 2000),
@@ -930,9 +932,14 @@ export async function simpanStudioAdmin(isi) {
     if (data !== "ok") return GAGAL;
   }
   const hasil = await simpanUndangan(null, isi);
-  return hasil.galat
-    ? { galat: hasil.galat, id }
-    : { pesan: "Draf tersimpan.", id, slug: teks(isi, "slug", 60) };
+  if (hasil.galat) return { galat: hasil.galat, id };
+  // Begitu namanya diisi, alamat undangannya dibuat ulang oleh database
+  const kini = await dbAdmin(`undangan?select=slug&id=eq.${id}`);
+  return {
+    pesan: "Draf tersimpan.",
+    id,
+    slug: kini.data?.[0]?.slug ?? teks(isi, "slug", 60),
+  };
 }
 
 const TINDAKAN_PESANAN = {
@@ -1050,6 +1057,7 @@ async function simpanUndangan(_, isi) {
   );
   if (galat) return { galat };
   const hasil = await ubah("undangan", id, baris);
+  if (hasil.pesan === "belum_lengkap") return BELUM_LENGKAP;
   if (MILIK[hasil.pesan]) return MILIK[hasil.pesan];
   if (hasil.kode === "23505") return SLUG_DIPAKAI;
   if (!berhasil(hasil)) return GAGAL;

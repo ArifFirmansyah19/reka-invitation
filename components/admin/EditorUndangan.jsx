@@ -20,6 +20,7 @@ import {
 import { useContext, useEffect, useRef, useState } from "react";
 import Acara from "@/components/isian/Acara";
 import { warnai } from "@/lib/palet";
+import { tanpaPengganti } from "@/lib/kosong";
 import { saranWarna } from "@/lib/saranWarna";
 import Busana from "@/components/isian/Busana";
 import Kartu, { KOTAK } from "@/components/isian/Kartu";
@@ -58,7 +59,10 @@ function FormCoba({ onCoba, className, children }) {
   return (
     <form
       onSubmit={(e) => e.preventDefault()}
-      onInput={(e) => {
+      // Harus onChange. Kotak pilihan mengirim "input" dulu baru "change", jadi
+      // dengan onInput halamannya sempat digambar ulang dan pilihannya kembali
+      // ke yang lama sebelum tersimpan.
+      onChange={(e) => {
         const isi = new FormData(e.currentTarget);
         onCoba({
           wanita: isi.get("wanita"),
@@ -178,7 +182,7 @@ export const isiAwal = (awal) => ({
 // onCoba diisi halaman coba dan Studio, yang menyimpannya sendiri. Bagian tema dan alamat undangan tidak ditampilkan.
 export default function EditorUndangan({
   aksi,
-  undangan,
+  undangan: tersimpan,
   tema,
   lagu,
   batasFoto,
@@ -194,6 +198,7 @@ export default function EditorUndangan({
 }) {
   const namaTombol = untukAdmin ? "Kirim ke admin" : "Simpan undangan";
   const unggahFotoUndangan = useUnggahFoto();
+  const undangan = tanpaPengganti(tersimpan);
   const awal = undangan.isi;
   const [isi, setIsi] = useState(() => isiAwal(awal));
   // Foto yang baru diunggah ditampilkan dari memori browser
@@ -536,6 +541,7 @@ export default function EditorUndangan({
           {["wanita", "pria"].map((siapa) => (
             <Kartu
               key={siapa}
+              id={siapa === "wanita" ? "mempelai" : undefined}
               sorot="mempelai"
               judul={`Mempelai ${siapa}`}
               Ikon={UserRound}
