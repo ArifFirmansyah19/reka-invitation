@@ -11,7 +11,7 @@ import {
   tandaiAkun,
 } from "@/lib/supabase";
 
-const HARUS_MASUK = /^\/(user|admin)(\/|$)/;
+const HARUS_MASUK = /^\/(user|admin|buka)(\/|$)/;
 const segarkan = (token) =>
   panggil("/token?grant_type=refresh_token", { isi: { refresh_token: token } });
 
@@ -52,6 +52,16 @@ export async function proxy(request) {
   if (!request.cookies.has(COOKIE_AKTIF))
     return akhiri(request, akses, segar, dibuka);
 
+  // Alamat halaman depan ditulis langsung padahal masih masuk: kembali ke
+  // halamannya sendiri. Lewat tombol di dalam Reka, misalnya Buka website,
+  // tetap boleh.
+  if (
+    ["/", "/en"].includes(request.nextUrl.pathname) &&
+    dibuka &&
+    request.headers.get("sec-fetch-site") !== "same-origin"
+  )
+    return NextResponse.redirect(new URL("/buka", request.url));
+
   if (akses) {
     const jawaban = NextResponse.next();
     // Yang sudah masuk sebelum tanda akun ini ada
@@ -76,6 +86,9 @@ export async function proxy(request) {
 
 export const config = {
   matcher: [
+    // Halaman depan hanya diperiksa untuk yang punya sesi, tamu tetap cepat
+    { source: "/", has: [{ type: "cookie", key: "reka-segar" }] },
+    { source: "/en", has: [{ type: "cookie", key: "reka-segar" }] },
     "/buka",
     "/user/:path*",
     "/drive/:path*",

@@ -73,6 +73,13 @@ export default function Kepala({ warna }) {
   };
   const [buka, setBuka] = useState(false);
   const [diAtas, setDiAtas] = useState(true);
+  // Halaman ini sama untuk semua orang, jadi tanda sudah masuk dibaca di
+  // browser. Tombolnya tetap ke /login, yang meneruskan sesuai akunnya.
+  const [masuk, setMasuk] = useState(false);
+  useEffect(
+    () => setMasuk(/(?:^|; )reka-akun=/.test(document.cookie)),
+    [alamat],
+  );
   const menyatu = Boolean(warna) && diAtas && !buka;
   const tutup = () => setBuka(false);
   const kini = (href) =>
@@ -158,7 +165,7 @@ export default function Kepala({ warna }) {
           href="/login"
           className={`inline-flex min-h-11 items-center rounded max-lg:rounded-xl px-5 font-bold transition-colors max-[359px]:px-3.5 ${menyatu ? "bg-white text-tinta hover:bg-white/85" : "bg-tinta text-white hover:bg-tinta/85"} ${FOKUS}`}
         >
-          {kata("Masuk", "Log in")}
+          {masuk ? kata("Akun saya", "My account") : kata("Masuk", "Log in")}
         </Link>
         <button
           type="button"

@@ -20,6 +20,7 @@ import { jagaTautan } from "@/lib/browser";
 import FotoProfil from "./FotoProfil";
 import JagaSesi from "./JagaSesi";
 import MenuSamping from "./MenuSamping";
+import Ditolak from "./Ditolak";
 import TombolKeluar from "./TombolKeluar";
 import { KABAR_CHAT, bukaSinyal } from "@/lib/sinyal";
 import { AREA, LAINNYA, aktif, mengedit, obrolan, setinggiLayar } from "./menu";
@@ -504,6 +505,7 @@ export default function Kerangka({
   return (
     <div data-aplikasi className="min-h-dvh lg:pl-64">
       <JagaSesi />
+      <Ditolak jalur={jalur} />
       <Samping
         area={area}
         jalur={jalur}

@@ -79,7 +79,8 @@ export default function JagaSesi() {
 
   useEffect(() => {
     const kini = Date.now();
-    waktu.current = { gerak: kini, catat: kini, lapor: kini };
+    // Sentuhan pertama langsung dilaporkan
+    waktu.current = { gerak: kini, catat: kini, lapor: 0 };
     catat(kini);
     akun.current = akunKini();
     const periksa = () => {
