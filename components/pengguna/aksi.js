@@ -379,6 +379,13 @@ export async function hapusUcapanSaya(_, isi) {
   return data?.length ? selesai("Ucapan dihapus.") : GAGAL;
 }
 
+export async function hapusInvoiceSaya(_, isi) {
+  const id = teks(isi, "id");
+  if (!UUID.test(id)) return GAGAL;
+  const { data } = await rpcSaya("hapus_invoice_saya", { p_id: id });
+  return data === "ok" ? selesai("Invoice dihapus.") : GAGAL;
+}
+
 const HASIL_BUKTI = {
   ok: { pesan: "Bukti terkirim. Admin akan mengeceknya." },
   sudah_ada: { galat: "Bukti sebelumnya masih dicek admin." },

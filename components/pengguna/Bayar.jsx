@@ -226,8 +226,9 @@ function Selesai({ u, baris, invoice, lunas, kontak }) {
           </a>
         )}
         <Link
-          href={`/invoice/${nomor}`}
-          target="_blank"
+          {...(lunas
+            ? { href: "/user/invoice" }
+            : { href: `/invoice/${nomor}`, target: "_blank" })}
           className={gayaTombol("garis")}
         >
           Lihat invoice
@@ -236,8 +237,8 @@ function Selesai({ u, baris, invoice, lunas, kontak }) {
       {invoice.email && (
         <p className="mx-auto mt-4 max-w-[42ch] text-pretty text-redup">
           {lunas
-            ? "Invoicenya kami kirim juga ke "
-            : "Setelah pembayaranmu diterima, invoicenya otomatis dikirim ke "}
+            ? "Invoicenya tersimpan di menu Invoice dan kami kirim ke "
+            : "Setelah pembayaranmu diterima, invoicenya otomatis tersimpan di menu Invoice dan dikirim ke "}
           <strong className="wrap-anywhere text-tinta">{invoice.email}</strong>.
         </p>
       )}

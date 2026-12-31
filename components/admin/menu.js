@@ -191,8 +191,14 @@ const MENU_PENGGUNA = [
       {
         href: "/user/riwayat",
         nama: "Riwayat pemesanan",
-        ket: "Semua pesanan dan invoice",
+        ket: "Semua pesananmu",
         Ikon: History,
+      },
+      {
+        href: "/user/invoice",
+        nama: "Invoice",
+        ket: "Bukti lunas, bisa diunduh",
+        Ikon: FileText,
       },
     ],
   },
@@ -300,6 +306,7 @@ function barPengguna(jalur) {
     "/user/aktif": "Undangan aktif",
     "/user/testimoni": "Testimoni",
     "/user/riwayat": "Riwayat pemesanan",
+    "/user/invoice": "Invoice",
   }[jalur];
   if (daftar) return { judul: daftar, kembali: "/user" };
   if (jalur === "/user/booth") return { judul: "RekaBooth", kembali: "/user" };

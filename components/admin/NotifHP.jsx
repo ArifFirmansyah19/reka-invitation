@@ -3,7 +3,13 @@
 import { BellRing, Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { keadaanNotif, matikanNotif, nyalakanNotif } from "@/lib/pemberitahuan";
+import {
+  KABAR_NOTIF,
+  ingatMati,
+  keadaanNotif,
+  matikanNotif,
+  nyalakanNotif,
+} from "@/lib/pemberitahuan";
 import { cabutNotif, cobaNotif, pasangNotif } from "./aksi";
 import { gayaTombol } from "./gaya";
 
@@ -27,11 +33,15 @@ export default function NotifHP({ kunci, ringkas = false }) {
 
   useEffect(() => {
     let batal = false;
-    keadaanNotif()
-      .catch(() => "tak_bisa")
-      .then((s) => !batal && setStatus(s));
+    const cek = () =>
+      keadaanNotif()
+        .catch(() => "tak_bisa")
+        .then((s) => !batal && setStatus(s));
+    cek();
+    window.addEventListener(KABAR_NOTIF, cek);
     return () => {
       batal = true;
+      window.removeEventListener(KABAR_NOTIF, cek);
     };
   }, []);
 
@@ -55,10 +65,12 @@ export default function NotifHP({ kunci, ringkas = false }) {
       setKabar(hasil.galat);
       return;
     }
+    ingatMati(false);
     await cobaNotif();
     setKabar("Contoh notifikasinya sedang dikirim ke perangkat ini.");
   });
   const matikan = jalankan(async () => {
+    ingatMati(true);
     const alamat = await matikanNotif();
     if (alamat) await cabutNotif(alamat);
   });

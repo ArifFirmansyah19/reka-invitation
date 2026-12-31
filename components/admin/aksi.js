@@ -1291,6 +1291,11 @@ const GALAT_NOTIF = {
 const rpcNotif = async (nama, isi) =>
   (await dbAdmin(`rpc/${nama}`, { metode: "POST", isi })).data;
 
+export async function kunciNotif() {
+  await wajibAdmin();
+  return (await rpcNotif("notif_saya"))?.kunci ?? null;
+}
+
 export async function pasangNotif(l) {
   await wajibAdmin();
   const hasil = await rpcNotif("notif_pasang", {

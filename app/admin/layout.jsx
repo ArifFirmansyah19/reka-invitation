@@ -1,4 +1,5 @@
 import Kerangka from "@/components/admin/Kerangka";
+import NotifOtomatis from "@/components/admin/NotifOtomatis";
 import { ambilJumlahNotif, ambilProfil } from "@/lib/admin";
 import { ambilRingkasChat } from "@/lib/chat";
 
@@ -13,6 +14,7 @@ export default async function LayoutAdmin({ children }) {
   ]);
   return (
     <Kerangka pengguna={{ nama, email, peran, foto }} notif={notif} chat={chat}>
+      <NotifOtomatis />
       {children}
     </Kerangka>
   );
