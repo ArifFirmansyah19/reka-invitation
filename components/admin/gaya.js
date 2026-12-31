@@ -12,4 +12,8 @@ const TOMBOL = {
   teks: `${DASAR} ${UKURAN.kecil} bg-tinta/8 hover:bg-tinta hover:text-white active:scale-[0.98] disabled:opacity-60 max-lg:rounded-xl ${FOKUS}`,
   ikon: `grid size-10 cursor-pointer place-items-center rounded-full hover:bg-kabut active:bg-tinta/10 disabled:opacity-40 ${FOKUS}`,
 };
+// Tombol yang membuka WhatsApp, dipasangkan dengan IkonWa
+export const TOMBOL_WA = `${DASAR} ${UKURAN.sedang} rounded-xl bg-hijau-muda text-hijau-tua hover:bg-hijau hover:text-white active:scale-[0.98] ${FOKUS}`;
+// Untuk satu tindakan yang menggembirakan: uang sudah diterima
+export const TOMBOL_HIJAU = `${DASAR} ${UKURAN.sedang} min-h-14 rounded-xl bg-hijau text-white hover:bg-hijau-tua active:scale-[0.98] disabled:opacity-60 ${FOKUS}`;
 export const gayaTombol = (gaya) => TOMBOL[gaya];

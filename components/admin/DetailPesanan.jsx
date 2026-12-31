@@ -142,7 +142,7 @@ export default function DetailPesanan({ p, pemilik }) {
             <section className="rounded bg-kuning-muda p-5 max-lg:rounded-2xl">
               {p.buktiMenunggu && (
                 <Link
-                  href="/admin/pembayaran"
+                  href="/admin/pembayaran/pelanggan"
                   className={`mb-5 ${gayaTombol("utama")}`}
                 >
                   Cek bukti bayar yang dikirim

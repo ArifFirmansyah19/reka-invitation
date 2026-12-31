@@ -1,9 +1,10 @@
-import { Mail, MessageCircle } from "lucide-react";
+import { Mail } from "lucide-react";
+import IkonWa from "@/components/IkonWa";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { suratInvoice, tambahanInvoice, tulisInvoice } from "@/lib/tagihan";
 import { TombolAksi } from "./Formulir";
 import { invoiceTerkirim } from "./aksi";
-import { gayaTombol } from "./gaya";
+import { TOMBOL_WA, gayaTombol } from "./gaya";
 
 // Pesanan lunas yang pemesannya minta invoice. Pesannya sudah tertulis, admin
 // tinggal menekan kirim.
@@ -47,9 +48,9 @@ export default function KirimInvoice({ daftar, situs }) {
                     href={wa}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={gayaTombol("garis")}
+                    className={TOMBOL_WA}
                   >
-                    <MessageCircle aria-hidden="true" size={19} />
+                    <IkonWa className="size-5.5 shrink-0" />
                     WhatsApp
                   </a>
                 )}

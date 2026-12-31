@@ -10,8 +10,9 @@ import {
   Zap,
 } from "lucide-react";
 import { useState } from "react";
+import IkonWa from "@/components/IkonWa";
 import { FormAksi } from "@/components/admin/Formulir";
-import { KOLOM, gayaTombol } from "@/components/admin/gaya";
+import { KOLOM, TOMBOL_WA, gayaTombol } from "@/components/admin/gaya";
 import { unggahFoto } from "@/components/admin/unggah";
 import { FOKUS } from "@/components/landing/gaya";
 import { rupiah } from "@/lib/paket";
@@ -340,8 +341,9 @@ export default function CaraBayar({
                   href={k.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={gayaTombol("garis")}
+                  className={TOMBOL_WA}
                 >
+                  <IkonWa className="size-5.5 shrink-0" />
                   WhatsApp {k.nama}
                 </a>
               ))}

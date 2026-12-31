@@ -13,6 +13,7 @@ import {
   HardDrive,
   History,
   Images,
+  Landmark,
   LayoutDashboard,
   ListChecks,
   MailOpen,
@@ -44,7 +45,25 @@ export const MENU = [
       { href: "/admin/pesanan", nama: "Pesanan", Ikon: ReceiptText },
       { href: "/admin/buat", nama: "Buat undangan", Ikon: SquarePen },
       { href: "/admin/undangan", nama: "Undangan", Ikon: MailOpen },
-      { href: "/admin/pembayaran", nama: "Pembayaran", Ikon: Banknote },
+      {
+        href: "/admin/pembayaran",
+        grup: true,
+        nama: "Pembayaran",
+        ket: "Bukti masuk dan rekening",
+        Ikon: Banknote,
+        anak: [
+          {
+            href: "/admin/pembayaran/pelanggan",
+            nama: "Pembayaran pelanggan",
+            Ikon: ReceiptText,
+          },
+          {
+            href: "/admin/pembayaran/rekening",
+            nama: "Rekening Reka",
+            Ikon: Landmark,
+          },
+        ],
+      },
       { href: "/admin/invoice", nama: "Invoice", Ikon: FileText },
       { href: "/admin/pelanggan", nama: "Pelanggan", Ikon: Users },
     ],
@@ -106,7 +125,10 @@ export const LAINNYA = "/admin/lainnya";
 export const menuLainnya = (peran) =>
   MENU.filter((k) => !k.pemilik || peran === "pemilik").map((k) => ({
     ...k,
-    isi: k.isi.filter((m) => ![...UTAMA, "/admin/buat"].includes(m.href)),
+    // Di sini submenunya ditulis langsung
+    isi: k.isi
+      .filter((m) => ![...UTAMA, "/admin/buat"].includes(m.href))
+      .flatMap((m) => (m.grup ? m.anak : [m])),
   }));
 
 // Judul dan tujuan tombol kembali di bar atas HP
@@ -132,7 +154,9 @@ function barAdmin(jalur) {
   if (jalur === LAINNYA) return { judul: "Lainnya" };
   if (jalur === "/admin/profil")
     return { judul: "Profil saya", kembali: LAINNYA };
-  const menu = MENU.flatMap((k) => k.isi).find((m) => aktif(jalur, m.href));
+  const menu = MENU.flatMap((k) => ratakan(k.isi)).find(
+    (m) => !m.grup && aktif(jalur, m.href),
+  );
   if (UTAMA.includes(menu?.href)) return { judul: menu.nama };
   return {
     judul: menu?.nama ?? "Reka",

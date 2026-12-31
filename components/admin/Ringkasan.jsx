@@ -25,7 +25,7 @@ function daftarTugas(pesanan, undangan) {
     ...bukti.map((p) => ({
       kunci: `bukti-${p.id}`,
       judul: `Cek bukti bayar ${p.pasangan}`,
-      href: "/admin/pembayaran",
+      href: "/admin/pembayaran/pelanggan",
       sisa: p.sisa,
     })),
     ...menunggu.map((u) => ({

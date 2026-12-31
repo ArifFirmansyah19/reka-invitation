@@ -4,7 +4,6 @@ import {
   Check,
   ChevronRight,
   ImageUp,
-  MessageCircle,
   Trash2,
   TriangleAlert,
   Wallet,
@@ -12,6 +11,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { FormAksi, Jendela } from "@/components/admin/Formulir";
+import IkonWa from "@/components/IkonWa";
 import { gayaTombol } from "@/components/admin/gaya";
 import { FOKUS } from "@/components/landing/gaya";
 import { batalkanSaya } from "./aksi";
@@ -79,7 +79,7 @@ function YakinBatal({ u, untuk, tambahan, kontak, onTutup }) {
                 rel="noopener noreferrer"
                 className={`inline-flex min-h-11 items-center gap-1.5 rounded font-bold ${FOKUS}`}
               >
-                <MessageCircle aria-hidden="true" size={18} />
+                <IkonWa className="size-5.5 shrink-0" />
                 {k.nama}
               </a>
             ))}

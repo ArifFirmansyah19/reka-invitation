@@ -31,8 +31,9 @@ export function langkah(u) {
     if (u.bayar === "menunggu")
       return {
         ket: "Bukti bayar sedang dicek admin.",
-        href: admin ? atur : `${atur}/edit`,
-        tombol: admin ? "Lihat" : "Lengkapi isi",
+        href: `${atur}/bayar`,
+        tombol: "Lihat pembayaran",
+        ditinjau: true,
       };
     if (u.bayar === "ditolak")
       return {
@@ -117,6 +118,7 @@ export const statusSaya = (keadaan, lunas, { batal, bukti } = {}) => {
   if (batal) return "batal";
   if (!lunas && bukti === "ditolak") return "bukti_ditolak";
   if (!lunas && bukti === "menunggu") return "dicek";
+  if (lunas && keadaan === "draf") return "lunas";
   return keadaan === "menunggu" && !lunas ? "belum" : keadaan;
 };
 

@@ -1,8 +1,9 @@
 "use client";
 
-import { Check, Hourglass, MessageCircle } from "lucide-react";
+import { Check, Hourglass } from "lucide-react";
 import Link from "next/link";
-import { gayaTombol } from "@/components/admin/gaya";
+import IkonWa from "@/components/IkonWa";
+import { TOMBOL_WA, gayaTombol } from "@/components/admin/gaya";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import KabariSaya from "./KabariSaya";
 import SegarkanSendiri from "./SegarkanSendiri";
@@ -76,9 +77,9 @@ export default function Ditinjau({ u, bukti, email, kontak, kembali, lagi }) {
             href={k.href}
             target="_blank"
             rel="noopener noreferrer"
-            className={gayaTombol("garis")}
+            className={TOMBOL_WA}
           >
-            <MessageCircle aria-hidden="true" size={19} />
+            <IkonWa className="size-5.5 shrink-0" />
             Tanya {k.nama}
           </a>
         ))}

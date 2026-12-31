@@ -2,6 +2,7 @@ import {
   Aperture,
   ArrowRight,
   ChevronRight,
+  Hourglass,
   Images,
   Mic,
   Trash2,
@@ -106,8 +107,15 @@ export default function KartuSaya({ u }) {
           href={berikut.href}
           className={`mt-auto max-sm:w-full max-sm:px-3! ${gayaTombol(berikut.penting ? "utama" : "garis")}`}
         >
+          {berikut.ditinjau && (
+            <Hourglass
+              aria-hidden="true"
+              size={19}
+              className="text-kuning-tua motion-safe:animate-pasir"
+            />
+          )}
           {berikut.tombol}
-          <ArrowRight aria-hidden="true" size={19} />
+          {!berikut.ditinjau && <ArrowRight aria-hidden="true" size={19} />}
         </Link>
       </div>
     </li>

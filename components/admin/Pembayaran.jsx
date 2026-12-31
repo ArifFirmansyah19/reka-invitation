@@ -1,10 +1,10 @@
 "use client";
 
-import { Landmark, QrCode } from "lucide-react";
+import { Check, ChevronRight, Landmark, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
-import { cariBank } from "@/lib/bank";
+import IkonWa from "@/components/IkonWa";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { rupiah } from "@/lib/paket";
 import { barisTagihan } from "@/lib/tagihan";
@@ -12,21 +12,17 @@ import { TAMBAHAN } from "@/lib/tambahan";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { Kepala, Kosong, Status } from "./Bagian";
 import KirimInvoice from "./KirimInvoice";
-import { FormAksi, Jendela, Kolom, TombolAksi } from "./Formulir";
-import PilihBank from "./PilihBank";
+import TerimaBukti, { SudahDiterima } from "./TerimaBukti";
 import TolakBukti from "./TolakBukti";
-import TombolIkon from "./TombolIkon";
-import TombolTambah from "./TombolTambah";
-import { aturRekening, prosesBukti, simpanRekening } from "./aksi";
-import { DAFTAR, KOLOM, gayaTombol } from "./gaya";
-import { unggahFoto } from "./unggah";
+import { DAFTAR, TOMBOL_HIJAU, TOMBOL_WA, gayaTombol } from "./gaya";
 
 const JUDUL = "mb-4 text-xl font-bold tracking-[-0.02em]";
 const pasangan = ({ pesanan: p }) =>
   p.undangan ? `${p.undangan.wanita} & ${p.undangan.pria}` : p.nama;
 
-function Bukti({ b }) {
+function Bukti({ b, onDiterima }) {
   const p = b.pesanan;
+  const [terima, setTerima] = useState(false);
   const [tolak, setTolak] = useState(false);
   const rincian = barisTagihan(b.rincian, p.paket_nama);
   const wa = tautanWhatsApp(
@@ -83,41 +79,59 @@ function Bukti({ b }) {
               Harga pesanannya sekarang {rupiah(p.harga)}.
             </p>
           )}
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Link
-            href={`/admin/pesanan/${p.nomor}`}
-            className={`${TAUTAN} ${FOKUS}`}
+        <Link
+          href={`/admin/pesanan/${p.nomor}`}
+          className={`mt-2 ${TAUTAN} ${FOKUS}`}
+        >
+          Pesanan no. {p.nomor}
+        </Link>
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => setTerima(true)}
+            className={`col-span-2 ${TOMBOL_HIJAU}`}
           >
-            Pesanan no. {p.nomor}
-          </Link>
+            <span className="grid size-7 place-items-center rounded-full bg-white text-hijau">
+              <Check aria-hidden="true" size={18} strokeWidth={3.4} />
+            </span>
+            Uangnya sudah masuk
+          </button>
           {wa && (
             <a
               href={wa}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${TAUTAN} ${FOKUS}`}
+              className={`px-3! ${TOMBOL_WA}`}
             >
-              Chat WhatsApp
+              <IkonWa className="size-5.5 shrink-0" />
+              WhatsApp
             </a>
           )}
-        </div>
-        <div className="mt-3 flex flex-wrap items-start gap-3">
-          <TombolAksi
-            aksi={prosesBukti}
-            data={{ id: b.id, tindakan: "terima" }}
-            gaya="utama"
-            yakin={`Pastikan ${rupiah(b.jumlah)} sudah benar-benar masuk ke ${b.tujuan}. Pelanggan langsung dikabari. Tandai lunas?`}
-          >
-            Uangnya sudah masuk
-          </TombolAksi>
           <button
             type="button"
             onClick={() => setTolak(true)}
-            className={gayaTombol("garis")}
+            className={`px-3! ${wa ? "" : "col-span-2"} ${gayaTombol("garis")}`}
           >
+            <X
+              aria-hidden="true"
+              size={20}
+              strokeWidth={2.6}
+              className="text-ceri"
+            />
             Tolak
           </button>
         </div>
+        {terima && (
+          <TerimaBukti
+            b={b}
+            pasangan={pasangan(b)}
+            onTutup={() => setTerima(false)}
+            onBerhasil={() => {
+              setTerima(false);
+              onDiterima(b);
+            }}
+          />
+        )}
         {tolak && (
           <TolakBukti
             b={b}
@@ -130,191 +144,38 @@ function Bukti({ b }) {
   );
 }
 
-const JENIS = [
-  {
-    id: "bank",
-    nama: "Bank atau dompet",
-    ket: "Transfer ke nomor",
-    Ikon: Landmark,
-  },
-  { id: "qris", nama: "QRIS", ket: "Pindai kode", Ikon: QrCode },
-];
-
-function FormRekening({ r, alamatFoto, onTutup }) {
-  const [jenis, setJenis] = useState(r.jenis ?? "bank");
-  const [bank, setBank] = useState(r.jenis === "bank" ? r.nama : "");
-  const dompet = cariBank(bank)?.dompet;
-  const [gambar, setGambar] = useState({
-    berkas: r.gambar ?? "",
-    tampil: r.gambar ? alamatFoto + r.gambar : "",
-  });
-  const [proses, setProses] = useState(false);
-  const [kabar, setKabar] = useState("");
-  const qris = jenis === "qris";
-  return (
-    <Jendela
-      judul={r.id ? "Ubah tujuan bayar" : "Tambah tujuan bayar"}
-      onTutup={onTutup}
-    >
-      <FormAksi
-        aksi={simpanRekening}
-        tombol="Simpan"
-        terkunci={proses || (!qris && !bank)}
-        onBerhasil={onTutup}
-      >
-        <input type="hidden" name="id" value={r.id ?? ""} />
-        <input type="hidden" name="gambar" value={gambar.berkas} />
-        <div className="grid gap-4">
-          <input type="hidden" name="jenis" value={jenis} />
-          <div
-            role="group"
-            aria-label="Jenis"
-            className="grid grid-cols-2 gap-3"
-          >
-            {JENIS.map(({ id, nama, ket, Ikon }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={jenis === id}
-                onClick={() => setJenis(id)}
-                className={`flex cursor-pointer flex-col items-start gap-2 rounded-xl border-[1.5px] p-4 text-left transition-colors ${jenis === id ? "border-ceri bg-ceri-muda" : "border-garis hover:border-tepi"} ${FOKUS}`}
-              >
-                <Ikon aria-hidden="true" size={24} />
-                <span className="leading-tight">
-                  <span className="block font-bold">{nama}</span>
-                  <span className="text-sm text-redup">{ket}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-          {qris ? (
-            <Kolom label="Nama">
-              <input
-                name="nama"
-                required
-                maxLength={40}
-                defaultValue={r.jenis === "qris" ? r.nama : "QRIS"}
-                className={KOLOM}
-              />
-            </Kolom>
-          ) : (
-            <>
-              <input type="hidden" name="nama" value={bank} />
-              <PilihBank
-                nilai={bank}
-                onPilih={(nama) => setBank(nama.slice(0, 40))}
-              />
-            </>
-          )}
-          {!qris && (
-            <Kolom
-              label={dompet ? "Nomor HP yang terdaftar" : "Nomor rekening"}
-            >
-              <input
-                name="nomor"
-                required
-                inputMode={
-                  cariBank(bank)?.jenis === "lain" ? "text" : "numeric"
-                }
-                autoComplete="off"
-                maxLength={40}
-                defaultValue={r.nomor}
-                className={KOLOM}
-              />
-            </Kolom>
-          )}
-          <Kolom
-            label={qris ? "Nama merchant" : "Atas nama"}
-            ket={qris ? "Boleh dikosongkan." : undefined}
-          >
-            <input
-              name="atas_nama"
-              required={!qris}
-              autoComplete="off"
-              maxLength={80}
-              defaultValue={r.atas_nama}
-              className={KOLOM}
-            />
-          </Kolom>
-          {qris && (
-            <div>
-              {gambar.tampil && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={gambar.tampil}
-                  alt="Kode QRIS"
-                  className="mb-3 max-h-80 rounded border border-garis"
-                />
-              )}
-              <label
-                className={`${gayaTombol("garis")} focus-within:outline-3`}
-              >
-                {proses
-                  ? "Mengunggah"
-                  : gambar.berkas
-                    ? "Ganti gambar QRIS"
-                    : "Unggah gambar QRIS"}
-                <input
-                  type="file"
-                  accept="image/*"
-                  disabled={proses}
-                  className="sr-only"
-                  onChange={async (e) => {
-                    const file = e.target.files[0];
-                    e.target.value = "";
-                    if (!file) return;
-                    setProses(true);
-                    setKabar("");
-                    try {
-                      setGambar(await unggahFoto("undangan", file));
-                    } catch (galat) {
-                      setKabar(galat.message);
-                    }
-                    setProses(false);
-                  }}
-                />
-              </label>
-              <p className="mt-2 text-sm text-redup">
-                Coba pindai dulu dengan HP lain sebelum dipakai.
-              </p>
-              <p
-                role="alert"
-                className="mt-2 font-semibold text-ceri empty:hidden"
-              >
-                {kabar}
-              </p>
-            </div>
-          )}
-        </div>
-      </FormAksi>
-    </Jendela>
-  );
-}
-
 export default function Pembayaran({
   pembayaran,
-  rekening,
   invoice,
   situs,
-  pemilik,
-  alamatFoto,
+  adaRekening,
 }) {
-  const [dibuka, setDibuka] = useState(null);
+  // Disimpan di sini, karena buktinya langsung pindah dari daftar
+  const [diterima, setDiterima] = useState(null);
   const menunggu = pembayaran.filter((b) => b.status === "menunggu");
   const selesai = pembayaran.filter((b) => b.status !== "menunggu");
   return (
     <>
-      <Kepala
-        judul="Pembayaran"
-        aksi={
-          pemilik && (
-            <TombolTambah
-              apa="rekening atau QRIS"
-              onClick={() => setDibuka({})}
-            />
-          )
-        }
-      />
+      {diterima && (
+        <SudahDiterima
+          b={diterima}
+          pasangan={pasangan(diterima)}
+          onTutup={() => setDiterima(null)}
+        />
+      )}
+      <Kepala judul="Pembayaran pelanggan" />
+      {adaRekening || (
+        <Link
+          href="/admin/pembayaran/rekening"
+          className={`mb-6 flex items-center gap-3 rounded-2xl bg-kuning-muda p-4 font-semibold text-kuning-tua lg:rounded-lg ${FOKUS}`}
+        >
+          <Landmark aria-hidden="true" size={22} className="shrink-0" />
+          <span className="flex-1">
+            Belum ada rekening yang aktif, jadi pelanggan belum bisa membayar.
+          </span>
+          <ChevronRight aria-hidden="true" size={20} className="shrink-0" />
+        </Link>
+      )}
       <section>
         <h2 className={JUDUL}>
           {menunggu.length
@@ -328,63 +189,12 @@ export default function Pembayaran({
         )}
         <ul className="grid gap-4 xl:grid-cols-2">
           {menunggu.map((b) => (
-            <Bukti key={b.id} b={b} />
+            <Bukti key={b.id} b={b} onDiterima={setDiterima} />
           ))}
         </ul>
       </section>
 
       <KirimInvoice daftar={invoice} situs={situs} />
-
-      <section className="mt-10">
-        <h2 className={JUDUL}>Rekening dan QRIS</h2>
-        {rekening.length === 0 && (
-          <Kosong>
-            {pemilik
-              ? "Belum ada. Tambahkan supaya pelanggan tahu harus bayar ke mana."
-              : "Belum ada. Hanya admin utama yang bisa menambahkannya."}
-          </Kosong>
-        )}
-        <ul className={rekening.length ? DAFTAR : ""}>
-          {rekening.map((r) => (
-            <li
-              key={r.id}
-              className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-garis py-3.5"
-            >
-              {r.gambar && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={alamatFoto + r.gambar}
-                  alt=""
-                  className="size-14 rounded border border-garis object-cover"
-                />
-              )}
-              {r.logo && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={r.logo} alt="" className="h-9 w-18 object-contain" />
-              )}
-              <div className={`mr-auto min-w-0 ${r.aktif ? "" : "opacity-55"}`}>
-                <p className="text-lg leading-snug font-bold wrap-anywhere">
-                  {r.nama} {r.nomor}
-                </p>
-                <p className="text-sm text-redup">
-                  {r.atas_nama && `atas nama ${r.atas_nama}`}
-                  {!r.aktif && `${r.atas_nama ? ", " : ""}nonaktif`}
-                </p>
-              </div>
-              {pemilik && (
-                <TombolIkon
-                  nama={`${r.nama} ${r.nomor}`}
-                  id={r.id}
-                  aktif={r.aktif}
-                  aksi={aturRekening}
-                  onUbah={() => setDibuka(r)}
-                  yakinHapus={`Hapus ${r.nama} ${r.nomor}? Pelanggan tidak akan melihatnya lagi.`}
-                />
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
 
       {selesai.length > 0 && (
         <section className="mt-10">
@@ -426,13 +236,6 @@ export default function Pembayaran({
             ))}
           </ul>
         </section>
-      )}
-      {dibuka && (
-        <FormRekening
-          r={dibuka}
-          alamatFoto={alamatFoto}
-          onTutup={() => setDibuka(null)}
-        />
       )}
     </>
   );

@@ -72,11 +72,11 @@ function ButirSamping({
       {...(grup ? { type: "button" } : { href })}
       onClick={onClick}
       aria-current={kini && !grup ? "page" : undefined}
-      className={`flex min-h-10 items-center gap-3 rounded px-3 font-semibold ${FOKUS} ${
+      className={`flex min-h-10 items-center gap-3 rounded px-3 py-1.5 text-left leading-tight font-semibold ${FOKUS} ${
         kini ? "bg-ceri text-white" : "text-tinta hover:bg-kabut"
       } ${className}`}
     >
-      <Ikon aria-hidden="true" size={19} strokeWidth={2} />
+      <Ikon aria-hidden="true" size={19} strokeWidth={2} className="shrink-0" />
       {nama}
       {children}
     </Bungkus>
