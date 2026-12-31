@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { amanLanjut, berandaPeran, perluNomor } from "@/lib/akun";
 import { ambilTiketGoogle } from "@/lib/google";
-import { SITUS, ambilAkses, panggil, simpanSesi } from "@/lib/supabase";
+import { SITUS, ambilAkses, panggil, mulaiSesi } from "@/lib/supabase";
 
 // 303 supaya kiriman dari Google berubah menjadi membuka halaman biasa
 const ke = (jalur) => NextResponse.redirect(new URL(jalur, SITUS), 303);
@@ -30,7 +30,7 @@ export async function POST(request) {
   if (galat || !data?.access_token) return ke("/login?pesan=google-gagal");
   const akses = await ambilAkses(data.access_token);
   if (!akses?.aktif) return ke("/login?pesan=nonaktif");
-  simpanSesi(cookie, data);
+  mulaiSesi(cookie, data);
   const lanjut = amanLanjut(tiket.lanjut);
   // Google tidak membawa nomor WhatsApp, jadi diminta di sini
   if (await perluNomor(akses, data.access_token))

@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { SESI_HABIS } from "@/components/admin/JagaSesi";
 import EditorUndangan, { isiAwal } from "@/components/admin/EditorUndangan";
 import { Kolom } from "@/components/admin/Formulir";
 import PilihLagu from "@/components/admin/PilihLagu";
@@ -248,9 +249,13 @@ export default function Studio({
       e.stopPropagation();
       setTanya({ jenis: "keluar", tujuan: a.href });
     };
+    // Sesinya habis: isian yang belum disimpan ditahan dulu di halaman ini
+    const tahan = (e) => e.preventDefault();
+    window.addEventListener(SESI_HABIS, tahan);
     window.addEventListener("beforeunload", tutup);
     document.addEventListener("click", pindah, true);
     return () => {
+      window.removeEventListener(SESI_HABIS, tahan);
       window.removeEventListener("beforeunload", tutup);
       document.removeEventListener("click", pindah, true);
     };

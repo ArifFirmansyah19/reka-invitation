@@ -17,7 +17,7 @@ import {
   fungsi,
   panggil,
   penyediaAktif,
-  simpanSesi,
+  mulaiSesi,
   tandaiPulih,
 } from "@/lib/supabase";
 
@@ -76,7 +76,7 @@ export async function masuk(_, isi) {
     return { nilai, galat: "Data akun belum bisa dibuka. Coba lagi." };
   if (!akses.aktif)
     return { nilai, galat: "Akun ini dinonaktifkan. Hubungi admin." };
-  simpanSesi(await cookies(), data);
+  mulaiSesi(await cookies(), data);
   const lanjut = amanLanjut(isi.get("lanjut"));
   if (await perluNomor(akses, data.access_token))
     redirect(`/lengkapi?lanjut=${encodeURIComponent(lanjut)}`);
@@ -167,7 +167,7 @@ export async function gantiSandi(lama, isi) {
     if (!akses?.aktif) redirect("/login?pesan=nonaktif");
     // Linknya sudah terpakai. Kalau kata sandinya ditolak, percobaan
     // berikutnya memakai cookie ini.
-    simpanSesi(cookie, data);
+    mulaiSesi(cookie, data);
     tandaiPulih(cookie);
     token = data.access_token;
   } else {

@@ -6,7 +6,7 @@ import {
   SITUS,
   ambilAkses,
   panggil,
-  simpanSesi,
+  mulaiSesi,
   tandaiPulih,
 } from "@/lib/supabase";
 
@@ -49,7 +49,7 @@ export async function GET(request) {
   if (galat) return ke("/login?pesan=link-habis");
   const akses = await ambilAkses(data.access_token);
   if (!akses?.aktif) return ke("/login?pesan=nonaktif");
-  simpanSesi(cookie, data);
+  mulaiSesi(cookie, data);
   const lanjut = amanLanjut(pkce.lanjut);
   if (lanjut === "/reset-password") tandaiPulih(cookie);
   // Masuk lewat Google tidak membawa nomor WhatsApp, jadi diminta di sini

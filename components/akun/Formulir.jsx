@@ -33,6 +33,8 @@ const PESAN = {
   nonaktif: "Akun ini belum bisa dibuka. Hubungi admin.",
   "email-sah": "Emailmu sudah dikonfirmasi. Silakan masuk.",
   "akun-jadi": "Akunmu sudah jadi. Silakan masuk.",
+  "sesi-habis":
+    "Sudah 1 jam tidak ada kegiatan, jadi kamu dikeluarkan otomatis. Silakan masuk lagi.",
   "link-habis": "Link itu sudah dipakai atau kedaluwarsa. Coba minta lagi.",
 };
 

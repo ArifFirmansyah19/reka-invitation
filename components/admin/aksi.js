@@ -29,7 +29,7 @@ import {
   hapusBerkas,
   izinUnggah,
   panggil,
-  simpanSesi,
+  mulaiSesi,
   tautanRahasia,
 } from "@/lib/supabase";
 import { PAKET_SUPABASE } from "@/lib/penyimpanan";
@@ -1182,7 +1182,7 @@ export async function ubahSandi(_, isi) {
     return { galat };
   }
   await panggil("/logout?scope=others", { token });
-  simpanSesi(await cookies(), masuk.data);
+  mulaiSesi(await cookies(), masuk.data);
   return { pesan: "Kata sandi diganti. Perangkat lain sudah dikeluarkan." };
 }
 

@@ -18,6 +18,7 @@ import { Lambang } from "@/components/landing/Logo";
 import { FOKUS } from "@/components/landing/gaya";
 import { jagaTautan } from "@/lib/browser";
 import FotoProfil from "./FotoProfil";
+import JagaSesi from "./JagaSesi";
 import MenuSamping from "./MenuSamping";
 import TombolKeluar from "./TombolKeluar";
 import { KABAR_CHAT, bukaSinyal } from "@/lib/sinyal";
@@ -438,6 +439,7 @@ export default function Kerangka({
   }, []);
   return (
     <div data-aplikasi className="min-h-dvh lg:pl-64">
+      <JagaSesi />
       <Samping
         area={area}
         jalur={jalur}
