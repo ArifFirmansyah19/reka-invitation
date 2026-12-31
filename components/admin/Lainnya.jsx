@@ -13,8 +13,8 @@ import { menuLainnya } from "./menu";
 const KARTU = "overflow-hidden rounded-2xl bg-white";
 const BARIS = `flex min-h-15 w-full items-center gap-4 px-4 text-left font-semibold active:bg-kabut ${FOKUS}`;
 
-const Baris = ({ href, nama, Ikon }) => (
-  <Link href={href} className={BARIS}>
+const Baris = ({ href, nama, Ikon, kelas = "" }) => (
+  <Link href={href} className={`${BARIS} ${kelas}`}>
     <span className="grid size-10 place-items-center rounded-xl bg-ceri-muda text-ceri">
       <Ikon aria-hidden="true" size={20} />
     </span>
@@ -63,7 +63,12 @@ export default function Lainnya({ pengguna }) {
       ))}
       <div className={KARTU}>
         <Baris href="/user" nama="Halaman pengguna" Ikon={ArrowLeftRight} />
-        <Baris href="/" nama="Buka website" Ikon={ExternalLink} />
+        <Baris
+          href="/"
+          nama="Buka website"
+          Ikon={ExternalLink}
+          kelas="web-laptop:hidden"
+        />
         <Baris href="/aplikasi" nama="Pasang di HP" Ikon={Smartphone} />
       </div>
       <TombolKeluar

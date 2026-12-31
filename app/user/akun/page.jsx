@@ -53,7 +53,7 @@ export default async function Halaman() {
           <CircleHelp aria-hidden="true" size={20} />
           Bantuan
         </Link>
-        <Link href="/" className={BARIS}>
+        <Link href="/" className={`web-laptop:hidden ${BARIS}`}>
           <ExternalLink aria-hidden="true" size={20} />
           Buka website
         </Link>

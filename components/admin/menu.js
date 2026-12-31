@@ -83,7 +83,16 @@ export const MENU = [
 
 const BERANDA = ["/admin", "/user"];
 export const aktif = (jalur, href) =>
-  BERANDA.includes(href) ? jalur === href : jalur.startsWith(href);
+  BERANDA.includes(href)
+    ? jalur === href ||
+      // Mengatur satu undangan masih bagian dari menu Undangan
+      (href === "/user" && jalur.startsWith("/user/undangan/"))
+    : jalur.startsWith(href);
+
+// anak: submenu di dalam satu menu
+export const ratakan = (isi) => isi.flatMap((m) => [m, ...(m.anak ?? [])]);
+export const didalam = (jalur, m) =>
+  ratakan([m]).some((x) => aktif(jalur, x.href));
 
 // Halaman chat setinggi layar. Saat obrolannya dibuka di HP, menu bawahnya
 // disembunyikan supaya kolom tulisnya dekat dengan papan ketik.
@@ -139,38 +148,39 @@ function barAdmin(jalur) {
 // membuka langsung tahu isinya
 const MENU_PENGGUNA = [
   {
-    nama: "Undangan",
     isi: [
       {
         href: "/user",
-        nama: "Undangan saya",
-        pendek: "Undangan",
+        nama: "Undangan",
+        judul: "Undangan saya",
         ket: "Semua undanganmu",
         Ikon: MailOpen,
-      },
-      {
-        href: "/user/tema",
-        nama: "Lihat tema",
-        ket: "Contoh semua tema",
-        Ikon: Palette,
-      },
-      {
-        href: "/user/buat",
-        nama: "Buat undangan",
-        ket: "Pilih tema, lalu isi datanya",
-        Ikon: SquarePen,
-      },
-      {
-        href: "/user/draf",
-        nama: "Draf undangan",
-        ket: "Yang belum tayang",
-        Ikon: FilePenLine,
-      },
-      {
-        href: "/user/aktif",
-        nama: "Undangan aktif",
-        ket: "Yang bisa dibuka tamu",
-        Ikon: CircleCheckBig,
+        anak: [
+          {
+            href: "/user/tema",
+            nama: "Lihat tema",
+            ket: "Contoh semua tema",
+            Ikon: Palette,
+          },
+          {
+            href: "/user/buat",
+            nama: "Buat undangan",
+            ket: "Pilih tema, lalu isi datanya",
+            Ikon: SquarePen,
+          },
+          {
+            href: "/user/draf",
+            nama: "Draf undangan",
+            ket: "Yang belum tayang",
+            Ikon: FilePenLine,
+          },
+          {
+            href: "/user/aktif",
+            nama: "Undangan aktif",
+            ket: "Yang bisa dibuka tamu",
+            Ikon: CircleCheckBig,
+          },
+        ],
       },
       {
         href: "/user/bayar",
@@ -301,11 +311,10 @@ function barPengguna(jalur) {
   if (jalur === "/user/cara-pesan")
     return { judul: "Cara pesan", kembali: "/user" };
   if (jalur === "/user/bantuan") return { judul: "Bantuan", kembali: "/user" };
-  return {
-    judul:
-      MENU_PENGGUNA.flatMap((k) => k.isi).find((m) => aktif(jalur, m.href))
-        ?.nama ?? "Reka",
-  };
+  const menu = MENU_PENGGUNA.flatMap((k) => k.isi).find((m) =>
+    aktif(jalur, m.href),
+  );
+  return { judul: menu?.judul ?? menu?.nama ?? "Reka" };
 }
 
 const ambilTab = (menu, ...href) =>

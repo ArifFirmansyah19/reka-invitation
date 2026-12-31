@@ -23,6 +23,7 @@ import MenuSamping from "./MenuSamping";
 import TombolKeluar from "./TombolKeluar";
 import { KABAR_CHAT, bukaSinyal } from "@/lib/sinyal";
 import { AREA, LAINNYA, aktif, mengedit, obrolan, setinggiLayar } from "./menu";
+import { useSubmenu } from "./useSubmenu";
 
 const NOTIF = "/admin/notifikasi";
 
@@ -47,6 +48,69 @@ const Merek = ({ href }) => (
   </Link>
 );
 
+function ButirSamping({
+  m: { href, nama, Ikon },
+  jalur,
+  className = "",
+  children,
+}) {
+  const kini = aktif(jalur, href);
+  return (
+    <Link
+      href={href}
+      aria-current={kini ? "page" : undefined}
+      className={`flex min-h-10 items-center gap-3 rounded px-3 font-semibold ${FOKUS} ${
+        kini ? "bg-ceri text-white" : "text-tinta hover:bg-kabut"
+      } ${className}`}
+    >
+      <Ikon aria-hidden="true" size={19} strokeWidth={2} />
+      {nama}
+      {children}
+    </Link>
+  );
+}
+
+// Menu yang punya submenu. Namanya membuka halamannya, panahnya membuka dan
+// menutup submenu.
+function Cabang({ m, jalur }) {
+  const [buka, setBuka] = useSubmenu(m, jalur);
+  const id = useId();
+  return (
+    <>
+      <div className="relative">
+        <ButirSamping m={m} jalur={jalur} className="pr-11" />
+        <button
+          type="button"
+          aria-label={`Submenu ${m.nama}`}
+          aria-expanded={buka}
+          aria-controls={id}
+          onClick={() => setBuka(!buka)}
+          className={`absolute inset-y-0 right-0 grid w-10 cursor-pointer place-items-center rounded ${FOKUS} ${aktif(jalur, m.href) ? "text-white" : "text-redup hover:text-tinta"}`}
+        >
+          <ChevronDown
+            aria-hidden="true"
+            size={18}
+            className={`transition-transform ${buka ? "rotate-180" : ""}`}
+          />
+        </button>
+      </div>
+      <div
+        id={id}
+        inert={!buka}
+        className={`grid transition-[grid-template-rows] duration-200 ${buka ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+      >
+        <div className="overflow-hidden">
+          <div className="my-1 ml-5 border-l border-garis pl-2">
+            {m.anak.map((a) => (
+              <ButirSamping key={a.href} m={a} jalur={jalur} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
 // Menu samping di laptop. Akun dan tombol keluar ada di bar kanan atas.
 function Samping({ area, jalur, pengguna, notif, chat }) {
   return (
@@ -68,25 +132,20 @@ function Samping({ area, jalur, pengguna, notif, chat }) {
                     m.href !== area.akun &&
                     (m.href !== area.chat || chat !== undefined),
                 )
-                .map(({ href, nama, Ikon }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    aria-current={aktif(jalur, href) ? "page" : undefined}
-                    className={`flex min-h-10 items-center gap-3 rounded px-3 font-semibold ${FOKUS} ${
-                      aktif(jalur, href)
-                        ? "bg-ceri text-white"
-                        : "text-tinta hover:bg-kabut"
-                    }`}
-                  >
-                    <Ikon aria-hidden="true" size={19} strokeWidth={2} />
-                    {nama}
-                    {href === NOTIF && <Angka n={notif} className="ml-auto" />}
-                    {href === area.chat && (
-                      <Angka n={chat} className="ml-auto" />
-                    )}
-                  </Link>
-                ))}
+                .map((m) =>
+                  m.anak ? (
+                    <Cabang key={m.href} m={m} jalur={jalur} />
+                  ) : (
+                    <ButirSamping key={m.href} m={m} jalur={jalur}>
+                      {m.href === NOTIF && (
+                        <Angka n={notif} className="ml-auto" />
+                      )}
+                      {m.href === area.chat && (
+                        <Angka n={chat} className="ml-auto" />
+                      )}
+                    </ButirSamping>
+                  ),
+                )}
             </div>
           ))}
       </nav>
@@ -121,13 +180,13 @@ function MenuAkun({ area, jalur, pengguna, className, children }) {
     };
   }, [buka]);
   const tutup = () => setBuka(false);
-  const tujuan = ({ href, nama, Ikon }) => (
+  const tujuan = ({ href, nama, Ikon, kelas = "" }) => (
     <Link
       key={href}
       href={href}
       aria-current={aktif(jalur, href) ? "page" : undefined}
       onClick={tutup}
-      className={PILIHAN}
+      className={`${PILIHAN} ${kelas}`}
     >
       <Ikon aria-hidden="true" size={19} />
       {nama}
@@ -160,7 +219,12 @@ function MenuAkun({ area, jalur, pengguna, className, children }) {
           {tujuan({ href: area.akun, nama: "Akun saya", Ikon: CircleUser })}
           {pengguna.peran !== "pengguna" &&
             tujuan({ ...area.lintas, Ikon: ArrowLeftRight })}
-          {tujuan({ href: "/", nama: "Buka website", Ikon: ExternalLink })}
+          {tujuan({
+            href: "/",
+            nama: "Buka website",
+            Ikon: ExternalLink,
+            kelas: "web-laptop:hidden",
+          })}
           <TombolKeluar className={`text-ceri ${PILIHAN}`} />
         </div>
       )}

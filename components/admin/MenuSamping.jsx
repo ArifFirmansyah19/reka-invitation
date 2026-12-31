@@ -2,6 +2,7 @@
 
 import {
   ArrowLeftRight,
+  ChevronDown,
   ChevronRight,
   ExternalLink,
   Search,
@@ -9,11 +10,12 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { FOKUS } from "@/components/landing/gaya";
 import FotoProfil from "./FotoProfil";
 import TombolKeluar from "./TombolKeluar";
-import { aktif } from "./menu";
+import { aktif, ratakan } from "./menu";
+import { useSubmenu } from "./useSubmenu";
 
 // Warna ikon per kelompok, supaya letaknya gampang diingat
 const WARNA = [
@@ -22,6 +24,45 @@ const WARNA = [
   "bg-biru-muda text-biru-tua",
 ];
 const KARTU = "overflow-hidden rounded-2xl bg-white";
+
+// Menu yang punya submenu. Halamannya sendiri sudah ada di menu bawah.
+function Cabang({ m: { nama, ket, Ikon, ...m }, jalur, warna, children }) {
+  const [buka, setBuka] = useSubmenu(m, jalur);
+  const id = useId();
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={buka}
+        aria-controls={id}
+        onClick={() => setBuka(!buka)}
+        className={`flex min-h-16 w-full cursor-pointer items-center gap-3.5 border-b border-garis/70 px-3.5 py-2 text-left active:bg-kabut ${FOKUS}`}
+      >
+        <span
+          className={`grid size-11 shrink-0 place-items-center rounded-xl ${warna}`}
+        >
+          <Ikon aria-hidden="true" size={21} />
+        </span>
+        <span className="min-w-0 flex-1 leading-tight">
+          <span className="block font-bold">{nama}</span>
+          <span className="block text-sm text-redup">{ket}</span>
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          size={20}
+          className={`shrink-0 text-redup transition-transform ${buka ? "rotate-180" : ""}`}
+        />
+      </button>
+      <div
+        id={id}
+        inert={!buka}
+        className={`grid transition-[grid-template-rows] duration-200 ${buka ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+      >
+        <div className="overflow-hidden *:last:border-b!">{children}</div>
+      </div>
+    </>
+  );
+}
 
 // Semua menu di HP, keluar dari samping kiri. angka: { href: jumlah baru }.
 export default function MenuSamping({
@@ -57,19 +98,22 @@ export default function MenuSamping({
     .map((k, i) => ({
       ...k,
       warna: WARNA[i % WARNA.length],
-      isi: k.isi.filter((m) =>
-        `${m.nama} ${m.ket ?? ""}`.toLowerCase().includes(kata),
-      ),
+      // Saat mencari, isi submenu tampil langsung
+      isi: kata
+        ? ratakan(k.isi).filter((m) =>
+            `${m.nama} ${m.ket ?? ""}`.toLowerCase().includes(kata),
+          )
+        : k.isi,
     }))
     .filter((k) => k.isi.length);
-  const baris = ({ href, nama, ket, Ikon }, warna) => (
+  const baris = ({ href, nama, ket, Ikon, kelas = "" }, warna) => (
     <Link
       key={href}
       href={href}
       replace
       aria-current={aktif(jalur, href) ? "page" : undefined}
       onClick={onTutup}
-      className={`flex min-h-16 items-center gap-3.5 border-b border-garis/70 px-3.5 py-2 last:border-0 active:bg-kabut ${aktif(jalur, href) ? "bg-ceri-muda/60" : ""} ${FOKUS}`}
+      className={`flex min-h-16 items-center gap-3.5 border-b border-garis/70 px-3.5 py-2 last:border-0 active:bg-kabut ${aktif(jalur, href) ? "bg-ceri-muda/60" : ""} ${kelas} ${FOKUS}`}
     >
       <span
         className={`grid size-11 shrink-0 place-items-center rounded-xl ${warna}`}
@@ -129,7 +173,7 @@ export default function MenuSamping({
             <X aria-hidden="true" size={23} />
           </button>
         </div>
-        {area.menu.flatMap((k) => k.isi).length > 14 && (
+        {area.menu.flatMap((k) => ratakan(k.isi)).length > 14 && (
           <label className="mt-3.5 flex min-h-12 items-center gap-2.5 rounded-full bg-kabut px-4 has-focus-visible:outline-3 has-focus-visible:outline-ceri">
             <Search aria-hidden="true" size={19} className="text-redup" />
             <input
@@ -153,7 +197,19 @@ export default function MenuSamping({
         {kelompok.map((k) => (
           <section key={k.nama ?? "utama"}>
             <h2 className="px-2 pt-4 pb-2 font-bold">{k.nama ?? "Utama"}</h2>
-            <div className={KARTU}>{k.isi.map((m) => baris(m, k.warna))}</div>
+            <div className={KARTU}>
+              {k.isi.map((m) =>
+                m.anak && !kata ? (
+                  <Cabang key={m.href} m={m} jalur={jalur} warna={k.warna}>
+                    {m.anak.map((a) =>
+                      baris({ ...a, kelas: "pl-7" }, "bg-kabut text-tinta"),
+                    )}
+                  </Cabang>
+                ) : (
+                  baris(m, k.warna)
+                ),
+              )}
+            </div>
           </section>
         ))}
         {!kata && (
@@ -165,11 +221,16 @@ export default function MenuSamping({
                   "bg-kabut text-tinta",
                 )}
               {baris(
-                { href: "/aplikasi", nama: "Pasang di HP", Ikon: Smartphone },
+                {
+                  href: "/",
+                  nama: "Buka website",
+                  Ikon: ExternalLink,
+                  kelas: "web-laptop:hidden",
+                },
                 "bg-kabut text-tinta",
               )}
               {baris(
-                { href: "/", nama: "Buka website", Ikon: ExternalLink },
+                { href: "/aplikasi", nama: "Pasang di HP", Ikon: Smartphone },
                 "bg-kabut text-tinta",
               )}
             </div>
