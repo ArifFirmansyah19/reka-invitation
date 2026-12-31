@@ -8,6 +8,7 @@ import { alamatGoogle, googleLangsung } from "@/lib/google";
 import { WA_SALAH, nomorWa } from "@/lib/isian";
 import {
   COOKIE_AKSES,
+  COOKIE_KODE,
   COOKIE_PULIH,
   SITUS,
   alamatMasuk,
@@ -18,6 +19,7 @@ import {
   panggil,
   penyediaAktif,
   mulaiSesi,
+  tandaiKode,
   tandaiPulih,
 } from "@/lib/supabase";
 
@@ -121,18 +123,34 @@ export async function kirimUlang(_, isi) {
   return galat ? { galat } : { terkirim: true };
 }
 
-// Kirim link ke email. Jawabannya sama untuk email yang terdaftar maupun tidak.
-// sudah: linknya pernah dikirim ke email itu, jadi kirim ulang yang gagal tidak
+const JEDA_PENUH = 15 * 60;
+
+// Kirim kode ke email. Jawabannya sama untuk email yang terdaftar maupun tidak.
+// sudah: kodenya pernah dikirim ke email itu, jadi kirim ulang yang gagal tidak
 // kembali ke isian awal.
 export async function lupaSandi(lama, isi) {
   const email = teks(isi, "email").toLowerCase();
   const nilai = { email };
   if (!emailBenar(email))
     return { nilai, galat: "Tulis email lengkap, misalnya nama@gmail.com." };
-  const pkce = await buatPkce(await cookies(), "/reset-password");
-  const { galat, kode } = await panggil(denganTujuan("/recover"), {
-    isi: { email, ...pkce },
+  // Sekali kirim ditambah 3 kali kirim ulang, lalu jeda 15 menit. Berlaku juga
+  // untuk email yang tidak terdaftar, jadi tidak membocorkan apa pun.
+  const sama = Boolean(lama?.sudah && lama.nilai.email === email);
+  const { data: izin } = await db("rpc/izin_kode_reset", {
+    metode: "POST",
+    isi: { p_email: email },
   });
+  if (!izin)
+    return { ...(sama && lama), nilai, galat: "Belum terkirim. Coba lagi." };
+  if (!izin.boleh)
+    return {
+      nilai,
+      sudah: sama,
+      terkirim: sama ? lama.terkirim : 0,
+      tunggu: izin.tunggu,
+      dihitung: Date.now(),
+    };
+  const { galat, kode } = await panggil("/recover", { isi: { email } });
   // Selain gangguan, jawabannya selalu sama. Orang lain tidak bisa mengecek
   // apakah sebuah email terdaftar di Reka.
   if (kode === "jaringan" || /rate_limit/.test(kode ?? "")) {
@@ -141,7 +159,40 @@ export async function lupaSandi(lama, isi) {
   }
   // Biasanya karena pengirim email (SMTP) di Supabase belum diatur
   if (kode) console.error("Email lupa sandi tidak terkirim:", kode);
-  return { nilai, sudah: true, terkirim: Date.now() };
+  tandaiKode(await cookies(), email);
+  const kini = Date.now();
+  return {
+    nilai,
+    sudah: true,
+    terkirim: kini,
+    sisaUlang: izin.sisa,
+    tunggu: izin.sisa ? 0 : JEDA_PENUH,
+    dihitung: kini,
+  };
+}
+
+// Kode dari email ditukar dengan sesi sebentar, lalu kata sandinya dibuat di
+// halaman berikutnya
+export async function periksaKode(_, isi) {
+  const email = teks(isi, "email").toLowerCase();
+  const kodeEmail = teks(isi, "kode", 30).replace(/\D/g, "");
+  if (!emailBenar(email)) redirect("/forgot-password");
+  if (!/^\d{6}$/.test(kodeEmail))
+    return { galat: "Kodenya 6 angka. Periksa lagi, ya." };
+  const cookie = await cookies();
+  if (cookie.get(COOKIE_KODE)?.value !== email)
+    return { galat: "Waktunya sudah habis. Minta kode baru, ya." };
+  const { data, galat } = await panggil("/verify", {
+    isi: { type: "recovery", email, token: kodeEmail },
+  });
+  if (galat || !data?.access_token)
+    return { galat: galat ?? "Kodenya belum bisa diperiksa. Coba lagi." };
+  const akses = await ambilAkses(data.access_token);
+  if (!akses?.aktif) redirect("/login?pesan=nonaktif");
+  cookie.delete(COOKIE_KODE);
+  mulaiSesi(cookie, data);
+  tandaiPulih(cookie);
+  redirect("/reset-password");
 }
 
 const LINK_HABIS = "/forgot-password?pesan=link-habis";

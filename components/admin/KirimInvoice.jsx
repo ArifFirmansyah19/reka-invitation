@@ -28,7 +28,9 @@ export default function KirimInvoice({ daftar, situs }) {
           });
           const wa =
             p.invoice_ke.includes("wa") && tautanWhatsApp(p.whatsapp, isi);
+          // Email dikirim otomatis. Tombolnya hanya cadangan kalau gagal.
           const email =
+            !wa &&
             p.invoice_ke.includes("email") &&
             p.email &&
             suratInvoice(p.email, p.nomor, isi);

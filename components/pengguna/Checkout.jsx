@@ -193,7 +193,7 @@ export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
     Object.fromEntries(SATUAN.map(({ id }) => [id, Boolean(d[id])])),
   );
   const [ke, setKe] = useState(() =>
-    d.invoice_ke.length ? d.invoice_ke : [d.whatsapp ? "wa" : "email"],
+    d.invoice_ke.filter((x) => x === "wa" && d.whatsapp),
   );
   const boothTutup = tertutup(d, "booth");
   const hargaBooth =
@@ -238,7 +238,7 @@ export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
         booth: d.bisa || d.termasuk ? booth.join(",") : "",
         suara: d.bisa && satuan.suara ? "ya" : "",
         galeri: d.bisa && satuan.galeri ? "ya" : "",
-        invoice: ke.join(","),
+        invoice: [...ke, ...(d.email ? ["email"] : [])].join(","),
       }}
       gaya="utama"
     >
@@ -365,19 +365,32 @@ export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
           )}
 
           <fieldset className={`min-w-0 ${KARTU}`}>
-            <legend className="sr-only">Kirim invoice ke mana</legend>
+            <legend className="sr-only">Invoice</legend>
             <p aria-hidden="true" className={JUDUL}>
-              Kirim invoice ke
+              Invoice
             </p>
+            {d.email && (
+              <p className="mt-2 flex items-start gap-2.5">
+                <Mail
+                  aria-hidden="true"
+                  size={21}
+                  className="mt-0.5 shrink-0"
+                />
+                <span className="min-w-0">
+                  Otomatis dikirim ke{" "}
+                  <strong className="wrap-anywhere">{d.email}</strong> setelah
+                  pembayaranmu diterima.
+                </span>
+              </p>
+            )}
             <div className="mt-3 grid gap-2">
               {[
                 [
                   "wa",
                   MessageCircle,
-                  "WhatsApp",
+                  "Kirim ke WhatsApp juga",
                   d.whatsapp && `+${d.whatsapp}`,
                 ],
-                ["email", Mail, "Email", d.email],
               ].map(([id, Ikon, nama, tujuan]) => (
                 <label
                   key={id}

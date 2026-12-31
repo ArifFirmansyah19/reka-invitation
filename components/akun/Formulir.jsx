@@ -20,6 +20,7 @@ import {
   lupaSandi,
   masuk,
   masukPenyedia,
+  periksaKode,
 } from "./aksi";
 
 const KOLOM = `min-h-13 max-lg:min-h-12 pendek:min-h-11 w-full rounded max-lg:rounded-xl border-[1.5px] border-tepi bg-white px-4 text-base autofill:shadow-[inset_0_0_0_100px_white] text-tinta ${FOKUS}`;
@@ -35,7 +36,7 @@ const PESAN = {
   "akun-jadi": "Akunmu sudah jadi. Silakan masuk.",
   "sesi-habis":
     "Sudah 1 jam tidak ada kegiatan, jadi kamu dikeluarkan otomatis. Silakan masuk lagi.",
-  "link-habis": "Link itu sudah dipakai atau kedaluwarsa. Coba minta lagi.",
+  "link-habis": "Waktunya sudah habis. Coba minta lagi, ya.",
 };
 
 function Tombol({ children, menunggu }) {
@@ -341,18 +342,73 @@ export function FormDaftar({ lanjut, google }) {
 
 const JEDA_KIRIM = 60;
 
-// Hitungan mundur sebelum boleh meminta email lagi
-function useJeda(mulai) {
-  const [sisa, setSisa] = useState(JEDA_KIRIM);
+// Hitungan mundur dalam detik, diulang setiap mulai berubah
+function useJeda(mulai, lama = JEDA_KIRIM) {
+  const [sisa, setSisa] = useState(lama);
   useEffect(() => {
-    const sampai = Date.now() + JEDA_KIRIM * 1000;
+    const sampai = Date.now() + lama * 1000;
     const hitung = () =>
       setSisa(Math.max(0, Math.ceil((sampai - Date.now()) / 1000)));
     hitung();
     const jam = setInterval(hitung, 500);
     return () => clearInterval(jam);
-  }, [mulai]);
+  }, [mulai, lama]);
   return sisa;
+}
+
+const menit = (detik) =>
+  `${Math.floor(detik / 60)}:${String(detik % 60).padStart(2, "0")}`;
+
+// Kode dari email. Di HP angkanya bisa terisi sendiri atau ditempel.
+function FormKode({ email, sisa }) {
+  const [hasil, kirim] = useActionState(periksaKode, {});
+  const habis = sisa <= 0;
+  return (
+    <form action={kirim} className="mt-5 flex flex-col gap-4 pendek:gap-3">
+      <input type="hidden" name="email" value={email} />
+      <div>
+        <Kolom
+          label="Kode 6 angka"
+          name="kode"
+          type="text"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          autoFocus
+          required
+          disabled={habis}
+          maxLength={7}
+          className="text-center text-[28px]! font-bold! tracking-[0.35em] tabular-nums disabled:bg-kabut disabled:opacity-60"
+        />
+        <div
+          aria-hidden="true"
+          className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-garis"
+        >
+          <div
+            className={`h-full origin-left rounded-full transition-transform duration-500 ease-linear ${sisa <= 15 ? "bg-ceri" : "bg-hijau"}`}
+            style={{ transform: `scaleX(${sisa / JEDA_KIRIM})` }}
+          />
+        </div>
+        <p role="timer" className="mt-1.5 font-semibold tabular-nums">
+          {habis ? "Waktunya habis." : `Berlaku ${sisa} detik lagi`}
+        </p>
+      </div>
+      {hasil.galat && !habis && <Kotak galat>{hasil.galat}</Kotak>}
+      {!habis && <Tombol menunggu="Memeriksa">Lanjut</Tombol>}
+    </form>
+  );
+}
+
+function KirimUlang({ sisa }) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={sisa > 0 || pending}
+      className={`disabled:cursor-default disabled:opacity-60 ${sisa > 0 ? TAUTAN : `w-full ${TOMBOL_UTAMA}`} ${FOKUS}`}
+    >
+      {pending ? "Mengirim" : "Kirim kode baru"}
+    </button>
+  );
 }
 
 export function FormLupa({ pesan, bantuan }) {
@@ -360,33 +416,43 @@ export function FormLupa({ pesan, bantuan }) {
   const [ulang, setUlang] = useState(null);
   const terkirim = hasil.sudah && ulang !== hasil;
   const sisa = useJeda(hasil.terkirim);
+  // Kiriman ulangnya sudah habis, jadi harus menunggu 15 menit
+  const tunggu = useJeda(hasil.dihitung, hasil.tunggu ?? 0);
   return (
     <Halaman
       warna="biru"
       longgar
       judul={terkirim ? "Cek emailmu." : "Lupa kata sandi?"}
       ket={
-        terkirim ? null : "Kami kirim link ke emailmu untuk membuat yang baru."
+        terkirim ? null : "Kami kirim kode ke emailmu untuk membuat yang baru."
       }
     >
       {terkirim ? (
         <>
           <p role="status" className="text-[17px]">
             Kalau <strong className="wrap-anywhere">{hasil.nilai.email}</strong>{" "}
-            terdaftar, linknya sudah kami kirim. Buka emailnya, lalu tekan
-            tombol di dalamnya. Cek juga folder spam.
+            terdaftar, kodenya sudah kami kirim. Cek juga folder spam.
           </p>
+          <FormKode
+            key={hasil.terkirim}
+            email={hasil.nilai.email}
+            sisa={sisa}
+          />
+          {sisa === 0 && tunggu > 0 && (
+            <div className="mt-4 tabular-nums">
+              <Kotak>
+                Kodenya sudah 3 kali dikirim ulang. Bisa minta lagi dalam{" "}
+                {menit(tunggu)}.
+              </Kotak>
+            </div>
+          )}
           <div className="mt-5 flex flex-wrap items-center gap-2">
-            <form action={kirim}>
-              <input type="hidden" name="email" value={hasil.nilai.email} />
-              <button
-                type="submit"
-                disabled={sisa > 0}
-                className={`tabular-nums disabled:cursor-default disabled:opacity-60 ${TAUTAN} ${FOKUS}`}
-              >
-                {sisa > 0 ? `Kirim ulang dalam ${sisa} detik` : "Kirim ulang"}
-              </button>
-            </form>
+            {tunggu === 0 && (
+              <form action={kirim} className={sisa > 0 ? "" : "w-full"}>
+                <input type="hidden" name="email" value={hasil.nilai.email} />
+                <KirimUlang sisa={sisa} />
+              </form>
+            )}
             <button
               type="button"
               onClick={() => setUlang(hasil)}
@@ -394,6 +460,11 @@ export function FormLupa({ pesan, bantuan }) {
             >
               Ganti email
             </button>
+            {hasil.sisaUlang > 0 && (
+              <p className="w-full text-[15px] text-tinta/75">
+                Bisa kirim ulang {hasil.sisaUlang} kali lagi.
+              </p>
+            )}
           </div>
           {hasil.galat && (
             <div className="mt-3">
@@ -426,7 +497,14 @@ export function FormLupa({ pesan, bantuan }) {
             defaultValue={hasil.nilai?.email}
           />
           {hasil.galat && ulang !== hasil && <Kotak galat>{hasil.galat}</Kotak>}
-          <Tombol menunggu="Mengirim">Kirim link</Tombol>
+          {!hasil.sudah && tunggu > 0 && (
+            <div className="tabular-nums">
+              <Kotak galat>
+                Terlalu sering meminta kode. Coba lagi dalam {menit(tunggu)}.
+              </Kotak>
+            </div>
+          )}
+          <Tombol menunggu="Mengirim">Kirim kode</Tombol>
         </form>
       )}
       <Link href="/login" className={`mt-5 ${TAUTAN} ${FOKUS}`}>

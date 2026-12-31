@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  ArrowLeft,
-  Check,
-  Copy,
-  ImageUp,
-  Mail,
-  MessageCircle,
-} from "lucide-react";
+import { ArrowLeft, Check, Copy, ImageUp, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Status } from "@/components/admin/Bagian";
@@ -19,12 +12,7 @@ import { FOKUS, TAUTAN, TAUTAN_TEKS } from "@/components/landing/gaya";
 import { HargaCoret } from "@/components/HargaTema";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { rupiah } from "@/lib/paket";
-import {
-  barisTagihan,
-  suratInvoice,
-  totalTagihan,
-  tulisInvoice,
-} from "@/lib/tagihan";
+import { barisTagihan, totalTagihan, tulisInvoice } from "@/lib/tagihan";
 import { TAMBAHAN } from "@/lib/tambahan";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import SegarkanSendiri from "./SegarkanSendiri";
@@ -237,15 +225,6 @@ function Selesai({ u, baris, invoice, lunas, kontak }) {
             Kirim invoice ke WhatsApp saya
           </a>
         )}
-        {invoice.ke.includes("email") && invoice.email && (
-          <a
-            href={suratInvoice(invoice.email, nomor, isi)}
-            className={gayaTombol("garis")}
-          >
-            <Mail aria-hidden="true" size={19} />
-            Kirim invoice ke email saya
-          </a>
-        )}
         <Link
           href={`/invoice/${nomor}`}
           target="_blank"
@@ -254,6 +233,14 @@ function Selesai({ u, baris, invoice, lunas, kontak }) {
           Lihat invoice
         </Link>
       </div>
+      {invoice.email && (
+        <p className="mx-auto mt-4 max-w-[42ch] text-pretty text-redup">
+          {lunas
+            ? "Invoicenya kami kirim juga ke "
+            : "Setelah pembayaranmu diterima, invoicenya otomatis dikirim ke "}
+          <strong className="wrap-anywhere text-tinta">{invoice.email}</strong>.
+        </p>
+      )}
       {!lunas && kontak.length > 0 && (
         <p className="mt-5 text-redup">
           Mau lebih cepat?{" "}
