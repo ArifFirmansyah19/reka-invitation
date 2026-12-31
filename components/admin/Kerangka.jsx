@@ -502,10 +502,10 @@ export default function Kerangka({
   const tanpaMenu = obrolan(jalur) || mengedit(jalur);
   // Ada kabar baru, atau aplikasinya dibuka lagi: isi halamannya diperbarui
   useEffect(() => {
-    if (!admin) return;
     let ditinggal = 0;
     const pesan = (e) => e.data === "reka-notif" && router.refresh();
     const kembali = () => {
+      if (!admin) return;
       if (document.hidden) ditinggal = Date.now();
       else if (ditinggal && Date.now() - ditinggal > 60000) router.refresh();
     };

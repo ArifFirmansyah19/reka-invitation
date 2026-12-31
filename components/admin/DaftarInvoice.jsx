@@ -1,16 +1,13 @@
 import Link from "next/link";
 import { FOKUS } from "@/components/landing/gaya";
 import { rupiah } from "@/lib/paket";
-import { tambahanInvoice } from "@/lib/tagihan";
+import { totalPesanan } from "@/lib/tagihan";
 import { uraiTanggal } from "@/lib/tanggal";
 import { Status, nomorInvoice } from "./Bagian";
 import Saringan from "./Saringan";
 
 const keadaan = (p) =>
   p.lunas_pada ? "lunas" : p.status === "batal" ? "batal" : "belum";
-
-const totalInvoice = (p) =>
-  tambahanInvoice(p).reduce((n, t) => n + t.harga, p.harga);
 
 export default function DaftarInvoice({ pesanan, dipilih }) {
   return (
@@ -37,7 +34,7 @@ export default function DaftarInvoice({ pesanan, dipilih }) {
               {p.nama}, {uraiTanggal(p.masuk).pendek}
             </span>
             <span className="text-right font-semibold">
-              {rupiah(totalInvoice(p))}
+              {rupiah(totalPesanan(p))}
             </span>
           </Link>
         ),

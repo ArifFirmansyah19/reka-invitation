@@ -1,4 +1,6 @@
 import Kerangka from "@/components/admin/Kerangka";
+import NotifOtomatis from "@/components/admin/NotifOtomatis";
+import { kunciNotifSaya, pasangNotifSaya } from "@/components/pengguna/aksi";
 import { redirect } from "next/navigation";
 import { ambilRingkasChat } from "@/lib/chat";
 import { ambilProfil } from "@/lib/pengguna";
@@ -16,6 +18,9 @@ export default async function LayoutUser({ children }) {
       pengguna={{ nama, email, peran, foto }}
       chat={chat}
     >
+      {peran === "pengguna" && (
+        <NotifOtomatis kunci={kunciNotifSaya} pasang={pasangNotifSaya} />
+      )}
       {children}
     </Kerangka>
   );

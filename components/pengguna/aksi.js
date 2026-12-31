@@ -159,7 +159,12 @@ export async function lanjutBayar(_, isi) {
 }
 
 const HASIL_KODE = {
-  salah: "Kode ini salah, sudah habis, atau tidak berlaku untuk temamu.",
+  salah: "Kode ini tidak dikenal. Cek lagi tulisannya, ya.",
+  belum_mulai: "Kode ini belum mulai berlaku.",
+  selesai: "Masa berlaku kode ini sudah lewat.",
+  bukan_tema: "Kode ini tidak berlaku untuk tema atau paket yang kamu pilih.",
+  habis: "Kuota kode ini sudah habis dipakai.",
+  sering: "Terlalu banyak mencoba. Tunggu 1 jam, lalu coba lagi.",
   kurang: "Harga promo yang sekarang sudah lebih murah daripada kode ini.",
   dicek: "Pembayaranmu sedang dicek, jadi kodenya belum bisa diubah.",
 };
@@ -397,6 +402,25 @@ const HASIL_BUKTI = {
   batal: { galat: "Pesanan ini sudah dibatalkan." },
   drive: { galat: "Sambungkan Google Drive dulu sebelum membayar." },
 };
+
+/* Notifikasi di perangkat pelanggan */
+
+export async function kunciNotifSaya() {
+  return (await rpcSaya("kunci_notif")).data ?? null;
+}
+
+export async function pasangNotifSaya(l) {
+  const { data } = await rpcSaya("notif_pasang", {
+    p_alamat: String(l?.alamat ?? ""),
+    p_p256dh: String(l?.p256dh ?? ""),
+    p_auth: String(l?.auth ?? ""),
+  });
+  return data === "ok" ? { pesan: "Menyala." } : GAGAL;
+}
+
+export async function cabutNotifSaya(alamat) {
+  await rpcSaya("notif_cabut", { p_alamat: String(alamat ?? "") });
+}
 
 export async function kirimBukti(_, isi) {
   const id = teks(isi, "id");

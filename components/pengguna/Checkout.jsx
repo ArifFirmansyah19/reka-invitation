@@ -436,6 +436,7 @@ export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
             <KodePromo
               id={u.id}
               terpasang={pesanan.promo_nama && pesanan.kode_promo}
+              hemat={hemat}
             />
           )}
           <p className="mt-3 flex justify-between gap-4 border-t border-garis pt-3 text-xl font-extrabold tracking-[-0.02em]">
@@ -446,7 +447,8 @@ export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
         </aside>
       </div>
 
-      <div className="sticky bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-3 flex items-center justify-between gap-4 bg-kabut px-4 py-3 lg:hidden">
+      {/* Selalu menempel di atas menu, sejauh apa pun digulir */}
+      <div className="fixed inset-x-0 bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-10 flex items-center justify-between gap-4 bg-kabut px-4 py-3 lg:hidden">
         <p role="status" className="leading-tight">
           <span className="block text-sm text-redup">Total</span>
           <span className="block text-xl font-extrabold tracking-[-0.03em] tabular-nums">

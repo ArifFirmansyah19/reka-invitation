@@ -129,7 +129,7 @@ function Bukti({ b }) {
               aksi={prosesBukti}
               data={{ id: b.id, tindakan: "terima" }}
               gaya="utama"
-              yakin={`Pastikan ${rupiah(b.jumlah)} sudah benar-benar masuk ke ${b.tujuan}. Tandai lunas?`}
+              yakin={`Pastikan ${rupiah(b.jumlah)} sudah benar-benar masuk ke ${b.tujuan}. Pelanggan langsung dikabari. Tandai lunas?`}
             >
               Uangnya sudah masuk
             </TombolAksi>

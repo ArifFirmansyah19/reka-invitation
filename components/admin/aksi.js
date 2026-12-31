@@ -957,14 +957,19 @@ export async function aturPesanan(_, isi) {
   const tindakan = teks(isi, "tindakan");
   if (!UUID.test(id)) return GAGAL;
   if (tindakan === "lunas") {
-    const hasil = await dbAdmin(`pesanan?id=eq.${id}&lunas_pada=is.null`, {
-      metode: "PATCH",
+    const { data } = await dbAdmin("rpc/catat_lunas", {
+      metode: "POST",
       isi: {
-        lunas_pada: new Date().toISOString(),
-        metode_bayar: teks(isi, "metode", 60),
+        p_id: id,
+        p_metode: teks(isi, "metode", 60),
+        p_jumlah: angka(isi, "jumlah", 0, 100000000),
       },
     });
-    if (!berhasil(hasil)) return GAGAL;
+    if (data === "berubah")
+      return {
+        galat: "Totalnya baru saja berubah. Muat ulang halaman ini, lalu cek.",
+      };
+    if (data !== "ok") return GAGAL;
     return selesai("Pembayaran dicatat.");
   }
   if (tindakan === "revisi") {

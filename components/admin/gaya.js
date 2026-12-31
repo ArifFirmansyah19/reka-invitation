@@ -8,7 +8,7 @@ export const DAFTAR =
 
 const TOMBOL = {
   utama: `${TOMBOL_KECIL} max-lg:min-h-13 max-lg:rounded-xl max-lg:px-6 active:scale-[0.98] disabled:opacity-60 ${FOKUS}`,
-  garis: `${DASAR} ${UKURAN.sedang} border-[1.5px] border-tinta max-lg:rounded-xl max-lg:border-garis max-lg:bg-white hover:bg-kabut active:scale-[0.98] disabled:opacity-60 ${FOKUS}`,
+  garis: `${DASAR} ${UKURAN.sedang} border-[1.5px] border-tinta bg-white text-tinta max-lg:rounded-xl max-lg:border-garis hover:bg-kabut active:scale-[0.98] disabled:opacity-60 ${FOKUS}`,
   teks: `${DASAR} ${UKURAN.kecil} bg-tinta/8 hover:bg-tinta hover:text-white active:scale-[0.98] disabled:opacity-60 max-lg:rounded-xl ${FOKUS}`,
   ikon: `grid size-10 cursor-pointer place-items-center rounded-full hover:bg-kabut active:bg-tinta/10 disabled:opacity-40 ${FOKUS}`,
 };

@@ -1,14 +1,14 @@
 "use client";
 
-import { ArrowLeft, Download, House, Printer, QrCode } from "lucide-react";
+import { ArrowLeft, House, Printer } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Kolom } from "@/components/admin/Formulir";
-import { KOLOM, gayaTombol } from "@/components/admin/gaya";
+import { gayaTombol } from "@/components/admin/gaya";
 import Stiker from "@/components/landing/Stiker";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
-import { gambarPoster, gambarQr } from "@/lib/poster";
+import { gambarPoster } from "@/lib/poster";
 import { uraiTanggal } from "@/lib/tanggal";
+import UnduhanQr from "./UnduhanQr";
 import {
   LEBAR_MAKS,
   LEBAR_MIN,
@@ -16,7 +16,6 @@ import {
   jarakScan,
   lebarQr,
   tinggiQr,
-  tulisUkuran,
 } from "@/lib/ukuranQr";
 
 const PRODUK = {
@@ -34,14 +33,6 @@ const PRODUK = {
 
 const terang = (warna) =>
   [1, 3, 5].reduce((n, i) => n + parseInt(warna.slice(i, i + 2), 16), 0) > 380;
-
-function unduh(blob, nama) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = nama;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-}
 
 export default function PosterQr({
   jenis = "booth",
@@ -133,26 +124,20 @@ export default function PosterQr({
             bisa dipakai setelah semua langkahnya beres.
           </p>
         )}
-        <div className="mt-6 max-w-sm">
-          <Kolom label="Mau dipasang di mana?">
-            <select
-              value={kertas}
-              onChange={(e) => setKertas(e.target.value)}
-              className={KOLOM}
-            >
-              {Object.entries(UKURAN_QR).map(([id, u]) => (
-                <option key={id} value={id}>
-                  {u.nama}, {tulisUkuran(id)}
-                </option>
-              ))}
-              <option value={sendiri ? kertas : "c30"}>Ukuran sendiri</option>
-            </select>
-          </Kolom>
+        <div className="mt-6 max-w-md">
+          <UnduhanQr
+            poster={poster?.blob}
+            tautan={tautan}
+            produk={produk}
+            slug={slug}
+            kertas={kertas}
+            onPilih={setKertas}
+          />
           {sendiri && (
             <label className="mt-4 grid gap-1">
               <span className="flex justify-between gap-4 font-semibold">
-                Lebar
-                <span className="tabular-nums">{tulisUkuran(kertas)}</span>
+                Lebar ukuran sendiri
+                <span className="tabular-nums">{lebar} cm</span>
               </span>
               <input
                 type="range"
@@ -164,39 +149,20 @@ export default function PosterQr({
               />
             </label>
           )}
-          <p className="mt-2 text-sm text-redup">
-            Enak discan dari jarak sekitar {jarakScan(kertas)}.
-          </p>
-        </div>
-        <div className="mt-5 flex flex-wrap gap-3">
           <button
             type="button"
             disabled={!poster}
             onClick={() => window.print()}
-            className={`gap-2 ${gayaTombol("utama")}`}
+            className={`mt-2.5 w-full max-lg:hidden! ${gayaTombol("garis")}`}
           >
             <Printer aria-hidden="true" size={19} />
-            Cetak
+            Cetak ukuran yang dipilih
           </button>
-          <button
-            type="button"
-            disabled={!poster}
-            onClick={() => unduh(poster.blob, `${produk} ${slug}.png`)}
-            className={`gap-2 ${gayaTombol("garis")}`}
-          >
-            <Download aria-hidden="true" size={19} />
-            Unduh poster
-          </button>
-          <button
-            type="button"
-            onClick={async () =>
-              unduh(await gambarQr(tautan), `QR ${slug}.png`)
-            }
-            className={`gap-2 ${gayaTombol("garis")}`}
-          >
-            <QrCode aria-hidden="true" size={19} />
-            Kode QR saja
-          </button>
+          <p className="mt-3 text-sm text-redup">
+            Yang dipilih enak discan dari jarak sekitar {jarakScan(kertas)}.
+            Berkasnya PDF dengan ukuran yang sudah pas, tinggal kirim ke tempat
+            cetak.
+          </p>
         </div>
         <p role="alert" className="mt-4 font-semibold text-ceri empty:hidden">
           {galat}

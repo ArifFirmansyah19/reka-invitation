@@ -1,6 +1,6 @@
 import { BENTUK } from "@/components/landing/Logo";
 import { rupiah } from "@/lib/paket";
-import { tambahanInvoice } from "@/lib/tagihan";
+import { tambahanInvoice, totalPesanan } from "@/lib/tagihan";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { nomorInvoice } from "./Bagian";
 
@@ -127,7 +127,7 @@ export default function LembarInvoice({ p, caraBayar, tandaKosong = false }) {
   const batal = p.status === "batal";
   const potongan = Math.max(0, p.harga_normal - p.harga);
   const tambahan = tambahanInvoice(p);
-  const total = tambahan.reduce((n, t) => n + t.harga, p.harga);
+  const total = totalPesanan(p);
   const bayar =
     caraBayar ||
     (tandaKosong &&

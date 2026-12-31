@@ -1,14 +1,16 @@
 "use client";
 
-import { BadgePercent } from "lucide-react";
-import { useActionState } from "react";
-import { KOLOM, gayaTombol } from "@/components/admin/gaya";
+import { BadgePercent, ChevronRight, Send, TicketPercent } from "lucide-react";
+import { useActionState, useState } from "react";
+import { KOLOM } from "@/components/admin/gaya";
 import { FOKUS } from "@/components/landing/gaya";
+import { rupiah } from "@/lib/paket";
 import { pakaiKode } from "./aksi";
 
 // Kode yang sudah terpasang bisa dilepas lagi
-export default function KodePromo({ id, terpasang }) {
+export default function KodePromo({ id, terpasang, hemat }) {
   const [hasil, kirim, menunggu] = useActionState(pakaiKode, null);
+  const [buka, setBuka] = useState(false);
   const form = "mt-4 border-t border-garis pt-4";
   if (terpasang)
     return (
@@ -17,7 +19,7 @@ export default function KodePromo({ id, terpasang }) {
         <p className="flex items-center gap-2.5 rounded-xl bg-hijau-muda py-1.5 pr-1.5 pl-3.5 text-hijau-gelap lg:rounded">
           <BadgePercent aria-hidden="true" size={20} className="shrink-0" />
           <span className="min-w-0 flex-1 wrap-anywhere">
-            Kode <strong>{terpasang}</strong> terpasang
+            Kode <strong>{terpasang}</strong> terpasang, hemat {rupiah(hemat)}
           </span>
           <button
             type="submit"
@@ -29,33 +31,52 @@ export default function KodePromo({ id, terpasang }) {
         </p>
       </form>
     );
+  if (!buka)
+    return (
+      <div className={form}>
+        <button
+          type="button"
+          onClick={() => setBuka(true)}
+          className={`flex min-h-13 w-full cursor-pointer items-center gap-2.5 rounded-xl border-[1.5px] border-dashed border-ceri bg-ceri-muda px-4 text-left font-bold text-ceri active:scale-[0.99] lg:rounded ${FOKUS}`}
+        >
+          <TicketPercent aria-hidden="true" size={21} className="shrink-0" />
+          <span className="flex-1">Punya kode promo?</span>
+          <ChevronRight aria-hidden="true" size={20} />
+        </button>
+      </div>
+    );
   return (
     <form action={kirim} className={form}>
-      <label htmlFor="kode-promo" className="mb-2 block font-semibold">
-        Punya kode promo?
-      </label>
       <input type="hidden" name="id" value={id} />
-      <div className="flex gap-2.5">
+      <div className="relative">
         <input
-          id="kode-promo"
           name="kode"
           required
+          autoFocus
           maxLength={20}
           autoComplete="off"
           autoCapitalize="characters"
-          placeholder="Tulis kodenya"
-          className={`placeholder:normal-case ${KOLOM} uppercase`}
+          enterKeyHint="send"
+          aria-label="Kode promo"
+          placeholder="Tulis kode promo"
+          className={`pr-14! font-semibold uppercase placeholder:normal-case ${KOLOM}`}
         />
         <button
           type="submit"
           disabled={menunggu}
-          className={`shrink-0 ${gayaTombol("garis")}`}
+          aria-label={menunggu ? "Mengecek kode" : "Kirim kode promo"}
+          title="Kirim"
+          className={`absolute inset-y-1 right-1 grid w-11 cursor-pointer place-items-center rounded-lg bg-ceri text-white transition-colors hover:bg-ceri-tua disabled:opacity-60 lg:rounded ${FOKUS}`}
         >
-          {menunggu ? "Mengecek" : "Pakai"}
+          <Send
+            aria-hidden="true"
+            size={19}
+            className={menunggu ? "animate-pulse" : ""}
+          />
         </button>
       </div>
       <p role="alert" className="mt-2 font-semibold text-ceri empty:hidden">
-        {hasil?.galat}
+        {!menunggu && hasil?.galat}
       </p>
     </form>
   );

@@ -89,9 +89,9 @@ const DAFTAR = [
   },
 ];
 
-// Yang sudah dibayar tidak ditawarkan lagi. d: keadaan checkout undangannya.
-export const bisaDitawarkan = (d) =>
-  d?.bisa ? DAFTAR.filter(({ id }) => !d[id]?.lunas_pada).map((x) => x.id) : [];
+// punya: yang sudah dibayar, jadi tidak ditawarkan lagi
+export const bisaDitawarkan = (d, punya = []) =>
+  d?.bisa ? DAFTAR.map((x) => x.id).filter((id) => !punya.includes(id)) : [];
 
 const harga = (d, { id, satuan = "" }) => {
   if (d.terpisah.includes(id)) return "Pembayarannya sedang dicek";
@@ -105,14 +105,13 @@ const harga = (d, { id, satuan = "" }) => {
 export default function TawaranTambahan({
   id,
   d,
+  tampil,
   dasar,
   bingkai,
   pasangan,
   baru,
   checkout,
 }) {
-  const tampil = bisaDitawarkan(d);
-  if (!tampil.length) return null;
   const dipilih = tampil.filter((id) => d[id]);
   // Yang belum ditambahkan di depan, supaya langsung terlihat di HP
   const urut = DAFTAR.filter((x) => tampil.includes(x.id)).sort(

@@ -33,6 +33,7 @@ import DataAdmin from "./DataAdmin";
 import IzinInstagram from "./IzinInstagram";
 import { langkah, panduan, statusSaya } from "./langkah";
 import Panduan from "./Panduan";
+import SiapHariH, { sudahPunya } from "./SiapHariH";
 import TawaranTambahan, { bisaDitawarkan } from "./TawaranTambahan";
 
 const JUDUL = "text-xl font-bold tracking-[-0.02em]";
@@ -86,10 +87,11 @@ export default function DetailSaya({
     batasFoto: pesanan.batas_foto,
     alamatFoto,
   };
+  const punya = batal ? [] : sudahPunya(tambahan, lunas);
   const ditawarkan =
     batal || ["habis", "nonaktif"].includes(u.keadaan)
       ? []
-      : bisaDitawarkan(tambahan);
+      : bisaDitawarkan(tambahan, punya);
   const LAINNYA = [
     {
       href: `/user/blast?undangan=${u.id}`,
@@ -131,8 +133,10 @@ export default function DetailSaya({
           },
         ]
       : []),
-    // Yang ditawarkan sudah punya kartunya sendiri
-  ].filter((x) => !ditawarkan.some((id) => x.href === `${dasar}/${id}`));
+    // Yang ditawarkan atau sudah dibeli punya kartunya sendiri
+  ].filter(
+    (x) => ![...ditawarkan, ...punya].some((id) => x.href === `${dasar}/${id}`),
+  );
   return (
     <>
       <Link href="/user" className={`max-lg:hidden! ${TAUTAN} mb-3 ${FOKUS}`}>
@@ -176,6 +180,7 @@ export default function DetailSaya({
       <div className="mb-10">
         <Panduan u={u} />
       </div>
+      {punya.length > 0 && <SiapHariH id={u.id} d={tambahan} punya={punya} />}
       {!batal && !izinDijawab && <IzinInstagram id={u.id} />}
 
       <div className="grid gap-x-14 gap-y-10 xl:grid-cols-[1.7fr_1fr]">
@@ -245,6 +250,7 @@ export default function DetailSaya({
             <TawaranTambahan
               id={u.id}
               d={tambahan}
+              tampil={ditawarkan}
               dasar={dasar}
               baru={baru}
               checkout={!lunas && !bukti}

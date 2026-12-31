@@ -26,7 +26,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(fetch(e.request).catch(() => caches.match(LURING)));
 });
 
-// Notifikasi untuk admin. Isinya dikirim fungsi "notif" di Supabase.
+// Notifikasi untuk admin dan pelanggan. Isinya dikirim fungsi "notif" di Supabase.
 self.addEventListener("push", (e) => {
   let n = {};
   try {
@@ -46,8 +46,10 @@ self.addEventListener("push", (e) => {
         timestamp: Date.now(),
         data: { tautan: n.tautan },
       }),
-      self.navigator.setAppBadge?.()?.catch(() => {}),
-      // Halaman admin yang sedang terbuka ikut diperbarui
+      // Angka di ikon dihapus dari halaman notifikasi admin, jadi hanya untuk admin
+      String(n.tautan).startsWith("/admin") &&
+        self.navigator.setAppBadge?.()?.catch(() => {}),
+      // Halaman yang sedang terbuka ikut diperbarui
       self.clients
         .matchAll({ type: "window" })
         .then((semua) => semua.forEach((c) => c.postMessage("reka-notif"))),
@@ -57,21 +59,22 @@ self.addEventListener("push", (e) => {
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  // Hanya halaman admin di website ini
+  // Hanya halaman admin dan pelanggan di website ini
   const url = new URL(
     e.notification.data?.tautan ?? "/admin/notifikasi",
     self.location.origin,
   );
-  const tujuan =
-    url.origin === self.location.origin && url.pathname.startsWith("/admin")
-      ? url.href
-      : `${self.location.origin}/admin/notifikasi`;
+  const sah =
+    url.origin === self.location.origin &&
+    /^\/(admin|user)(\/|$)/.test(url.pathname);
+  const tujuan = sah ? url.href : `${self.location.origin}/user`;
+  const bagian = `/${new URL(tujuan).pathname.split("/")[1]}`;
   e.waitUntil(
     self.clients
       .matchAll({ type: "window", includeUncontrolled: true })
       .then(async (semua) => {
         const layar = semua.find((c) =>
-          new URL(c.url).pathname.startsWith("/admin"),
+          new URL(c.url).pathname.startsWith(bagian),
         );
         if (!layar) return self.clients.openWindow(tujuan);
         await layar.focus().catch(() => {});

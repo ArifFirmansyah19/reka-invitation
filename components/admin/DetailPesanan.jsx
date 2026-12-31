@@ -4,6 +4,7 @@ import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { HargaCoret } from "@/components/HargaTema";
 import { rupiah } from "@/lib/paket";
+import { tambahanInvoice, totalPesanan } from "@/lib/tagihan";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { Baris, CARA, Status, waktuAcara } from "./Bagian";
 import { FormAksi, Kolom, TombolAksi } from "./Formulir";
@@ -17,6 +18,8 @@ export default function DetailPesanan({ p, pemilik }) {
     `Halo ${p.nama}, saya admin Reka. Soal pesanan nomor ${p.nomor}:`,
   );
   const lunas = Boolean(p.lunas_pada);
+  const tambahan = tambahanInvoice(p);
+  const total = totalPesanan(p);
   const jalan = p.status !== "batal";
   return (
     <>
@@ -86,6 +89,20 @@ export default function DetailPesanan({ p, pemilik }) {
               </span>
             )}
           </Baris>
+          {tambahan.length > 0 && (
+            <>
+              <Baris nama="Tambahan">
+                {tambahan.map((t) => (
+                  <span key={t.id} className="block">
+                    {t.nama}, {rupiah(t.harga)}
+                  </span>
+                ))}
+              </Baris>
+              <Baris nama="Total">
+                <span className="text-xl">{rupiah(total)}</span>
+              </Baris>
+            </>
+          )}
           <Baris nama="Cara membuat">{CARA[p.cara]}</Baris>
           {p.cara === "admin" && p.pengguna_id && (
             <Baris nama="Data pelanggan">
@@ -134,11 +151,17 @@ export default function DetailPesanan({ p, pemilik }) {
               <h2 className="mb-3 text-xl font-bold tracking-[-0.02em]">
                 Catat pembayaran
               </h2>
+              {tambahan.length > 0 && (
+                <p className="mb-3">
+                  Total <strong>{rupiah(total)}</strong>, undangan dan semua
+                  tambahannya lunas sekaligus.
+                </p>
+              )}
               <TombolAksi
                 aksi={aturPesanan}
-                data={{ id: p.id, tindakan: "lunas" }}
+                data={{ id: p.id, tindakan: "lunas", jumlah: total }}
                 gaya="utama"
-                yakin={`Pastikan ${rupiah(p.harga)} dari ${p.nama} sudah masuk. Lanjutkan?`}
+                yakin={`Pastikan ${rupiah(total)} dari ${p.nama} sudah masuk. Lanjutkan?`}
                 isian={
                   <Kolom label="Dibayar lewat" className="w-full">
                     <input

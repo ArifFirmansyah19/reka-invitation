@@ -60,7 +60,7 @@ export default function KisiTemplate({
 
 // Bar di bawah layar: jumlah atau harganya, lalu tombol lanjutnya
 export const BarPilihan = ({ ringkas, children }) => (
-  <div className="sticky bottom-0 -mx-4 mt-6 flex items-center justify-between gap-x-5 bg-kabut/95 px-4 py-3 max-lg:bottom-[calc(4.6rem+env(safe-area-inset-bottom))] lg:mx-0 lg:justify-start lg:bg-white/95 lg:px-0">
+  <div className="sticky bottom-0 z-10 mt-6 flex max-lg:fixed max-lg:inset-x-0 items-center justify-between gap-x-5 bg-kabut/95 px-4 py-3 max-lg:bottom-[calc(4.6rem+env(safe-area-inset-bottom))] lg:justify-start lg:bg-white/95 lg:px-0">
     <p role="status" className="leading-tight font-semibold">
       {ringkas}
     </p>

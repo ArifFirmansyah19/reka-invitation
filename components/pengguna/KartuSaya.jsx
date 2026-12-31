@@ -1,4 +1,11 @@
-import { ArrowRight, ChevronRight, Trash2 } from "lucide-react";
+import {
+  Aperture,
+  ArrowRight,
+  ChevronRight,
+  Images,
+  Mic,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { Status } from "@/components/admin/Bagian";
 import { TombolAksi } from "@/components/admin/Formulir";
@@ -9,10 +16,19 @@ import { uraiTanggal } from "@/lib/tanggal";
 import { hapusUndanganSaya } from "./aksi";
 import { langkah, statusSaya } from "./langkah";
 
+const PUNYA = {
+  booth: ["RekaBooth", Aperture],
+  galeri: ["GaleryManten", Images],
+  suara: ["RekaVoice", Mic],
+};
+
 export default function KartuSaya({ u }) {
   const berikut = langkah(u);
   const detail = `/user/undangan/${u.id}`;
   const lunas = Boolean(u.lunas_pada);
+  const punya = Object.keys(PUNYA).filter(
+    (id) => u.tambahan_lunas?.[id] !== undefined,
+  );
   const hapus = bisaDihapus(u, {
     lunas,
     dicek: u.bayar === "menunggu",
@@ -63,6 +79,24 @@ export default function KartuSaya({ u }) {
             ? `Dibuka ${u.dibuka} kali, ${u.hadir} akan hadir`
             : berikut.ket}
         </p>
+        {punya.length > 0 && (
+          <div className="mb-3 flex gap-2">
+            {punya.map((id) => {
+              const [nama, Ikon] = PUNYA[id];
+              return (
+                <Link
+                  key={id}
+                  href={`${detail}/${id}`}
+                  aria-label={`${nama} ${u.pasangan}`}
+                  title={nama}
+                  className={`grid size-11 place-items-center rounded-xl bg-kabut transition-colors hover:bg-ceri-muda hover:text-ceri ${FOKUS}`}
+                >
+                  <Ikon aria-hidden="true" size={21} />
+                </Link>
+              );
+            })}
+          </div>
+        )}
         <Link
           href={berikut.href}
           className={`mt-auto max-sm:w-full max-sm:px-3! ${gayaTombol(berikut.penting ? "utama" : "garis")}`}

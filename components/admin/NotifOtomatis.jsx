@@ -7,12 +7,12 @@ import {
   notifDimatikan,
   nyalakanNotif,
 } from "@/lib/pemberitahuan";
-import { kunciNotif, pasangNotif } from "./aksi";
 
-// Keluar dari akun ikut mematikan notifikasi di perangkat ini. Begitu admin
+// Keluar dari akun ikut mematikan notifikasi di perangkat ini. Begitu
 // masuk lagi, dinyalakan lagi sendiri selama izinnya masih ada dan tidak
 // dimatikan lewat tombol Matikan.
-export default function NotifOtomatis() {
+// kunci dan pasang: aksi server untuk admin atau pelanggan.
+export default function NotifOtomatis({ kunci: ambilKunci, pasang }) {
   useEffect(() => {
     if (!("PushManager" in window) || !("Notification" in window)) return;
     if (Notification.permission !== "granted" || notifDimatikan()) return;
@@ -22,12 +22,12 @@ export default function NotifOtomatis() {
       // Tidak bisa dicatat, cukup diperiksa lagi lain kali
     }
     (async () => {
-      const kunci = await kunciNotif();
+      const kunci = await ambilKunci();
       const l = kunci && (await nyalakanNotif(kunci));
-      if (!l || (await pasangNotif(l)).galat) return;
+      if (!l || (await pasang(l)).galat) return;
       sessionStorage.setItem(SUDAH_CEK, "1");
       window.dispatchEvent(new Event(KABAR_NOTIF));
     })().catch(() => null);
-  }, []);
+  }, [ambilKunci, pasang]);
   return null;
 }

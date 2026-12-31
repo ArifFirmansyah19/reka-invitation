@@ -27,7 +27,8 @@ export default async function Pratinjau({ params, searchParams }) {
   const milik = Boolean(
     punya && (peran !== "pengguna" || pelangganBolehEdit(punya)),
   );
-  const { tema: pilihan } = await searchParams;
+  // polos: hanya undangannya, untuk dilihat di dalam bingkai sebelum tayang
+  const { tema: pilihan, polos } = await searchParams;
   const lain =
     milik && typeof pilihan === "string" && pilihan !== u.tema_id
       ? await ambilBarisTema(pilihan)
@@ -40,7 +41,7 @@ export default async function Pratinjau({ params, searchParams }) {
   if (!undangan) notFound();
   return (
     <div className={fontTema}>
-      {milik ? (
+      {polos ? null : milik ? (
         <CobaTema
           id={id}
           daftar={(await ambilKatalog()).tema
@@ -76,6 +77,7 @@ export default async function Pratinjau({ params, searchParams }) {
         tamu="Tamu undangan"
         kontak={await ambilKontak()}
         pratinjau
+        dalamBingkai={Boolean(polos)}
       />
     </div>
   );

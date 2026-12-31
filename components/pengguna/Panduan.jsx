@@ -1,9 +1,8 @@
 import { ShoppingCart } from "lucide-react";
 import Link from "next/link";
-import { TombolAksi } from "@/components/admin/Formulir";
 import { gayaTombol } from "@/components/admin/gaya";
 import Tahap from "./Tahap";
-import { ajukanSaya } from "./aksi";
+import TombolTayang from "./TombolTayang";
 import { panduan } from "./langkah";
 
 // Langkah dari undangan kosong sampai disebar. Tombol utamanya selalu satu,
@@ -25,16 +24,9 @@ export default function Panduan({ u }) {
       </h2>
       <p className="mt-1.5 max-w-[56ch] text-pretty text-redup">{p.ket}</p>
       {(p.aksi || p.href) && (
-        <div className="mt-5 flex flex-wrap gap-3 max-sm:[&_a]:w-full max-sm:[&_button]:w-full max-sm:[&_form]:w-full">
+        <div className="mt-5 flex flex-wrap gap-3 max-sm:*:w-full">
           {p.aksi ? (
-            <TombolAksi
-              aksi={ajukanSaya}
-              data={{ id: u.id }}
-              gaya="utama"
-              yakin="Sudah cek nama, tanggal, jam, dan alamatnya? Setelah tayang, isinya dikunci dan hanya admin yang bisa mengubahnya."
-            >
-              {p.tombol}
-            </TombolAksi>
+            <TombolTayang id={u.id} tombol={p.tombol} cek={p.cek} />
           ) : (
             <Link href={p.href} className={gayaTombol("utama")}>
               {p.keranjang && <ShoppingCart aria-hidden="true" size={20} />}

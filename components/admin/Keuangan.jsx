@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FOKUS } from "@/components/landing/gaya";
 import { pemasukanHarian, uangMasuk } from "@/lib/admin";
 import { rupiah } from "@/lib/paket";
+import { totalPesanan } from "@/lib/tagihan";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { Angka, Kepala, Kosong } from "./Bagian";
 import GrafikHarian from "./GrafikHarian";
@@ -29,7 +30,7 @@ export default function Keuangan({ pesanan }) {
         <Angka nama="masuk bulan ini">{rupiah(total(masukBulanIni))}</Angka>
         <Angka nama="masuk seluruhnya">{rupiah(total(lunas))}</Angka>
         <Angka nama={`belum dibayar, ${tertunda.length} pesanan`}>
-          {rupiah(total(tertunda))}
+          {rupiah(tertunda.reduce((n, p) => n + totalPesanan(p), 0))}
         </Angka>
       </dl>
       <GrafikHarian data={pemasukanHarian(pesanan)} satuan="rupiah" />

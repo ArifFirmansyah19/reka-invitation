@@ -1,5 +1,6 @@
 import { acaraSiap } from "@/lib/isian";
 import { tanpaPengganti } from "@/lib/kosong";
+import { uraiTanggal } from "@/lib/tanggal";
 
 // Di daftar undangan isinya tidak dibawa semua, hanya yang wajib
 const lengkap = (u) =>
@@ -279,5 +280,22 @@ export function panduan(u) {
     ket: "Lihat hasilnya sekali lagi, karena setelah tayang isinya dikunci. Kalau sudah pas, tayangkan supaya tamu bisa membukanya.",
     aksi: true,
     tombol: "Tayangkan undangan",
+    cek: [
+      [
+        "Mempelai",
+        `${u.isi.wanita?.lengkap || u.wanita} & ${u.isi.pria?.lengkap || u.pria}`,
+      ],
+      ["Tanggal", uraiTanggal(u.tanggal_acara).panjang],
+      [
+        "Jam",
+        acaraSiap(u.isi.acara)
+          .map((a) => `${a.nama ? `${a.nama} ` : ""}${a.mulai}`)
+          .join(", "),
+      ],
+      [
+        "Tempat",
+        [u.isi.tempat?.nama, u.isi.tempat?.alamat].filter(Boolean).join(", "),
+      ],
+    ],
   });
 }
