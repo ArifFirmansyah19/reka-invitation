@@ -8,14 +8,15 @@ import {
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
-import { Status } from "@/components/admin/Bagian";
+import { Status, waktuAcara } from "@/components/admin/Bagian";
 import { TombolAksi } from "@/components/admin/Formulir";
 import { gayaTombol } from "@/components/admin/gaya";
 import { FOKUS } from "@/components/landing/gaya";
 import { bisaDihapus, pelangganBolehEdit, yakinHapus } from "@/lib/hakEdit";
-import { uraiTanggal } from "@/lib/tanggal";
+import { tanpaPengganti } from "@/lib/kosong";
+import { sisaHari, uraiTanggal } from "@/lib/tanggal";
 import { hapusUndanganSaya } from "./aksi";
-import { langkah, statusSaya } from "./langkah";
+import { langkah, posisi, statusSaya } from "./langkah";
 
 const PUNYA = {
   booth: ["RekaBooth", Aperture],
@@ -35,77 +36,92 @@ export default function KartuSaya({ u }) {
     dicek: u.bayar === "menunggu",
     boleh: pelangganBolehEdit({ pesanan: u }),
   });
+  const p = posisi(u);
+  const tayang = ["aktif", "habis"].includes(u.keadaan);
+  const nyata = tanpaPengganti(u);
   return (
-    <li className="grid grid-cols-[108px_1fr] gap-4 rounded-2xl bg-white p-3 sm:grid-cols-[150px_1fr] lg:border lg:border-garis">
-      <Link
-        href={detail}
-        aria-hidden="true"
-        tabIndex={-1}
-        className={`min-h-37 rounded-xl ${FOKUS}`}
-        style={{ background: u.latar }}
-      />
-      <div className="flex min-w-0 flex-col items-start py-1">
-        <div className="flex min-h-10 w-full items-center justify-between gap-2">
-          <Status
-            id={statusSaya(u.keadaan, u.lunas_pada, {
-              batal: u.status_pesanan === "batal",
-              bukti: u.bayar,
-            })}
+    <li className="flex flex-col overflow-hidden rounded-3xl bg-white lg:rounded-2xl lg:border lg:border-garis">
+      {/* Fotonya selebar kartu, namanya di atasnya */}
+      <div className="relative">
+        <Link
+          href={detail}
+          className={`group relative block aspect-16/11 overflow-hidden rounded-3xl text-white sm:aspect-2/1 lg:rounded-2xl ${FOKUS}`}
+        >
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.03]"
+            style={{ background: u.latar }}
           />
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 bg-linear-to-t from-tinta/85 via-tinta/25 via-55% to-transparent"
+          />
+          <span className="absolute inset-x-0 bottom-0 flex items-end gap-3 p-4 lg:p-5">
+            <span className="min-w-0 flex-1">
+              <span className="block text-2xl leading-tight font-bold tracking-[-0.025em] wrap-anywhere">
+                {u.pasangan}
+              </span>
+              <span className="mt-0.5 block text-white/90">
+                {nyata.tanggal_acara
+                  ? `${uraiTanggal(u.tanggal_acara).pendek}, ${waktuAcara(sisaHari(u.tanggal_acara)).toLowerCase()}`
+                  : "Tanggalnya belum diisi"}
+              </span>
+            </span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/20 backdrop-blur-sm">
+              <ChevronRight aria-hidden="true" size={22} />
+            </span>
+          </span>
+        </Link>
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3">
+          <span className="overflow-hidden rounded-full [&>span]:rounded-full [&>span]:px-3">
+            <Status
+              id={statusSaya(u.keadaan, u.lunas_pada, {
+                batal: u.status_pesanan === "batal",
+                bukti: u.bayar,
+              })}
+            />
+          </span>
           {hapus && (
-            <TombolAksi
-              aksi={hapusUndanganSaya}
-              data={{ id: u.id }}
-              gaya="ikon"
-              label={`Hapus undangan ${u.pasangan}`}
-              yakin={yakinHapus(u.pasangan, lunas)}
-            >
-              <Trash2 aria-hidden="true" size={20} />
-            </TombolAksi>
+            <div className="pointer-events-auto rounded-full bg-white">
+              <TombolAksi
+                aksi={hapusUndanganSaya}
+                data={{ id: u.id }}
+                gaya="ikon"
+                label={`Hapus undangan ${u.pasangan}`}
+                yakin={yakinHapus(u.pasangan, lunas)}
+              >
+                <Trash2 aria-hidden="true" size={19} />
+              </TombolAksi>
+            </div>
           )}
         </div>
-        <h3 className="mt-1 text-xl leading-tight font-bold tracking-[-0.02em] wrap-anywhere">
-          <Link
-            href={detail}
-            className={`transition-colors hover:text-ceri ${FOKUS}`}
-          >
-            {u.pasangan}
-            <ChevronRight
-              aria-hidden="true"
-              size={20}
-              className="ml-0.5 inline-block align-[-0.15em] text-redup"
-            />
-          </Link>
-        </h3>
-        <p className="mt-0.5 text-sm text-redup">
-          {uraiTanggal(u.tanggal_acara).pendek}
-        </p>
-        <p className="mt-1.5 mb-3 text-[15px]">
-          {u.keadaan === "aktif" || u.keadaan === "habis"
+      </div>
+
+      <div className="flex flex-1 flex-col p-4 lg:p-5">
+        {p && (
+          <div className="mb-3">
+            <div aria-hidden="true" className="flex gap-1.5">
+              {Array.from({ length: p.dari }, (_, i) => (
+                <span
+                  key={i}
+                  className={`h-1.5 flex-1 rounded-full ${i + 1 < p.ke ? "bg-hijau" : i + 1 === p.ke ? "bg-ceri" : "bg-garis"}`}
+                />
+              ))}
+            </div>
+            <p className="mt-2 text-sm text-redup">
+              Tahap {p.ke} dari {p.dari},{" "}
+              <strong className="text-tinta">{p.di}</strong>
+            </p>
+          </div>
+        )}
+        <p className="text-pretty">
+          {tayang
             ? `Dibuka ${u.dibuka} kali, ${u.hadir} akan hadir`
             : berikut.ket}
         </p>
-        {punya.length > 0 && (
-          <div className="mb-3 flex gap-2">
-            {punya.map((id) => {
-              const [nama, Ikon] = PUNYA[id];
-              return (
-                <Link
-                  key={id}
-                  href={`${detail}/${id}`}
-                  aria-label={`${nama} ${u.pasangan}`}
-                  title={nama}
-                  className={`grid size-11 place-items-center rounded-xl bg-kabut transition-colors hover:bg-ceri-muda hover:text-ceri ${FOKUS}`}
-                >
-                  <Ikon aria-hidden="true" size={21} />
-                </Link>
-              );
-            })}
-          </div>
-        )}
         <Link
           href={berikut.href}
-          className={`mt-auto max-sm:w-full max-sm:px-3! ${gayaTombol(berikut.penting ? "utama" : "garis")}`}
+          className={`mt-4 w-full ${gayaTombol(berikut.penting ? "utama" : "garis")}`}
         >
           {berikut.ditinjau && (
             <Hourglass
@@ -117,6 +133,24 @@ export default function KartuSaya({ u }) {
           {berikut.tombol}
           {!berikut.ditinjau && <ArrowRight aria-hidden="true" size={19} />}
         </Link>
+        {punya.length > 0 && (
+          <ul className="mt-3 grid auto-cols-fr grid-flow-col gap-2">
+            {punya.map((id) => {
+              const [nama, Ikon] = PUNYA[id];
+              return (
+                <li key={id}>
+                  <Link
+                    href={`${detail}/${id}`}
+                    className={`flex flex-col items-center gap-1.5 rounded-xl bg-kabut px-1 py-3 text-[13px] leading-tight font-semibold transition-colors hover:bg-ceri-muda hover:text-ceri max-[359px]:text-xs ${FOKUS}`}
+                  >
+                    <Ikon aria-hidden="true" size={22} />
+                    {nama}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </li>
   );

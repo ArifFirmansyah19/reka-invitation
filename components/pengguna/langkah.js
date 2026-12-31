@@ -178,6 +178,28 @@ const TAHAP = {
   admin: ["Isi", "Checkout", "Bayar", "Disusun", "Sebar"],
 };
 
+// Posisi undangan untuk kartunya di daftar. null kalau tidak jalan lagi.
+export function posisi(u) {
+  if (u.status_pesanan === "batal" || ["habis", "nonaktif"].includes(u.keadaan))
+    return null;
+  const admin = u.cara === "admin";
+  const nama = TAHAP[admin ? "admin" : "sendiri"];
+  const terisi = admin ? u.data_dikirim_pada || u.dari_admin : lengkap(u);
+  const di =
+    u.keadaan === "aktif"
+      ? "Sebar"
+      : u.lunas_pada
+        ? admin
+          ? "Disusun"
+          : "Tayang"
+        : ["menunggu", "ditolak"].includes(u.bayar)
+          ? "Bayar"
+          : terisi || u.keadaan === "menunggu"
+            ? "Checkout"
+            : "Isi";
+  return { di, ke: nama.indexOf(di) + 1, dari: nama.length };
+}
+
 // Bahan untuk Tahap.jsx. di: nama langkah yang sedang dikerjakan.
 export function jejak(u, di) {
   const { pesanan } = u;
