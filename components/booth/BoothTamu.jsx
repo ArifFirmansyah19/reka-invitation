@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { gayaTombol } from "@/components/admin/gaya";
 import { TAUTAN, TAUTAN_TEKS, FOKUS } from "@/components/landing/gaya";
 import { Lambang } from "@/components/landing/Logo";
+import AjakanPasang, { TombolKembali } from "./AjakanPasang";
 import FotoBooth from "./FotoBooth";
 import { kirimFoto } from "@/lib/kirimFoto";
 import { pasangTulisan } from "@/lib/susunan";
@@ -15,6 +16,8 @@ import UbahTulisan from "./UbahTulisan";
 
 // semua berisi template yang boleh dipilih tamu. tulisan: nama dan kata-kata
 // buatan pemilik. demo: foto tidak dikirim, dan tulisannya boleh dicoba diubah.
+// kembali: halaman RekaBooth milik pasangan yang sedang mencoba dengan datanya
+// sendiri, terpasang kalau RekaBooth-nya sudah masuk ke undangan.
 export default function BoothTamu({
   semua: bawaan,
   tulisan: tulisanAwal,
@@ -26,6 +29,8 @@ export default function BoothTamu({
   tamu,
   alamatKirim,
   demo = false,
+  kembali,
+  terpasang,
 }) {
   const [id, setId] = useState(awal);
   const [sibuk, setSibuk] = useState(false);
@@ -55,7 +60,8 @@ export default function BoothTamu({
         <FotoBooth
           kepala={
             <>
-              {demo && (
+              {kembali && <TombolKembali href={kembali} className="mb-5" />}
+              {demo && !kembali && (
                 <Link href="/" className={`mb-5 ${TAUTAN} ${FOKUS}`}>
                   <House aria-hidden="true" size={18} />
                   Home
@@ -71,9 +77,11 @@ export default function BoothTamu({
                 <p className="mb-5 text-[15px]">
                   Ini contoh. Fotomu tetap di HP kamu dan tidak dikirim ke mana
                   pun.{" "}
-                  <Link href="/#booth" className={`${TAUTAN_TEKS} ${FOKUS}`}>
-                    Tentang RekaBooth
-                  </Link>
+                  {!kembali && (
+                    <Link href="/#booth" className={`${TAUTAN_TEKS} ${FOKUS}`}>
+                      Tentang RekaBooth
+                    </Link>
+                  )}
                 </p>
               )}
             </>
@@ -96,7 +104,8 @@ export default function BoothTamu({
             )
           }
           pengubah={
-            demo && (
+            demo &&
+            !kembali && (
               <section className="rounded-2xl bg-white p-4">
                 <button
                   type="button"
@@ -132,6 +141,21 @@ export default function BoothTamu({
             )
           }
         />
+        {kembali && (
+          <div className="mx-auto mt-8 max-w-xl">
+            <AjakanPasang
+              href={
+                terpasang
+                  ? kembali
+                  : `${kembali}?pilih=${encodeURIComponent(desain.id)}`
+              }
+              terpasang={terpasang}
+              tombol={`Pakai template ${desain.nama}`}
+            >
+              Di acara nanti, foto tamu langsung masuk ke Google Drive kamu.
+            </AjakanPasang>
+          </div>
+        )}
         <p className="mt-10 flex items-center justify-center gap-2 font-semibold">
           <Lambang className="size-7" />
           Dibuat dengan Reka

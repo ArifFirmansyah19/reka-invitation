@@ -1,8 +1,10 @@
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, Check, Play, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import MiniStrip from "@/components/booth/MiniStrip";
+import { gayaTombol } from "@/components/admin/gaya";
 import { FOKUS } from "@/components/landing/gaya";
 import { rupiah } from "@/lib/paket";
+import { TAMBAHAN } from "@/lib/tambahan";
 
 const foto = (nama, posisi = "50% 35%") => ({
   background: `url("/foto/${nama}.webp") ${posisi} / cover`,
@@ -93,51 +95,116 @@ export const bisaDitawarkan = (d) =>
 
 const harga = (d, { id, satuan = "" }) => {
   if (d.terpisah.includes(id)) return "Pembayarannya sedang dicek";
-  if (d[id]) return "Sudah kamu pilih";
+  if (id === "booth" && d.booth)
+    return `${d.booth.pilihan.length} template, ${d.termasuk ? "gratis" : rupiah(d.booth.harga)}`;
   if (id === "booth" && d.termasuk) return "Sudah termasuk di paketmu";
   return `${rupiah(d[`harga_${id}`])}${satuan}`;
 };
 
-export default function TawaranTambahan({ d, dasar, bingkai, pasangan }) {
+// baru: yang barusan ditambahkan. checkout: undangannya belum dibayar.
+export default function TawaranTambahan({
+  id,
+  d,
+  dasar,
+  bingkai,
+  pasangan,
+  baru,
+  checkout,
+}) {
   const tampil = bisaDitawarkan(d);
   if (!tampil.length) return null;
+  const dipilih = tampil.filter((id) => d[id]);
+  // Yang belum ditambahkan di depan, supaya langsung terlihat di HP
+  const urut = DAFTAR.filter((x) => tampil.includes(x.id)).sort(
+    (a, b) => Boolean(d[a.id]) - Boolean(d[b.id]),
+  );
   return (
-    <section className="mt-10">
+    <section id="tambahan" className="mt-10 scroll-mt-20 lg:scroll-mt-24">
+      {d[baru] && TAMBAHAN[baru] && (
+        <p
+          role="status"
+          className="mb-5 flex items-center gap-2.5 rounded-2xl bg-hijau-muda px-4 py-3.5 font-semibold text-hijau-gelap lg:rounded"
+        >
+          <Check aria-hidden="true" size={20} strokeWidth={3} />
+          {TAMBAHAN[baru].nama} sudah masuk ke undanganmu.
+        </p>
+      )}
       <h2 className="text-2xl leading-tight font-bold tracking-[-0.025em] text-balance">
-        Mau tambah apa di hari bahagiamu?
+        {dipilih.length === tampil.length
+          ? "Tambahan di undanganmu"
+          : dipilih.length
+            ? "Mau tambah yang lain?"
+            : "Mau tambah apa di hari bahagiamu?"}
       </h2>
-      <p className="mt-1 text-redup">Pilih yang seru buat tamumu.</p>
+      {dipilih.length < tampil.length && (
+        <p className="mt-1 text-redup">Pilih yang seru buat tamumu.</p>
+      )}
       <ul className="-mx-4 mt-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0">
-        {DAFTAR.filter((x) => tampil.includes(x.id)).map((x) => (
+        {urut.map((x) => (
           <li
             key={x.id}
             className={`shrink-0 snap-start ${tampil.length > 1 ? "w-[min(76vw,290px)]" : "w-full"} lg:w-auto`}
           >
-            <Link
-              href={`${dasar}/${x.id}`}
-              className={`group flex h-full flex-col overflow-hidden rounded-2xl bg-white lg:rounded-lg lg:border lg:border-garis ${FOKUS}`}
-            >
-              <span
-                aria-hidden="true"
-                className={`relative block h-46 overflow-hidden ${x.warna}`}
+            <div className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white lg:rounded-lg lg:border lg:border-garis">
+              <Link
+                href={`${dasar}/${x.id}`}
+                aria-label={`${x.nama}. ${x.ajakan}`}
+                className={`block outline-offset-[-3px] ${FOKUS}`}
               >
-                <x.Gambar bingkai={bingkai} pasangan={pasangan} />
-              </span>
-              <span className="flex flex-1 flex-col p-4">
-                <span className="text-xl leading-tight font-bold tracking-[-0.02em]">
+                <span
+                  aria-hidden="true"
+                  className={`relative block h-46 overflow-hidden ${x.warna}`}
+                >
+                  <x.Gambar bingkai={bingkai} pasangan={pasangan} />
+                </span>
+              </Link>
+              <div className="flex flex-1 flex-col p-4">
+                <h3 className="text-xl leading-tight font-bold tracking-[-0.02em]">
                   {x.nama}
-                </span>
-                <span className="mt-1 text-pretty text-redup">{x.ajakan}</span>
-                <span className="mt-1.5 mb-4 font-semibold">{harga(d, x)}</span>
-                <span className="mt-auto flex min-h-12 items-center justify-center gap-2 rounded-xl bg-ceri px-4 font-bold text-white transition-colors group-hover:bg-ceri-tua lg:rounded">
-                  Jelajahi
-                  <ArrowRight aria-hidden="true" size={19} />
-                </span>
-              </span>
-            </Link>
+                </h3>
+                <p className="mt-1 text-pretty text-redup">{x.ajakan}</p>
+                <p className="mt-1.5 mb-4 font-semibold">{harga(d, x)}</p>
+                <div className="mt-auto flex flex-wrap gap-2 *:min-h-12 *:flex-1 *:rounded-xl *:px-3! *:whitespace-nowrap lg:*:rounded">
+                  <Link
+                    href={`/pratinjau/${id}/${x.id}`}
+                    aria-label={`Coba ${x.nama}`}
+                    className={gayaTombol("garis")}
+                  >
+                    Coba dulu
+                  </Link>
+                  {d[x.id] ? (
+                    <Link
+                      href={`${dasar}/${x.id}`}
+                      className={`inline-flex items-center justify-center gap-2 bg-hijau-muda font-bold text-hijau-gelap ${FOKUS}`}
+                    >
+                      <Check aria-hidden="true" size={19} strokeWidth={3} />
+                      Dipasang
+                    </Link>
+                  ) : (
+                    <Link
+                      href={`${dasar}/${x.id}`}
+                      aria-label={`Jelajahi ${x.nama}`}
+                      className={gayaTombol("utama")}
+                    >
+                      Jelajahi
+                      <ArrowRight aria-hidden="true" size={19} />
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </div>
           </li>
         ))}
       </ul>
+      {checkout && dipilih.length > 0 && (
+        <Link
+          href={`${dasar}/bayar`}
+          className={`mt-4 max-sm:w-full ${gayaTombol("utama")}`}
+        >
+          <ShoppingCart aria-hidden="true" size={20} />
+          Lanjut checkout
+        </Link>
+      )}
     </section>
   );
 }

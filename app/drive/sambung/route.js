@@ -4,6 +4,7 @@ import { wajibMasuk } from "@/lib/akun";
 import { COOKIE_DRIVE, alamatIzin, halamanTambahan } from "@/lib/izinDrive";
 import { ambilBooth, dbSaya } from "@/lib/pengguna";
 import { SITUS } from "@/lib/supabase";
+import { sesudahPasang } from "@/lib/tambahan";
 
 // Mengantar pemilik undangan ke halaman izin Google
 export async function GET(request) {
@@ -25,13 +26,19 @@ export async function GET(request) {
   const halaman = halamanTambahan(dari, d.id, untuk);
   const clientId = atur.data?.[0]?.google_client_id;
   if (!clientId) redirect(`${halaman}?drive=belum_siap`);
+  const asal = isi.get("asal") === "checkout" ? "checkout" : undefined;
+  // Tambahannya sudah masuk ke undangan, jadi tidak perlu kembali ke sini
+  const lanjut =
+    dari === "user" &&
+    isi.get("lanjut") === "ya" &&
+    sesudahPasang({ d, untuk, asal, tersambung: true });
   const { alamat, bekal } = await alamatIzin(
     clientId,
     google && isi.get("akun") === "saya" ? email : "",
   );
   (await cookies()).set(
     COOKIE_DRIVE,
-    JSON.stringify({ ...bekal, id: d.id, dari, untuk }),
+    JSON.stringify({ ...bekal, id: d.id, dari, untuk, asal, lanjut }),
     {
       httpOnly: true,
       sameSite: "lax",

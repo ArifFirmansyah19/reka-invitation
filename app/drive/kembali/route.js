@@ -35,5 +35,11 @@ export async function GET(request) {
     await tokenSaya(),
   );
   revalidatePath("/user", "layout");
-  redirect(`${halaman}?drive=${encodeURIComponent(hasil?.kode ?? "gagal")}`);
+  const kode = hasil?.kode ?? "gagal";
+  // Hanya ke halaman undangan yang sama
+  if (kode === "ok" && bekal.lanjut?.startsWith?.(`/user/undangan/${bekal.id}`))
+    redirect(bekal.lanjut);
+  redirect(
+    `${halaman}?drive=${encodeURIComponent(kode)}${bekal.asal === "checkout" ? "&asal=checkout" : ""}`,
+  );
 }

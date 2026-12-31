@@ -14,8 +14,8 @@ import { SITUS_TAMU, alamatBerkas } from "@/lib/supabase";
 
 export const metadata = { title: "Detail undangan, Reka" };
 
-export default async function Halaman({ params }) {
-  const { id } = await params;
+export default async function Halaman({ params, searchParams }) {
+  const [{ id }, { tambah }] = await Promise.all([params, searchParams]);
   const [u, tema, lagu, katalog] = await Promise.all([
     ambilSatuSaya(id),
     dbSaya(
@@ -40,6 +40,7 @@ export default async function Halaman({ params }) {
       <DetailSaya
         u={u}
         tambahan={tambahan}
+        baru={typeof tambah === "string" ? tambah : ""}
         bingkai={katalog.bingkai}
         kontak={kontak(revisi)}
         kirimData={kontak(

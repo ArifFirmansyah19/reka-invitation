@@ -18,6 +18,7 @@ import { pasangTulisan } from "@/lib/susunan";
 import CaraKerja from "./CaraKerja";
 import { KabarDrive, Langkah, LangkahBayar, LangkahDrive } from "./Langkah";
 import MiniStrip from "./MiniStrip";
+import PasangBooth from "./PasangBooth";
 import KisiTemplate, { BarPilihan } from "./KisiTemplate";
 import { PilihTambahan, TambahanMenunggu, bisaTambah } from "./TambahTemplate";
 import SalinLink from "./SalinLink";
@@ -156,10 +157,14 @@ export default function BoothSaya({
   alamat,
   dasar,
   kabar,
+  asal,
+  pilih,
   admin = false,
 }) {
   const b = d.booth;
-  const [cara, setCara] = useState(!b && !admin);
+  // Tetap di alur memasang sampai selesai, walaupun datanya sudah masuk
+  const [memasang] = useState(!b && !admin && !d.batal);
+  const [cara, setCara] = useState(false);
   const [ganti, setGanti] = useState(false);
   const [tambah, setTambah] = useState(false);
   const [menulis, setMenulis] = useState(false);
@@ -202,6 +207,14 @@ export default function BoothSaya({
                 : `${rupiah(d.satuan)} per template`}
             </p>
           )}
+          {!admin && !d.batal && !memasang && (
+            <Link
+              href={`/pratinjau/${d.id}/booth`}
+              className={gayaTombol("garis")}
+            >
+              Coba seperti tamu
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => setCara(true)}
@@ -219,6 +232,8 @@ export default function BoothSaya({
         <p>
           Pesanan undangan ini dibatalkan, jadi RekaBooth tidak bisa dipakai.
         </p>
+      ) : memasang ? (
+        <PasangBooth d={d} bingkai={bingkai} asal={asal} dicoba={pilih} />
       ) : tambah && b ? (
         <PilihTambahan
           d={d}
@@ -385,7 +400,7 @@ export default function BoothSaya({
       {cara && (
         <CaraKerja
           bingkai={bingkai}
-          tombolAkhir={b ? "Mengerti" : "Pilih template"}
+          tombolAkhir="Mengerti"
           onTutup={() => setCara(false)}
         />
       )}

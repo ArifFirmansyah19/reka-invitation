@@ -157,7 +157,7 @@ export function Jendela({ judul, onTutup, children }) {
         e.preventDefault();
         onTutup();
       }}
-      className="m-auto max-h-[calc(100dvh-24px)] w-[min(680px,calc(100vw-24px))] max-w-none overflow-y-auto rounded-lg bg-white text-tinta backdrop:bg-tinta/60 max-sm:mb-0 max-sm:max-h-[92dvh] max-sm:w-full max-sm:rounded-t-3xl max-sm:rounded-b-none max-sm:motion-safe:animate-naik"
+      className="m-auto max-h-[calc(100dvh-24px)] w-[min(680px,calc(100vw-24px))] max-w-none overflow-y-auto rounded-lg bg-white text-tinta backdrop:bg-tinta/45 backdrop:backdrop-blur-md max-sm:mb-0 max-sm:max-h-[92dvh] max-sm:w-full max-sm:rounded-t-3xl max-sm:rounded-b-none max-sm:motion-safe:animate-naik"
     >
       <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-garis bg-white py-3 pr-3 pl-5 max-sm:pt-5 max-sm:before:absolute max-sm:before:top-2 max-sm:before:left-1/2 max-sm:before:h-1 max-sm:before:w-10 max-sm:before:-translate-x-1/2 max-sm:before:rounded-full max-sm:before:bg-garis md:pl-7">
         <h2 className="text-xl font-bold tracking-[-0.02em]">{judul}</h2>

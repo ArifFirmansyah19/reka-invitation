@@ -24,6 +24,7 @@ export default async function Halaman({ params, searchParams }) {
     <div className={fontTema}>
       <PosterQr
         jenis="galeri"
+        awal={d.ukuran}
         desain={DESAIN_GALERI}
         wanita={d.wanita}
         pria={d.pria}

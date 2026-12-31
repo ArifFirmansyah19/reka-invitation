@@ -8,6 +8,7 @@ import {
   LangkahBayar,
   LangkahDrive,
 } from "@/components/booth/Langkah";
+import PasangSatuan from "@/components/booth/PasangSatuan";
 import { aturTambahan, pesanTambahan } from "@/components/booth/aksi";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { rupiah } from "@/lib/paket";
@@ -20,6 +21,7 @@ export default function SuaraSaya({
   alamat,
   dasar,
   kabar,
+  asal,
   admin = false,
 }) {
   const s = d.suara;
@@ -46,12 +48,13 @@ export default function SuaraSaya({
             </p>
           )}
           <a
-            href="/demo/ronce"
-            target="_blank"
+            {...(admin
+              ? { href: "/demo/ronce", target: "_blank" }
+              : { href: `/pratinjau/${d.id}/suara` })}
             className="inline-flex min-h-11 items-center gap-2 rounded bg-white/15 px-4 font-bold transition-colors hover:bg-white hover:text-tinta outline-offset-3 focus-visible:outline-3 focus-visible:outline-white"
           >
             <Mic aria-hidden="true" size={20} />
-            Coba di undangan contoh
+            Coba dulu
           </a>
         </div>
       </section>
@@ -62,6 +65,8 @@ export default function SuaraSaya({
         <p>
           Pesanan undangan ini dibatalkan, jadi RekaVoice tidak bisa dipakai.
         </p>
+      ) : !s && !admin ? (
+        <PasangSatuan d={d} untuk="suara" asal={asal} />
       ) : !s ? (
         <div className="rounded-2xl bg-white p-5 lg:max-w-3xl lg:rounded lg:border lg:border-garis lg:p-6">
           <h2 className="text-xl font-bold tracking-[-0.02em]">

@@ -1,16 +1,24 @@
 "use client";
 
-import { Check, Images, Mail, MessageCircle, Mic, Plus } from "lucide-react";
+import {
+  Aperture,
+  Check,
+  Images,
+  Mail,
+  MessageCircle,
+  Mic,
+  Plus,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
-import { Jendela, TombolAksi } from "@/components/admin/Formulir";
+import { TombolAksi } from "@/components/admin/Formulir";
 import { gayaTombol } from "@/components/admin/gaya";
 import MiniStrip from "@/components/booth/MiniStrip";
-import PilihKelompok from "@/components/booth/PilihKelompok";
 import { FOKUS, TAUTAN_TEKS } from "@/components/landing/gaya";
 import { HargaCoret } from "@/components/HargaTema";
 import { rupiah } from "@/lib/paket";
+import { pasangTulisan } from "@/lib/susunan";
 import { uraiTanggal } from "@/lib/tanggal";
 import GambarPesanan from "./GambarPesanan";
 import KodePromo from "./KodePromo";
@@ -21,101 +29,6 @@ import { jejak, kurangIsi } from "./langkah";
 const JUDUL = "text-xl font-bold tracking-[-0.02em]";
 const KARTU =
   "rounded-2xl bg-white p-4 lg:rounded lg:border lg:border-garis lg:p-6";
-const MAKS = 10;
-const SEKILAS = 6;
-
-function Template({ b, nomor, pasangan, penuh, onTekan, className = "" }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={nomor > 0}
-      disabled={!nomor && penuh}
-      onClick={() => onTekan(b.id)}
-      className={`relative cursor-pointer rounded-xl p-1 text-center transition-colors active:scale-[0.97] disabled:opacity-45 ${FOKUS} ${nomor ? "bg-ceri text-white" : "bg-kabut"} ${className}`}
-    >
-      <MiniStrip bingkai={b} pasangan={pasangan} />
-      <span
-        className={`absolute top-2 right-2 grid size-7 place-items-center rounded-full ring-2 ring-white ${nomor ? "bg-ceri" : "bg-tinta"} text-white`}
-      >
-        {nomor ? (
-          <Check aria-hidden="true" size={16} strokeWidth={3.2} />
-        ) : (
-          <Plus aria-hidden="true" size={16} strokeWidth={3} />
-        )}
-      </span>
-      <span className="block truncate px-1 pt-1.5 pb-0.5 text-sm font-bold">
-        {b.nama}
-      </span>
-    </button>
-  );
-}
-
-function PilihBooth({ bingkai, pilih, pasangan, onTekan }) {
-  const [semua, setSemua] = useState(false);
-  const [kelompok, setKelompok] = useState("");
-  // Urutannya tetap selama halaman dibuka, supaya tidak meloncat saat ditekan
-  const [sekilas] = useState(() =>
-    [...bingkai]
-      .sort((a, b) => pilih.includes(b.id) - pilih.includes(a.id))
-      .slice(0, Math.max(SEKILAS, pilih.length)),
-  );
-  const penuh = pilih.length >= MAKS;
-  const satu = (b, className) => (
-    <Template
-      key={b.id}
-      b={b}
-      nomor={pilih.indexOf(b.id) + 1}
-      pasangan={pasangan}
-      penuh={penuh}
-      onTekan={onTekan}
-      className={className}
-    />
-  );
-  return (
-    <>
-      <div className="-mx-4 mt-4 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-6 lg:px-0">
-        {sekilas.map((b) => satu(b, "w-26 shrink-0 snap-start lg:w-auto"))}
-      </div>
-      {bingkai.length > sekilas.length && (
-        <button
-          type="button"
-          onClick={() => setSemua(true)}
-          className={`mt-3 max-sm:w-full ${gayaTombol("teks")}`}
-        >
-          Lihat semua {bingkai.length} template
-        </button>
-      )}
-      {semua && (
-        <Jendela judul="Template RekaBooth" onTutup={() => setSemua(false)}>
-          <PilihKelompok
-            semua={bingkai}
-            dipilih={kelompok}
-            denganSemua
-            onPilih={setKelompok}
-            className="-mx-5 mb-4 px-5 md:-mx-7 md:px-7"
-          />
-          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-            {bingkai
-              .filter((b) => !kelompok || b.kelompok === kelompok)
-              .map((b) => satu(b))}
-          </div>
-          <div className="sticky bottom-0 -mx-5 mt-5 -mb-5 flex items-center justify-between gap-4 border-t border-garis bg-white px-5 py-3 md:-mx-7 md:-mb-7 md:px-7">
-            <p role="status" className="font-semibold">
-              {pilih.length} dipilih
-            </p>
-            <button
-              type="button"
-              onClick={() => setSemua(false)}
-              className={gayaTombol("utama")}
-            >
-              Selesai
-            </button>
-          </div>
-        </Jendela>
-      )}
-    </>
-  );
-}
 
 const Kotak = ({ nyala }) => (
   <span
@@ -139,56 +52,174 @@ const SATUAN = [
   {
     id: "suara",
     nama: "RekaVoice",
-    ket: "Tamu merekam ucapan suara.",
+    ket: "Ucapan suara dari tamu",
     Ikon: Mic,
   },
   {
     id: "galeri",
     nama: "GaleryManten",
-    ket: "Tamu scan QR, lalu mengirim foto dari HP mereka.",
+    ket: "Foto dari HP semua tamu",
     Ikon: Images,
   },
 ];
 
-function Tambahan({ nama, ket, Ikon, harga, bisa, tutup, nyala, onTekan }) {
-  if (!bisa || tutup)
-    return (
-      <section className={`flex items-center gap-3.5 ${KARTU}`}>
-        <Ikon aria-hidden="true" size={24} className="shrink-0 text-redup" />
-        <div>
-          <h2 className={JUDUL}>Tambah {nama}</h2>
-          <p className="font-semibold">{tutup || "Segera hadir"}</p>
+// Satu baris tambahan. Yang belum dipasang diantar ke halamannya, karena di
+// sana dipilih template dan tempat menyimpannya.
+function Baris({ Ikon, nama, ket, harga, catatan, children }) {
+  return (
+    <li className="flex gap-3.5 border-b border-garis py-4 last:border-0 last:pb-0">
+      <Ikon
+        aria-hidden="true"
+        size={24}
+        className={`mt-0.5 shrink-0 ${harga === undefined ? "text-redup" : "text-ceri"}`}
+      />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className="text-lg leading-tight font-bold">{nama}</h3>
+          {harga !== undefined && (
+            <p className="shrink-0 font-bold tabular-nums">
+              {harga ? rupiah(harga) : "Gratis"}
+            </p>
+          )}
         </div>
-      </section>
-    );
+        <p className={catatan ? "font-semibold" : "text-redup"}>
+          {catatan || ket}
+        </p>
+        {children}
+      </div>
+    </li>
+  );
+}
+
+function DaftarTambahan({
+  d,
+  dasar,
+  booth,
+  bingkai,
+  pasangan,
+  satuan,
+  onUbah,
+}) {
+  const semua = [
+    {
+      id: "booth",
+      nama: "RekaBooth",
+      Ikon: Aperture,
+      ket: "Photobooth di HP tamu",
+      nyala: booth.nyala && booth.pilihan.length > 0,
+      ketNyala: `${booth.pilihan.length} template`,
+      harga: d.termasuk ? 0 : booth.pilihan.length * d.harga_booth,
+      mulai: d.termasuk
+        ? "Gratis di paketmu"
+        : `${rupiah(d.harga_booth)} per template`,
+    },
+    ...SATUAN.map((x) => ({
+      ...x,
+      nyala: satuan[x.id],
+      harga: d[`harga_${x.id}`],
+      mulai: rupiah(d[`harga_${x.id}`]),
+    })),
+  ];
   return (
     <section className={KARTU}>
-      <label className="flex cursor-pointer items-center gap-3.5 rounded-lg outline-offset-4 has-focus-visible:outline-3 has-focus-visible:outline-ceri">
-        <input
-          type="checkbox"
-          checked={nyala}
-          onChange={onTekan}
-          className="sr-only"
-        />
-        <Ikon aria-hidden="true" size={24} className="shrink-0 text-ceri" />
-        <span className="min-w-0 flex-1">
-          <span className={`block ${JUDUL}`}>Tambah {nama}</span>
-          <span className="block text-redup">
-            {ket} {rupiah(harga)}
-          </span>
-        </span>
-        <Kotak nyala={nyala} />
-      </label>
+      <h2 className={JUDUL}>Tambahan</h2>
+      <ul>
+        {semua.map((x) => {
+          const tutup = tertutup(d, x.id);
+          const bisa = d.bisa || (x.id === "booth" && d.termasuk);
+          if (tutup || !bisa)
+            return (
+              <Baris
+                key={x.id}
+                {...x}
+                harga={undefined}
+                catatan={tutup || "Segera hadir"}
+              />
+            );
+          if (x.nyala)
+            return (
+              <Baris key={x.id} {...x} ket={x.ketNyala ?? x.ket}>
+                {x.id === "booth" && (
+                  <div
+                    aria-hidden="true"
+                    className="mt-2.5 flex gap-2 overflow-x-auto [scrollbar-width:none]"
+                  >
+                    {booth.pilihan.map((id) => {
+                      const b = bingkai.find((y) => y.id === id);
+                      return (
+                        b && (
+                          <span key={id} className="w-13 shrink-0">
+                            <MiniStrip bingkai={b} pasangan={pasangan} pas />
+                          </span>
+                        )
+                      );
+                    })}
+                  </div>
+                )}
+                <div className="mt-3 flex gap-2">
+                  {x.id === "booth" && (
+                    <Link
+                      href={`${dasar}/booth`}
+                      className={gayaTombol("teks")}
+                    >
+                      Ubah
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onUbah(x.id, false)}
+                    className={gayaTombol("teks")}
+                  >
+                    Lepas
+                  </button>
+                </div>
+              </Baris>
+            );
+          return (
+            <Baris
+              key={x.id}
+              {...x}
+              harga={undefined}
+              ket={`${x.ket}. ${x.mulai}`}
+            >
+              <div className="mt-2.5">
+                {d[x.id] ? (
+                  <button
+                    type="button"
+                    onClick={() => onUbah(x.id, true)}
+                    className={gayaTombol("garis")}
+                  >
+                    Pasang lagi
+                  </button>
+                ) : (
+                  <Link
+                    href={`${dasar}/${x.id}?asal=checkout`}
+                    className={gayaTombol("garis")}
+                  >
+                    <Plus aria-hidden="true" size={18} strokeWidth={2.6} />
+                    Tambah
+                  </Link>
+                )}
+              </div>
+            </Baris>
+          );
+        })}
+      </ul>
     </section>
   );
 }
 
 export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
   const { pesanan } = u;
-  const pasangan = { wanita: u.wanita, pria: u.pria, tanggal: u.tanggal_acara };
-  const [booth, setBooth] = useState(() =>
-    (d.booth?.pilihan ?? []).filter((id) => bingkai.some((b) => b.id === id)),
-  );
+  const dasar = `/user/undangan/${u.id}`;
+  const tulisan = d.booth?.tulisan ?? {};
+  const pasangan = {
+    wanita: tulisan.wanita || u.wanita,
+    pria: tulisan.pria || u.pria,
+    tanggal: u.tanggal_acara,
+  };
+  const [pakaiBooth, setPakaiBooth] = useState(true);
+  const booth = pakaiBooth ? (d.booth?.pilihan ?? []) : [];
   const [satuan, setSatuan] = useState(() =>
     Object.fromEntries(SATUAN.map(({ id }) => [id, Boolean(d[id])])),
   );
@@ -207,14 +238,6 @@ export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
   );
   const hemat = pesanan.harga_normal - pesanan.harga;
   const kurang = kurangIsi(u).map(([nama]) => nama);
-  const tekanBooth = (id) =>
-    setBooth((lama) =>
-      lama.includes(id)
-        ? lama.filter((x) => x !== id)
-        : lama.length < MAKS
-          ? [...lama, id]
-          : lama,
-    );
   const tekanKe = (id) =>
     setKe((lama) =>
       lama.includes(id) ? lama.filter((x) => x !== id) : [...lama, id],
@@ -304,66 +327,23 @@ export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
             )}
           </section>
 
-          <section className={KARTU}>
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className={JUDUL}>Tambah RekaBooth</h2>
-                <p className="mt-0.5 text-redup">
-                  Photobooth di HP tiap tamu, fotonya masuk ke Google Drive
-                  kamu.
-                </p>
-              </div>
-              {d.bisa && !d.termasuk && !boothTutup && (
-                <p className="shrink-0 text-right leading-tight font-bold">
-                  {rupiah(d.harga_booth)}
-                  <span className="block text-sm font-normal text-redup">
-                    per template
-                  </span>
-                </p>
-              )}
-            </div>
-            {boothTutup ? (
-              <p className="mt-3 font-semibold text-hijau-tua">{boothTutup}</p>
-            ) : d.bisa || d.termasuk ? (
-              <>
-                {d.termasuk && (
-                  <p className="mt-2 font-semibold text-hijau-tua">
-                    Gratis, sudah termasuk di paketmu.
-                  </p>
-                )}
-                <p className="mt-2 text-sm text-redup">
-                  Pilih template yang ada. Nama dan tulisannya bisa kamu ganti,
-                  desainnya tidak bisa direvisi.
-                </p>
-                <PilihBooth
-                  bingkai={bingkai}
-                  pilih={booth}
-                  pasangan={pasangan}
-                  onTekan={tekanBooth}
-                />
-              </>
-            ) : (
-              <p className="mt-3 font-semibold">Segera hadir</p>
-            )}
-          </section>
-
-          {SATUAN.map((t) => (
-            <Tambahan
-              key={t.id}
-              {...t}
-              harga={d[`harga_${t.id}`]}
-              bisa={d.bisa}
-              tutup={tertutup(d, t.id)}
-              nyala={satuan[t.id]}
-              onTekan={() =>
-                setSatuan((lama) => ({ ...lama, [t.id]: !lama[t.id] }))
-              }
-            />
-          ))}
+          <DaftarTambahan
+            d={d}
+            dasar={dasar}
+            booth={{ pilihan: d.booth?.pilihan ?? [], nyala: pakaiBooth }}
+            bingkai={pasangTulisan(bingkai, tulisan)}
+            pasangan={pasangan}
+            satuan={satuan}
+            onUbah={(id, nyala) =>
+              id === "booth"
+                ? setPakaiBooth(nyala)
+                : setSatuan((lama) => ({ ...lama, [id]: nyala }))
+            }
+          />
           {d.bisa && (hargaBooth > 0 || dipasang.length > 0) && (
             <p className="px-1 text-sm text-redup">
-              Setelah lunas, sambungkan Google Drive kamu sekali. Foto dan suara
-              tamu tersimpan di sana.
+              Google Drive cukup disambungkan sekali. Foto dan suara tamu
+              tersimpan di sana.
             </p>
           )}
 
@@ -427,7 +407,7 @@ export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
         </div>
 
         <aside className={`lg:sticky lg:top-22 ${KARTU}`}>
-          <h2 className={JUDUL}>Rincian</h2>
+          <h2 className={JUDUL}>Rincian biaya</h2>
           <ul className="mt-3 grid gap-2">
             <AnimatePresence initial={false}>
               {baris.map(([nama, harga]) => (
@@ -452,16 +432,16 @@ export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
               ))}
             </AnimatePresence>
           </ul>
-          <p className="mt-3 flex justify-between gap-4 border-t border-garis pt-3 text-xl font-extrabold tracking-[-0.02em]">
-            <span>Total</span>
-            <span className="tabular-nums">{rupiah(total)}</span>
-          </p>
           {!pesanan.khusus && (
             <KodePromo
               id={u.id}
               terpasang={pesanan.promo_nama && pesanan.kode_promo}
             />
           )}
+          <p className="mt-3 flex justify-between gap-4 border-t border-garis pt-3 text-xl font-extrabold tracking-[-0.02em]">
+            <span>Total</span>
+            <span className="tabular-nums">{rupiah(total)}</span>
+          </p>
           <div className="mt-5 max-lg:hidden [&_button]:w-full">{tombol}</div>
         </aside>
       </div>

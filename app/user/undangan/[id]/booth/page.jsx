@@ -8,7 +8,7 @@ import { SITUS_TAMU } from "@/lib/supabase";
 export const metadata = { title: "RekaBooth, Reka" };
 
 export default async function Halaman({ params, searchParams }) {
-  const { drive } = await searchParams;
+  const { drive, asal, pilih } = await searchParams;
   const [d, { bingkai }] = await Promise.all([
     ambilBooth((await params).id),
     ambilKatalog(),
@@ -22,6 +22,8 @@ export default async function Halaman({ params, searchParams }) {
         alamat={`${SITUS_TAMU}/booth/${d.slug}`}
         dasar={`/user/undangan/${d.id}`}
         kabar={typeof drive === "string" ? drive : ""}
+        asal={asal === "checkout" ? asal : undefined}
+        pilih={typeof pilih === "string" ? pilih : undefined}
       />
     </div>
   );

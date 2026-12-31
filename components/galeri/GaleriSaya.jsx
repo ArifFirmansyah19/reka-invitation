@@ -9,6 +9,7 @@ import {
   LangkahBayar,
   LangkahDrive,
 } from "@/components/booth/Langkah";
+import PasangSatuan from "@/components/booth/PasangSatuan";
 import SalinLink from "@/components/booth/SalinLink";
 import {
   aturTambahan,
@@ -84,7 +85,15 @@ function QrTamu({ d, s, alamat, admin }) {
 }
 
 // Halaman GaleryManten untuk pemilik undangan. admin menambah tombol pengelola.
-export default function GaleriSaya({ d, situs, dasar, kabar, admin = false }) {
+export default function GaleriSaya({
+  d,
+  situs,
+  dasar,
+  kabar,
+  asal,
+  kode,
+  admin = false,
+}) {
   const s = d.galeri;
   return (
     <>
@@ -110,12 +119,13 @@ export default function GaleriSaya({ d, situs, dasar, kabar, admin = false }) {
             </p>
           )}
           <a
-            href="/demo/galeri"
-            target="_blank"
+            {...(admin
+              ? { href: "/demo/galeri", target: "_blank" }
+              : { href: `/pratinjau/${d.id}/galeri` })}
             className="inline-flex min-h-11 items-center gap-2 rounded bg-white/15 px-4 font-bold transition-colors outline-offset-3 hover:bg-white hover:text-tinta focus-visible:outline-3 focus-visible:outline-white max-lg:rounded-xl"
           >
             <QrCode aria-hidden="true" size={20} />
-            Lihat yang dibuka tamu
+            Coba dulu
           </a>
         </div>
       </section>
@@ -126,6 +136,13 @@ export default function GaleriSaya({ d, situs, dasar, kabar, admin = false }) {
         <p>
           Pesanan undangan ini dibatalkan, jadi GaleryManten tidak bisa dipakai.
         </p>
+      ) : !s && !admin ? (
+        <PasangSatuan
+          d={d}
+          untuk="galeri"
+          asal={asal}
+          tautan={`${situs}/g/${kode}`}
+        />
       ) : !s ? (
         <div className="rounded-2xl bg-white p-5 lg:max-w-3xl lg:rounded lg:border lg:border-garis lg:p-6">
           <h2 className="text-xl font-bold tracking-[-0.02em]">

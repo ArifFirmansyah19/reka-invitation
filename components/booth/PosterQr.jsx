@@ -9,12 +9,15 @@ import Stiker from "@/components/landing/Stiker";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { gambarPoster, gambarQr } from "@/lib/poster";
 import { uraiTanggal } from "@/lib/tanggal";
-
-const KERTAS = {
-  A5: "A5, untuk meja tamu",
-  A4: "A4, untuk dinding atau pintu masuk",
-  A6: "A6, untuk tiap meja makan",
-};
+import {
+  LEBAR_MAKS,
+  LEBAR_MIN,
+  UKURAN_QR,
+  jarakScan,
+  lebarQr,
+  tinggiQr,
+  tulisUkuran,
+} from "@/lib/ukuranQr";
 
 const PRODUK = {
   booth: [
@@ -42,6 +45,7 @@ function unduh(blob, nama) {
 
 export default function PosterQr({
   jenis = "booth",
+  awal = "A5",
   desain,
   wanita,
   pria,
@@ -53,10 +57,12 @@ export default function PosterQr({
 }) {
   const bahanRef = useRef(null);
   const [poster, setPoster] = useState(null);
-  const [kertas, setKertas] = useState("A5");
+  const [kertas, setKertas] = useState(awal);
   const [galat, setGalat] = useState("");
   const nama = `${wanita} & ${pria}`;
   const [produk, ket, tetap] = PRODUK[jenis];
+  const lebar = lebarQr(kertas);
+  const sendiri = !UKURAN_QR[kertas];
 
   useEffect(() => {
     let batal = false;
@@ -91,7 +97,7 @@ export default function PosterQr({
 
   return (
     <main className="mx-auto grid max-w-5xl gap-8 px-5 py-6 md:grid-cols-[1fr_1.1fr] md:py-12 print:block print:max-w-none print:p-0">
-      <style>{`@page{size:${kertas};margin:0}@media print{html,body{background:#fff;margin:0}}`}</style>
+      <style>{`@page{size:${lebar}cm ${tinggiQr(lebar)}cm;margin:0}@media print{html,body{background:#fff;margin:0}}`}</style>
       <div
         ref={bahanRef}
         aria-hidden="true"
@@ -128,19 +134,39 @@ export default function PosterQr({
           </p>
         )}
         <div className="mt-6 max-w-sm">
-          <Kolom label="Ukuran kertas">
+          <Kolom label="Mau dipasang di mana?">
             <select
               value={kertas}
               onChange={(e) => setKertas(e.target.value)}
               className={KOLOM}
             >
-              {Object.entries(KERTAS).map(([id, label]) => (
+              {Object.entries(UKURAN_QR).map(([id, u]) => (
                 <option key={id} value={id}>
-                  {label}
+                  {u.nama}, {tulisUkuran(id)}
                 </option>
               ))}
+              <option value={sendiri ? kertas : "c30"}>Ukuran sendiri</option>
             </select>
           </Kolom>
+          {sendiri && (
+            <label className="mt-4 grid gap-1">
+              <span className="flex justify-between gap-4 font-semibold">
+                Lebar
+                <span className="tabular-nums">{tulisUkuran(kertas)}</span>
+              </span>
+              <input
+                type="range"
+                min={LEBAR_MIN}
+                max={LEBAR_MAKS}
+                value={lebar}
+                onChange={(e) => setKertas(`c${e.target.value}`)}
+                className={`h-11 w-full cursor-pointer accent-ceri ${FOKUS}`}
+              />
+            </label>
+          )}
+          <p className="mt-2 text-sm text-redup">
+            Enak discan dari jarak sekitar {jarakScan(kertas)}.
+          </p>
         </div>
         <div className="mt-5 flex flex-wrap gap-3">
           <button

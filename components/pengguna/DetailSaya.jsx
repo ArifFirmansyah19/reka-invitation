@@ -47,6 +47,7 @@ export default function DetailSaya({
   kontak = [],
   kirimData = [],
   tambahan,
+  baru,
   bingkai = [],
 }) {
   const { pesanan } = u;
@@ -242,8 +243,11 @@ export default function DetailSaya({
           )}
           {ditawarkan.length > 0 && (
             <TawaranTambahan
+              id={u.id}
               d={tambahan}
               dasar={dasar}
+              baru={baru}
+              checkout={!lunas && !bukti}
               bingkai={bingkai}
               pasangan={{
                 wanita: u.wanita,

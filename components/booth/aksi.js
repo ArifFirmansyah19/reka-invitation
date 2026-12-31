@@ -38,6 +38,49 @@ export async function pilihTemplate(_, isi) {
   return data === "ok" ? selesai("Template tersimpan.") : GAGAL;
 }
 
+// Draf data dan pilihan template, sebelum RekaBooth ditambahkan
+export async function simpanDrafBooth(id, tulisan, pilihan) {
+  if (!UUID.test(id) || !Array.isArray(pilihan)) return GAGAL;
+  const { data } = await rpcSaya("simpan_draf_booth", {
+    p_undangan: id,
+    p_tulisan: tulisan ?? {},
+    p_pilihan: pilihan.map(String),
+  });
+  if (data === "isi")
+    return { galat: "Ada tulisan yang terlalu panjang. Pendekkan dulu." };
+  if (data !== "ok") return GAGAL;
+  revalidatePath(`/user/undangan/${id}/booth`);
+  return { pesan: "Draf tersimpan." };
+}
+
+const GALAT_PASANG = {
+  isi: "Ada tulisan yang terlalu panjang. Pendekkan dulu.",
+  banyak: "Paling banyak 10 template.",
+  menunggu:
+    "Pembayaranmu sedang dicek, jadi jumlah template belum bisa diubah.",
+  bingkai: "Ada template yang sudah tidak tersedia. Pilih yang lain.",
+  batal: "Pesanan undangan ini dibatalkan.",
+};
+
+export async function pasangBooth(_, isi) {
+  const id = teks(isi, "id");
+  if (!UUID.test(id)) return GAGAL;
+  let tulisan;
+  try {
+    tulisan = JSON.parse(teks(isi, "tulisan", 20000));
+  } catch {
+    return GAGAL;
+  }
+  const { data } = await rpcSaya("pasang_booth", {
+    p_undangan: id,
+    p_pilihan: teks(isi, "pilihan", 450).split(",").filter(Boolean),
+    p_tulisan: tulisan,
+  });
+  if (data !== "ok")
+    return GALAT_PASANG[data] ? { galat: GALAT_PASANG[data] } : GAGAL;
+  return selesai("RekaBooth ditambahkan.");
+}
+
 const GALAT_TAMBAH = {
   banyak: "Semuanya paling banyak 10 template.",
   bingkai: "Ada template yang sudah kamu punya atau tidak tersedia lagi.",
@@ -98,9 +141,14 @@ export async function pesanTambahan(_, isi) {
   const id = teks(isi, "id");
   const untuk = teks(isi, "untuk");
   if (!UUID.test(id) || !["suara", "galeri"].includes(untuk)) return GAGAL;
-  const { data } = await rpcSaya(`pesan_${untuk}`, { p_undangan: id });
+  const { data } = await rpcSaya(`pesan_${untuk}`, {
+    p_undangan: id,
+    ...(untuk === "galeri" && { p_ukuran: teks(isi, "ukuran", 4) || null }),
+  });
   if (data === "batal") return { galat: "Pesanan undangan ini dibatalkan." };
-  return data === "ok" ? selesai(`${TAMBAHAN[untuk].nama} dipasang.`) : GAGAL;
+  return data === "ok"
+    ? selesai(`${TAMBAHAN[untuk].nama} ditambahkan.`)
+    : GAGAL;
 }
 
 export async function bukaGaleri(_, isi) {

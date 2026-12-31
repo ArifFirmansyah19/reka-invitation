@@ -1,42 +1,50 @@
 "use client";
 
+import { BadgePercent } from "lucide-react";
 import { useActionState } from "react";
 import { KOLOM, gayaTombol } from "@/components/admin/gaya";
-import { TAUTAN, FOKUS } from "@/components/landing/gaya";
+import { FOKUS } from "@/components/landing/gaya";
 import { pakaiKode } from "./aksi";
 
 // Kode yang sudah terpasang bisa dilepas lagi
 export default function KodePromo({ id, terpasang }) {
   const [hasil, kirim, menunggu] = useActionState(pakaiKode, null);
+  const form = "mt-4 border-t border-garis pt-4";
   if (terpasang)
     return (
-      <form action={kirim} className="mt-3 flex flex-wrap items-center gap-x-4">
+      <form action={kirim} className={form}>
         <input type="hidden" name="id" value={id} />
-        <p>
-          Kode <strong>{terpasang}</strong> terpasang.
+        <p className="flex items-center gap-2.5 rounded-xl bg-hijau-muda py-1.5 pr-1.5 pl-3.5 text-hijau-gelap lg:rounded">
+          <BadgePercent aria-hidden="true" size={20} className="shrink-0" />
+          <span className="min-w-0 flex-1 wrap-anywhere">
+            Kode <strong>{terpasang}</strong> terpasang
+          </span>
+          <button
+            type="submit"
+            disabled={menunggu}
+            className={`min-h-10 shrink-0 cursor-pointer rounded-lg px-3 font-bold ${FOKUS}`}
+          >
+            Lepas
+          </button>
         </p>
-        <button type="submit" disabled={menunggu} className={TAUTAN}>
-          Lepas
-        </button>
       </form>
     );
   return (
-    <details className="mt-3">
-      <summary
-        className={`inline-flex min-h-11 cursor-pointer items-center font-semibold ${FOKUS}`}
-      >
+    <form action={kirim} className={form}>
+      <label htmlFor="kode-promo" className="mb-2 block font-semibold">
         Punya kode promo?
-      </summary>
-      <form action={kirim} className="flex max-w-sm gap-2.5 pt-1">
-        <input type="hidden" name="id" value={id} />
+      </label>
+      <input type="hidden" name="id" value={id} />
+      <div className="flex gap-2.5">
         <input
+          id="kode-promo"
           name="kode"
           required
           maxLength={20}
           autoComplete="off"
           autoCapitalize="characters"
-          aria-label="Kode promo"
-          className={`${KOLOM} uppercase`}
+          placeholder="Tulis kodenya"
+          className={`placeholder:normal-case ${KOLOM} uppercase`}
         />
         <button
           type="submit"
@@ -45,10 +53,10 @@ export default function KodePromo({ id, terpasang }) {
         >
           {menunggu ? "Mengecek" : "Pakai"}
         </button>
-      </form>
+      </div>
       <p role="alert" className="mt-2 font-semibold text-ceri empty:hidden">
         {hasil?.galat}
       </p>
-    </details>
+    </form>
   );
 }

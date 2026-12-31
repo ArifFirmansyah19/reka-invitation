@@ -4,6 +4,7 @@ import { Camera, Check, House, Images, RotateCw } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import AjakanPasang, { TombolKembali } from "@/components/booth/AjakanPasang";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import { Lambang } from "@/components/landing/Logo";
 import { kirimFotoTamu, siapkanFotoTamu } from "@/lib/fotoTamu";
@@ -71,6 +72,8 @@ export default function GaleriTamu({
   sampul,
   alamat,
   demo = false,
+  kembali,
+  terpasang,
 }) {
   const [foto, setFoto] = useState([]);
   const [galat, setGalat] = useState("");
@@ -177,7 +180,13 @@ export default function GaleriTamu({
       <div
         className={`relative mx-auto flex w-full max-w-xl flex-1 flex-col px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] ${sampul ? "" : "pt-[calc(1.75rem+env(safe-area-inset-top))]"} lg:pt-10`}
       >
-        {demo && (
+        {kembali && (
+          <TombolKembali
+            href={kembali}
+            className="absolute top-4 z-10 self-start bg-white! hover:bg-tinta! lg:static lg:mb-4"
+          />
+        )}
+        {demo && !kembali && (
           <Link
             href="/#galeri"
             className={`self-start ${sampul ? "absolute top-4 z-10 bg-white! hover:bg-tinta! lg:static lg:mb-4" : "mb-6"} ${TAUTAN} ${FOKUS}`}
@@ -275,6 +284,17 @@ export default function GaleriTamu({
           </ul>
         )}
 
+        {kembali && (
+          <div className="mt-8">
+            <AjakanPasang
+              href={kembali}
+              terpasang={terpasang}
+              tombol="Tambahkan GaleryManten"
+            >
+              Di acara nanti, tamu membuka halaman ini lewat kode QR di meja.
+            </AjakanPasang>
+          </div>
+        )}
         <div className="mt-auto pt-8">
           <p className="text-[15px] text-pretty text-hijau-gelap">
             Fotomu masuk ke Google Drive {pasangan}. Tamu lain tidak bisa

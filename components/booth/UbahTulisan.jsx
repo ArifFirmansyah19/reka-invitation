@@ -26,7 +26,7 @@ export default function UbahTulisan({
     wanita: nilai.wanita || pasangan.wanita,
     pria: nilai.pria || pasangan.pria,
   };
-  const bawaan = tulisanBawaan(b, {
+  const bawaan = tulisanBawaan(pasangTulisan([b], nilai)[0], {
     judul: `${dipakai.wanita} & ${dipakai.pria}`,
     tanggal: uraiTanggal(pasangan.tanggal).pendek,
   });
