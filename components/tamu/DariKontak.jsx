@@ -108,12 +108,22 @@ function Centang({ kontak, onPakai, onTutup }) {
   );
 }
 
+// Di sebagian HP ada dua layar: pemilih kontak HP, lalu layar milik Chrome yang
+// centangnya kosong lagi. Website tidak bisa melewati layar kedua itu.
+const DUA_LAYAR = [
+  "Centang tamunya, boleh banyak, lalu tekan Selesai.",
+  "Muncul layar Berbagi kontak. Tekan lagi namanya sampai tercentang, baru tekan Selesai.",
+];
+
 const LANGKAH = [
   [
     "iPhone",
     "Buka aplikasi Kontak, tekan Daftar, tahan salah satu daftar, lalu tekan Ekspor. Simpan ke File.",
   ],
-  ["Android", "Buka aplikasi Kontak, cari Ekspor di menu atau pengaturannya."],
+  [
+    "Android",
+    "Buka aplikasi Kontak, tekan menu garis tiga, Kelola kontak, lalu Ekspor kontak. Di HP selain Samsung, cari Ekspor di pengaturan Kontak.",
+  ],
   ["Laptop", "Buka contacts.google.com, tekan Ekspor, lalu pilih vCard."],
 ];
 
@@ -122,7 +132,7 @@ const LANGKAH = [
 export default function DariKontak({ onPakai }) {
   // Hanya dipasang setelah jendelanya dibuka, jadi selalu di browser
   const [langsung] = useState(bisaPilihKontak);
-  const [gagal, setGagal] = useState(false);
+  const [pakaiFile, setPakaiFile] = useState(!langsung);
   const [kontak, setKontak] = useState(null);
   const [galat, setGalat] = useState("");
   const buka = async () => {
@@ -130,10 +140,14 @@ export default function DariKontak({ onPakai }) {
     try {
       const hasil = await pilihKontak();
       if (hasil.length) onPakai(hasil);
+      else
+        setGalat(
+          "Belum ada kontak yang diterima. Di layar Berbagi kontak, tekan lagi namanya sampai huruf depannya jadi centang, baru tekan Selesai.",
+        );
     } catch (e) {
       // Ditekan dua kali, pemilihnya sudah terbuka
       if (e.name === "InvalidStateError") return;
-      setGagal(true);
+      setPakaiFile(true);
       setGalat(
         "Kontaknya belum bisa dibuka. Izinkan akses kontak untuk Chrome di pengaturan HP, atau pakai file kontak.",
       );
@@ -151,16 +165,31 @@ export default function DariKontak({ onPakai }) {
             <ContactRound aria-hidden="true" size={21} className="shrink-0" />
             Pilih dari kontak HP
           </button>
-          <p className="mt-2.5 text-sm">
-            Centang satu atau banyak sekaligus. Reka hanya menerima yang kamu
-            centang.
-          </p>
+          <ol className="mt-3 grid gap-2 text-sm">
+            {DUA_LAYAR.map((cara, i) => (
+              <li key={i} className="flex gap-2.5">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white font-bold text-ceri">
+                  {i + 1}
+                </span>
+                <span className="pt-0.5">{cara}</span>
+              </li>
+            ))}
+          </ol>
         </>
       )}
       <p role="alert" className="mt-2.5 font-semibold text-ceri empty:hidden">
         {galat}
       </p>
-      {(!langsung || gagal) && (
+      {!pakaiFile && (
+        <button
+          type="button"
+          onClick={() => setPakaiFile(true)}
+          className={`mt-1.5 min-h-11 cursor-pointer text-left text-sm font-semibold text-ceri ${FOKUS}`}
+        >
+          Tamunya banyak? Pakai file kontak, cukup centang sekali
+        </button>
+      )}
+      {pakaiFile && (
         <>
           {!langsung && (
             <p className="mb-3">
@@ -170,7 +199,7 @@ export default function DariKontak({ onPakai }) {
             </p>
           )}
           <label
-            className={`w-full gap-2.5 focus-within:outline-3 ${gagal ? "mt-3" : ""} ${gayaTombol("garis")}`}
+            className={`w-full gap-2.5 focus-within:outline-3 ${langsung ? "mt-3" : ""} ${gayaTombol("garis")}`}
           >
             <FileUp aria-hidden="true" size={19} className="shrink-0" />
             Buka file kontak (.vcf)

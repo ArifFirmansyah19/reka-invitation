@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Jendela } from "@/components/admin/Formulir";
 import { KOLOM, gayaTombol } from "@/components/admin/gaya";
 import { rapikanNomor } from "@/lib/excel";
@@ -79,6 +79,11 @@ export default function IsiManual({
     setBaris((lama) => lama.map((b) => (b.id === id ? { ...b, ...isi } : b)));
 
   const [kabar, setKabar] = useState("");
+  const kabarRef = useRef(null);
+  // Setelah memilih kontak, hasilnya langsung terlihat
+  useEffect(() => {
+    if (kabar) kabarRef.current?.scrollIntoView({ block: "center" });
+  }, [kabar]);
   // Kontak yang dipilih masuk ke baris di bawah, tinggal diperiksa namanya
   const masukkan = (kontak) => {
     setGalat("");
@@ -148,6 +153,7 @@ export default function IsiManual({
     <Jendela judul={tamu ? "Ubah tamu" : "Isi manual"} onTutup={onTutup}>
       {!tamu && <DariKontak onPakai={masukkan} />}
       <p
+        ref={kabarRef}
         role="status"
         className="mb-4 rounded-xl bg-hijau-muda px-4 py-3 font-semibold text-hijau-tua empty:hidden lg:rounded"
       >
