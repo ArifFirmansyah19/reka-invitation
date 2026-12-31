@@ -298,7 +298,7 @@ function barPengguna(jalur) {
     if (jalur.endsWith("/booth")) return { judul: "RekaBooth", kembali: satu };
     if (jalur.endsWith("/bayar"))
       return { judul: "Checkout", kembali: "/user/bayar" };
-    return { judul: "Atur undangan", kembali: "/user" };
+    return { judul: "Detail undangan", kembali: "/user" };
   }
   const daftar = {
     "/user/tema": "Lihat tema",

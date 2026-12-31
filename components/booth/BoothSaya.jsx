@@ -31,19 +31,14 @@ function PilihBingkai({ d, bingkai, pasangan, onBeres }) {
   const maks = d.jatah;
   const terkunci = sudahDibayar(d);
   // Urutannya mengikuti urutan dipilih, dan begitu juga yang dilihat tamu
-  const [pilih, setPilih] = useState(() => {
-    const lama = (d.booth?.pilihan ?? []).filter((id) =>
-      bingkai.some((b) => b.id === id),
-    );
-    return lama.length ? lama : [bingkai[0].id];
-  });
+  const [pilih, setPilih] = useState(() =>
+    (d.booth?.pilihan ?? []).filter((id) => bingkai.some((b) => b.id === id)),
+  );
   const penuh = pilih.length >= maks;
   const tekan = (id) =>
     setPilih((lama) =>
       lama.includes(id)
-        ? lama.length > 1
-          ? lama.filter((x) => x !== id)
-          : lama
+        ? lama.filter((x) => x !== id)
         : lama.length < maks
           ? [...lama, id]
           : lama,
@@ -67,9 +62,9 @@ function PilihBingkai({ d, bingkai, pasangan, onBeres }) {
         )}
       </div>
       <p className="mt-1 mb-4 max-w-[60ch] text-redup">
-        Tamu bebas memilih salah satunya sebelum jepret. Nomor 1 tampil lebih
-        dulu. Nama dan tulisannya bisa kamu ganti, desainnya tidak bisa
-        direvisi.{" "}
+        Ketuk kartunya untuk memilih, ketuk lagi untuk melepas. Tamu bebas
+        memilih salah satunya sebelum jepret. Nomor 1 tampil lebih dulu. Nama
+        dan tulisannya bisa kamu ganti, desainnya tidak bisa direvisi.{" "}
         {terkunci
           ? "Boleh ditukar kapan saja."
           : d.termasuk
@@ -85,7 +80,9 @@ function PilihBingkai({ d, bingkai, pasangan, onBeres }) {
       />
       <BarPilihan
         ringkas={
-          d.termasuk || terkunci ? (
+          !pilih.length ? (
+            "Pilih templatenya"
+          ) : d.termasuk || terkunci ? (
             `${pilih.length} dari ${maks} dipilih`
           ) : (
             <>
@@ -99,21 +96,23 @@ function PilihBingkai({ d, bingkai, pasangan, onBeres }) {
           )
         }
       >
-        <TombolAksi
-          aksi={async (lama, isi) => {
-            const hasil = await pilihTemplate(lama, isi);
-            if (hasil.pesan) onBeres?.();
-            return hasil;
-          }}
-          data={{ id: d.id, pilihan: pilih.join(",") }}
-          gaya="utama"
-        >
-          {d.booth
-            ? "Simpan pilihan"
-            : d.termasuk
-              ? "Pakai RekaBooth"
-              : "Pesan RekaBooth"}
-        </TombolAksi>
+        {pilih.length > 0 && (
+          <TombolAksi
+            aksi={async (lama, isi) => {
+              const hasil = await pilihTemplate(lama, isi);
+              if (hasil.pesan) onBeres?.();
+              return hasil;
+            }}
+            data={{ id: d.id, pilihan: pilih.join(",") }}
+            gaya="utama"
+          >
+            {d.booth
+              ? "Simpan pilihan"
+              : d.termasuk
+                ? "Pakai RekaBooth"
+                : "Pesan RekaBooth"}
+          </TombolAksi>
+        )}
       </BarPilihan>
     </section>
   );

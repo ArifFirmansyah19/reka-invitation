@@ -1,6 +1,17 @@
 import { acaraSiap } from "@/lib/isian";
 import { tanpaPengganti } from "@/lib/kosong";
 
+// Di daftar undangan isinya tidak dibawa semua, hanya yang wajib
+const lengkap = (u) =>
+  !kurangIsi({
+    ...u,
+    isi: u.isi ?? {
+      acara: u.acara,
+      tempat: { nama: u.tempat_nama },
+      foto: { utama: u.foto },
+    },
+  }).length;
+
 // Langkah berikutnya untuk satu undangan, dari sudut pandang pemiliknya.
 // bayar adalah status bukti terakhir: menunggu, diterima, atau ditolak.
 export function langkah(u) {
@@ -38,12 +49,19 @@ export function langkah(u) {
           tombol: "Checkout",
           penting: true,
         }
-      : {
-          ket: "Lengkapi isinya, lalu bayar saat mau tayang.",
-          href: `${atur}/edit`,
-          tombol: "Lengkapi isi",
-          penting: true,
-        };
+      : lengkap(u)
+        ? {
+            ket: "Isinya sudah lengkap.",
+            href: `${atur}/bayar`,
+            tombol: "Checkout",
+            penting: true,
+          }
+        : {
+            ket: "Tinggal lengkapi isinya.",
+            href: `${atur}/edit`,
+            tombol: "Lengkapi isi",
+            penting: true,
+          };
   }
   if (u.keadaan === "aktif")
     return {
@@ -78,12 +96,19 @@ export function langkah(u) {
         href: atur,
         tombol: "Lihat",
       }
-    : {
-        ket: "Sudah lunas. Lengkapi isinya, lalu tayangkan.",
-        href: `${atur}/edit`,
-        tombol: "Lengkapi isi",
-        penting: true,
-      };
+    : lengkap(u)
+      ? {
+          ket: "Sudah lunas. Tinggal ditayangkan.",
+          href: atur,
+          tombol: "Tayangkan",
+          penting: true,
+        }
+      : {
+          ket: "Sudah lunas. Lengkapi isinya, lalu tayangkan.",
+          href: `${atur}/edit`,
+          tombol: "Lengkapi isi",
+          penting: true,
+        };
 }
 
 // Bagi pemiliknya, undangan yang siap tapi belum dibayar ya "belum lunas"
@@ -140,8 +165,40 @@ export const kurangData = (u) => {
   );
 };
 
-// Empat langkah di halaman undangan: isi, bayar, tayangkan, sebar. kini adalah
-// langkah yang sedang dikerjakan. null kalau undangannya tidak jalan lagi.
+// Kalau dibuatkan admin: datanya dikirim, dibayar, lalu undangannya disusun
+const TAHAP = {
+  sendiri: ["Isi", "Edit", "Checkout", "Bayar", "Tayang", "Sebar"],
+  admin: ["Isi", "Checkout", "Bayar", "Disusun", "Sebar"],
+};
+
+// Bahan untuk Tahap.jsx. di: nama langkah yang sedang dikerjakan.
+export function jejak(u, di) {
+  const { pesanan } = u;
+  const admin = pesanan.cara === "admin";
+  const nama = TAHAP[admin ? "admin" : "sendiri"];
+  const lunas = Boolean(pesanan.lunas_pada);
+  const tayang = u.keadaan === "aktif";
+  const checkout = lunas || di === "Bayar" || u.pembayaran.length > 0;
+  const isi = admin
+    ? lunas || Boolean(pesanan.data_dikirim_pada) || pesanan.dari_admin
+    : !kurangIsi(u).length;
+  const beres = {
+    Isi: isi,
+    Edit: isi && (checkout || di === "Checkout"),
+    Checkout: checkout,
+    Bayar: lunas,
+    Disusun: tayang,
+    Tayang: tayang,
+  };
+  return {
+    nama,
+    selesai: nama.map((n) => Boolean(beres[n])),
+    kini: nama.indexOf(di),
+  };
+}
+
+// Yang perlu dikerjakan sekarang di halaman undangan. null kalau undangannya
+// tidak jalan lagi.
 export function panduan(u) {
   const { pesanan } = u;
   if (pesanan.status === "batal" || ["habis", "nonaktif"].includes(u.keadaan))
@@ -154,73 +211,70 @@ export function panduan(u) {
   const dicek = !lunas && bukti === "menunggu";
   const admin = pesanan.cara === "admin";
   const tayang = u.keadaan === "aktif";
-  // Kalau dibuatkan admin: datanya dikirim, dibayar, lalu undangannya disusun
-  const [ISI, BAYAR] = [0, 1];
   const terkirim =
     lunas || Boolean(pesanan.data_dikirim_pada) || pesanan.dari_admin;
-  const nama = admin
-    ? ["Isi data", "Bayar", "Disusun", "Sebar"]
-    : ["Isi", "Bayar", "Tayangkan", "Sebar"];
-  const selesai = admin
-    ? [terkirim, lunas, tayang, false]
-    : [terisi, lunas, tayang, false];
-  const hasil = (kini, sisa) => ({
-    nama,
-    selesai,
-    kini,
-    diBayar: kini === BAYAR,
+  const hasil = (di, sisa) => ({
+    jejak: jejak(u, di),
+    // Halaman undangan tidak perlu menulis tombol Checkout sekali lagi
+    diBayar: ["Edit", "Checkout", "Bayar"].includes(di),
     ...sisa,
   });
 
   if (tayang)
-    return hasil(3, {
+    return hasil("Sebar", {
       judul: "Undanganmu sudah tayang!",
       ket: "Tambahkan nama tamu, lalu kirim lewat WhatsApp. Tiap tamu mendapat link dengan namanya sendiri.",
       href: `/user/blast?undangan=${u.id}`,
       tombol: "Kirim ke tamu",
     });
   if (admin && !terkirim)
-    return hasil(ISI, {
+    return hasil("Isi", {
       judul: "Isi datanya, admin yang menyusun",
       ket: "Nama, acara, dan foto cukup diisi sekali di bawah. Setelah itu kirim ke WhatsApp admin.",
       href: "#isi-data",
       tombol: "Isi data",
     });
   if (!terisi && !admin)
-    return hasil(ISI, {
+    return hasil("Isi", {
       judul: "Lengkapi isi undanganmu",
       ket: `Tinggal ${sebut(kurang.map(([nama]) => nama))}. Setelah diisi, tekan Simpan draf.`,
       href: `${alamat}/edit?bagian=isi#${kurang[0][1]}`,
       tombol: "Isi sekarang",
     });
   if (dicek)
-    return hasil(BAYAR, {
+    return hasil("Bayar", {
       judul: "Bukti bayarmu sedang dicek",
       ket: "Biasanya selesai di hari yang sama. Tidak ada yang perlu kamu lakukan sekarang.",
     });
-  if (!lunas)
-    return hasil(BAYAR, {
-      judul: bukti === "ditolak" ? "Kirim ulang bukti bayar" : "Tinggal bayar",
-      ket:
-        bukti === "ditolak"
-          ? `Bukti sebelumnya ditolak. ${u.pembayaran[0].alasan ?? ""}`.trim()
-          : admin
-            ? "Datamu sudah masuk. Admin mulai menyusun setelah pembayaranmu diterima."
-            : "Isinya sudah lengkap. Setelah lunas, undanganmu bisa ditayangkan.",
+  if (!lunas && bukti === "ditolak")
+    return hasil("Bayar", {
+      judul: "Kirim ulang bukti bayar",
+      ket: `Bukti sebelumnya ditolak. ${u.pembayaran[0].alasan ?? ""}`.trim(),
       href: `${alamat}/bayar`,
-      tombol: bukti === "ditolak" ? "Kirim ulang bukti" : "Checkout",
+      tombol: "Kirim ulang bukti",
+    });
+  if (!lunas)
+    return hasil(admin ? "Checkout" : "Edit", {
+      judul: admin ? "Datamu sudah masuk" : "Isinya sudah lengkap?",
+      ket: admin
+        ? "Tinggal checkout. Admin mulai menyusun setelah pembayaranmu diterima."
+        : "Kalau sudah pas, langsung checkout saja.",
+      href: `${alamat}/bayar`,
+      tombol: "Checkout",
+      keranjang: true,
+      kedua: admin ? null : { href: `${alamat}/edit`, tombol: "Edit lagi" },
     });
   if (admin && u.keadaan === "draf")
-    return hasil(2, {
+    return hasil("Disusun", {
       judul: "Admin sedang menyusun undanganmu",
       ket: "Tidak ada yang perlu kamu lakukan sekarang. Admin mengabarimu lewat WhatsApp kalau sudah bisa dicek.",
     });
   if (u.keadaan === "menunggu")
-    return hasil(2, {
+    return hasil(admin ? "Disusun" : "Tayang", {
       judul: "Menunggu admin menayangkan",
       ket: "Undanganmu sudah beres. Admin mengeceknya sebentar, lalu linknya bisa disebar.",
     });
-  return hasil(2, {
+  return hasil(admin ? "Disusun" : "Tayang", {
     judul: "Tayangkan undanganmu",
     ket: "Lihat hasilnya sekali lagi, karena setelah tayang isinya dikunci. Kalau sudah pas, tayangkan supaya tamu bisa membukanya.",
     aksi: true,

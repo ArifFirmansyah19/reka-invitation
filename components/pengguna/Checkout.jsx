@@ -16,7 +16,7 @@ import GambarPesanan from "./GambarPesanan";
 import KodePromo from "./KodePromo";
 import Tahap from "./Tahap";
 import { lanjutBayar } from "./aksi";
-import { kurangIsi } from "./langkah";
+import { jejak, kurangIsi } from "./langkah";
 
 const JUDUL = "text-xl font-bold tracking-[-0.02em]";
 const KARTU =
@@ -251,7 +251,10 @@ export default function Checkout({ u, d, tema, bingkai, alamatFoto }) {
       <h1 className="mb-6 text-4xl font-bold tracking-[-0.03em] max-lg:sr-only">
         Checkout
       </h1>
-      <Tahap kini={0} />
+      <Tahap
+        {...jejak(u, "Checkout")}
+        className="-mx-2 mb-5 max-w-2xl lg:mx-0 lg:mb-8"
+      />
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[1fr_360px] lg:gap-8">
         <div className="grid min-w-0 grid-cols-1 gap-3 lg:gap-5">
           <section className={KARTU}>

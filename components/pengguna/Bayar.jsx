@@ -18,7 +18,7 @@ import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import SegarkanSendiri from "./SegarkanSendiri";
 import Tahap from "./Tahap";
 import { kirimBukti } from "./aksi";
-import { kurangIsi } from "./langkah";
+import { jejak, kurangIsi } from "./langkah";
 
 const JUDUL = "text-xl font-bold tracking-[-0.02em]";
 const KARTU = "rounded-2xl bg-white p-5 lg:rounded lg:border lg:border-garis";
@@ -296,7 +296,13 @@ export default function Bayar({
         {tambahan ? `Kembali ke ${tambahan}` : "Kembali ke undangan"}
       </Link>
       {!tambahan && pesanan.status !== "batal" && (
-        <Tahap kini={selesai ? 2 : 1} />
+        <Tahap
+          {...jejak(
+            u,
+            !lunas ? "Bayar" : pesanan.cara === "admin" ? "Disusun" : "Tayang",
+          )}
+          className="-mx-2 mb-5 max-w-2xl lg:mx-0 lg:mb-8"
+        />
       )}
       {selesai && (
         <div className="mb-4">

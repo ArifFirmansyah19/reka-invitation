@@ -1,36 +1,60 @@
-import { Check } from "lucide-react";
+import {
+  Check,
+  ClipboardList,
+  LayoutTemplate,
+  PencilLine,
+  Radio,
+  Send,
+  ShoppingCart,
+  Wallet,
+} from "lucide-react";
 
-const NAMA = ["Pesanan", "Pembayaran", "Selesai"];
+const IKON = {
+  Isi: ClipboardList,
+  Edit: PencilLine,
+  Checkout: ShoppingCart,
+  Bayar: Wallet,
+  Disusun: LayoutTemplate,
+  Tayang: Radio,
+  Sebar: Send,
+};
 
-// Tiga tahap checkout. kini: tahap yang sedang dibuka, mulai dari 0.
-export default function Tahap({ kini }) {
+// Perjalanan satu undangan dari kosong sampai disebar, sama di halaman
+// undangan, Checkout, dan pembayaran. Isinya dari jejak() di langkah.js.
+export default function Tahap({ nama, selesai, kini, className = "" }) {
   return (
-    <ol className="mx-auto mb-5 grid max-w-md grid-cols-3 lg:mx-0 lg:mb-8">
-      {NAMA.map((nama, i) => {
-        const beres = i < kini || kini === 2;
+    <ol className={`flex ${className}`}>
+      {nama.map((n, i) => {
+        const Ikon = IKON[n];
+        const ini = i === kini;
+        const beres = selesai[i];
         return (
           <li
-            key={nama}
-            aria-current={i === kini ? "step" : undefined}
-            className="relative flex flex-col items-center gap-1 text-center"
+            key={n}
+            aria-current={ini ? "step" : undefined}
+            className="relative flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center"
           >
             {i > 0 && (
               <span
                 aria-hidden="true"
-                className={`absolute top-3.5 right-1/2 h-0.5 w-full ${i <= kini ? "bg-hijau" : "bg-garis"}`}
+                className={`absolute top-4.5 right-1/2 h-0.5 w-full -translate-y-1/2 lg:top-5.5 ${selesai[i - 1] ? "bg-hijau" : "bg-garis"}`}
               />
             )}
             <span
-              className={`relative z-10 grid size-7.5 place-items-center rounded-full text-sm font-bold ${beres ? "bg-hijau text-white" : i === kini ? "bg-ceri text-white" : "border-[1.5px] border-tepi bg-white text-redup"}`}
+              className={`relative z-10 grid size-9 place-items-center rounded-full lg:size-11 ${ini ? "bg-ceri text-white ring-4 ring-ceri-muda" : beres ? "bg-hijau text-white" : "border-[1.5px] border-garis bg-white text-redup"}`}
             >
-              {beres ? (
-                <Check aria-hidden="true" size={16} strokeWidth={3.2} />
+              {beres && !ini ? (
+                <Check aria-hidden="true" size={19} strokeWidth={3} />
               ) : (
-                i + 1
+                <Ikon aria-hidden="true" size={19} />
               )}
             </span>
-            <span className={`text-sm ${i === kini ? "font-bold" : ""}`}>
-              {nama}
+            {/* Layar yang sangat sempit cukup nama langkah yang sekarang */}
+            <span
+              className={`text-[13px] leading-tight whitespace-nowrap sm:text-base ${ini ? "font-bold" : `max-[359px]:sr-only ${beres ? "font-semibold" : "text-redup"}`}`}
+            >
+              {n}
+              {beres && <span className="sr-only">, sudah selesai</span>}
             </span>
           </li>
         );

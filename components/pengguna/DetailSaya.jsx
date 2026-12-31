@@ -28,11 +28,12 @@ import {
   aturTayangSaya,
   hapusUndanganSaya,
   izinAdminSaya,
-  izinFeedSaya,
 } from "./aksi";
 import DataAdmin from "./DataAdmin";
+import IzinInstagram from "./IzinInstagram";
 import { langkah, panduan, statusSaya } from "./langkah";
 import Panduan from "./Panduan";
+import TawaranTambahan, { bisaDitawarkan } from "./TawaranTambahan";
 
 const JUDUL = "text-xl font-bold tracking-[-0.02em]";
 
@@ -45,6 +46,8 @@ export default function DetailSaya({
   alamatFoto,
   kontak = [],
   kirimData = [],
+  tambahan,
+  bingkai = [],
 }) {
   const { pesanan } = u;
   const lunas = Boolean(pesanan.lunas_pada);
@@ -52,6 +55,7 @@ export default function DetailSaya({
   const dasar = `/user/undangan/${u.id}`;
   const pernahTayang = ["aktif", "habis"].includes(u.keadaan);
   const batal = pesanan.status === "batal";
+  const izinDijawab = typeof u.boleh_feed === "boolean";
   // Setelah tayang isinya dikunci, database juga menolaknya
   const terkunci = !["draf", "menunggu"].includes(u.status);
   const sisaRevisi = Math.max(
@@ -81,6 +85,10 @@ export default function DetailSaya({
     batasFoto: pesanan.batas_foto,
     alamatFoto,
   };
+  const ditawarkan =
+    batal || ["habis", "nonaktif"].includes(u.keadaan)
+      ? []
+      : bisaDitawarkan(tambahan);
   const LAINNYA = [
     {
       href: `/user/blast?undangan=${u.id}`,
@@ -122,7 +130,8 @@ export default function DetailSaya({
           },
         ]
       : []),
-  ];
+    // Yang ditawarkan sudah punya kartunya sendiri
+  ].filter((x) => !ditawarkan.some((id) => x.href === `${dasar}/${id}`));
   return (
     <>
       <Link href="/user" className={`max-lg:hidden! ${TAUTAN} mb-3 ${FOKUS}`}>
@@ -166,9 +175,10 @@ export default function DetailSaya({
       <div className="mb-10">
         <Panduan u={u} />
       </div>
+      {!batal && !izinDijawab && <IzinInstagram id={u.id} />}
 
       <div className="grid gap-x-14 gap-y-10 xl:grid-cols-[1.7fr_1fr]">
-        <div>
+        <div className="min-w-0">
           {!batal && terkunci && (
             <section className="rounded-2xl bg-white p-5 lg:rounded lg:border lg:border-garis lg:p-6">
               <h2 className={`flex items-center gap-2.5 ${JUDUL}`}>
@@ -230,6 +240,18 @@ export default function DetailSaya({
               kirim={pelangganBolehEdit(u) && !lunas ? null : kirimData}
             />
           )}
+          {ditawarkan.length > 0 && (
+            <TawaranTambahan
+              d={tambahan}
+              dasar={dasar}
+              bingkai={bingkai}
+              pasangan={{
+                wanita: u.wanita,
+                pria: u.pria,
+                tanggal: u.tanggal_acara,
+              }}
+            />
+          )}
           {(u.keadaan === "aktif" || hapus) && (
             <section className="mt-10 border-t border-garis pt-6">
               <h2 className={JUDUL}>
@@ -273,7 +295,7 @@ export default function DetailSaya({
             </section>
           )}
         </div>
-        <div className="flex flex-col gap-10">
+        <div className="flex min-w-0 flex-col gap-10">
           <section className="rounded border border-garis p-5 max-lg:rounded-2xl max-lg:border-0 max-lg:bg-white">
             <h2 className={`mb-4 ${JUDUL}`}>Rincian</h2>
             {!pandu && <p className="mb-4 text-redup">{ket}</p>}
@@ -349,36 +371,8 @@ export default function DetailSaya({
               </li>
             ))}
           </ul>
-          {!batal && (
-            <section>
-              <h2 className={JUDUL}>Tampil di Instagram Reka</h2>
-              <p className="mt-1 mb-4 text-redup">
-                {u.boleh_feed === true
-                  ? "Kamu mengizinkan. Terima kasih! Yang tampil hanya foto, nama panggilan, dan bulan acaranya."
-                  : u.boleh_feed === false
-                    ? "Kamu tidak mengizinkan. Fotomu tidak akan kami tampilkan."
-                    : "Boleh satu fotomu kami tampilkan? Yang tampil hanya foto, nama panggilan, dan bulan acaranya."}
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                {u.boleh_feed !== true && (
-                  <TombolAksi
-                    aksi={izinFeedSaya}
-                    data={{ id: u.id, boleh: "ya" }}
-                  >
-                    {u.boleh_feed === false ? "Jadi boleh" : "Boleh"}
-                  </TombolAksi>
-                )}
-                {u.boleh_feed !== false && (
-                  <TombolAksi
-                    aksi={izinFeedSaya}
-                    data={{ id: u.id, boleh: "tidak" }}
-                    gaya="teks"
-                  >
-                    {u.boleh_feed ? "Jangan tampilkan lagi" : "Tidak"}
-                  </TombolAksi>
-                )}
-              </div>
-            </section>
+          {!batal && izinDijawab && (
+            <IzinInstagram id={u.id} boleh={u.boleh_feed} />
           )}
           {u.keadaan === "aktif" && (
             <section>

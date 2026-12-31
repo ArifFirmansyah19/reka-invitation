@@ -39,7 +39,7 @@ export default function KisiTemplate({
                 aria-pressed={nomor > 0}
                 disabled={!nomor && penuh}
                 onClick={() => onTekan(b.id)}
-                className={`relative cursor-pointer rounded-2xl p-1.5 text-left disabled:opacity-45 ${FOKUS} ${nomor ? "bg-ceri text-white" : "bg-white lg:bg-kabut"}`}
+                className={`relative cursor-pointer touch-manipulation rounded-2xl p-1.5 text-left transition-[background-color,scale] active:scale-[0.97] disabled:opacity-45 ${FOKUS} ${nomor ? "bg-ceri text-white" : "bg-white lg:bg-kabut"}`}
               >
                 <MiniStrip bingkai={b} pasangan={pasangan} />
                 {nomor > 0 && (

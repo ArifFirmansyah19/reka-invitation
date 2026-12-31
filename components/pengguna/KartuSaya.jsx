@@ -1,5 +1,6 @@
+import { ArrowRight, ChevronRight, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { Status, waktuAcara } from "@/components/admin/Bagian";
+import { Status } from "@/components/admin/Bagian";
 import { TombolAksi } from "@/components/admin/Formulir";
 import { gayaTombol } from "@/components/admin/gaya";
 import { FOKUS } from "@/components/landing/gaya";
@@ -10,6 +11,7 @@ import { langkah, statusSaya } from "./langkah";
 
 export default function KartuSaya({ u }) {
   const berikut = langkah(u);
+  const detail = `/user/undangan/${u.id}`;
   const lunas = Boolean(u.lunas_pada);
   const hapus = bisaDihapus(u, {
     lunas,
@@ -19,52 +21,55 @@ export default function KartuSaya({ u }) {
   return (
     <li className="grid grid-cols-[108px_1fr] gap-4 rounded-2xl bg-white p-3 sm:grid-cols-[150px_1fr] lg:border lg:border-garis">
       <Link
-        href={`/user/undangan/${u.id}`}
-        aria-label={`Atur undangan ${u.pasangan}`}
+        href={detail}
+        aria-hidden="true"
+        tabIndex={-1}
         className={`min-h-37 rounded-xl ${FOKUS}`}
         style={{ background: u.latar }}
       />
       <div className="flex min-w-0 flex-col items-start py-1">
-        <Status id={statusSaya(u.keadaan, u.lunas_pada)} />
-        <h3 className="mt-2 text-xl leading-tight font-bold tracking-[-0.02em] wrap-anywhere">
-          {u.pasangan}
-        </h3>
-        <p className="text-sm text-redup">
-          {uraiTanggal(u.tanggal_acara).pendek},{" "}
-          {waktuAcara(u.sisa).toLowerCase()}
-        </p>
-        <p className="mt-1.5 text-[15px]">
-          {u.keadaan === "aktif" || u.keadaan === "habis"
-            ? `Dibuka ${u.dibuka} kali, ${u.hadir} akan hadir`
-            : berikut.ket}
-        </p>
-        <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-3">
-          <Link
-            href={berikut.href}
-            className={gayaTombol(berikut.penting ? "utama" : "garis")}
-          >
-            {berikut.tombol}
-          </Link>
-          {berikut.href !== `/user/undangan/${u.id}` && (
-            <Link
-              href={`/user/undangan/${u.id}`}
-              className={gayaTombol("teks")}
-            >
-              Atur
-            </Link>
-          )}
+        <div className="flex min-h-10 w-full items-center justify-between gap-2">
+          <Status id={statusSaya(u.keadaan, u.lunas_pada)} />
           {hapus && (
             <TombolAksi
               aksi={hapusUndanganSaya}
               data={{ id: u.id }}
-              gaya="teks"
+              gaya="ikon"
               label={`Hapus undangan ${u.pasangan}`}
               yakin={yakinHapus(u.pasangan, lunas)}
             >
-              Hapus
+              <Trash2 aria-hidden="true" size={20} />
             </TombolAksi>
           )}
         </div>
+        <h3 className="mt-1 text-xl leading-tight font-bold tracking-[-0.02em] wrap-anywhere">
+          <Link
+            href={detail}
+            className={`transition-colors hover:text-ceri ${FOKUS}`}
+          >
+            {u.pasangan}
+            <ChevronRight
+              aria-hidden="true"
+              size={20}
+              className="ml-0.5 inline-block align-[-0.15em] text-redup"
+            />
+          </Link>
+        </h3>
+        <p className="mt-0.5 text-sm text-redup">
+          {uraiTanggal(u.tanggal_acara).pendek}
+        </p>
+        <p className="mt-1.5 mb-3 text-[15px]">
+          {u.keadaan === "aktif" || u.keadaan === "habis"
+            ? `Dibuka ${u.dibuka} kali, ${u.hadir} akan hadir`
+            : berikut.ket}
+        </p>
+        <Link
+          href={berikut.href}
+          className={`mt-auto max-sm:w-full max-sm:px-3! ${gayaTombol(berikut.penting ? "utama" : "garis")}`}
+        >
+          {berikut.tombol}
+          <ArrowRight aria-hidden="true" size={19} />
+        </Link>
       </div>
     </li>
   );

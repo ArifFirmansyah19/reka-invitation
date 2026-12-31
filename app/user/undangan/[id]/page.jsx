@@ -3,11 +3,16 @@ import DetailSaya from "@/components/pengguna/DetailSaya";
 import { fontTema } from "@/lib/font";
 import { ambilKatalog, desainPilihan } from "@/lib/katalog";
 import { tautanWhatsApp } from "@/lib/kontak";
-import { ambilLaguStudio, ambilSatuSaya, dbSaya } from "@/lib/pengguna";
+import {
+  ambilCheckout,
+  ambilLaguStudio,
+  ambilSatuSaya,
+  dbSaya,
+} from "@/lib/pengguna";
 import { pesanData } from "@/lib/pesanAdmin";
 import { SITUS_TAMU, alamatBerkas } from "@/lib/supabase";
 
-export const metadata = { title: "Atur undangan, Reka" };
+export const metadata = { title: "Detail undangan, Reka" };
 
 export default async function Halaman({ params }) {
   const { id } = await params;
@@ -20,6 +25,7 @@ export default async function Halaman({ params }) {
     ambilKatalog(),
   ]);
   if (!u) notFound();
+  const tambahan = await ambilCheckout(id);
   const { admin } = katalog;
   const revisi = `Halo, saya mau revisi undangan ${u.pasangan}, pesanan nomor ${u.pesanan.nomor}. Yang perlu diubah: `;
   const kontak = (pesan) =>
@@ -33,6 +39,8 @@ export default async function Halaman({ params }) {
     <div className={fontTema}>
       <DetailSaya
         u={u}
+        tambahan={tambahan}
+        bingkai={katalog.bingkai}
         kontak={kontak(revisi)}
         kirimData={kontak(
           u.pesanan.lunas_pada
