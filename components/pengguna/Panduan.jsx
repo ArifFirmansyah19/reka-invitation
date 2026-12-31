@@ -1,13 +1,16 @@
 import { ShoppingCart } from "lucide-react";
 import Link from "next/link";
+import RayakanSekali from "@/components/RayakanSekali";
 import { gayaTombol } from "@/components/admin/gaya";
+import LinkUndangan from "./LinkUndangan";
 import Tahap from "./Tahap";
 import TombolTayang from "./TombolTayang";
 import { panduan } from "./langkah";
 
 // Langkah dari undangan kosong sampai disebar. Tombol utamanya selalu satu,
 // yaitu yang perlu ditekan sekarang.
-export default function Panduan({ u }) {
+// alamat: link undangan, hanya tampil kalau sudah aktif
+export default function Panduan({ u, alamat }) {
   const p = panduan(u);
   if (!p) return null;
   return (
@@ -23,6 +26,12 @@ export default function Panduan({ u }) {
         {p.judul}
       </h2>
       <p className="mt-1.5 max-w-[56ch] text-pretty text-redup">{p.ket}</p>
+      {u.keadaan === "aktif" && alamat && (
+        <div className="mt-4 max-w-xl">
+          <RayakanSekali kunci={`tayang-${u.id}`} />
+          <LinkUndangan alamat={alamat} pasangan={u.pasangan} />
+        </div>
+      )}
       {(p.aksi || p.href) && (
         <div className="mt-5 flex flex-wrap gap-3 max-sm:*:w-full">
           {p.aksi ? (

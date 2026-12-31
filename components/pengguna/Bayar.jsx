@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Status } from "@/components/admin/Bagian";
-import Konfeti from "@/components/Konfeti";
+import RayakanSekali from "@/components/RayakanSekali";
 import IkonWa from "@/components/IkonWa";
 import { TOMBOL_WA, gayaTombol } from "@/components/admin/gaya";
 import { Berhasil } from "@/components/coba/SimpanDraf";
@@ -27,18 +27,6 @@ const KARTU = "rounded-2xl bg-white p-5 lg:rounded lg:border lg:border-garis";
 // Sesudah lunas: tanda berhasil, invoice, dan langkah berikutnya
 function Selesai({ u, baris, invoice }) {
   const { nomor } = u.pesanan;
-  // Sekali saja untuk tiap pesanan, waktu pertama kali dilihat
-  const [rayakan, setRayakan] = useState(false);
-  useEffect(() => {
-    const kunci = `reka-rayakan-${nomor}`;
-    try {
-      if (localStorage.getItem(kunci)) return;
-      localStorage.setItem(kunci, "1");
-    } catch {
-      return;
-    }
-    setRayakan(true);
-  }, [nomor]);
   const isi = tulisInvoice({
     pasangan: u.pasangan,
     nomor,
@@ -49,7 +37,7 @@ function Selesai({ u, baris, invoice }) {
   const perluDrive = baris.find((b) => b.id !== "undangan");
   return (
     <section className={`${KARTU} text-center`}>
-      {rayakan && <Konfeti />}
+      <RayakanSekali kunci={nomor} />
       <Berhasil />
       <h1 className="mt-2 text-[28px] leading-tight font-bold tracking-[-0.03em] text-balance">
         Pembayaranmu disetujui

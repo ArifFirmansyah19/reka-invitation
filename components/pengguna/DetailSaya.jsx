@@ -178,7 +178,7 @@ export default function DetailSaya({
         )}
       </div>
       <div className="mb-10">
-        <Panduan u={u} />
+        <Panduan u={u} alamat={`${situs}/u/${u.slug}`} />
         {batal && (
           <section className="rounded-3xl bg-white p-5 lg:rounded-lg lg:border lg:border-garis lg:p-7">
             <h2 className="text-2xl leading-tight font-bold tracking-[-0.03em]">

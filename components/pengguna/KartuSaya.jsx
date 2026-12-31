@@ -14,7 +14,9 @@ import { gayaTombol } from "@/components/admin/gaya";
 import { FOKUS } from "@/components/landing/gaya";
 import { bisaDihapus, pelangganBolehEdit, yakinHapus } from "@/lib/hakEdit";
 import { tanpaPengganti } from "@/lib/kosong";
+import { SITUS_TAMU } from "@/lib/supabase";
 import { sisaHari, uraiTanggal } from "@/lib/tanggal";
+import LinkUndangan from "./LinkUndangan";
 import { hapusUndanganSaya } from "./aksi";
 import { langkah, posisi, statusSaya } from "./langkah";
 
@@ -119,6 +121,14 @@ export default function KartuSaya({ u }) {
             ? `Dibuka ${u.dibuka} kali, ${u.hadir} akan hadir`
             : berikut.ket}
         </p>
+        {u.keadaan === "aktif" && (
+          <div className="mt-3">
+            <LinkUndangan
+              alamat={`${SITUS_TAMU}/u/${u.slug}`}
+              pasangan={u.pasangan}
+            />
+          </div>
+        )}
         <Link
           href={berikut.href}
           className={`mt-4 w-full ${gayaTombol(berikut.penting ? "utama" : "garis")}`}

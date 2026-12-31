@@ -7,12 +7,13 @@ import { Kosong, STATUS } from "./Bagian";
 import { DAFTAR } from "./gaya";
 
 // Pencarian dan tombol status di atas daftar. Tiap butir: { kunci, status,
-// kata (teks yang dicari), isi (tampilannya) }.
+// kata (teks yang dicari), isi (tampilannya) }. kartu: isinya sudah berupa kartu.
 export default function Saringan({
   butir,
   status: pilihanStatus,
   awal,
   kosong,
+  kartu = false,
 }) {
   const semua = ["semua", ...pilihanStatus];
   const [status, setStatus] = useState(semua.includes(awal) ? awal : "semua");
@@ -60,9 +61,12 @@ export default function Saringan({
         {hasil.length} ditampilkan
       </p>
       {hasil.length ? (
-        <ul className={DAFTAR}>
+        <ul className={kartu ? "grid gap-4 xl:grid-cols-2" : DAFTAR}>
           {hasil.map((b) => (
-            <li key={b.kunci} className="border-b border-garis">
+            <li
+              key={b.kunci}
+              className={kartu ? "min-w-0" : "border-b border-garis"}
+            >
               {b.isi}
             </li>
           ))}

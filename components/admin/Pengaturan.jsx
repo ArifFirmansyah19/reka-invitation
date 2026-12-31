@@ -11,12 +11,12 @@ const CARA_SETUJU = [
   [
     "manual",
     "Manual",
-    "Undangan yang sudah dibayar menunggu admin menekan Setujui.",
+    "Setelah lunas dan pelanggan menekan Tayangkan, admin masih harus menyetujui sekali lagi.",
   ],
   [
     "otomatis",
     "Otomatis",
-    "Undangan yang sudah siap langsung tayang begitu dibayar.",
+    "Setelah lunas, undangan langsung aktif begitu pelanggan menekan Tayangkan.",
   ],
 ];
 
