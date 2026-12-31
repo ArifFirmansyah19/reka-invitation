@@ -29,13 +29,16 @@ import FotoSunting, { Penyunting } from "@/components/foto/FotoSunting";
 import { FOKUS } from "@/components/landing/gaya";
 import Busana from "@/components/isian/Busana";
 import { masihContoh } from "@/lib/coba";
+import { CONTOH } from "@/lib/contoh";
 import Kartu, { KOTAK } from "@/components/isian/Kartu";
 import Kutipan from "@/components/isian/Kutipan";
 import Orang from "@/components/isian/Orang";
+import Penutup from "@/components/isian/Penutup";
+import PilihTema from "@/components/isian/PilihTema";
+import Siaran from "@/components/isian/Siaran";
 import Turut from "@/components/isian/Turut";
 import { ambilUntukPesanan, hapusDraf, saring, tulisDraf } from "@/lib/draf";
 import {
-  MAKS_KATA,
   aturTampil,
   bagianTerisi,
   dinyalakan,
@@ -44,6 +47,7 @@ import {
   urutanBagian,
 } from "@/lib/susun";
 import { acaraSiap } from "@/lib/isian";
+import { daftarSiaran } from "@/lib/siaran";
 import { unggahDraf } from "@/lib/unggahDraf";
 import EditorAmplop from "./EditorAmplop";
 import { FormAksi, Kolom } from "./Formulir";
@@ -179,7 +183,7 @@ export const isiAwal = (awal) => ({
   kutipan: awal.kutipan ?? {},
   turut: awal.turut ?? [],
   busana: { warna: [], ...awal.busana },
-  siaran: awal.siaran ?? "",
+  siaran: daftarSiaran(awal.siaran),
   susun: rapikanSusun(awal.susun),
   foto: { galeri: [], ...awal.foto },
 });
@@ -194,7 +198,7 @@ export default function EditorUndangan({
   undangan: tersimpan,
   tema,
   lagu,
-  batasFoto,
+  batasFoto: batasAwal,
   alamatFoto,
   onCoba,
   pakaiDraf,
@@ -210,6 +214,14 @@ export default function EditorUndangan({
   const undangan = tanpaPengganti(tersimpan);
   const awal = undangan.isi;
   const [isi, setIsi] = useState(() => isiAwal(awal));
+  const [idTema, setIdTema] = useState(undangan.tema_id);
+  // Jumlah foto galeri mengikuti kelas temanya. Undangan yang temanya belum
+  // diganti memakai batas pesanannya.
+  const kelasTema = tema?.find?.((t) => t.id === idTema)?.tarif?.kelas;
+  const batasFoto =
+    onCoba || (batasAwal && idTema === undangan.tema_id)
+      ? batasAwal
+      : (kelasTema?.batas_foto ?? batasAwal ?? 10);
   // Foto yang baru diunggah ditampilkan dari memori browser
   const [tampil, setTampil] = useState({});
   const [kabar, setKabar] = useState("");
@@ -331,7 +343,7 @@ export default function EditorUndangan({
     onSorot?.("galeri");
   };
 
-  const temaKini = desain ?? tema?.find?.((t) => t.id === undangan.tema_id);
+  const temaKini = desain ?? tema?.find?.((t) => t.id === idTema);
   const berwarna = temaKini?.gelap && warnai(temaKini, isi.warna);
   const warnaTema = berwarna && [berwarna.gelap, berwarna.aksen];
 
@@ -448,19 +460,7 @@ export default function EditorUndangan({
       judul: "Siaran langsung",
       ket: "Untuk tamu yang belum bisa datang.",
       Ikon: Radio,
-      isi: (
-        <Kolom label="Link siaran" ket="YouTube, Instagram, TikTok, atau Zoom.">
-          <input
-            type="url"
-            maxLength={300}
-            pattern="https://.+"
-            value={isi.siaran}
-            onChange={(e) => ubah("siaran", e.target.value)}
-            placeholder="Contoh: https://www.youtube.com/live/abc123"
-            className={KOLOM}
-          />
-        </Kolom>
-      ),
+      isi: <Siaran daftar={isi.siaran} onUbah={(x) => ubah("siaran", x)} />,
     },
     hadiah: {
       judul: "Amplop digital",
@@ -493,6 +493,18 @@ export default function EditorUndangan({
             aksi,
             tombol: namaTombol,
             samping: untukAdmin ? ["simpan", "Simpan dulu"] : undefined,
+            catatan: untukAdmin && (
+              <ul className="mt-4 grid gap-1 text-redup">
+                <li>
+                  <strong className="text-tinta">Simpan dulu</strong> kalau
+                  belum selesai. Admin belum mengerjakannya.
+                </li>
+                <li>
+                  <strong className="text-tinta">Kirim ke admin</strong> kalau
+                  sudah lengkap. WhatsApp admin langsung terbuka.
+                </li>
+              </ul>
+            ),
             terkunci: mengunggah,
             onBerhasil: (hasil) => {
               onBerhasil?.(hasil);
@@ -530,19 +542,25 @@ export default function EditorUndangan({
           {!onCoba && (
             <Kartu judul="Tampilan" Ikon={LayoutTemplate}>
               <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
-                <Kolom label="Tema">
-                  <select
-                    name="tema_id"
-                    defaultValue={undangan.tema_id}
-                    className={KOLOM}
-                  >
-                    {tema.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.nama}
-                      </option>
-                    ))}
-                  </select>
-                </Kolom>
+                <PilihTema
+                  tema={tema}
+                  dipilih={idTema}
+                  warna={isi.warna}
+                  pasangan={{
+                    wanita: undangan.wanita || CONTOH.wanita.panggilan,
+                    pria: undangan.pria || CONTOH.pria.panggilan,
+                    tanggal: undangan.tanggal_acara || CONTOH.tanggal,
+                    foto: isi.foto.utama
+                      ? [
+                          {
+                            url: alamat(isi.foto.utama.url),
+                            posisi: `50% ${isi.foto.utama.y}%`,
+                          },
+                        ]
+                      : [],
+                  }}
+                  onPilih={setIdTema}
+                />
                 <Kolom label="Lagu">
                   <PilihLagu
                     lagu={lagu}
@@ -608,7 +626,11 @@ export default function EditorUndangan({
             id="galeri"
             sorot="galeri"
             judul="Galeri"
-            ket="Foto lain untuk album di undangan."
+            ket={
+              !onCoba && temaKini?.nama
+                ? `Tema ${temaKini.nama} memuat ${batasFoto} foto.`
+                : "Foto lain untuk album di undangan."
+            }
             Ikon={Images}
           >
             <div>
@@ -619,10 +641,12 @@ export default function EditorUndangan({
                 <span className="text-sm text-redup">
                   {sisaGaleri > 0
                     ? `Masih bisa tambah ${sisaGaleri}.`
-                    : "Sudah penuh. Hapus salah satu kalau mau mengganti."}
+                    : sisaGaleri === 0
+                      ? "Sudah penuh. Hapus salah satu kalau mau mengganti."
+                      : ""}
                 </span>
               </p>
-              {lebih && (
+              {(lebih || sisaGaleri < 0) && (
                 <p
                   role="alert"
                   className="mb-3 flex items-start gap-2.5 rounded-xl bg-kuning-muda p-4 font-semibold text-kuning-tua"
@@ -632,7 +656,8 @@ export default function EditorUndangan({
                     size={20}
                     className="mt-0.5 shrink-0"
                   />
-                  {lebih}
+                  {lebih ||
+                    `Kelebihan ${-sisaGaleri} foto untuk tema ini. Hapus ${-sisaGaleri} foto, atau pilih tema yang memuat lebih banyak.`}
                 </p>
               )}
               {isi.foto.galeri.length > 0 && (
@@ -746,7 +771,7 @@ export default function EditorUndangan({
                   pakai={dipakai(id)}
                   onPakai={(nyala) => pakaiBagian(id, nyala)}
                 >
-                  {contoh.includes(id) && (
+                  {contoh.includes(id) && !untukAdmin && (
                     <p className="mb-4 rounded-xl bg-kabut px-4 py-3 text-redup">
                       Di pratinjau masih contoh. Tamu baru melihat bagian ini
                       setelah kamu isi.
@@ -759,19 +784,12 @@ export default function EditorUndangan({
           <Kartu
             sorot="penutup"
             judul="Ucapan penutup"
-            ket="Boleh dikosongkan, nanti memakai kalimat bawaan tema."
+            ket="Pilih salah satu, atau tulis sendiri."
             Ikon={Heart}
           >
-            <textarea
-              rows={3}
-              aria-label="Ucapan penutup"
-              maxLength={MAKS_KATA.penutup}
-              value={isi.susun.penutup ?? ""}
-              onChange={(e) =>
-                ubah("susun", { ...isi.susun, penutup: e.target.value })
-              }
-              placeholder="Contoh: Terima kasih atas doa dan kehadirannya. Sampai jumpa di hari bahagia kami."
-              className={KOLOM}
+            <Penutup
+              nilai={isi.susun.penutup}
+              onUbah={(penutup) => ubah("susun", { ...isi.susun, penutup })}
             />
           </Kartu>
           {onSorot && (

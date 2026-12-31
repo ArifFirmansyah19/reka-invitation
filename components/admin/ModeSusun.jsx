@@ -26,6 +26,7 @@ import {
   rapikanSusun,
   urutanBagian,
 } from "@/lib/susun";
+import Penutup from "@/components/isian/Penutup";
 import { Kolom } from "./Formulir";
 import { KOLOM, gayaTombol } from "./gaya";
 
@@ -364,13 +365,10 @@ export default function ModeSusun({ isi, tema, onUbah, onSorot, onLihat }) {
           buka={buka === "penutup"}
           onBuka={() => bukaKeping("penutup")}
         >
-          <Kata
-            label="Kalimat penutup"
-            id="penutup"
-            baris={3}
-            susun={susun}
-            onKata={kata}
-            placeholder="Kosongkan untuk kalimat bawaan tema"
+          <p className="mb-1.5 font-semibold">Kalimat penutup</p>
+          <Penutup
+            nilai={susun.penutup}
+            onUbah={(kalimat) => kata("penutup", kalimat)}
           />
         </Tetap>
         {menempel.length > 0 && (

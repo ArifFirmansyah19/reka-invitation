@@ -1,5 +1,7 @@
 "use client";
 
+import { daftarSiaran } from "@/lib/siaran";
+import TombolSiaran from "./TombolSiaran";
 import { IKON } from "@/lib/ikon";
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
@@ -425,21 +427,14 @@ export function Buku({ tema, data, slug }) {
 }
 
 export function Siaran({ tema, data }) {
-  if (!data.siaran) return null;
+  if (!daftarSiaran(data.siaran).length) return null;
   return (
     <section className="px-6 py-12 text-center">
       <Judul tema={tema}>Belum bisa datang?</Judul>
       <p className="mx-auto mt-4 max-w-[30ch] text-balance">
         Ikuti acaranya dari rumah lewat siaran langsung.
       </p>
-      <a
-        href={data.siaran}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`mt-6 ${GARIS}`}
-      >
-        Buka siaran
-      </a>
+      <TombolSiaran siaran={data.siaran} className={`mt-6 ${GARIS}`} />
     </section>
   );
 }

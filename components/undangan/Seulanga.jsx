@@ -30,7 +30,7 @@ import GambarTema from "./GambarTema";
 import gaya from "./Rumoh.module.css";
 import TombolBuka from "./TombolBuka";
 import Susun from "./Susun";
-import AyatArab, { pakaiArti } from "./AyatArab";
+import AyatArab, { adaKutipan, pakaiArti } from "./AyatArab";
 import NamaLengkap from "./NamaLengkap";
 
 // Lama adegan masuk lewat pintu rumah, dalam detik
@@ -665,7 +665,7 @@ export default function Seulanga({
           siaran: <Siaran tema={tema} data={data} />,
           busana: <WarnaBusana tema={tema} data={data} />,
           turut: <Undang tema={tema} data={data} />,
-          kutipan: kutipan?.teks && (
+          kutipan: adaKutipan(kutipan) && (
             <blockquote className="px-8 pt-14 pb-16 text-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

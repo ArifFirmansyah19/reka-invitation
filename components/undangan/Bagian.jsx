@@ -1,5 +1,7 @@
 "use client";
 
+import { daftarSiaran } from "@/lib/siaran";
+import TombolSiaran from "./TombolSiaran";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FOKUS, FOKUS_TERANG } from "@/components/landing/gaya";
@@ -9,7 +11,7 @@ import KartuHadiah from "./KartuHadiah";
 import NamaLengkap from "./NamaLengkap";
 import { useJudul } from "./Susun";
 import { kirimUcapan } from "./aksi";
-import AyatArab, { pakaiArti } from "./AyatArab";
+import AyatArab, { adaKutipan, pakaiArti } from "./AyatArab";
 
 export const JARAK = "px-6 py-16";
 export const TOMBOL = `inline-flex min-h-12 cursor-pointer items-center justify-center rounded border-[1.5px] border-current px-5 font-bold ${FOKUS_TERANG}`;
@@ -147,7 +149,7 @@ export const Instagram = ({ nama, className = "" }) =>
 
 export function Kutipan({ tema, data }) {
   const { teks, sumber } = data.kutipan ?? {};
-  if (!teks) return null;
+  if (!adaKutipan(data.kutipan)) return null;
   return (
     <blockquote className={JARAK}>
       <AyatArab k={data.kutipan} warna={tema.aksen} className="px-5" />
@@ -202,21 +204,14 @@ export function Busana({ tema, data }) {
 }
 
 export function Siaran({ tema, data }) {
-  if (!data.siaran) return null;
+  if (!daftarSiaran(data.siaran).length) return null;
   return (
     <section className={JARAK}>
       <Judul tema={tema}>Belum bisa datang?</Judul>
       <p className="mt-3 max-w-[34ch]">
         Ikuti acaranya dari rumah lewat siaran langsung.
       </p>
-      <a
-        href={data.siaran}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`mt-5 ${TOMBOL}`}
-      >
-        Buka siaran
-      </a>
+      <TombolSiaran siaran={data.siaran} className={`mt-5 ${TOMBOL}`} />
     </section>
   );
 }

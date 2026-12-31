@@ -11,7 +11,7 @@ import { potongan } from "./Penuh";
 import { bagianBiasa } from "./Rangkai";
 import Susun from "./Susun";
 import Taman from "./Taman";
-import AyatArab, { pakaiArti } from "./AyatArab";
+import AyatArab, { adaKutipan, pakaiArti } from "./AyatArab";
 
 const TINTA = "var(--w-4f1714,#4F1714)";
 const Gambar = ({ nama, className }) => (
@@ -180,7 +180,7 @@ export default function TamanSari({
         data={data}
         isi={{
           mundur: <HitungMundur tema={tema} data={data} />,
-          kutipan: kutipan?.teks && (
+          kutipan: adaKutipan(kutipan) && (
             <blockquote className="px-8 pt-16 pb-2 text-center">
               <Gambar nama="kijang" className="mx-auto w-24" />
               <AyatArab k={kutipan} warna={tema.aksen} />

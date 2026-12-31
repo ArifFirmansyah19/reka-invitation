@@ -51,6 +51,7 @@ export function FormAksi({
   aksi,
   tombol,
   samping,
+  catatan,
   siapkan,
   onBerhasil,
   children,
@@ -99,6 +100,7 @@ export function FormAksi({
         )}
         <Kabar hasil={hasil} />
       </div>
+      {catatan}
     </form>
   );
 }

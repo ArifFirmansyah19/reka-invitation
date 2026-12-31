@@ -12,7 +12,7 @@ import { Sela } from "./Kayon";
 import { potongan } from "./Penuh";
 import { bagianBiasa } from "./Rangkai";
 import Susun from "./Susun";
-import AyatArab, { pakaiArti } from "./AyatArab";
+import AyatArab, { adaKutipan, pakaiArti } from "./AyatArab";
 
 // Sama dengan letak sampul di Undangan.jsx, supaya sambungannya tidak terlihat
 const KOTAK =
@@ -196,7 +196,7 @@ export default function Regol({
         data={data}
         isi={{
           mundur: <HitungMundur tema={tema} data={data} />,
-          kutipan: kutipan?.teks && (
+          kutipan: adaKutipan(kutipan) && (
             <blockquote className="px-8 pt-18 pb-4 text-center">
               <Sela warna={tema.aksen} />
               <AyatArab k={kutipan} warna={tema.aksen} />

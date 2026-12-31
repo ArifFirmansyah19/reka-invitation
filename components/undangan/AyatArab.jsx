@@ -1,8 +1,11 @@
 // Tulisan Arab di atas artinya. tampil: "keduanya", "arab", atau "teks".
-export const pakaiArti = (k) => !k.arab || k.tampil !== "arab";
+// Salah satunya boleh kosong.
+export const adaKutipan = (k) => Boolean(k?.teks || k?.arab);
+export const pakaiArti = (k) =>
+  Boolean(k.teks) && (!k.arab || k.tampil !== "arab");
 
 export default function AyatArab({ k, warna, className = "" }) {
-  if (!k.arab || k.tampil === "teks") return null;
+  if (!k.arab || (k.tampil === "teks" && k.teks)) return null;
   return (
     <p
       lang="ar"

@@ -30,7 +30,7 @@ import {
   semuaFoto,
 } from "./Sosial";
 import { SatuBagian } from "./Susun";
-import AyatArab, { pakaiArti } from "./AyatArab";
+import AyatArab, { adaKutipan, pakaiArti } from "./AyatArab";
 import NamaLengkap from "./NamaLengkap";
 
 const NADA = {
@@ -612,7 +612,7 @@ export default function Playlist({
         <Pembuka tema={tema} data={data} tamu={tamu} nyala={nyala} />
         {pemutar}
         <DaftarLagu lagu={lagu} aktif={aktif} nyala={nyala} />
-        {kutipan?.teks && <Lirik kutipan={kutipan} />}
+        {adaKutipan(kutipan) && <Lirik kutipan={kutipan} />}
         {isi.map((b, i) =>
           b.langsung ? (
             <div

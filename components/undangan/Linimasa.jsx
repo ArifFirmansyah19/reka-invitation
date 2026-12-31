@@ -28,7 +28,7 @@ import {
   useHati,
 } from "./Sosial";
 import Susun, { useJudul } from "./Susun";
-import AyatArab, { pakaiArti } from "./AyatArab";
+import AyatArab, { adaKutipan, pakaiArti } from "./AyatArab";
 import NamaLengkap from "./NamaLengkap";
 
 const NADA = {
@@ -469,7 +469,7 @@ export default function Linimasa({
               </div>
             </Unggahan>
           )),
-          kutipan: kutipan?.teks && (
+          kutipan: adaKutipan(kutipan) && (
             <Unggahan
               {...unggahan}
               media={

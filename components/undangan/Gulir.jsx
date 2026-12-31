@@ -33,7 +33,7 @@ import {
   useHati,
 } from "./Sosial";
 import Susun, { useJudul } from "./Susun";
-import AyatArab, { pakaiArti } from "./AyatArab";
+import AyatArab, { adaKutipan, pakaiArti } from "./AyatArab";
 import NamaLengkap from "./NamaLengkap";
 
 const NADA = {
@@ -426,7 +426,7 @@ export default function Gulir({
         tema={tema}
         data={data}
         isi={{
-          kutipan: kutipan?.teks && (
+          kutipan: adaKutipan(kutipan) && (
             <Tayangan foto={foto(0)} hati label="Kutipan">
               <blockquote>
                 <AyatArab k={kutipan} />

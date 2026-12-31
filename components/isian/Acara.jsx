@@ -69,7 +69,11 @@ function SatuAcara({
   onTempat,
   onHapus,
 }) {
-  const [beda, setBeda] = useState(Boolean(a.tanggal || a.tempat));
+  // Bawaannya punya hari dan tempat sendiri. Yang jamnya sudah tersimpan tanpa
+  // hari dan tempat berarti memang sama dengan acara pertama.
+  const [beda, setBeda] = useState(
+    Boolean(a.tanggal || a.tempat || a.alamat || !a.mulai),
+  );
   const jenis = JENIS.includes(a.nama) ? a.nama : "";
   return (
     <li className={KOTAK}>
@@ -178,11 +182,7 @@ function SatuAcara({
             </label>
             {beda && (
               <>
-                <Kolom
-                  label="Tanggal"
-                  ket="Kosongkan kalau harinya sama."
-                  className="col-span-2"
-                >
+                <Kolom label="Tanggal" className="col-span-2">
                   <input
                     type="date"
                     value={a.tanggal ?? ""}
@@ -196,6 +196,9 @@ function SatuAcara({
                     onUbah(nama === undefined ? lain : { tempat: nama })
                   }
                 />
+                <p className="col-span-2 -mt-1 text-sm text-redup">
+                  Yang dikosongkan mengikuti acara pertama.
+                </p>
               </>
             )}
           </>

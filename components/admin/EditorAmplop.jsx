@@ -1,8 +1,9 @@
 "use client";
 
+import { CircleCheckBig, TriangleAlert } from "lucide-react";
 import { useContext, useState } from "react";
 import { KOTAK } from "@/components/isian/Kartu";
-import { cariBank } from "@/lib/bank";
+import { cariBank, cekNomor } from "@/lib/bank";
 import { Kolom } from "./Formulir";
 import PilihBank from "./PilihBank";
 import { KOLOM, gayaTombol } from "./gaya";
@@ -55,6 +56,24 @@ function UnggahQris({ a, alamat, onGanti }) {
         {kabar}
       </p>
     </div>
+  );
+}
+
+// Mengingatkan kalau panjang nomornya tidak lazim. Tidak menghalangi menyimpan.
+function CekNomor({ bank, nomor }) {
+  const hasil = cekNomor(bank, nomor);
+  if (!hasil) return null;
+  const Ikon = hasil.salah ? TriangleAlert : hasil.pas ? CircleCheckBig : null;
+  return (
+    <span
+      role="status"
+      className={`flex items-start gap-2 text-sm ${hasil.salah ? "rounded-lg bg-kuning-muda px-3 py-2.5 font-semibold text-kuning-tua" : hasil.pas ? "font-semibold text-hijau-tua" : "text-redup"}`}
+    >
+      {Ikon && (
+        <Ikon aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
+      )}
+      {hasil.teks}
+    </span>
   );
 }
 
@@ -124,6 +143,7 @@ export default function EditorAmplop({ daftar, alamat, onUbah, onTampil }) {
                 }
                 className={KOLOM}
               />
+              <CekNomor bank={a.bank} nomor={a.nomor} />
             </Kolom>
           )}
           <button

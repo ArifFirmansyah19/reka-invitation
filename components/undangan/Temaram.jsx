@@ -1,5 +1,7 @@
 "use client";
 
+import { daftarSiaran } from "@/lib/siaran";
+import TombolSiaran from "./TombolSiaran";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
@@ -20,7 +22,7 @@ import { Temaram as Gambar } from "./SampulPenuh";
 import gaya from "./Temaram.module.css";
 import TombolBuka, { KepadaTamu } from "./TombolBuka";
 import Susun, { useJudul } from "./Susun";
-import AyatArab, { pakaiArti } from "./AyatArab";
+import AyatArab, { adaKutipan, pakaiArti } from "./AyatArab";
 import NamaLengkap from "./NamaLengkap";
 
 // Sampul satu layar. Saat dibuka, tulisannya pergi dan lampunya menyala: foto
@@ -460,20 +462,13 @@ function bagianKecil({ data, booth, titipSuara }) {
         )}
       </section>
     ),
-    siaran: data.siaran && (
+    siaran: daftarSiaran(data.siaran).length > 0 && (
       <section className="px-7">
         <Nama className={kecil}>Belum bisa datang?</Nama>
         <p className="mt-3 max-w-[32ch]">
           Ikuti acaranya dari rumah lewat siaran langsung.
         </p>
-        <a
-          href={data.siaran}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`mt-5 ${TOMBOL}`}
-        >
-          Buka siaran
-        </a>
+        <TombolSiaran siaran={data.siaran} className={`mt-5 ${TOMBOL}`} />
       </section>
     ),
     turut: data.turut?.length > 0 && (
@@ -560,7 +555,7 @@ export default function Temaram({
         tema={tema}
         data={data}
         isi={{
-          kutipan: kutipan?.teks && (
+          kutipan: adaKutipan(kutipan) && (
             <Layar latar={dari(0)} className="justify-center py-24">
               <blockquote>
                 <AyatArab k={kutipan} className="pr-8" />

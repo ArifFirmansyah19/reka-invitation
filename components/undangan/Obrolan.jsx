@@ -1,5 +1,6 @@
 "use client";
 
+import TombolSiaran from "./TombolSiaran";
 import {
   CalendarPlus,
   ChevronDown,
@@ -34,7 +35,7 @@ import {
   ukuranNama,
 } from "./Sosial";
 import Susun, { useJudul } from "./Susun";
-import AyatArab, { pakaiArti } from "./AyatArab";
+import AyatArab, { adaKutipan, pakaiArti } from "./AyatArab";
 import NamaLengkap from "./NamaLengkap";
 
 const NADA = {
@@ -381,7 +382,7 @@ export default function Obrolan({
                 <Balon saya>Ya ampun, lucu banget ceritanya.</Balon>
               </>
             ),
-            kutipan: kutipan?.teks && (
+            kutipan: adaKutipan(kutipan) && (
               <Balon dari="pria" data={data}>
                 <p className="mb-1 flex items-center gap-1.5 text-[15px] text-[color:var(--w-2a1c3d,#2A1C3D)]/75">
                   <Forward aria-hidden="true" size={16} />
@@ -497,14 +498,10 @@ export default function Obrolan({
             siaran: siaran && (
               <Balon dari="wanita" data={data}>
                 <p>Yang belum bisa datang, nonton dari rumah saja.</p>
-                <a
-                  href={data.siaran}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <TombolSiaran
+                  siaran={data.siaran}
                   className={`mt-3 mb-1 ${UNGU}`}
-                >
-                  Buka siaran
-                </a>
+                />
               </Balon>
             ),
             booth: ajakFoto && (

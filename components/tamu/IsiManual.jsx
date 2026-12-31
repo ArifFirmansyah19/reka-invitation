@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { Jendela } from "@/components/admin/Formulir";
 import { KOLOM, gayaTombol } from "@/components/admin/gaya";
 import { rapikanNomor } from "@/lib/excel";
+import DariKontak from "./DariKontak";
 import { tambahTamu, ubahTamu } from "./aksi";
 
 const kosong = () => ({ id: crypto.randomUUID(), nama: "", nomor: "" });
@@ -73,8 +74,41 @@ export default function IsiManual({
   );
   const [galat, setGalat] = useState("");
   const [proses, mulai] = useTransition();
+  const terisi = baris.filter((b) => b.nama.trim() || b.nomor.trim()).length;
   const ubah = (id, isi) =>
     setBaris((lama) => lama.map((b) => (b.id === id ? { ...b, ...isi } : b)));
+
+  const [kabar, setKabar] = useState("");
+  // Kontak yang dipilih masuk ke baris di bawah, tinggal diperiksa namanya
+  const masukkan = (kontak) => {
+    setGalat("");
+    const isian = baris.filter((b) => b.nama.trim() || b.nomor.trim());
+    const ada = new Set(isian.map((b) => lengkapkan(tanpaAwalan(b.nomor))));
+    const baru = kontak.filter(
+      (k) => k.nomor && !ada.has(k.nomor) && ada.add(k.nomor),
+    );
+    const tanpaNomor = kontak.filter((k) => !k.nomor).length;
+    const kembar = kontak.length - tanpaNomor - baru.length;
+    const hasil = [
+      ...isian,
+      ...baru.map((k) => ({
+        ...kosong(),
+        nama: k.nama,
+        nomor: k.nomor.startsWith("62") ? k.nomor.slice(2) : `+${k.nomor}`,
+      })),
+    ];
+    setBaris(hasil.length ? hasil : [kosong()]);
+    setKabar(
+      [
+        `${baru.length} kontak masuk.`,
+        baru.length > 0 && "Periksa namanya, karena tampil di undangan.",
+        tanpaNomor > 0 && `${tanpaNomor} dilewati karena nomornya tidak ada.`,
+        kembar > 0 && `${kembar} dilewati karena nomornya sama.`,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+  };
 
   const simpan = (e) => {
     e.preventDefault();
@@ -112,6 +146,13 @@ export default function IsiManual({
 
   return (
     <Jendela judul={tamu ? "Ubah tamu" : "Isi manual"} onTutup={onTutup}>
+      {!tamu && <DariKontak onPakai={masukkan} />}
+      <p
+        role="status"
+        className="mb-4 rounded-xl bg-hijau-muda px-4 py-3 font-semibold text-hijau-tua empty:hidden lg:rounded"
+      >
+        {kabar}
+      </p>
       <p className="mb-4 text-redup">
         Nama tampil di undangan persis seperti yang ditulis. Angka 62 sudah ada,
         jadi nomornya langsung mulai dari 8.
@@ -165,13 +206,19 @@ export default function IsiManual({
         <p role="alert" className="mt-4 font-semibold text-ceri empty:hidden">
           {galat}
         </p>
-        <button
-          type="submit"
-          disabled={proses}
-          className={`mt-4 max-sm:w-full ${gayaTombol("utama")}`}
-        >
-          {proses ? "Menyimpan" : "Simpan"}
-        </button>
+        <div className="sticky bottom-0 -mx-5 mt-4 -mb-5 border-t border-garis bg-white px-5 py-3 md:-mx-7 md:-mb-7 md:px-7">
+          <button
+            type="submit"
+            disabled={proses}
+            className={`max-sm:w-full ${gayaTombol("utama")}`}
+          >
+            {proses
+              ? "Menyimpan"
+              : terisi > 1
+                ? `Simpan ${terisi} tamu`
+                : "Simpan"}
+          </button>
+        </div>
       </form>
     </Jendela>
   );

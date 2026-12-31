@@ -195,7 +195,6 @@ export default function IsiFormulir({
             undangan={undangan}
             tema={tema}
             lagu={lagu}
-            batasFoto={16}
             alamatFoto={alamatFoto}
             untukAdmin
             aksi={async (lama, isi) => {

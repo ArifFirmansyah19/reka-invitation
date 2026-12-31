@@ -8,7 +8,7 @@ import NamaLengkap from "./NamaLengkap";
 import { Instagram, Sapaan, tautanKalender, useSisaWaktu } from "./Bagian";
 import { bagianBiasa } from "./Rangkai";
 import Susun from "./Susun";
-import AyatArab, { pakaiArti } from "./AyatArab";
+import AyatArab, { adaKutipan, pakaiArti } from "./AyatArab";
 
 // Satu kuntum melati dan benangnya, diulang ke bawah menjadi untaian
 const MELATI = `url("data:image/svg+xml,${encodeURIComponent(
@@ -205,7 +205,7 @@ export default function Penuh({
               isi && <div className="[&_section]:pl-15">{isi}</div>,
             ]),
           ),
-          kutipan: kutipan?.teks && (
+          kutipan: adaKutipan(kutipan) && (
             <Layar tema={tema} foto={pilih([50, 100, 135], galeri[0])} atas>
               <blockquote>
                 <AyatArab k={kutipan} warna={tema.aksen} className="pr-8" />

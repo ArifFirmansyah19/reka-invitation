@@ -15,6 +15,7 @@ import {
   rapikanIsi,
   teks,
 } from "@/lib/isian";
+import { batasFotoTema } from "@/lib/batasFoto";
 import { ambilKatalog } from "@/lib/katalog";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { NAMA_KOSONG, tanpaPengganti } from "@/lib/kosong";
@@ -60,7 +61,13 @@ export async function simpanFormulir(_, isi) {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     return { galat: "Emailnya belum benar." };
   isi.set("slug", "baru");
-  const { baris, galat } = bacaUndangan(isi, BATAS_FOTO);
+  // Yang disimpan dulu boleh kelebihan foto, dirapikan sebelum dikirim
+  const { baris, galat } = bacaUndangan(
+    isi,
+    kirim
+      ? batasFotoTema(await ambilKatalog(), teks(isi, "tema_id"))
+      : BATAS_FOTO,
+  );
   if (galat) return { galat };
   const u = tanpaPengganti(baris);
   const nama = teks(isi, "nama", 80);

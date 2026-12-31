@@ -413,7 +413,8 @@ export default function WaBlast({
         </h2>
         {daftar.length === 0 ? (
           <Kosong>
-            Belum ada tamu. Unggah Excel, atau isi manual kalau cuma beberapa.
+            Belum ada tamu. Unggah Excel, atau tekan Isi manual untuk memilih
+            dari kontak HP.
           </Kosong>
         ) : (
           <>

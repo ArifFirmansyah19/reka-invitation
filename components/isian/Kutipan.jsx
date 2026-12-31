@@ -1,9 +1,8 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, Plus, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Kolom } from "@/components/admin/Formulir";
-import { KOLOM } from "@/components/admin/gaya";
+import { KOLOM, gayaTombol } from "@/components/admin/gaya";
 import { FOKUS, pilihan } from "@/components/landing/gaya";
 import { AGAMA } from "@/lib/kutipan";
 
@@ -53,6 +52,115 @@ function PilihTampil({ nilai, onPilih }) {
   );
 }
 
+const BAGIAN = {
+  arab: {
+    nama: "Tulisan Arab",
+    maks: 700,
+    baris: 3,
+    lain: { dir: "rtl", lang: "ar", placeholder: "اكتب هنا" },
+    gaya: "font-[family-name:var(--font-arab)] text-[23px] leading-[1.9]!",
+  },
+  teks: {
+    nama: "Isi kutipan",
+    maks: 400,
+    baris: 4,
+    lain: {
+      placeholder:
+        "Contoh: Dari sekian banyak jalan, kami dipertemukan di jalan yang sama.",
+    },
+  },
+  sumber: {
+    nama: "Sumber",
+    maks: 80,
+    lain: { placeholder: "Contoh: QS. Ar-Rum: 21" },
+  },
+};
+
+// Tiga bagian yang masing-masing boleh dibuang. Yang dibuang tidak tampil di
+// undangan, dan bisa ditambahkan lagi.
+function TulisSendiri({ isi, onUbah }) {
+  const [pakai, setPakai] = useState(() => {
+    const ada = Object.keys(BAGIAN).filter(
+      (id) =>
+        isi[id] &&
+        !(id === "arab" && isi.tampil === "teks") &&
+        !(id === "teks" && isi.tampil === "arab"),
+    );
+    return ada.length ? ada : Object.keys(BAGIAN);
+  });
+  const simpan = (baru, dipakai = pakai) =>
+    onUbah({
+      ...Object.fromEntries(
+        Object.keys(BAGIAN).map((id) => [
+          id,
+          dipakai.includes(id) ? (baru[id] ?? isi[id]) || "" : "",
+        ]),
+      ),
+      tampil: "keduanya",
+    });
+  const atur = (dipakai) => {
+    setPakai(dipakai);
+    simpan({}, dipakai);
+  };
+  // Sumber saja tidak berarti apa-apa, jadi satu tulisan harus tersisa
+  const tulisan = pakai.filter((id) => id !== "sumber");
+  return (
+    <div className="mt-5 grid gap-5">
+      {Object.entries(BAGIAN).map(([id, b]) => {
+        if (!pakai.includes(id)) return null;
+        const Isi = b.baris ? "textarea" : "input";
+        const bisaHapus = id === "sumber" || tulisan.length > 1;
+        return (
+          <div key={id}>
+            <div className="mb-1.5 flex min-h-9 items-center justify-between gap-3">
+              <label htmlFor={`kutipan-${id}`} className="font-semibold">
+                {b.nama}
+              </label>
+              {bisaHapus && (
+                <button
+                  type="button"
+                  onClick={() => atur(pakai.filter((x) => x !== id))}
+                  aria-label={`Hapus ${b.nama}`}
+                  className={`inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full px-2.5 text-sm font-semibold text-redup hover:bg-kabut hover:text-tinta ${FOKUS}`}
+                >
+                  <X aria-hidden="true" size={16} />
+                  Hapus
+                </button>
+              )}
+            </div>
+            <Isi
+              id={`kutipan-${id}`}
+              rows={b.baris}
+              maxLength={b.maks}
+              value={isi[id] ?? ""}
+              onChange={(e) => simpan({ [id]: e.target.value })}
+              className={`${b.gaya ?? ""} ${KOLOM}`}
+              {...b.lain}
+            />
+          </div>
+        );
+      })}
+      {pakai.length < 3 && (
+        <div className="flex flex-wrap gap-2.5">
+          {Object.entries(BAGIAN)
+            .filter(([id]) => !pakai.includes(id))
+            .map(([id, b]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => atur([...pakai, id])}
+                className={gayaTombol("garis")}
+              >
+                <Plus aria-hidden="true" size={18} />
+                {b.nama}
+              </button>
+            ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Kutipan({ isi, onUbah }) {
   const [daftar, setDaftar] = useState(null);
   const [jenis, setJenis] = useState("");
@@ -67,7 +175,8 @@ export default function Kutipan({ isi, onUbah }) {
   const agama = AGAMA.filter((a) => daftar?.some((k) => k.agama === a));
   const buka =
     jenis ||
-    (terpilih?.agama ?? (isi.teks || !agama.length ? SENDIRI : agama[0]));
+    (terpilih?.agama ??
+      (isi.teks || isi.arab || !agama.length ? SENDIRI : agama[0]));
   const tampil = Object.hasOwn(TAMPIL, isi.tampil ?? "")
     ? isi.tampil
     : "keduanya";
@@ -93,42 +202,11 @@ export default function Kutipan({ isi, onUbah }) {
           </button>
         ))}
       </div>
-      {(buka === SENDIRI ? isi.arab : berarab) && (
+      {buka !== SENDIRI && berarab && (
         <PilihTampil nilai={tampil} onPilih={pilihTampil} />
       )}
       {buka === SENDIRI ? (
-        <div className="mt-5 grid gap-4">
-          <Kolom label="Isi kutipan">
-            <textarea
-              rows={4}
-              maxLength={400}
-              value={isi.teks ?? ""}
-              onChange={(e) => onUbah({ ...isi, teks: e.target.value })}
-              placeholder="Contoh: Dari sekian banyak jalan, kami dipertemukan di jalan yang sama."
-              className={KOLOM}
-            />
-          </Kolom>
-          <Kolom label="Tulisan Arab" ket="Boleh dikosongkan.">
-            <textarea
-              rows={3}
-              maxLength={700}
-              dir="rtl"
-              lang="ar"
-              value={isi.arab ?? ""}
-              onChange={(e) => onUbah({ ...isi, arab: e.target.value })}
-              className={`font-[family-name:var(--font-arab)] text-[23px] leading-[1.9]! ${KOLOM}`}
-            />
-          </Kolom>
-          <Kolom label="Sumber">
-            <input
-              maxLength={80}
-              value={isi.sumber ?? ""}
-              onChange={(e) => onUbah({ ...isi, sumber: e.target.value })}
-              placeholder="Contoh: QS. Ar-Rum: 21"
-              className={KOLOM}
-            />
-          </Kolom>
-        </div>
+        <TulisSendiri isi={isi} onUbah={onUbah} />
       ) : (
         <ul className="mt-5 grid gap-3">
           {daftar

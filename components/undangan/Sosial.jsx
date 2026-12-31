@@ -1,5 +1,7 @@
 "use client";
 
+import { daftarSiaran } from "@/lib/siaran";
+import TombolSiaran from "./TombolSiaran";
 import { Send } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
@@ -271,7 +273,7 @@ export function bagianTambahan({ data, booth, nada }) {
         </>
       ),
     },
-    data.siaran && {
+    daftarSiaran(data.siaran).length > 0 && {
       id: "siaran",
       judul: "Belum bisa datang?",
       isi: (
@@ -279,14 +281,7 @@ export function bagianTambahan({ data, booth, nada }) {
           <p className="max-w-[34ch]">
             Ikuti acaranya dari rumah lewat siaran langsung.
           </p>
-          <a
-            href={data.siaran}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={tombol}
-          >
-            Buka siaran
-          </a>
+          <TombolSiaran siaran={data.siaran} className={tombol} />
         </>
       ),
     },

@@ -9,7 +9,7 @@ import { HitungMundur, Instagram } from "./Bagian";
 import { UntaianMelati, potongan } from "./Penuh";
 import { bagianBiasa } from "./Rangkai";
 import Susun from "./Susun";
-import AyatArab, { pakaiArti } from "./AyatArab";
+import AyatArab, { adaKutipan, pakaiArti } from "./AyatArab";
 
 const ASET = "/tema/kayon";
 const Gambar = ({ nama, ...sisa }) => (
@@ -249,7 +249,7 @@ export default function Kayon({
         data={data}
         isi={{
           mundur: <HitungMundur tema={tema} data={data} />,
-          kutipan: kutipan?.teks && (
+          kutipan: adaKutipan(kutipan) && (
             <blockquote className="px-8 pt-18 pb-4 text-center">
               <Sela warna={tema.aksen} />
               <AyatArab k={kutipan} warna={tema.aksen} />

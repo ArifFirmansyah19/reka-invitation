@@ -25,7 +25,7 @@ import {
   semuaFoto,
 } from "./Sosial";
 import { SatuBagian } from "./Susun";
-import AyatArab, { pakaiArti } from "./AyatArab";
+import AyatArab, { adaKutipan, pakaiArti } from "./AyatArab";
 import NamaLengkap from "./NamaLengkap";
 
 const NADA = {
@@ -446,7 +446,7 @@ export default function Tayang({
                 "kursimu sudah kami siapkan. Tonton dulu ceritanya, lalu datang langsung ke lokasi."}
             </span>
           </p>
-          {kutipan?.teks && (
+          {adaKutipan(kutipan) && (
             <blockquote
               data-bagian="kutipan"
               className="mt-4 border-t border-[color:var(--w-12183a,#12183A)]/20 pt-4"
