@@ -20,6 +20,7 @@ import {
   lupaSandi,
   masuk,
   masukPenyedia,
+  pakaiAkunLain,
   periksaKode,
 } from "./aksi";
 
@@ -31,6 +32,7 @@ const PESAN = {
     "Masuk dengan Google belum berhasil. Coba lagi, atau pakai email.",
   "google-batal":
     "Masuk dengan Google dibatalkan. Coba lagi, atau pakai email.",
+  "google-habis": "Waktunya sudah habis. Masuk dengan Google sekali lagi, ya.",
   nonaktif: "Akun ini belum bisa dibuka. Hubungi admin.",
   "email-sah": "Emailmu sudah dikonfirmasi. Silakan masuk.",
   "akun-jadi": "Akunmu sudah jadi. Silakan masuk.",
@@ -516,7 +518,8 @@ export function FormLupa({ pesan, bantuan }) {
 }
 
 // Satu langkah setelah masuk pertama kali, misalnya lewat Google
-export function FormNomor({ lanjut, nama }) {
+// baru: akunnya belum dibuat, menunggu nomor ini
+export function FormNomor({ lanjut, nama, email, baru = false }) {
   const [hasil, kirim] = useActionState(lengkapiNomor, {});
   const depan = nama?.trim().split(" ")[0] ?? "";
   const sapa = depan && depan[0].toUpperCase() + depan.slice(1);
@@ -525,13 +528,31 @@ export function FormNomor({ lanjut, nama }) {
       warna="hijau"
       longgar
       judul={sapa ? `Halo, ${sapa}!` : "Satu langkah lagi."}
-      ket="Tulis nomor WhatsApp kamu, supaya admin mudah membantu. Cukup sekali ini."
+      ket={
+        baru
+          ? "Tulis nomor WhatsApp untuk menyelesaikan pendaftaran. Akunmu baru dibuat setelah ini."
+          : "Tulis nomor WhatsApp kamu, supaya admin mudah membantu. Cukup sekali ini."
+      }
     >
       <form action={kirim} className="flex flex-col gap-4 pendek:gap-3">
         <input type="hidden" name="lanjut" value={lanjut} />
         <KolomWa defaultValue={hasil.nilai?.whatsapp} />
         {hasil.galat && <Kotak galat>{hasil.galat}</Kotak>}
-        <Tombol menunggu="Menyimpan">Simpan dan lanjut</Tombol>
+        <Tombol menunggu="Menyimpan">
+          {baru ? "Buat akun" : "Simpan dan lanjut"}
+        </Tombol>
+      </form>
+      <form
+        action={pakaiAkunLain}
+        className="mt-3 text-center text-pretty text-redup"
+      >
+        Memakai <span className="wrap-anywhere">{email}</span>.{" "}
+        <button
+          type="submit"
+          className={`-my-2 cursor-pointer py-2 ${TAUTAN_TEKS} ${FOKUS}`}
+        >
+          Pakai akun lain
+        </button>
       </form>
     </Halaman>
   );

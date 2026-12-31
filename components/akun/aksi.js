@@ -4,10 +4,11 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { amanLanjut, berandaPeran, perluNomor, wajibMasuk } from "@/lib/akun";
-import { alamatGoogle, googleLangsung } from "@/lib/google";
+import { alamatGoogle, ambilCalon, googleLangsung } from "@/lib/google";
 import { WA_SALAH, nomorWa } from "@/lib/isian";
 import {
   COOKIE_AKSES,
+  COOKIE_CALON,
   COOKIE_KODE,
   COOKIE_PULIH,
   SITUS,
@@ -16,6 +17,7 @@ import {
   buatPkce,
   db,
   fungsi,
+  hapusSesi,
   panggil,
   penyediaAktif,
   mulaiSesi,
@@ -257,12 +259,51 @@ async function simpanNomor(isi) {
     : { galat: GALAT_NOMOR[data] ?? "Belum tersimpan. Coba lagi." };
 }
 
+// Akun Google baru dibuat sekaligus dengan nomornya
+async function daftarGoogle(cookie, calon, isi) {
+  const nomor = nomorWa(teks(isi, "whatsapp", 30));
+  if (!nomor) return WA_SALAH;
+  const { sesi, kode } = await fungsi("akun-google", {
+    tindakan: "buat",
+    pengenal: calon.pengenal,
+    nonce: calon.nonce,
+    nomor,
+  });
+  if (sesi) {
+    mulaiSesi(cookie, sesi);
+    return {};
+  }
+  // Akunnya keburu dibuat dari perangkat lain, atau waktunya habis
+  if (["habis", "salah", "ada"].includes(kode)) {
+    cookie.delete(COOKIE_CALON);
+    redirect("/login?pesan=google-habis");
+  }
+  return { galat: GALAT_NOMOR[kode] ?? "Belum tersimpan. Coba lagi." };
+}
+
 // Setelah masuk pertama kali, misalnya lewat Google
 export async function lengkapiNomor(_, isi) {
+  const cookie = await cookies();
+  const calon = ambilCalon(cookie);
+  if (calon) {
+    const { galat } = await daftarGoogle(cookie, calon, isi);
+    if (galat) return { galat, nilai: { whatsapp: teks(isi, "whatsapp", 30) } };
+    redirect(amanLanjut(isi.get("lanjut")) || "/user");
+  }
   const { peran } = await wajibMasuk("/user");
   const { galat } = await simpanNomor(isi);
   if (galat) return { galat, nilai: { whatsapp: teks(isi, "whatsapp", 30) } };
   redirect(amanLanjut(isi.get("lanjut")) || berandaPeran(peran));
+}
+
+// Salah pilih akun Google: kembali ke halaman masuk
+export async function pakaiAkunLain() {
+  const cookie = await cookies();
+  const token = cookie.get(COOKIE_AKSES)?.value;
+  if (token) await panggil("/logout?scope=local", { token });
+  cookie.delete(COOKIE_CALON);
+  hapusSesi(cookie);
+  redirect("/login");
 }
 
 export async function ubahNomor(_, isi) {
