@@ -83,11 +83,7 @@ export const MENU = [
 
 const BERANDA = ["/admin", "/user", "/"];
 export const aktif = (jalur, href) =>
-  BERANDA.includes(href)
-    ? jalur === href ||
-      // Mengatur satu undangan masih bagian dari menu Undangan
-      (href === "/user" && jalur.startsWith("/user/undangan/"))
-    : jalur.startsWith(href);
+  BERANDA.includes(href) ? jalur === href : jalur.startsWith(href);
 
 // anak: submenu di dalam satu menu
 export const ratakan = (isi) => isi.flatMap((m) => [m, ...(m.anak ?? [])]);
@@ -151,9 +147,16 @@ const MENU_PENGGUNA = [
     isi: [
       {
         href: "/user",
+        nama: "Dashboard",
+        ket: "Halaman utama",
+        Ikon: LayoutDashboard,
+      },
+      {
+        // Hanya membuka submenunya, tidak punya halaman sendiri
+        href: "/user/undangan",
+        grup: true,
         nama: "Undangan",
-        judul: "Undangan saya",
-        ket: "Semua undanganmu",
+        ket: "Tema, draf, dan yang aktif",
         Ikon: MailOpen,
         anak: [
           {

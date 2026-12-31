@@ -102,8 +102,10 @@ export default function MenuSamping({
       warna: WARNA[i % WARNA.length],
       // Saat mencari, isi submenu tampil langsung
       isi: kata
-        ? ratakan(k.isi).filter((m) =>
-            `${m.nama} ${m.ket ?? ""}`.toLowerCase().includes(kata),
+        ? ratakan(k.isi).filter(
+            (m) =>
+              !m.grup &&
+              `${m.nama} ${m.ket ?? ""}`.toLowerCase().includes(kata),
           )
         : k.isi,
     }))

@@ -59,18 +59,19 @@ const Merek = ({ href }) => (
 );
 
 function ButirSamping({
-  m: { href, nama, Ikon },
+  m: { href, nama, Ikon, grup },
   jalur,
   className = "",
   kini = aktif(jalur, href),
   onClick,
   children,
 }) {
+  const Bungkus = grup ? "button" : Link;
   return (
-    <Link
-      href={href}
+    <Bungkus
+      {...(grup ? { type: "button" } : { href })}
       onClick={onClick}
-      aria-current={kini ? "page" : undefined}
+      aria-current={kini && !grup ? "page" : undefined}
       className={`flex min-h-10 items-center gap-3 rounded px-3 font-semibold ${FOKUS} ${
         kini ? "bg-ceri text-white" : "text-tinta hover:bg-kabut"
       } ${className}`}
@@ -78,18 +79,18 @@ function ButirSamping({
       <Ikon aria-hidden="true" size={19} strokeWidth={2} />
       {nama}
       {children}
-    </Link>
+    </Bungkus>
   );
 }
 
 // Menu yang punya submenu. Namanya membuka halaman dan submenunya, panahnya
-// hanya submenunya.
+// hanya submenunya. Yang berupa grup tidak punya halaman sendiri.
 function Cabang({ m, jalur }) {
   const [buka, setBuka] = useSubmenu(m, jalur);
   const id = useId();
-  const disini = aktif(jalur, m.href);
+  const disini = m.grup || aktif(jalur, m.href);
   // Saat tertutup, barisnya ditandai kalau halamannya ada di dalamnya
-  const kini = disini || (!buka && didalam(jalur, m));
+  const kini = aktif(jalur, m.href) || (!buka && didalam(jalur, m));
   return (
     <>
       <div className="relative">
@@ -97,7 +98,7 @@ function Cabang({ m, jalur }) {
           m={m}
           jalur={jalur}
           kini={kini}
-          className="pr-11"
+          className="w-full cursor-pointer pr-11"
           onClick={() => setBuka(disini ? !buka : true)}
         />
         <button
