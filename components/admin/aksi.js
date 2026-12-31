@@ -950,6 +950,7 @@ const TINDAKAN_PESANAN = {
   dikerjakan: "Pesanan ditandai sedang dikerjakan.",
   selesai: "Pesanan ditandai selesai.",
   batal: "Pesanan dibatalkan.",
+  buka: "Pesanan dibuka lagi.",
 };
 
 export async function aturPesanan(_, isi) {
@@ -984,7 +985,9 @@ export async function aturPesanan(_, isi) {
     return berhasil(hasil) ? selesai("Revisi dicatat.") : GAGAL;
   }
   if (!Object.hasOwn(TINDAKAN_PESANAN, tindakan)) return GAGAL;
-  if (!berhasil(await ubah("pesanan", id, { status: tindakan }))) return GAGAL;
+  // Pesanan batal yang belum dibayar kembali ke tahap bayar
+  const status = tindakan === "buka" ? "menunggu_bayar" : tindakan;
+  if (!berhasil(await ubah("pesanan", id, { status }))) return GAGAL;
   if (tindakan === "batal")
     await dbAdmin(`undangan?pesanan_id=eq.${id}`, {
       metode: "PATCH",

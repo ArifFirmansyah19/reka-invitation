@@ -36,7 +36,7 @@ function Barang({ u, tema, alamatFoto }) {
         )}
         {ditolak && (
           <p className="mt-1 font-semibold text-ceri">
-            Bukti bayarnya ditolak. Kirim lagi, ya.
+            Bukti bayarnya ditolak.
           </p>
         )}
         <div className="mt-auto flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-3">
@@ -47,7 +47,7 @@ function Barang({ u, tema, alamatFoto }) {
             href={`/user/undangan/${u.id}/bayar`}
             className={`max-sm:px-4! ${gayaTombol("utama")}`}
           >
-            {ditolak ? "Kirim ulang bukti" : "Checkout"}
+            {ditolak ? "Lihat pilihannya" : "Checkout"}
           </Link>
         </div>
       </div>

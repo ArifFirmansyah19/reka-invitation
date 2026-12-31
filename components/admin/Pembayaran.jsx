@@ -14,6 +14,7 @@ import { Kepala, Kosong, Status } from "./Bagian";
 import KirimInvoice from "./KirimInvoice";
 import { FormAksi, Jendela, Kolom, TombolAksi } from "./Formulir";
 import PilihBank from "./PilihBank";
+import TolakBukti from "./TolakBukti";
 import TombolIkon from "./TombolIkon";
 import TombolTambah from "./TombolTambah";
 import { aturRekening, prosesBukti, simpanRekening } from "./aksi";
@@ -101,47 +102,29 @@ function Bukti({ b }) {
           )}
         </div>
         <div className="mt-3 flex flex-wrap items-start gap-3">
-          {tolak ? (
-            <FormAksi
-              aksi={(lama, isi) => {
-                isi.set("id", b.id);
-                isi.set("tindakan", "tolak");
-                return prosesBukti(lama, isi);
-              }}
-              tombol="Tolak bukti"
-              className="w-full"
-            >
-              <Kolom
-                label="Alasan ditolak"
-                ket="Dibaca pelanggan di halaman bayarnya."
-              >
-                <input
-                  name="alasan"
-                  required
-                  maxLength={300}
-                  placeholder="Misalnya: uangnya belum masuk, atau fotonya buram"
-                  className={KOLOM}
-                />
-              </Kolom>
-            </FormAksi>
-          ) : (
-            <TombolAksi
-              aksi={prosesBukti}
-              data={{ id: b.id, tindakan: "terima" }}
-              gaya="utama"
-              yakin={`Pastikan ${rupiah(b.jumlah)} sudah benar-benar masuk ke ${b.tujuan}. Pelanggan langsung dikabari. Tandai lunas?`}
-            >
-              Uangnya sudah masuk
-            </TombolAksi>
-          )}
+          <TombolAksi
+            aksi={prosesBukti}
+            data={{ id: b.id, tindakan: "terima" }}
+            gaya="utama"
+            yakin={`Pastikan ${rupiah(b.jumlah)} sudah benar-benar masuk ke ${b.tujuan}. Pelanggan langsung dikabari. Tandai lunas?`}
+          >
+            Uangnya sudah masuk
+          </TombolAksi>
           <button
             type="button"
-            onClick={() => setTolak(!tolak)}
-            className={gayaTombol(tolak ? "teks" : "garis")}
+            onClick={() => setTolak(true)}
+            className={gayaTombol("garis")}
           >
-            {tolak ? "Tidak jadi menolak" : "Tolak"}
+            Tolak
           </button>
         </div>
+        {tolak && (
+          <TolakBukti
+            b={b}
+            pasangan={pasangan(b)}
+            onTutup={() => setTolak(false)}
+          />
+        )}
       </div>
     </li>
   );

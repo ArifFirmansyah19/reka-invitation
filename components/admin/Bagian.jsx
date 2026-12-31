@@ -28,6 +28,7 @@ export const STATUS = {
   dicek: { nama: "Bukti dicek", kelas: KUNING },
   diterima: { nama: "Diterima", kelas: HIJAU },
   ditolak: { nama: "Ditolak", kelas: MERAH },
+  bukti_ditolak: { nama: "Bukti ditolak", kelas: MERAH },
   terkirim: { nama: "Sudah dikirim", kelas: HIJAU },
   belum_kirim: { nama: "Belum dikirim", kelas: KUNING },
   // Izin menampilkan foto di Instagram Reka

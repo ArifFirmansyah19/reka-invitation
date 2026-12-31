@@ -61,7 +61,7 @@ function Pesanan({ u, tema, alamatFoto }) {
               href={`/user/undangan/${u.id}/bayar`}
               className={gayaTombol("utama")}
             >
-              {keadaan === "ditolak" ? "Kirim ulang bukti" : "Bayar"}
+              {keadaan === "ditolak" ? "Lihat pilihannya" : "Bayar"}
             </Link>
           )}
           {keadaan !== "batal" && (

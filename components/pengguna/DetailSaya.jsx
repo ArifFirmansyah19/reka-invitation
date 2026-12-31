@@ -147,7 +147,7 @@ export default function DetailSaya({
         <h1 className="text-[28px] leading-tight font-bold tracking-[-0.03em] md:text-4xl">
           {u.pasangan}
         </h1>
-        <Status id={statusSaya(u.keadaan, lunas)} />
+        <Status id={statusSaya(u.keadaan, lunas, { batal, bukti })} />
       </div>
       <p className="mt-2 mb-5 text-redup">
         {uraiTanggal(u.tanggal_acara).panjang},{" "}
@@ -179,6 +179,25 @@ export default function DetailSaya({
       </div>
       <div className="mb-10">
         <Panduan u={u} />
+        {batal && (
+          <section className="rounded-3xl bg-white p-5 lg:rounded-lg lg:border lg:border-garis lg:p-7">
+            <h2 className="text-2xl leading-tight font-bold tracking-[-0.03em]">
+              Pesanan ini dibatalkan
+            </h2>
+            <p className="mt-1.5 max-w-[56ch] text-pretty text-redup">
+              Berubah pikiran? Minta admin membukanya lagi. Isi undanganmu masih
+              tersimpan.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3 max-sm:*:w-full">
+              <Link href="/user/chat" className={gayaTombol("utama")}>
+                Chat admin
+              </Link>
+              <Link href="/user/buat" className={gayaTombol("garis")}>
+                Buat undangan baru
+              </Link>
+            </div>
+          </section>
+        )}
       </div>
       {punya.length > 0 && <SiapHariH id={u.id} d={tambahan} punya={punya} />}
       {!batal && !izinDijawab && <IzinInstagram id={u.id} />}
@@ -337,7 +356,15 @@ export default function DetailSaya({
               <dd>
                 <Status
                   id={
-                    lunas ? "lunas" : bukti === "menunggu" ? "dicek" : "belum"
+                    lunas
+                      ? "lunas"
+                      : batal
+                        ? "batal"
+                        : bukti === "menunggu"
+                          ? "dicek"
+                          : bukti === "ditolak"
+                            ? "bukti_ditolak"
+                            : "belum"
                   }
                 />
               </dd>

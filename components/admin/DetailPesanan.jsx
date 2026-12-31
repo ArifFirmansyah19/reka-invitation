@@ -220,7 +220,10 @@ export default function DetailPesanan({ p, pemilik }) {
               {p.status !== "dikerjakan" && (
                 <TombolAksi
                   aksi={aturPesanan}
-                  data={{ id: p.id, tindakan: "dikerjakan" }}
+                  data={{
+                    id: p.id,
+                    tindakan: jalan || lunas ? "dikerjakan" : "buka",
+                  }}
                 >
                   {jalan ? "Tandai dikerjakan" : "Buka lagi pesanan ini"}
                 </TombolAksi>

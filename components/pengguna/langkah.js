@@ -36,9 +36,9 @@ export function langkah(u) {
       };
     if (u.bayar === "ditolak")
       return {
-        ket: "Bukti bayar ditolak. Kirim lagi, ya.",
+        ket: "Bukti bayarmu ditolak. Lihat alasannya, ya.",
         href: `${atur}/bayar`,
-        tombol: "Kirim ulang bukti",
+        tombol: "Lihat pilihannya",
         penting: true,
       };
     return admin || u.keadaan === "menunggu"
@@ -113,8 +113,12 @@ export function langkah(u) {
 }
 
 // Bagi pemiliknya, undangan yang siap tapi belum dibayar ya "belum lunas"
-export const statusSaya = (keadaan, lunas) =>
-  keadaan === "menunggu" && !lunas ? "belum" : keadaan;
+export const statusSaya = (keadaan, lunas, { batal, bukti } = {}) => {
+  if (batal) return "batal";
+  if (!lunas && bukti === "ditolak") return "bukti_ditolak";
+  if (!lunas && bukti === "menunggu") return "dicek";
+  return keadaan === "menunggu" && !lunas ? "belum" : keadaan;
+};
 
 // Keadaan pembayaran satu pesanan, untuk Keranjang dan Riwayat pemesanan
 export const keadaanBayar = (u) =>
@@ -195,6 +199,7 @@ export function jejak(u, di) {
     nama,
     selesai: nama.map((n) => Boolean(beres[n])),
     kini: nama.indexOf(di),
+    ditolak: !lunas && di === "Bayar" && u.pembayaran[0]?.status === "ditolak",
   };
 }
 
@@ -249,10 +254,10 @@ export function panduan(u) {
     });
   if (!lunas && bukti === "ditolak")
     return hasil("Bayar", {
-      judul: "Kirim ulang bukti bayar",
-      ket: `Bukti sebelumnya ditolak. ${u.pembayaran[0].alasan ?? ""}`.trim(),
+      judul: "Bukti bayarmu ditolak",
+      ket: `${u.pembayaran[0].alasan ?? ""} Kamu bisa kirim bukti lagi, bayar ulang, atau batalkan.`.trim(),
       href: `${alamat}/bayar`,
-      tombol: "Kirim ulang bukti",
+      tombol: "Lihat pilihannya",
     });
   if (!lunas)
     return hasil(admin ? "Checkout" : "Edit", {

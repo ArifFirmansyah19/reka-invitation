@@ -100,9 +100,11 @@ const PilihCara = () => (
 
 const Judul = ({ n, children }) => (
   <h2 className="flex items-center gap-2.5 text-lg font-bold tracking-[-0.02em]">
-    <span className="grid size-7 place-items-center rounded-full bg-tinta text-sm text-white">
-      {n}
-    </span>
+    {n && (
+      <span className="grid size-7 place-items-center rounded-full bg-tinta text-sm text-white">
+        {n}
+      </span>
+    )}
     {children}
   </h2>
 );
@@ -193,7 +195,8 @@ const Rincian = ({ r, jumlah, alamatFoto }) => (
   </div>
 );
 
-function KirimBukti({ u, jumlah, tujuan, untuk }) {
+// children: pilihan tujuan, kalau bagian "Bayar ke sini" tidak ditampilkan
+function KirimBukti({ u, jumlah, tujuan, untuk, nomor, children }) {
   const [foto, setFoto] = useState(null);
   const [proses, setProses] = useState(false);
   const [kabar, setKabar] = useState("");
@@ -218,7 +221,10 @@ function KirimBukti({ u, jumlah, tujuan, untuk }) {
       terkunci={proses || !foto}
       className={KARTU}
     >
-      <Judul n="2">Kirim bukti bayar</Judul>
+      <Judul n={nomor}>
+        {nomor ? "Kirim bukti bayar" : "Kirim bukti yang baru"}
+      </Judul>
+      {children}
       <input type="hidden" name="id" value={u.id} />
       <input type="hidden" name="untuk" value={untuk} />
       <input type="hidden" name="jumlah" value={jumlah} />
@@ -264,6 +270,10 @@ function KirimBukti({ u, jumlah, tujuan, untuk }) {
   );
 }
 
+// Tujuan bayar seperti yang tercatat di buktinya
+const tulis = (r) => (r.jenis === "qris" ? r.nama : `${r.nama} ${r.nomor}`);
+
+// hanyaBukti: uangnya sudah dikirim, jadi cukup mengganti buktinya
 export default function CaraBayar({
   u,
   jumlah,
@@ -271,9 +281,26 @@ export default function CaraBayar({
   alamatFoto,
   untuk,
   kontak,
+  hanyaBukti = false,
+  tujuanLama,
 }) {
-  const [id, setId] = useState(rekening[0]?.id);
+  const [id, setId] = useState(
+    () => (rekening.find((r) => tulis(r) === tujuanLama) ?? rekening[0])?.id,
+  );
   const r = rekening.find((x) => x.id === id) ?? rekening[0];
+  if (hanyaBukti && r)
+    return (
+      <section className="mt-4 max-w-xl">
+        <KirimBukti u={u} jumlah={jumlah} untuk={untuk} tujuan={tulis(r)}>
+          {rekening.length > 1 && (
+            <>
+              <p className="mt-3 text-redup">Kamu bayar ke mana?</p>
+              <PilihTujuan rekening={rekening} dipilih={r.id} onPilih={setId} />
+            </>
+          )}
+        </KirimBukti>
+      </section>
+    );
   return (
     <section className="mt-6 lg:mt-8">
       <h2 className="mb-3 text-xl font-bold tracking-[-0.02em]">
@@ -293,7 +320,8 @@ export default function CaraBayar({
             u={u}
             jumlah={jumlah}
             untuk={untuk}
-            tujuan={r.jenis === "qris" ? r.nama : `${r.nama} ${r.nomor}`}
+            tujuan={tulis(r)}
+            nomor="2"
           />
         </div>
       ) : (

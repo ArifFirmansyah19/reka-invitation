@@ -7,6 +7,7 @@ import {
   Send,
   ShoppingCart,
   Wallet,
+  X,
 } from "lucide-react";
 
 const IKON = {
@@ -20,8 +21,14 @@ const IKON = {
 };
 
 // Perjalanan satu undangan dari kosong sampai disebar, sama di halaman
-// undangan, Checkout, dan pembayaran. Isinya dari jejak() di langkah.js.
-export default function Tahap({ nama, selesai, kini, className = "" }) {
+// undangan, Checkout, dan pembayaran. ditolak: bukti bayarnya ditolak. Isinya dari jejak() di langkah.js.
+export default function Tahap({
+  nama,
+  selesai,
+  kini,
+  ditolak = false,
+  className = "",
+}) {
   return (
     <ol className={`flex ${className}`}>
       {nama.map((n, i) => {
@@ -43,7 +50,9 @@ export default function Tahap({ nama, selesai, kini, className = "" }) {
             <span
               className={`relative z-10 grid size-9 place-items-center rounded-full lg:size-11 ${ini ? "bg-ceri text-white ring-4 ring-ceri-muda" : beres ? "bg-hijau text-white" : "border-[1.5px] border-garis bg-white text-redup"}`}
             >
-              {beres && !ini ? (
+              {ini && ditolak ? (
+                <X aria-hidden="true" size={20} strokeWidth={3} />
+              ) : beres && !ini ? (
                 <Check aria-hidden="true" size={19} strokeWidth={3} />
               ) : (
                 <Ikon aria-hidden="true" size={19} />
@@ -53,7 +62,7 @@ export default function Tahap({ nama, selesai, kini, className = "" }) {
             <span
               className={`text-[13px] leading-tight whitespace-nowrap sm:text-base ${ini ? "font-bold" : `max-[359px]:sr-only ${beres ? "font-semibold" : "text-redup"}`}`}
             >
-              {n}
+              {ini && ditolak ? "Ditolak" : n}
               {beres && <span className="sr-only">, sudah selesai</span>}
             </span>
           </li>

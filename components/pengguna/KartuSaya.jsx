@@ -45,7 +45,12 @@ export default function KartuSaya({ u }) {
       />
       <div className="flex min-w-0 flex-col items-start py-1">
         <div className="flex min-h-10 w-full items-center justify-between gap-2">
-          <Status id={statusSaya(u.keadaan, u.lunas_pada)} />
+          <Status
+            id={statusSaya(u.keadaan, u.lunas_pada, {
+              batal: u.status_pesanan === "batal",
+              bukti: u.bayar,
+            })}
+          />
           {hapus && (
             <TombolAksi
               aksi={hapusUndanganSaya}

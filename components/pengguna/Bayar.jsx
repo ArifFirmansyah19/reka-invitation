@@ -2,6 +2,7 @@
 
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { Status } from "@/components/admin/Bagian";
 import { gayaTombol } from "@/components/admin/gaya";
 import { Berhasil } from "@/components/coba/SimpanDraf";
@@ -14,6 +15,7 @@ import { TAMBAHAN } from "@/lib/tambahan";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import CaraBayar from "./CaraBayar";
 import Ditinjau from "./Ditinjau";
+import Ditolak from "./Ditolak";
 import Tahap from "./Tahap";
 import { jejak, kurangIsi } from "./langkah";
 
@@ -99,7 +101,14 @@ export default function Bayar({
   const terakhir = pembayaran[0];
   const dicek = !lunas && terakhir?.status === "menunggu";
   const bisaBayar = !lunas && !dicek && pesanan.status !== "batal";
+  const ditolak = bisaBayar && terakhir?.status === "ditolak";
   const selesai = !tambahan && lunas;
+  // Setelah ditolak, formulirnya muncul sesudah langkahnya dipilih
+  const [pilih, setPilih] = useState("");
+  const form = useRef(null);
+  useEffect(() => {
+    if (pilih) form.current.scrollIntoView({ block: "start" });
+  }, [pilih]);
   return (
     <>
       {bisaBayar && !tambahan ? (
@@ -152,6 +161,17 @@ export default function Bayar({
           />
         </div>
       )}
+      {ditolak && (
+        <Ditolak
+          u={u}
+          alasan={terakhir.alasan}
+          untuk={untuk}
+          tambahan={tambahan}
+          kontak={kontak}
+          pilih={pilih}
+          onPilih={setPilih}
+        />
+      )}
       <section className="rounded-3xl bg-ceri-tua p-5 text-white lg:rounded-lg lg:p-7">
         <h1 className="text-white/85">
           {tambahan
@@ -181,7 +201,7 @@ export default function Bayar({
         )}
         {pesanan.ket && <p className="mt-1">{pesanan.ket}</p>}
         <p
-          className={`mt-2 text-lg font-semibold ${selesai || dicek ? "hidden" : ""}`}
+          className={`mt-2 text-lg font-semibold ${selesai || dicek || (ditolak && pilih !== "ulang") ? "hidden" : ""}`}
         >
           {lunas
             ? "Sudah lunas. Terima kasih!"
@@ -191,25 +211,21 @@ export default function Bayar({
         </p>
       </section>
 
-      {terakhir?.status === "ditolak" && !lunas && (
-        <p
-          role="status"
-          className="mt-4 rounded-2xl bg-kuning-muda px-5 py-4 text-kuning-tua lg:rounded"
-        >
-          <strong>Bukti sebelumnya ditolak.</strong> {terakhir.alasan}
-        </p>
-      )}
-
-      {bisaBayar && (
-        <CaraBayar
-          u={u}
-          jumlah={jumlah}
-          rekening={rekening}
-          alamatFoto={alamatFoto}
-          untuk={untuk}
-          kontak={kontak}
-        />
-      )}
+      <div ref={form} className="scroll-mt-20">
+        {bisaBayar && (!ditolak || pilih) && (
+          <CaraBayar
+            key={pilih}
+            hanyaBukti={pilih === "bukti"}
+            tujuanLama={terakhir?.tujuan}
+            u={u}
+            jumlah={jumlah}
+            rekening={rekening}
+            alamatFoto={alamatFoto}
+            untuk={untuk}
+            kontak={kontak}
+          />
+        )}
+      </div>
       <div className="mt-4 grid items-start gap-4 lg:mt-8 lg:grid-cols-2 lg:gap-10">
         {pembayaran.length > 0 && (
           <section className={KARTU}>

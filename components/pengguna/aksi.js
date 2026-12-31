@@ -403,6 +403,24 @@ const HASIL_BUKTI = {
   drive: { galat: "Sambungkan Google Drive dulu sebelum membayar." },
 };
 
+export async function batalkanSaya(_, isi) {
+  const id = teks(isi, "id");
+  const untuk = teks(isi, "untuk");
+  if (!UUID.test(id)) return GAGAL;
+  if (untuk !== "undangan" && !Object.hasOwn(TAMBAHAN, untuk)) return GAGAL;
+  const { data } = await rpcSaya("batalkan_saya", {
+    p_undangan: id,
+    p_untuk: untuk,
+  });
+  if (data === "dicek") return HASIL_BUKTI.sudah_ada;
+  if (data === "lunas")
+    return { galat: "Sudah ada yang lunas. Hubungi admin untuk membatalkan." };
+  // "batal": sudah dibatalkan dari perangkat lain
+  if (!["ok", "batal"].includes(data)) return GAGAL;
+  revalidatePath("/", "layout");
+  redirect(`/user/undangan/${id}`);
+}
+
 /* Notifikasi di perangkat pelanggan */
 
 export async function kunciNotifSaya() {

@@ -56,6 +56,7 @@ export function FormAksi({
   children,
   className = "",
   terkunci = false,
+  proses = "Menyimpan",
 }) {
   const [hasil, kirim, menunggu] = useActionState(async (lama, isi) => {
     const baru = await aksi(lama, isi);
@@ -81,7 +82,7 @@ export function FormAksi({
           disabled={menunggu || terkunci}
           className={`max-lg:w-full ${gayaTombol("utama")}`}
         >
-          {menunggu ? "Menyimpan" : tombol}
+          {menunggu ? proses : tombol}
         </button>
         {samping && (
           <button
