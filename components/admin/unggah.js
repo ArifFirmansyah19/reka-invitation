@@ -34,4 +34,4 @@ export const Pengunggah = createContext(unggahFoto);
 
 // Hasilnya nama file yang tersimpan
 export const unggahLogo = async (file) =>
-  unggah("undangan", await siapkanLogo(file));
+  unggah("logo", await siapkanLogo(file));

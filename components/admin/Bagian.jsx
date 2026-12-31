@@ -21,6 +21,7 @@ export const STATUS = {
   aktif: { nama: "Aktif", kelas: HIJAU },
   habis: { nama: "Masa habis", kelas: ABU },
   nonaktif: { nama: "Nonaktif", kelas: ABU },
+  dihapus: { nama: "Dihapus", kelas: ABU },
   // Pembayaran, tema, lagu, dan paket
   lunas: { nama: "Lunas", kelas: HIJAU },
   belum: { nama: "Belum lunas", kelas: KUNING },

@@ -198,7 +198,10 @@ function Lirik({ kutipan }) {
   });
   const kata = kutipan.teks.split(/\s+/);
   return (
-    <blockquote className="bg-[color:var(--w-c2543c,#C2543C)] px-6 py-20 text-white">
+    <blockquote
+      data-bagian="kutipan"
+      className="bg-[color:var(--w-c2543c,#C2543C)] px-6 py-20 text-white"
+    >
       <div ref={ref}>
         <AyatArab k={kutipan} className="pr-8" />
         {pakaiArti(kutipan) && (
@@ -568,7 +571,7 @@ export default function Playlist({
         "bg-[color:var(--w-ffc58a,#FFC58A)] text-[color:var(--w-3a1420,#3A1420)]",
       isi: <Jadwal data={data} />,
     },
-    album.length > 1 && {
+    album.length > 0 && {
       id: "galeri",
       judul: "Rak album",
       ket: `${album.length} foto`,
@@ -594,7 +597,7 @@ export default function Playlist({
     data.amplop?.length > 0 && {
       id: "hadiah",
       judul: "Tanda kasih",
-      isi: <DaftarHadiah data={data} nada={NADA} />,
+      isi: <DaftarHadiah data={data} />,
     },
   ].filter(Boolean);
   const isi = susunDaftar(semua, tema.susunan, susun);

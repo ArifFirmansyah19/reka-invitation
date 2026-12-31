@@ -80,7 +80,7 @@ export default function PratinjauHp({
         <X aria-hidden="true" size={20} />
         Tutup, lanjut mengisi
       </button>
-      <div className="max-lg:min-h-0 max-lg:flex-1 lg:mx-auto lg:h-[min(592px,calc(100dvh-20rem))] lg:w-[288px] lg:overflow-clip lg:rounded-[30px] lg:ring-7 lg:ring-tinta">
+      <div className="max-lg:min-h-0 max-lg:flex-1 lg:mx-auto lg:h-[min(592px,calc(100dvh-23rem))] lg:w-[288px] lg:overflow-clip lg:rounded-[30px] lg:ring-7 lg:ring-tinta">
         <iframe
           ref={bingkai}
           src="/coba/layar"

@@ -484,7 +484,7 @@ export default function Obrolan({
                 )}
               </Balon>
             ),
-            galeri: album.length > 1 && (
+            galeri: album.length > 0 && (
               <Balon dari="pria" data={data} rapat lebar>
                 <Album
                   foto={album}
@@ -528,7 +528,7 @@ export default function Obrolan({
                   Banyak yang tanya soal hadiah, jadi kami taruh di sini.
                 </Balon>
                 <Lembar id="hadiah" judul="Tanda kasih">
-                  <DaftarHadiah data={data} nada={NADA} />
+                  <DaftarHadiah data={data} />
                 </Lembar>
               </>
             ),

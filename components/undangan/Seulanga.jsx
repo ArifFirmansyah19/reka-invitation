@@ -571,7 +571,6 @@ export default function Seulanga({
   booth,
   pemutar,
   titipSuara,
-  logo,
 }) {
   const { wanita, pria, kutipan, susun = {} } = data;
   const satu = (i, ...bagian) =>
@@ -655,7 +654,7 @@ export default function Seulanga({
           acara: <HalamanAcara tema={tema} data={data} />,
           galeri: <GaleriSeulanga tema={tema} />,
           cerita: <Kisah tema={tema} data={data} />,
-          hadiah: <LoveGift tema={tema} data={data} logo={logo} />,
+          hadiah: <LoveGift tema={tema} data={data} />,
           ucapan: <Buku tema={tema} data={data} slug={slug} />,
           suara: titipSuara && (
             <div className="[&_h2]:text-center [&_h2]:text-[48px] [&_h2]:leading-none [&_p]:mx-auto [&_p]:text-center [&_p]:text-balance [&_section]:py-8 [&_section>div]:justify-center [&_section>div_p]:mx-0">

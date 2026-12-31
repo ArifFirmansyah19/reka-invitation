@@ -10,11 +10,11 @@ import {
   kelompokAcara,
   tautanKalender,
   tautanPeta,
-  useSalin,
   useSisaWaktu,
   useUcapan,
 } from "./Bagian";
 import { Pembesar } from "./GaleriSeulanga";
+import KartuHadiah from "./KartuHadiah";
 import { potongan } from "./Penuh";
 import { Temaram as Gambar } from "./SampulPenuh";
 import gaya from "./Temaram.module.css";
@@ -397,9 +397,7 @@ function Buku({ data, slug, latar }) {
 }
 
 function Hadiah({ data, latar }) {
-  const { status, salin } = useSalin();
-  const daftar = data.amplop ?? [];
-  if (!daftar.length) return null;
+  if (!data.amplop?.length) return null;
   return (
     <Layar
       latar={latar}
@@ -410,50 +408,11 @@ function Hadiah({ data, latar }) {
       <motion.p {...masuk(0.3)} className="mt-4 max-w-[32ch] text-lg">
         Doa restumu sudah cukup. Kalau ingin mengirim hadiah, bisa lewat sini.
       </motion.p>
-      <ul className="mt-10 flex flex-col gap-9">
-        {daftar.map((a, i) => (
-          <motion.li key={i} {...masuk()}>
-            <p className="font-semibold">{a.bank || "QRIS"}</p>
-            {a.gambar ? (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={a.gambar}
-                  alt={`Kode ${a.bank || "QRIS"} ${a.nama}`}
-                  className="mt-3 w-full max-w-64 bg-white p-3"
-                />
-                {a.nama && <p className="mt-2">atas nama {a.nama}</p>}
-                <a
-                  href={`${a.gambar}?download=qris.jpg`}
-                  className={`mt-3 ${TOMBOL}`}
-                >
-                  Simpan gambarnya
-                </a>
-              </>
-            ) : (
-              <div className="flex items-end justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="text-[25px] leading-tight font-semibold tabular-nums wrap-anywhere">
-                    {a.nomor}
-                  </p>
-                  {a.nama && <p>atas nama {a.nama}</p>}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => salin(a)}
-                  aria-label={`Salin nomor ${a.bank}`}
-                  className={`shrink-0 ${TOMBOL}`}
-                >
-                  Salin
-                </button>
-              </div>
-            )}
-          </motion.li>
-        ))}
-      </ul>
-      <p aria-live="polite" className="mt-6 font-semibold empty:hidden">
-        {status}
-      </p>
+      <KartuHadiah
+        amplop={data.amplop}
+        gerak={() => masuk()}
+        className="mt-10"
+      />
     </Layar>
   );
 }

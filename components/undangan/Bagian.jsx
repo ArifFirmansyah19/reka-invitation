@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { FOKUS, FOKUS_TERANG } from "@/components/landing/gaya";
 import { petaAman } from "@/lib/peta";
 import { uraiTanggal } from "@/lib/tanggal";
+import KartuHadiah from "./KartuHadiah";
 import NamaLengkap from "./NamaLengkap";
 import { useJudul } from "./Susun";
 import { kirimUcapan } from "./aksi";
@@ -326,7 +327,7 @@ export function Cerita({ tema, data }) {
 export function Galeri({ tema }) {
   return (
     <section aria-label="Galeri foto" className="grid grid-cols-2 gap-2 px-2">
-      {[tema.foto, ...tema.galeri].map((gambar, i) => (
+      {(tema.galeri.length ? tema.galeri : [tema.foto]).map((gambar, i) => (
         <div
           key={gambar}
           role="img"
@@ -467,21 +468,7 @@ export function Ucapan({ tema, data, slug }) {
   );
 }
 
-export function useSalin() {
-  const [status, setStatus] = useState("");
-  const salin = async (a) => {
-    try {
-      await navigator.clipboard.writeText(a.nomor.replace(/[\s-]/g, ""));
-      setStatus(`Nomor ${a.bank} disalin.`);
-    } catch {
-      setStatus("Belum tersalin. Tekan lama nomornya untuk menyalin.");
-    }
-  };
-  return { status, salin };
-}
-
 export function Amplop({ tema, data }) {
-  const { status, salin } = useSalin();
   if (!data.amplop?.length) return null;
   return (
     <section
@@ -494,48 +481,7 @@ export function Amplop({ tema, data }) {
       <p className="mt-3">
         Doa restumu sudah cukup. Kalau ingin mengirim hadiah, bisa lewat sini.
       </p>
-      <ul className="mt-6">
-        {data.amplop.map((a, i) => (
-          <li key={i} className="border-t-[1.5px] border-current/40 py-5">
-            <p className="font-semibold">{a.bank || "QRIS"}</p>
-            {a.gambar ? (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={a.gambar}
-                  alt={`Kode ${a.bank || "QRIS"} ${a.nama}`}
-                  className="mt-3 w-full max-w-72 rounded bg-white p-3"
-                />
-                {a.nama && <p className="mt-2">atas nama {a.nama}</p>}
-                <a
-                  href={`${a.gambar}?download=qris.jpg`}
-                  className={`mt-4 ${TOMBOL}`}
-                >
-                  Simpan gambarnya
-                </a>
-              </>
-            ) : (
-              <>
-                <p className="text-[28px] leading-tight font-extrabold tracking-[-0.02em] tabular-nums wrap-anywhere">
-                  {a.nomor}
-                </p>
-                {a.nama && <p>atas nama {a.nama}</p>}
-                <button
-                  type="button"
-                  onClick={() => salin(a)}
-                  aria-label={`Salin nomor ${a.bank}`}
-                  className={`mt-3 ${TOMBOL}`}
-                >
-                  Salin nomor
-                </button>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
-      <p aria-live="polite" className="font-semibold empty:hidden">
-        {status}
-      </p>
+      <KartuHadiah amplop={data.amplop} />
     </section>
   );
 }

@@ -21,10 +21,15 @@ export async function generateMetadata({ params }) {
 // Pengguna hanya bisa membuka invoice pesanannya sendiri
 async function cari(no, peran) {
   if (peran !== "pengguna") return ambilSatuPesanan(no);
-  const milik = (await ambilUndanganSaya()).find((u) => String(u.nomor) === no);
+  const milik = (await ambilUndanganSaya({ dihapus: true })).find(
+    (u) => String(u.nomor) === no,
+  );
   if (!milik) return null;
   return invoiceSaya(
-    ...(await Promise.all([ambilSatuSaya(milik.id), ambilCheckout(milik.id)])),
+    ...(await Promise.all([
+      ambilSatuSaya(milik.id, true),
+      ambilCheckout(milik.id),
+    ])),
   );
 }
 

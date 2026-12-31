@@ -8,7 +8,7 @@ export const metadata = { title: "Riwayat pemesanan, Reka" };
 
 export default async function Halaman() {
   const [undangan, { tema }] = await Promise.all([
-    ambilUndanganSaya(),
+    ambilUndanganSaya({ dihapus: true }),
     ambilKatalog(),
   ]);
   return (

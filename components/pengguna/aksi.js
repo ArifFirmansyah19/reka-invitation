@@ -19,7 +19,7 @@ import {
   teks,
 } from "@/lib/isian";
 import { batasFotoTema } from "@/lib/batasFoto";
-import { MILIK } from "@/lib/hakEdit";
+import { GAGAL_HAPUS, MILIK } from "@/lib/hakEdit";
 import { TANDA_KATALOG, ambilKatalog } from "@/lib/katalog";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { ambilSatuSaya, dbSaya, rpcSaya, tokenSaya } from "@/lib/pengguna";
@@ -348,19 +348,28 @@ export async function ajukanSaya(_, isi) {
   return kabar.pesan ? selesai(kabar.pesan) : kabar;
 }
 
+// Foto dan semua berkasnya dihapus database lewat fungsi bersih-berkas
 export async function hapusUndanganSaya(_, isi) {
   const u = await ambilSatuSaya(teks(isi, "id"));
   if (!u) return GAGAL;
-  const { data } = await rpcSaya("hapus_undangan_saya", { p_id: u.id });
-  if (data !== "ok")
-    return {
-      galat:
-        "Tidak bisa dihapus, karena sudah dibayar, buktinya sedang dicek, atau disusun admin.",
-    };
-  const foto = fotoBuangan(u.isi, null);
-  if (foto.length) await hapusBerkas("undangan", foto, await tokenSaya());
+  const { data } = await rpcSaya("hapus_undangan", { p_id: u.id });
+  if (data !== "ok") return GAGAL_HAPUS[data] ?? GAGAL;
   revalidatePath("/user", "layout");
-  redirect("/user/draf");
+  redirect(u.pesanan.lunas_pada ? "/user/aktif" : "/user/draf");
+}
+
+export async function aturTayangSaya(_, isi) {
+  const nyala = teks(isi, "nyala") === "ya";
+  const { data } = await rpcSaya("atur_tayang_saya", {
+    p_id: teks(isi, "id"),
+    p_nyala: nyala,
+  });
+  if (data !== "ok") return GAGAL;
+  return selesai(
+    nyala
+      ? "Undangan aktif lagi."
+      : "Undangan dinonaktifkan. Tamu tidak bisa membukanya.",
+  );
 }
 
 export async function hapusUcapanSaya(_, isi) {

@@ -20,11 +20,12 @@ import { gayaTombol } from "@/components/admin/gaya";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import KartuEdit from "@/components/studio/KartuEdit";
 import { HargaCoret } from "@/components/HargaTema";
-import { pelangganBolehEdit } from "@/lib/hakEdit";
+import { bisaDihapus, pelangganBolehEdit, yakinHapus } from "@/lib/hakEdit";
 import { rupiah } from "@/lib/paket";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import {
   hapusUcapanSaya,
+  aturTayangSaya,
   hapusUndanganSaya,
   izinAdminSaya,
   izinFeedSaya,
@@ -67,6 +68,11 @@ export default function DetailSaya({
     bayar: bukti,
   });
   const pandu = panduan(u);
+  const hapus = bisaDihapus(u, {
+    lunas,
+    dicek: bukti === "menunggu",
+    boleh: pelangganBolehEdit(u),
+  });
   const dibuatkan = pesanan.cara === "admin";
   const formulir = {
     undangan: u,
@@ -224,17 +230,47 @@ export default function DetailSaya({
               kirim={pelangganBolehEdit(u) && !lunas ? null : kirimData}
             />
           )}
-          {!lunas && bukti !== "menunggu" && pelangganBolehEdit(u) && (
-            <div className="mt-12 border-t border-garis pt-6">
-              <TombolAksi
-                aksi={hapusUndanganSaya}
-                data={{ id: u.id }}
-                gaya="teks"
-                yakin={`Hapus undangan ${u.pasangan} beserta foto dan daftar tamunya? Tidak bisa dikembalikan.`}
-              >
-                Hapus undangan ini
-              </TombolAksi>
-            </div>
+          {(u.keadaan === "aktif" || hapus) && (
+            <section className="mt-10 border-t border-garis pt-6">
+              <h2 className={JUDUL}>
+                {lunas ? "Matikan atau hapus" : "Hapus undangan"}
+              </h2>
+              <p className="mt-1.5 mb-4 max-w-[56ch] text-redup">
+                {u.keadaan === "aktif"
+                  ? "Undangan yang masih aktif tidak bisa langsung dihapus. Nonaktifkan dulu, supaya tidak ada tamu yang sedang memakainya."
+                  : "Foto, daftar tamu, ucapan, dan semua isinya ikut terhapus. Foto di Google Drive milikmu tidak disentuh."}
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {u.keadaan === "aktif" && (
+                  <TombolAksi
+                    aksi={aturTayangSaya}
+                    data={{ id: u.id, nyala: "tidak" }}
+                    yakin="Tamu tidak bisa membuka undangan ini sampai kamu aktifkan lagi. Lanjutkan?"
+                  >
+                    Nonaktifkan
+                  </TombolAksi>
+                )}
+                {u.keadaan === "nonaktif" && u.dimatikan_sendiri && (
+                  <TombolAksi
+                    aksi={aturTayangSaya}
+                    data={{ id: u.id, nyala: "ya" }}
+                    gaya="utama"
+                  >
+                    Aktifkan lagi
+                  </TombolAksi>
+                )}
+                {hapus && (
+                  <TombolAksi
+                    aksi={hapusUndanganSaya}
+                    data={{ id: u.id }}
+                    gaya="teks"
+                    yakin={yakinHapus(u.pasangan, lunas)}
+                  >
+                    Hapus undangan ini
+                  </TombolAksi>
+                )}
+              </div>
+            </section>
           )}
         </div>
         <div className="flex flex-col gap-10">

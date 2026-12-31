@@ -28,12 +28,16 @@ export default function Layar({ kontak }) {
   const sorot = bahan?.sorot;
   useEffect(() => {
     if (!sorot) return;
-    const jeda = setTimeout(() => {
+    let jeda;
+    // Bagian yang baru dinyalakan bisa muncul sedikit terlambat
+    const gulir = (sisa) => {
       const halus = matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "auto"
         : "smooth";
       const tuju = document.querySelector(
-        `[data-bagian="${CSS.escape(sorot.id)}"] > *`,
+        ["> *", ":not(.contents)"]
+          .map((x) => `[data-bagian="${CSS.escape(sorot.id)}"]${x}`)
+          .join(),
       );
       if (tuju) tuju.scrollIntoView({ block: "start", behavior: halus });
       else if (sorot.id === "pembuka" || sorot.id === "penutup")
@@ -41,7 +45,9 @@ export default function Layar({ kontak }) {
           top: sorot.id === "pembuka" ? 0 : document.body.scrollHeight,
           behavior: halus,
         });
-    }, 120);
+      else if (sisa) jeda = setTimeout(gulir, 120, sisa - 1);
+    };
+    jeda = setTimeout(gulir, 120, 5);
     return () => clearTimeout(jeda);
   }, [sorot?.id, sorot?.kali]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!bahan) return null;

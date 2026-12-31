@@ -19,7 +19,7 @@ export default async function Halaman() {
       <LogoBank
         logo={atur.logo_bank}
         atur={atur.bank_atur}
-        alamat={alamatBerkas("undangan", "")}
+        alamat={alamatBerkas("logo", "")}
       />
     </>
   );

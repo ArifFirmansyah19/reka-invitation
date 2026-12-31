@@ -36,7 +36,7 @@ export default function DetailPesanan({ p, pemilik }) {
       </div>
 
       <div className="mb-8 flex flex-wrap items-start gap-3">
-        {u && (
+        {u && u.status !== "dihapus" && (
           <Link
             href={`/admin/undangan/${u.id}`}
             className={gayaTombol("utama")}

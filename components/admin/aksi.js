@@ -34,7 +34,7 @@ import {
   tautanRahasia,
 } from "@/lib/supabase";
 import { PAKET_SUPABASE } from "@/lib/penyimpanan";
-import { MILIK } from "@/lib/hakEdit";
+import { GAGAL_HAPUS, MILIK } from "@/lib/hakEdit";
 import { NAMA_KOSONG } from "@/lib/kosong";
 import { BANK, KELOMPOK_BANK } from "@/lib/bank";
 import { bacaSosial } from "@/lib/sosial";
@@ -125,6 +125,8 @@ const JENIS_FILE = {
     },
   },
   undangan: { maks: 3 * 1024 * 1024, tipe: { "image/jpeg": "jpg" } },
+  // Logo bank, terpisah dari foto pelanggan
+  logo: { maks: 1024 * 1024, tipe: { "image/jpeg": "jpg" } },
   profil: { maks: 1024 * 1024, tipe: { "image/jpeg": "jpg" } },
   bukti: { maks: 3 * 1024 * 1024, tipe: { "image/jpeg": "jpg" } },
   testimoni: { maks: 3 * 1024 * 1024, tipe: { "image/jpeg": "jpg" } },
@@ -134,6 +136,7 @@ export async function siapkanUnggahan({ wadah, tipe, ukuran }) {
   const { id, peran } = await wajibMasuk("/user");
   const token = await tokenSaya();
   if (wadah === "musik" && peran === "pengguna") return GAGAL;
+  if (wadah === "logo" && peran !== "pemilik") return GAGAL;
   const aturan = Object.hasOwn(JENIS_FILE, wadah) ? JENIS_FILE[wadah] : null;
   const akhiran =
     aturan && Object.hasOwn(aturan.tipe, tipe) ? aturan.tipe[tipe] : null;
@@ -146,7 +149,8 @@ export async function siapkanUnggahan({ wadah, tipe, ukuran }) {
       galat: `File terlalu besar. Maksimal ${aturan.maks / 1024 / 1024} MB.`,
     };
   // Selain foto dan lagu dari admin, semuanya masuk ke folder milik sendiri
-  const umum = peran !== "pengguna" && ["undangan", "musik"].includes(wadah);
+  const umum =
+    peran !== "pengguna" && ["undangan", "musik", "logo"].includes(wadah);
   const folder = umum ? "" : `${id}/`;
   const berkas = `${folder}${randomUUID()}.${akhiran}`;
   const url = await izinUnggah(wadah, berkas, token);
@@ -699,7 +703,7 @@ export async function simpanLogoBank(bank, berkas) {
     logo_bank: berkas ? { ...lainnya, [bank]: berkas } : lainnya,
   });
   if (!berhasil(hasil)) return GAGAL;
-  if (lama) await hapusBerkas("undangan", [lama], await tokenAdmin());
+  if (lama) await hapusBerkas("logo", [lama], await tokenAdmin());
   return selesai("Logo tersimpan.", true);
 }
 
@@ -754,7 +758,7 @@ export async function hapusBank(id) {
     logo_bank: logo,
   });
   if (!berhasil(hasil)) return GAGAL;
-  if (berkas) await hapusBerkas("undangan", [berkas], await tokenAdmin());
+  if (berkas) await hapusBerkas("logo", [berkas], await tokenAdmin());
   return selesai("Bank dihapus.", true);
 }
 
@@ -1068,23 +1072,17 @@ async function simpanUndangan(_, isi) {
   return selesai("Undangan tersimpan.");
 }
 
-// Hanya yang dibuat admin dan belum dibayar
-export async function hapusDrafAdmin(_, isi) {
+// Yang belum dibayar: hanya buatan admin. Yang sudah dibayar: hanya admin
+// utama, dan harus dinonaktifkan dulu. Berkasnya dihapus fungsi bersih-berkas.
+export async function hapusUndangan(_, isi) {
   await wajibAdmin();
   const id = teks(isi, "id");
   if (!UUID.test(id)) return GAGAL;
-  const lama = await dbAdmin(`undangan?select=isi&id=eq.${id}`);
-  const { data } = await dbAdmin("rpc/hapus_draf_admin", {
+  const { data } = await dbAdmin("rpc/hapus_undangan", {
     metode: "POST",
     isi: { p_id: id },
   });
-  if (data !== "ok")
-    return {
-      galat:
-        "Draf ini tidak bisa dihapus. Mungkin sudah dibayar, atau dibuat pelanggan.",
-    };
-  const foto = fotoBuangan(lama.data?.[0]?.isi, null);
-  if (foto.length) await hapusBerkas("undangan", foto, await tokenAdmin());
+  if (data !== "ok") return GAGAL_HAPUS[data] ?? GAGAL;
   revalidatePath("/admin", "layout");
   redirect("/admin/undangan");
 }
@@ -1110,7 +1108,14 @@ export async function aturUndangan(_, isi) {
     return kabar.pesan ? selesai(kabar.pesan, true) : kabar;
   }
   if (tindakan === "nonaktifkan") {
-    if (!berhasil(await ubah("undangan", id, { status: "nonaktif" })))
+    if (
+      !berhasil(
+        await ubah("undangan", id, {
+          status: "nonaktif",
+          dimatikan_sendiri: false,
+        }),
+      )
+    )
       return GAGAL;
     return selesai("Undangan dinonaktifkan. Tamu tidak bisa membukanya.");
   }

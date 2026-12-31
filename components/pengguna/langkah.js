@@ -60,7 +60,9 @@ export function langkah(u) {
     };
   if (u.keadaan === "nonaktif")
     return {
-      ket: "Sedang dimatikan admin. Tamu tidak bisa membukanya.",
+      ket: u.dimatikan_sendiri
+        ? "Sedang kamu matikan. Tamu tidak bisa membukanya."
+        : "Sedang dimatikan admin. Tamu tidak bisa membukanya.",
       href: atur,
       tombol: "Lihat",
     };

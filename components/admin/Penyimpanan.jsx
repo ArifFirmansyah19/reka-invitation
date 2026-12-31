@@ -31,6 +31,7 @@ const BAGIAN = {
 
 const FILE = {
   undangan: "Foto undangan",
+  logo: "Logo bank",
   musik: "Lagu",
   profil: "Foto profil",
   bukti: "Bukti bayar",

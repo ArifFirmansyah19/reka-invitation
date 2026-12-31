@@ -381,7 +381,7 @@ export default function Linimasa({
         </div>
         <Mundur data={data} />
         {sorotan.length > 0 && (
-          <nav aria-label="Cerita kami" className="mt-8">
+          <nav data-bagian="cerita" aria-label="Cerita kami" className="mt-8">
             <p className="px-4 pb-3.5 font-bold">Ketuk, baca cerita kami</p>
             <ul className="flex [scrollbar-width:none] gap-3 overflow-x-auto px-4 pb-6">
               {sorotan.map((s, i) => (
@@ -488,7 +488,7 @@ export default function Linimasa({
               <p className="text-lg font-semibold">{kutipan.sumber || akun}</p>
             </Unggahan>
           ),
-          galeri: album.length > 1 && (
+          galeri: album.length > 0 && (
             <section
               aria-label="Galeri foto"
               className="grid grid-cols-3 gap-0.5 border-t border-[color:var(--w-1d1b16,#1D1B16)]/12 pt-0.5"
@@ -539,7 +539,7 @@ export default function Linimasa({
           ),
           hadiah: data.amplop?.length > 0 && (
             <Blok id="hadiah" judul="Tanda kasih">
-              <DaftarHadiah data={data} nada={NADA} />
+              <DaftarHadiah data={data} />
             </Blok>
           ),
         }}

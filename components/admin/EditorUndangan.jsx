@@ -28,6 +28,7 @@ import { saranWarna } from "@/lib/saranWarna";
 import FotoSunting, { Penyunting } from "@/components/foto/FotoSunting";
 import { FOKUS } from "@/components/landing/gaya";
 import Busana from "@/components/isian/Busana";
+import { masihContoh } from "@/lib/coba";
 import Kartu, { KOTAK } from "@/components/isian/Kartu";
 import Kutipan from "@/components/isian/Kutipan";
 import Orang from "@/components/isian/Orang";
@@ -35,6 +36,9 @@ import Turut from "@/components/isian/Turut";
 import { ambilUntukPesanan, hapusDraf, saring, tulisDraf } from "@/lib/draf";
 import {
   MAKS_KATA,
+  aturTampil,
+  bagianTerisi,
+  dinyalakan,
   disembunyikan,
   rapikanSusun,
   urutanBagian,
@@ -333,28 +337,18 @@ export default function EditorUndangan({
 
   // Bagian yang boleh tidak dipakai. Dimatikan berarti disembunyikan dari
   // undangan, isiannya tetap ada kalau nanti dinyalakan lagi.
-  const [dibuka, setDibuka] = useState([]);
-  const berisi = {
-    cerita: isi.cerita.length,
-    kutipan: isi.kutipan.teks,
-    turut: isi.turut.length,
-    busana: isi.busana.warna.length || isi.busana.catatan,
-    siaran: isi.siaran,
-    hadiah: isi.amplop.length,
-  };
+  const berisi = bagianTerisi(isi);
+  const contoh = masihContoh(isi);
   const dipakai = (id) =>
-    !disembunyikan(isi.susun, id) && Boolean(berisi[id] || dibuka.includes(id));
+    !disembunyikan(isi.susun, id) && (berisi[id] || dinyalakan(isi.susun, id));
   const pakaiBagian = (id, nyala) => {
-    setDibuka((lama) => (nyala ? [...lama, id] : lama.filter((x) => x !== id)));
-    const lama = isi.susun.sembunyi ?? [];
-    const sembunyi =
-      nyala || !berisi[id] ? lama.filter((x) => x !== id) : [...lama, id];
-    ubah("susun", { ...isi.susun, sembunyi });
-    if (id === "cerita" && nyala && !isi.cerita.length)
-      ubah("cerita", [CERITA_KOSONG]);
+    ubah("susun", aturTampil(isi.susun, id, nyala));
+    if (!nyala) return;
+    if (id === "cerita" && !isi.cerita.length) ubah("cerita", [CERITA_KOSONG]);
     // Langsung dipilihkan yang cocok dengan temanya, nanti boleh diganti
-    if (id === "busana" && nyala && !berisi.busana && warnaTema)
+    if (id === "busana" && !berisi.busana && warnaTema)
       ubah("busana", { ...isi.busana, warna: saranWarna(warnaTema)[0].warna });
+    onSorot?.(id);
   };
   const pilihan = {
     kutipan: {
@@ -486,6 +480,9 @@ export default function EditorUndangan({
       ),
     },
   };
+
+  const urut = urutanBagian(desain?.susunan, isi.susun);
+  const menyatu = ["kutipan", "cerita"].filter((id) => !urut.includes(id));
 
   const Bungkus = onCoba ? FormCoba : FormAksi;
   return (
@@ -736,7 +733,8 @@ export default function EditorUndangan({
               )}
             </div>
           </Kartu>
-          {urutanBagian(desain?.susunan, isi.susun)
+          {/* Yang menyatu dengan pembuka temanya ditaruh paling atas */}
+          {[...new Set([...menyatu, ...urut])]
             .filter((id) => pilihan[id])
             .map((id) => {
               const { isi: badan, ...kartu } = pilihan[id];
@@ -748,6 +746,12 @@ export default function EditorUndangan({
                   pakai={dipakai(id)}
                   onPakai={(nyala) => pakaiBagian(id, nyala)}
                 >
+                  {contoh.includes(id) && (
+                    <p className="mb-4 rounded-xl bg-kabut px-4 py-3 text-redup">
+                      Di pratinjau masih contoh. Tamu baru melihat bagian ini
+                      setelah kamu isi.
+                    </p>
+                  )}
                   {badan}
                 </Kartu>
               );

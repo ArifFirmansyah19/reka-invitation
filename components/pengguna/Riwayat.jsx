@@ -74,9 +74,18 @@ function Pesanan({ u, tema, alamatFoto }) {
               Invoice
             </Link>
           )}
-          <Link href={`/user/undangan/${u.id}`} className={gayaTombol("teks")}>
-            Lihat undangan
-          </Link>
+          {u.keadaan === "dihapus" ? (
+            <p className="self-center text-sm text-redup">
+              Undangannya sudah dihapus.
+            </p>
+          ) : (
+            <Link
+              href={`/user/undangan/${u.id}`}
+              className={gayaTombol("teks")}
+            >
+              Lihat undangan
+            </Link>
+          )}
         </div>
       </div>
     </li>

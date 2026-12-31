@@ -18,7 +18,10 @@ import {
   MAKS_KATA,
   NAMA_BAGIAN,
   WAJIB,
+  aturTampil,
   bagianTema,
+  bagianTerisi,
+  dinyalakan,
   disembunyikan,
   rapikanSusun,
   urutanBagian,
@@ -231,19 +234,15 @@ export default function ModeSusun({ isi, tema, onUbah, onSorot, onLihat }) {
     (id) => !bawaan.includes(id),
   );
 
-  const ada = {
-    kutipan: isi.kutipan.teks?.trim(),
-    turut: isi.turut.some((t) => t.trim()),
-    busana: isi.busana.catatan?.trim() || isi.busana.warna.length,
-    cerita: isi.cerita.some((c) => c.judul?.trim() || c.isi?.trim()),
-    siaran: isi.siaran?.trim(),
-    hadiah: isi.amplop.some((a) => a.nomor?.trim() || a.gambar),
-  };
+  const ada = bagianTerisi(isi);
+  const tutup = (id) =>
+    disembunyikan(susun, id) ||
+    (id in ada && !ada[id] && !dinyalakan(susun, id));
   const catatan = (id) =>
     id === "booth" || id === "suara"
       ? `Tampil kalau kamu memakai ${NAMA_BAGIAN[id]}`
       : id in ada && !ada[id]
-        ? "Belum diisi, jadi tidak tampil"
+        ? "Masih contoh. Isi dulu di tab Isi data."
         : "";
 
   const ubah = (baru) => onUbah({ ...susun, ...baru });
@@ -262,7 +261,9 @@ export default function ModeSusun({ isi, tema, onUbah, onSorot, onLihat }) {
     if (buka !== id) sorotkan(id);
   };
   const kata = (id, nilai) => ubah({ [id]: nilai });
-  const berubah = Object.keys(rapikanSusun(susun)).length > 0;
+  // Bagian yang sudah dinyalakan tidak ikut dimatikan
+  const { nyala, ...lain } = rapikanSusun(susun);
+  const berubah = Object.keys(lain).length > 0;
 
   return (
     <section
@@ -283,7 +284,7 @@ export default function ModeSusun({ isi, tema, onUbah, onSorot, onLihat }) {
           onClick={() =>
             window.confirm(
               "Kembalikan urutan, judul, dan kata-katanya ke bawaan tema?",
-            ) && onUbah({})
+            ) && onUbah(nyala ? { nyala } : {})
           }
           className={gayaTombol("teks")}
         >
@@ -329,21 +330,16 @@ export default function ModeSusun({ isi, tema, onUbah, onSorot, onLihat }) {
               urutan={i}
               jumlah={urut.length}
               buka={buka === id}
-              sembunyi={disembunyikan(susun, id)}
+              sembunyi={tutup(id)}
               catatan={catatan(id)}
               judul={susun.judul?.[id] ?? ""}
               bisaJudul={berjudul.includes(id)}
               onBuka={() => bukaKeping(id)}
               onPindah={(arah) => pindah(id, arah)}
               onSembunyi={() => {
-                const lama = susun.sembunyi ?? [];
-                const tutup = lama.includes(id);
-                ubah({
-                  sembunyi: tutup
-                    ? lama.filter((x) => x !== id)
-                    : [...lama, id],
-                });
-                if (tutup) sorotkan(id);
+                const nyala = tutup(id);
+                onUbah(aturTampil(susun, id, nyala));
+                if (nyala) sorotkan(id);
               }}
               onJudul={(nilai) =>
                 ubah({ judul: { ...susun.judul, [id]: nilai } })

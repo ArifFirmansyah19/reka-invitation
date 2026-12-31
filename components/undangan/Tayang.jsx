@@ -342,7 +342,7 @@ export default function Tayang({
       gelap: true,
       isi: <JadwalTayang data={data} />,
     },
-    album.length > 1 && {
+    album.length > 0 && {
       id: "galeri",
       judul: "Cuplikan",
       isi: (
@@ -394,7 +394,7 @@ export default function Tayang({
     data.amplop?.length > 0 && {
       id: "hadiah",
       judul: "Tanda kasih",
-      isi: <DaftarHadiah data={data} nada={NADA} />,
+      isi: <DaftarHadiah data={data} />,
     },
   ].filter(Boolean);
   const babak = susunDaftar(semua, tema.susunan, susun);
@@ -447,7 +447,10 @@ export default function Tayang({
             </span>
           </p>
           {kutipan?.teks && (
-            <blockquote className="mt-4 border-t border-[color:var(--w-12183a,#12183A)]/20 pt-4">
+            <blockquote
+              data-bagian="kutipan"
+              className="mt-4 border-t border-[color:var(--w-12183a,#12183A)]/20 pt-4"
+            >
               <AyatArab k={kutipan} />
               {pakaiArti(kutipan) && (
                 <p className="text-xl leading-snug font-bold tracking-[-0.01em]">

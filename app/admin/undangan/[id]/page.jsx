@@ -24,6 +24,7 @@ export default async function Halaman({ params }) {
         u={{ ...u, ringkas: { ...u.ringkas, sisa: sisaHari(u.tanggal_acara) } }}
         desain={desainPilihan(katalog.tema, u).find((t) => t.id === u.tema_id)}
         bolehEdit={adminBolehEdit(u, akun.id)}
+        pemilik={akun.peran === "pemilik"}
         situs={SITUS_TAMU}
         alamatFoto={alamatBerkas("undangan", "")}
       />

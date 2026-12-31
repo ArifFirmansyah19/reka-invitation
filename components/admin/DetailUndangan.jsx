@@ -2,12 +2,13 @@ import { ArrowLeft, LockKeyhole } from "lucide-react";
 import Link from "next/link";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
 import KartuEdit from "@/components/studio/KartuEdit";
+import { bisaDihapus, yakinHapus } from "@/lib/hakEdit";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { Status, waktuAcara } from "./Bagian";
 import BagikanTautan from "./BagikanTautan";
 import { TombolAksi } from "./Formulir";
 import HasilTamu from "./HasilTamu";
-import { aturUndangan, hapusDrafAdmin, hapusUcapan } from "./aksi";
+import { aturUndangan, hapusUcapan, hapusUndangan } from "./aksi";
 import { KOLOM, gayaTombol } from "./gaya";
 
 const JUDUL = "mb-4 text-xl font-bold tracking-[-0.02em]";
@@ -75,6 +76,9 @@ function Penayangan({ u, lunas }) {
             Nonaktifkan
           </TombolAksi>
         )}
+        {u.keadaan === "aktif" && (
+          <p className="text-sm text-redup">Mau dihapus? Nonaktifkan dulu.</p>
+        )}
         {u.berakhir_pada && (
           <p className="text-sm text-redup">
             Tayang sampai {uraiTanggal(hariJakarta(u.berakhir_pada)).pendek}.
@@ -91,8 +95,13 @@ export default function DetailUndangan({
   situs,
   alamatFoto,
   bolehEdit,
+  pemilik,
 }) {
   const { ringkas, pesanan } = u;
+  const lunas = Boolean(pesanan.lunas_pada);
+  const hapus =
+    (!lunas || pemilik) &&
+    bisaDihapus(u, { lunas, boleh: pesanan.cara === "admin" });
   return (
     <>
       <Link
@@ -183,20 +192,18 @@ export default function DetailUndangan({
               </Link>
             </section>
           )}
-          {pesanan.cara === "admin" &&
-            !pesanan.lunas_pada &&
-            ["draf", "menunggu"].includes(u.status) && (
-              <div className="mt-8 border-t border-garis pt-6">
-                <TombolAksi
-                  aksi={hapusDrafAdmin}
-                  data={{ id: u.id }}
-                  gaya="teks"
-                  yakin={`Hapus draf ${u.wanita} & ${u.pria} beserta pesanan dan fotonya? Tidak bisa dikembalikan.`}
-                >
-                  Hapus draf ini
-                </TombolAksi>
-              </div>
-            )}
+          {hapus && (
+            <div className="mt-8 border-t border-garis pt-6">
+              <TombolAksi
+                aksi={hapusUndangan}
+                data={{ id: u.id }}
+                gaya="teks"
+                yakin={yakinHapus(`${u.wanita} & ${u.pria}`, lunas)}
+              >
+                Hapus undangan ini
+              </TombolAksi>
+            </div>
+          )}
         </div>
         <div className="flex flex-col gap-10">
           <Penayangan u={u} lunas={Boolean(pesanan.lunas_pada)} />

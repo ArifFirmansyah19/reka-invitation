@@ -494,7 +494,7 @@ export default function Gulir({
               foto={foto(i)}
             />
           )),
-          galeri: album.length > 1 && <GeserFoto foto={album} />,
+          galeri: album.length > 0 && <GeserFoto foto={album} />,
           ...Object.fromEntries(
             bagianTambahan({ data, booth, nada: NADA }).map((b) => [
               b.id,
@@ -554,7 +554,7 @@ export default function Gulir({
                 judul="Kirim hadiah"
                 warna="var(--w-2a1a40,#2A1A40)"
               >
-                <DaftarHadiah data={data} nada={NADA} />
+                <DaftarHadiah data={data} />
               </Lembar>
             </div>
           ),

@@ -22,12 +22,13 @@ import { KOLOM, gayaTombol } from "@/components/admin/gaya";
 import { Pengunggah, unggahFoto } from "@/components/admin/unggah";
 import Kartu from "@/components/isian/Kartu";
 import { FOKUS } from "@/components/landing/gaya";
-import { AWAL_COBA, susunCoba } from "@/lib/coba";
+import { AWAL_COBA, masihContoh, susunCoba } from "@/lib/coba";
 import { adaIsinya, ambilDraf, hapusDraf, saring } from "@/lib/draf";
 import { ambilKerja, hapusKerja, tandaiKerja, tulisKerja } from "@/lib/kerja";
 import { batasFotoTema } from "@/lib/batasFoto";
 import { NAMA_KOSONG, tanpaPengganti } from "@/lib/kosong";
 import { rupiah } from "@/lib/paket";
+import { NAMA_BAGIAN } from "@/lib/susun";
 import { unggahDraf } from "@/lib/unggahDraf";
 import { untukSampul } from "@/lib/useDraf";
 import DaftarTema from "./DaftarTema";
@@ -376,6 +377,9 @@ export default function Studio({
     };
   }, [baris, tampil, alamatFoto, tema, batas, memilih, lagu, idLagu]);
 
+  const contoh = masihContoh(baris.isi)
+    .map((b) => NAMA_BAGIAN[b].toLowerCase())
+    .join(", ");
   const sorotkan = useCallback(
     (bagian) =>
       setSorot((lama) => ({ id: bagian, kali: (lama?.kali ?? 0) + 1 })),
@@ -671,7 +675,9 @@ export default function Studio({
                 ? "Bagian yang belum kamu isi memakai contoh."
                 : !baris.isi.foto.utama
                   ? "Foto sampulnya masih contoh. Unggah fotomu dulu."
-                  : ""
+                  : contoh
+                    ? `Masih contoh: ${contoh}.`
+                    : ""
             }
             onTutup={() => setLihat(false)}
             onGeser={gantiTema}

@@ -1,10 +1,11 @@
 "use client";
 
-import { Check, Copy, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
-import { useSalin, useUcapan } from "./Bagian";
+import { useUcapan } from "./Bagian";
+import KartuHadiah from "./KartuHadiah";
 import { potongan } from "./Penuh";
 
 // Bahan bersama tema "Zaman now": Playlist Kita, Lagi Ramai, Satu Unggahan.
@@ -57,7 +58,8 @@ export function pengambilFoto(tema) {
   return (i) => lain[i] ?? potongan(tema.foto, ...POTONGAN[i % 5]);
 }
 
-export const semuaFoto = (tema) => [tema.foto, ...(tema.galeri ?? [])];
+// Isi album: hanya foto yang dimasukkan ke galeri, tanpa foto sampul
+export const semuaFoto = (tema) => tema.galeri ?? [];
 
 export const ke = (id) =>
   document.getElementById(id)?.scrollIntoView({
@@ -220,72 +222,13 @@ export function KolomUcapan({ data, slug, nada }) {
   );
 }
 
-const berjarak = (nomor) =>
-  /^\d+$/.test(nomor) ? nomor.replace(/\d{4}(?=\d)/g, "$& ") : nomor;
-
-export function DaftarHadiah({ data, nada }) {
-  const { status, salin } = useSalin();
-  const [disalin, setDisalin] = useState(-1);
-  const fokus = nada.fokus ?? FOKUS_TERANG;
+export function DaftarHadiah({ data }) {
   return (
     <>
       <p className="max-w-[34ch]">
         Doa restumu sudah cukup. Kalau ingin mengirim hadiah, bisa lewat sini.
       </p>
-      <ul className={`mt-6 border-b ${nada.garis}`}>
-        {data.amplop.map((a, i) => (
-          <li key={i} className={`border-t py-4.5 ${nada.garis}`}>
-            {a.gambar ? (
-              <>
-                <p className="font-bold">{a.bank || "QRIS"}</p>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={a.gambar}
-                  alt={`Kode ${a.bank || "QRIS"} ${a.nama}`}
-                  className="mt-3 w-full max-w-64 rounded-xl bg-white p-3"
-                />
-                {a.nama && <p className="mt-2">{a.nama}</p>}
-                <a
-                  href={`${a.gambar}?download=qris.jpg`}
-                  className={`mt-3 ${TOMBOL} ${nada.tombol} ${fokus}`}
-                >
-                  Simpan gambarnya
-                </a>
-              </>
-            ) : (
-              <div className="flex items-center justify-between gap-4">
-                <div className="min-w-0 leading-snug">
-                  <p className={`text-[15px] font-semibold ${nada.redup}`}>
-                    {a.bank}
-                  </p>
-                  <p className="text-xl font-extrabold tracking-[-0.01em] tabular-nums wrap-anywhere">
-                    {berjarak(a.nomor)}
-                  </p>
-                  {a.nama && <p>{a.nama}</p>}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    salin(a);
-                    setDisalin(i);
-                  }}
-                  aria-label={`Salin nomor ${a.bank}`}
-                  className={`grid size-12 shrink-0 cursor-pointer place-items-center rounded-full ${nada.tombol} ${fokus}`}
-                >
-                  {disalin === i ? (
-                    <Check aria-hidden="true" size={20} />
-                  ) : (
-                    <Copy aria-hidden="true" size={20} />
-                  )}
-                </button>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
-      <p aria-live="polite" className="mt-3 font-semibold empty:hidden">
-        {status}
-      </p>
+      <KartuHadiah amplop={data.amplop} />
     </>
   );
 }

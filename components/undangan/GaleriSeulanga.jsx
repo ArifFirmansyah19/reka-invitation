@@ -237,7 +237,7 @@ export function Pembesar({ foto, nomor, onPindah, onTutup }) {
 
 export default function GaleriSeulanga({ tema }) {
   const judul = useJudul("Our Gallery");
-  const foto = [tema.foto, ...tema.galeri];
+  const foto = tema.galeri.length ? tema.galeri : [tema.foto];
   const [buka, setBuka] = useState(null);
   const [semua, setSemua] = useState(false);
   const tampil = semua ? foto : foto.slice(0, AWAL);

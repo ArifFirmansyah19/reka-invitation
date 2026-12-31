@@ -3,16 +3,19 @@ import { Status, waktuAcara } from "@/components/admin/Bagian";
 import { TombolAksi } from "@/components/admin/Formulir";
 import { gayaTombol } from "@/components/admin/gaya";
 import { FOKUS } from "@/components/landing/gaya";
-import { pelangganBolehEdit } from "@/lib/hakEdit";
+import { bisaDihapus, pelangganBolehEdit, yakinHapus } from "@/lib/hakEdit";
 import { uraiTanggal } from "@/lib/tanggal";
 import { hapusUndanganSaya } from "./aksi";
 import { langkah, statusSaya } from "./langkah";
 
-const bisaDihapus = (u) =>
-  !u.lunas_pada && u.bayar !== "menunggu" && pelangganBolehEdit({ pesanan: u });
-
 export default function KartuSaya({ u }) {
   const berikut = langkah(u);
+  const lunas = Boolean(u.lunas_pada);
+  const hapus = bisaDihapus(u, {
+    lunas,
+    dicek: u.bayar === "menunggu",
+    boleh: pelangganBolehEdit({ pesanan: u }),
+  });
   return (
     <li className="grid grid-cols-[108px_1fr] gap-4 rounded-2xl bg-white p-3 sm:grid-cols-[150px_1fr] lg:border lg:border-garis">
       <Link
@@ -50,13 +53,13 @@ export default function KartuSaya({ u }) {
               Atur
             </Link>
           )}
-          {bisaDihapus(u) && (
+          {hapus && (
             <TombolAksi
               aksi={hapusUndanganSaya}
               data={{ id: u.id }}
               gaya="teks"
-              label={`Hapus draf ${u.pasangan}`}
-              yakin={`Hapus undangan ${u.pasangan} beserta foto dan daftar tamunya? Tidak bisa dikembalikan.`}
+              label={`Hapus undangan ${u.pasangan}`}
+              yakin={yakinHapus(u.pasangan, lunas)}
             >
               Hapus
             </TombolAksi>
