@@ -303,7 +303,7 @@ export default function Landing({ situs, kontak }) {
           tersimpan={tersimpan}
           bawa={bawa}
         />
-        <DuaCara onChat={() => setChatTerbuka(true)} />
+        <DuaCara />
         <UntukPengantin />
         <RekaBooth pasangan={CONTOH} situs={situs} />
         <GaleryManten situs={situs} />

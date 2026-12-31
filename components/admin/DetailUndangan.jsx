@@ -1,10 +1,12 @@
 import { ArrowLeft, LockKeyhole } from "lucide-react";
 import Link from "next/link";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
+import { KirimKePelanggan, Publikasikan } from "./Selesaikan";
 import KartuEdit from "@/components/studio/KartuEdit";
 import { bisaDihapus, yakinHapus } from "@/lib/hakEdit";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { Status, waktuAcara } from "./Bagian";
+import { kurangIsi } from "@/components/pengguna/langkah";
 import BagikanTautan from "./BagikanTautan";
 import { TombolAksi } from "./Formulir";
 import HasilTamu from "./HasilTamu";
@@ -99,6 +101,14 @@ export default function DetailUndangan({
 }) {
   const { ringkas, pesanan } = u;
   const lunas = Boolean(pesanan.lunas_pada);
+  const tambahan = [u.booth, u.suara, u.galeri]
+    .filter((t) => t && !t.lunas_pada)
+    .reduce((n, t) => n + t.harga, 0);
+  const dariAdmin = pesanan.cara === "admin";
+  const terbitkan =
+    dariAdmin &&
+    pesanan.status !== "batal" &&
+    ["draf", "menunggu"].includes(u.keadaan);
   const hapus =
     (!lunas || pemilik) &&
     bisaDihapus(u, { lunas, boleh: pesanan.cara === "admin" });
@@ -206,7 +216,18 @@ export default function DetailUndangan({
           )}
         </div>
         <div className="flex flex-col gap-10">
-          <Penayangan u={u} lunas={Boolean(pesanan.lunas_pada)} />
+          {terbitkan ? (
+            <Publikasikan
+              u={u}
+              kurang={kurangIsi(u).map(([nama]) => nama)}
+              tambahan={tambahan}
+            />
+          ) : (
+            <Penayangan u={u} lunas={lunas} />
+          )}
+          {u.keadaan === "aktif" && dariAdmin && (
+            <KirimKePelanggan u={u} alamat={`${situs}/u/${u.slug}`} />
+          )}
           {u.keadaan === "aktif" && (
             <section>
               <h2 className={JUDUL}>Bagikan</h2>

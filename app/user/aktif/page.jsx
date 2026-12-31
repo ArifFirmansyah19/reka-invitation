@@ -1,6 +1,7 @@
 import { CircleCheckBig } from "lucide-react";
 import { Ajakan, Kepala } from "@/components/admin/Bagian";
 import KartuSaya from "@/components/pengguna/KartuSaya";
+import { fontTema } from "@/lib/font";
 import { ambilUndanganSaya } from "@/lib/pengguna";
 
 export const metadata = { title: "Undangan aktif, Reka" };
@@ -14,7 +15,7 @@ export default async function Halaman() {
     ["habis", "nonaktif"].includes(u.keadaan),
   );
   return (
-    <>
+    <div className={fontTema}>
       <Kepala judul="Undangan aktif">
         {aktif.length > 0 && "Sudah tayang dan bisa dibuka tamu."}
       </Kepala>
@@ -47,6 +48,6 @@ export default async function Halaman() {
           </ul>
         </section>
       )}
-    </>
+    </div>
   );
 }

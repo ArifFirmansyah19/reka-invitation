@@ -1,6 +1,7 @@
 import { FilePenLine } from "lucide-react";
 import { Ajakan, Kepala, TombolBuat } from "@/components/admin/Bagian";
 import KartuSaya from "@/components/pengguna/KartuSaya";
+import { fontTema } from "@/lib/font";
 import { ambilUndanganSaya } from "@/lib/pengguna";
 
 export const metadata = { title: "Draf undangan, Reka" };
@@ -10,7 +11,7 @@ export default async function Halaman() {
     ["draf", "menunggu"].includes(u.keadaan),
   );
   return (
-    <>
+    <div className={fontTema}>
       <Kepala
         judul="Draf undangan"
         aksiHp={false}
@@ -35,6 +36,6 @@ export default async function Halaman() {
           Undangan yang belum tayang akan muncul di sini.
         </Ajakan>
       )}
-    </>
+    </div>
   );
 }

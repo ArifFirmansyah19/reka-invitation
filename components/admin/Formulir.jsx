@@ -88,6 +88,8 @@ export function FormAksi({
           <button
             type="submit"
             name={samping[0]}
+            // Simpan dulu boleh walau isinya belum lengkap
+            formNoValidate
             value="ya"
             disabled={menunggu || terkunci}
             className={`max-lg:w-full ${gayaTombol("garis")}`}

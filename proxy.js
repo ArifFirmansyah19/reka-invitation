@@ -11,7 +11,7 @@ import {
   tandaiAkun,
 } from "@/lib/supabase";
 
-const HARUS_MASUK = /^\/(user|admin|buka)(\/|$)/;
+const HARUS_MASUK = /^\/(user|admin|buka|terima)(\/|$)/;
 const segarkan = (token) =>
   panggil("/token?grant_type=refresh_token", { isi: { refresh_token: token } });
 
@@ -101,6 +101,7 @@ export const config = {
     "/register",
     "/reset-password",
     "/lengkapi",
+    "/terima/:path*",
     "/api/chat/:path*",
     "/api/penyimpanan",
   ],

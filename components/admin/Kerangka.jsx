@@ -2,7 +2,6 @@
 
 import {
   ArrowLeft,
-  ArrowLeftRight,
   Bell,
   ChevronDown,
   CircleUser,
@@ -27,6 +26,7 @@ import { KABAR_CHAT, bukaSinyal } from "@/lib/sinyal";
 import {
   AREA,
   LAINNYA,
+  PENGATURAN,
   aktif,
   didalam,
   mengedit,
@@ -239,8 +239,7 @@ function MenuAkun({ area, jalur, pengguna, className, children }) {
             <p className="truncate text-sm text-redup">{pengguna.email}</p>
           </div>
           {tujuan({ href: area.akun, nama: "Akun saya", Ikon: CircleUser })}
-          {pengguna.peran !== "pengguna" &&
-            tujuan({ ...area.lintas, Ikon: ArrowLeftRight })}
+          {pengguna.peran === "pemilik" && tujuan(PENGATURAN)}
           {tujuan({
             href: "/",
             nama: "Buka website",

@@ -1,9 +1,4 @@
-import {
-  ArrowLeftRight,
-  ChevronRight,
-  Download,
-  ExternalLink,
-} from "lucide-react";
+import { ChevronRight, Download, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { FOKUS } from "@/components/landing/gaya";
 import FotoProfil from "./FotoProfil";
@@ -62,7 +57,6 @@ export default function Lainnya({ pengguna }) {
         </section>
       ))}
       <div className={KARTU}>
-        <Baris href="/user" nama="Halaman pengguna" Ikon={ArrowLeftRight} />
         <Baris
           href="/"
           nama="Buka website"

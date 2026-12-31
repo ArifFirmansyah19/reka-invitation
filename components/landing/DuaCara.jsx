@@ -28,7 +28,7 @@ const sendiri = (kata) => [
   kata("Bayar, lalu sebar ke tamu.", "Pay, then share it with your guests."),
 ];
 const titip = (kata) => [
-  kata("Kirim datanya lewat chat.", "Send us the details by chat."),
+  kata("Isi formulir datanya.", "Fill in the details form."),
   kata("Admin yang menyusun undangannya.", "Our team builds the invitation."),
   <Ringkas
     key="cek"
@@ -62,7 +62,7 @@ const SISI =
 const JUDUL_SISI =
   "text-[clamp(38px,4.6vw,68px)] leading-none font-extrabold tracking-[-0.045em]";
 
-export default function DuaCara({ onChat }) {
+export default function DuaCara() {
   const kata = useKata();
   const { paket } = useKatalog();
   const awal = paket.find((p) => p.dibuatkan_admin);
@@ -103,13 +103,9 @@ export default function DuaCara({ onChat }) {
           <PeragaChat />
           <Langkah daftar={titip(kata)} />
           <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-4">
-            <button
-              type="button"
-              onClick={onChat}
-              className={`${TOMBOL_TERANG} ${FOKUS_TERANG}`}
-            >
-              {kata("Titip ke admin", "Talk to our team")}
-            </button>
+            <Link href="/isi" className={`${TOMBOL_TERANG} ${FOKUS_TERANG}`}>
+              {kata("Minta dibuatkan admin", "Let our team build it")}
+            </Link>
             {awal && (
               <p className="font-semibold">
                 {semuaBisa

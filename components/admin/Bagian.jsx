@@ -37,6 +37,10 @@ export const STATUS = {
   tolak: { nama: "Tidak boleh", kelas: MERAH },
   ig_boleh: { nama: "Boleh di Instagram", kelas: HIJAU },
   ig_tidak: { nama: "Belum izin Instagram", kelas: ABU },
+  // Formulir undangan yang dibuatkan admin
+  formulir_baru: { nama: "Belum diisi", kelas: ABU },
+  formulir_terkirim: { nama: "Formulir masuk", kelas: KUNING },
+  formulir_diterapkan: { nama: "Sudah diterapkan", kelas: HIJAU },
   // GaleryManten
   terima: { nama: "Menerima foto", kelas: HIJAU },
   tutup: { nama: "Belum menerima", kelas: ABU },

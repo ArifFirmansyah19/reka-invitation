@@ -7,6 +7,7 @@ import {
   CircleCheckBig,
   CircleHelp,
   CircleUser,
+  ClipboardList,
   DatabaseBackup,
   FilePenLine,
   FileText,
@@ -44,6 +45,7 @@ export const MENU = [
       { href: "/admin/chat", nama: "Chat", Ikon: MessageCircle },
       { href: "/admin/pesanan", nama: "Pesanan", Ikon: ReceiptText },
       { href: "/admin/buat", nama: "Buat undangan", Ikon: SquarePen },
+      { href: "/admin/formulir", nama: "Formulir", Ikon: ClipboardList },
       { href: "/admin/undangan", nama: "Undangan", Ikon: MailOpen },
       {
         href: "/admin/pembayaran",
@@ -356,11 +358,17 @@ function barPengguna(jalur) {
 const ambilTab = (menu, ...href) =>
   href.map((h) => menu.flatMap((k) => k.isi).find((m) => m.href === h));
 
+// Khusus pemilik, dipasang di menu akun
+export const PENGATURAN = {
+  href: "/admin/pengaturan",
+  nama: "Pengaturan",
+  Ikon: Settings,
+};
+
 // Dua bagian aplikasi memakai kerangka yang sama, isinya berbeda
 export const AREA = {
   admin: {
     label: "Menu admin",
-    lintas: { href: "/user", nama: "Halaman pengguna" },
     beranda: "/admin",
     akun: "/admin/profil",
     chat: "/admin/chat",
@@ -371,7 +379,6 @@ export const AREA = {
   },
   pengguna: {
     label: "Menu",
-    lintas: { href: "/admin", nama: "Halaman admin" },
     beranda: "/user",
     akun: "/user/akun",
     chat: "/user/chat",

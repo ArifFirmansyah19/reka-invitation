@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowLeftRight,
   ChevronDown,
   ChevronRight,
   Download,
@@ -14,7 +13,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { FOKUS } from "@/components/landing/gaya";
 import FotoProfil from "./FotoProfil";
 import TombolKeluar from "./TombolKeluar";
-import { aktif, didalam, ratakan } from "./menu";
+import { PENGATURAN, aktif, didalam, ratakan } from "./menu";
 import { useSubmenu } from "./useSubmenu";
 
 // Warna ikon per kelompok, supaya letaknya gampang diingat
@@ -219,11 +218,10 @@ export default function MenuSamping({
         {!kata && (
           <>
             <div className={`mt-5 ${KARTU}`}>
-              {pengguna.peran !== "pengguna" &&
-                baris(
-                  { ...area.lintas, Ikon: ArrowLeftRight },
-                  "bg-kabut text-tinta",
-                )}
+              {/* Di halaman admin sudah ada di kelompok Khusus pemilik */}
+              {pengguna.peran === "pemilik" &&
+                area.beranda !== "/admin" &&
+                baris(PENGATURAN, "bg-kabut text-tinta")}
               {baris(
                 {
                   href: "/",
