@@ -12,10 +12,10 @@ export const metadata = {
 // Link umum, sama untuk semua pelanggan. Dibuka dari tombol di halaman depan
 // atau dari WhatsApp. Isiannya baru tersimpan setelah mereka menekan Simpan.
 export default async function Halaman({ searchParams }) {
-  const [{ tema: pilihan }, { tema, lagu }] = await Promise.all([
-    searchParams,
-    ambilKatalog(),
-  ]);
+  const [
+    { tema: pilihan },
+    { tema, lagu, bingkai, hargaBooth, hargaSuara, hargaGaleri },
+  ] = await Promise.all([searchParams, ambilKatalog()]);
   const siap = tema.filter((t) => t.siap);
   return (
     <BingkaiFormulir>
@@ -40,6 +40,8 @@ export default async function Halaman({ searchParams }) {
         tema={siap}
         lagu={lagu}
         alamatFoto={alamatBerkas("undangan", "")}
+        bingkai={bingkai}
+        harga={{ booth: hargaBooth, suara: hargaSuara, galeri: hargaGaleri }}
       />
     </BingkaiFormulir>
   );

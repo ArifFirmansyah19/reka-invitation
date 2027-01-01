@@ -1,5 +1,6 @@
 "use server";
 
+import { cekEmail } from "@/lib/cekEmail";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -91,8 +92,8 @@ export async function daftar(_, isi) {
   const email = teks(isi, "email").toLowerCase();
   const wa = nomorWa(teks(isi, "whatsapp", 30));
   const nilai = { email, whatsapp: teks(isi, "whatsapp", 30) };
-  if (!emailBenar(email))
-    return { nilai, galat: "Tulis email lengkap, misalnya nama@gmail.com." };
+  const salah = await cekEmail(email);
+  if (salah) return { nilai, galat: salah };
   if (!wa) return { nilai, ...WA_SALAH };
   if (sandi(isi).length < SANDI_MIN)
     return { nilai, galat: `Kata sandi minimal ${SANDI_MIN} karakter.` };

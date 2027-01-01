@@ -43,6 +43,7 @@ import {
   bagianTerisi,
   dinyalakan,
   disembunyikan,
+  kutipanBawaan,
   rapikanSusun,
   urutanBagian,
 } from "@/lib/susun";
@@ -189,7 +190,8 @@ export const isiAwal = (awal) => ({
 });
 
 // pakaiDraf: undangan yang masih kosong diisi dari draf halaman coba.
-// untukAdmin: datanya dikirim ke admin, bukan disusun sendiri.
+// untukAdmin: datanya dikirim ke admin, bukan disusun sendiri. tambahan: kartu
+// lain yang ditaruh paling bawah, sebelum tombol kirim.
 // mode "susun" menampilkan keping urutan bagian, dengan desain berisi temanya.
 // onSorot(id) dipanggil saat satu bagian disentuh, onLihat membuka pratinjau.
 // onCoba diisi halaman coba dan Studio, yang menyimpannya sendiri. Bagian tema dan alamat undangan tidak ditampilkan.
@@ -203,6 +205,7 @@ export default function EditorUndangan({
   onCoba,
   pakaiDraf,
   untukAdmin = false,
+  tambahan,
   onBerhasil,
   desain,
   mode = "isi",
@@ -349,8 +352,9 @@ export default function EditorUndangan({
 
   // Bagian yang boleh tidak dipakai. Dimatikan berarti disembunyikan dari
   // undangan, isiannya tetap ada kalau nanti dinyalakan lagi.
-  const berisi = bagianTerisi(isi);
-  const contoh = masihContoh(isi);
+  const susunan = (desain ?? temaKini)?.susunan;
+  const berisi = bagianTerisi(isi, susunan);
+  const contoh = masihContoh(isi, susunan);
   const dipakai = (id) =>
     !disembunyikan(isi.susun, id) && (berisi[id] || dinyalakan(isi.susun, id));
   const pakaiBagian = (id, nyala) => {
@@ -367,7 +371,13 @@ export default function EditorUndangan({
       judul: "Kutipan atau ayat",
       ket: "Tinggal pilih, atau tulis sendiri.",
       Ikon: Quote,
-      isi: <Kutipan isi={isi.kutipan} onUbah={(k) => ubah("kutipan", k)} />,
+      isi: (
+        <Kutipan
+          isi={isi.kutipan}
+          bawaan={kutipanBawaan(susunan)}
+          onUbah={(k) => ubah("kutipan", k)}
+        />
+      ),
     },
     cerita: {
       judul: "Cerita berdua",
@@ -481,7 +491,7 @@ export default function EditorUndangan({
     },
   };
 
-  const urut = urutanBagian(desain?.susunan, isi.susun);
+  const urut = urutanBagian(susunan, isi.susun);
   const menyatu = ["kutipan", "cerita"].filter((id) => !urut.includes(id));
 
   const Bungkus = onCoba ? FormCoba : FormAksi;
@@ -792,6 +802,7 @@ export default function EditorUndangan({
               onUbah={(penutup) => ubah("susun", { ...isi.susun, penutup })}
             />
           </Kartu>
+          {tambahan}
           {onSorot && (
             <p className="px-1 text-redup">
               Urutan bagian di atas mengikuti undanganmu. Mau diubah? Buka tab

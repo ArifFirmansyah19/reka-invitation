@@ -10,7 +10,10 @@ import { KOLOM, TOMBOL_WA, gayaTombol } from "@/components/admin/gaya";
 import { Pengunggah } from "@/components/admin/unggah";
 import { Berhasil } from "@/components/coba/SimpanDraf";
 import Kartu from "@/components/isian/Kartu";
+import KolomEmail from "@/components/isian/KolomEmail";
+import { CONTOH } from "@/lib/contoh";
 import { siapkanFoto } from "@/lib/foto";
+import PilihTambahan from "./PilihTambahan";
 import { izinFotoFormulir, mulaiFormulir, simpanFormulir } from "./aksi";
 
 const INGAT = "reka-formulir";
@@ -119,6 +122,8 @@ export default function IsiFormulir({
   tema,
   lagu,
   alamatFoto,
+  bingkai,
+  harga,
   wa: waAwal,
 }) {
   const [kontak, setKontak] = useState({
@@ -127,8 +132,18 @@ export default function IsiFormulir({
     email: awal.email,
     permintaan: awal.permintaan,
   });
+  const [tambahan, setTambahan] = useState(awal.tambahan ?? {});
   const [wa, setWa] = useState(waAwal);
   const [terkirim, setTerkirim] = useState(awal.status === "terkirim");
+  // Nama di bingkainya mengikuti isian yang tersimpan, atau nama contoh
+  const pasangan =
+    undangan.wanita && undangan.pria
+      ? {
+          wanita: undangan.wanita,
+          pria: undangan.pria,
+          tanggal: undangan.tanggal_acara || CONTOH.tanggal,
+        }
+      : undefined;
   const ambilKode = useKode(kode);
   const unggah = useMemo(() => pengunggah(ambilKode), [ambilKode]);
   const kolom = (nama) => ({
@@ -170,15 +185,13 @@ export default function IsiFormulir({
                   {...kolom("whatsapp")}
                 />
               </Kolom>
-              <Kolom label="Email" ket="Untuk invoice. Boleh dikosongkan.">
-                <input
-                  type="email"
-                  maxLength={254}
-                  autoComplete="email"
-                  placeholder="naya@email.com"
-                  {...kolom("email")}
-                />
-              </Kolom>
+              <KolomEmail
+                value={kontak.email}
+                onUbah={(email) => setKontak({ ...kontak, email })}
+                ket="Untuk invoice. Boleh dikosongkan."
+                autoComplete="email"
+                placeholder="naya@email.com"
+              />
               <Kolom label="Permintaan khusus" ket="Boleh dikosongkan.">
                 <textarea
                   rows={2}
@@ -197,11 +210,21 @@ export default function IsiFormulir({
             lagu={lagu}
             alamatFoto={alamatFoto}
             untukAdmin
+            tambahan={
+              <PilihTambahan
+                nilai={tambahan}
+                onUbah={setTambahan}
+                bingkai={bingkai}
+                harga={harga}
+                pasangan={pasangan}
+              />
+            }
             aksi={async (lama, isi) => {
               const hasil = await ambilKode();
               if (hasil.galat) return hasil;
               isi.set("kode", hasil.kode);
               Object.entries(kontak).forEach(([k, v]) => isi.set(k, v));
+              isi.set("tambahan", JSON.stringify(tambahan));
               return simpanFormulir(lama, isi);
             }}
             onBerhasil={(hasil) => {

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { FOKUS, FOKUS_TERANG } from "@/components/landing/gaya";
 import { disembunyikan, susunDaftar, tandaSusun } from "@/lib/susun";
 import { uraiTanggal } from "@/lib/tanggal";
+import SusunUtuh from "./FotoUtuh";
 import {
   Instagram,
   kelompokAcara,
@@ -346,8 +347,10 @@ export default function Tayang({
       id: "galeri",
       judul: "Cuplikan",
       isi: (
-        <div className="grid grid-cols-2 gap-2.5">
-          {album.map((f, i) => (
+        <SusunUtuh
+          foto={album}
+          jarak={10}
+          gambarkan={(f, i, bentuk) => (
             <button
               key={i}
               type="button"
@@ -355,11 +358,11 @@ export default function Tayang({
               onClick={() =>
                 setLihat({ isi: album.map((x) => ({ foto: x })), awal: i })
               }
-              className={`cursor-pointer rounded-xl ${i % 3 === 0 ? "col-span-2 aspect-16/10" : "aspect-square"} ${FOKUS}`}
-              style={{ background: f }}
+              className={`cursor-pointer rounded-xl ${FOKUS}`}
+              style={{ ...bentuk, background: f }}
             />
-          ))}
-        </div>
+          )}
+        />
       ),
     },
     ...bagianTambahan({ data, booth, nada: NADA }).map((b) => ({

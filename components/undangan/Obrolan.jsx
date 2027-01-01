@@ -1,5 +1,6 @@
 "use client";
 
+import SusunUtuh from "./FotoUtuh";
 import TombolSiaran from "./TombolSiaran";
 import {
   CalendarPlus,
@@ -184,8 +185,10 @@ function Album({ foto, onBuka }) {
   const tampil = foto.slice(0, 4);
   const sisa = foto.length - tampil.length;
   return (
-    <div className="grid grid-cols-2 gap-1.5">
-      {tampil.map((f, i) => (
+    <SusunUtuh
+      foto={tampil}
+      jarak={6}
+      gambarkan={(f, i, bentuk) => (
         <button
           key={i}
           type="button"
@@ -193,8 +196,8 @@ function Album({ foto, onBuka }) {
             i === 3 && sisa ? `Buka ${sisa} foto lainnya` : `Buka foto ${i + 1}`
           }
           onClick={() => onBuka(i)}
-          className={`relative aspect-square cursor-pointer overflow-clip rounded-xl ${tampil.length === 3 && i === 0 ? "col-span-2 aspect-2/1" : ""} ${FOKUS}`}
-          style={{ background: f }}
+          className={`relative cursor-pointer overflow-clip rounded-xl ${FOKUS}`}
+          style={{ ...bentuk, background: f }}
         >
           {i === 3 && sisa > 0 && (
             <span className="absolute inset-0 grid place-items-center bg-[color:var(--w-2a1c3d,#2A1C3D)]/65 text-3xl font-extrabold text-white">
@@ -202,8 +205,8 @@ function Album({ foto, onBuka }) {
             </span>
           )}
         </button>
-      ))}
-    </div>
+      )}
+    />
   );
 }
 

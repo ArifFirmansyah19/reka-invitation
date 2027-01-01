@@ -11,6 +11,7 @@ export default function robots() {
             "/admin",
             "/user",
             "/demo",
+            "/lihat",
             "/coba/layar",
             "/booth",
             "/b/",

@@ -377,7 +377,7 @@ export default function Studio({
     };
   }, [baris, tampil, alamatFoto, tema, batas, memilih, lagu, idLagu]);
 
-  const contoh = masihContoh(baris.isi)
+  const contoh = masihContoh(baris.isi, tema.susunan)
     .map((b) => NAMA_BAGIAN[b].toLowerCase())
     .join(", ");
   const sorotkan = useCallback(

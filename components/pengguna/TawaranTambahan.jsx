@@ -64,7 +64,7 @@ const GambarSuara = () => (
   </span>
 );
 
-const DAFTAR = [
+export const DAFTAR_TAMBAHAN = [
   {
     id: "booth",
     nama: "RekaBooth",
@@ -91,7 +91,9 @@ const DAFTAR = [
 
 // punya: yang sudah dibayar, jadi tidak ditawarkan lagi
 export const bisaDitawarkan = (d, punya = []) =>
-  d?.bisa ? DAFTAR.map((x) => x.id).filter((id) => !punya.includes(id)) : [];
+  d?.bisa
+    ? DAFTAR_TAMBAHAN.map((x) => x.id).filter((id) => !punya.includes(id))
+    : [];
 
 const harga = (d, { id, satuan = "" }) => {
   if (d.terpisah.includes(id)) return "Pembayarannya sedang dicek";
@@ -114,7 +116,7 @@ export default function TawaranTambahan({
 }) {
   const dipilih = tampil.filter((id) => d[id]);
   // Yang belum ditambahkan di depan, supaya langsung terlihat di HP
-  const urut = DAFTAR.filter((x) => tampil.includes(x.id)).sort(
+  const urut = DAFTAR_TAMBAHAN.filter((x) => tampil.includes(x.id)).sort(
     (a, b) => Boolean(d[a.id]) - Boolean(d[b.id]),
   );
   return (

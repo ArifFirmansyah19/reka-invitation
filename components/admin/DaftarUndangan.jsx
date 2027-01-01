@@ -47,7 +47,14 @@ function ditunggu(u) {
   if (u.keadaan === "habis") return "Masa tayangnya habis";
   if (u.keadaan === "nonaktif") return "Sedang dimatikan";
   if (!["draf", "menunggu"].includes(u.keadaan)) return "";
-  if (u.cara === "admin") return "Tinggal dipublikasikan";
+  if (u.cara === "admin")
+    return !u.tanggapan
+      ? "Belum ditanggapi pemesan"
+      : u.tanggapan.cocok
+        ? "Sudah cocok, tinggal dipublikasikan"
+        : u.tanggapan.selesai_pada
+          ? "Sudah direvisi, tunggu pemesan"
+          : "Pemesan minta revisi";
   if (!u.lunas_pada) return "Belum dibayar";
   return u.keadaan === "menunggu"
     ? "Menunggu kamu setujui"

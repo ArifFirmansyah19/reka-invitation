@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { FOKUS, FOKUS_TERANG } from "@/components/landing/gaya";
 import { disembunyikan } from "@/lib/susun";
 import { uraiTanggal } from "@/lib/tanggal";
+import SusunUtuh, { IsiUtuh } from "./FotoUtuh";
 import {
   Instagram,
   kelompokAcara,
@@ -95,11 +96,14 @@ export function Penampil({ isi, awal, onTutup }) {
         key={di}
         aria-hidden="true"
         className="absolute inset-0"
-        style={{ background: foto }}
+        // Foto galeri tampil utuh, latar sorotan tetap memenuhi layar
+        style={{ background: judul || teks ? foto : undefined }}
         initial={{ opacity: 0.4, scale: 1 }}
-        animate={{ opacity: 1, scale: 1.06 }}
+        animate={{ opacity: 1, scale: judul || teks ? 1.06 : 1 }}
         transition={{ opacity: { duration: 0.3 }, scale: { duration: 7 } }}
-      />
+      >
+        {!judul && !teks && <IsiUtuh gambar={foto} />}
+      </motion.div>
       {judul && (
         <div
           aria-hidden="true"
@@ -491,20 +495,27 @@ export default function Linimasa({
           galeri: album.length > 0 && (
             <section
               aria-label="Galeri foto"
-              className="grid grid-cols-3 gap-0.5 border-t border-[color:var(--w-1d1b16,#1D1B16)]/12 pt-0.5"
+              className="border-t border-[color:var(--w-1d1b16,#1D1B16)]/12 pt-0.5"
             >
-              {album.map((f, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  aria-label={`Buka foto ${i + 1}`}
-                  onClick={() =>
-                    setLihat({ isi: album.map((x) => ({ foto: x })), awal: i })
-                  }
-                  className={`cursor-pointer -outline-offset-4 focus-visible:outline-3 focus-visible:outline-white ${i % 6 === 0 ? "col-span-2 row-span-2 aspect-square" : "aspect-square"}`}
-                  style={{ background: f }}
-                />
-              ))}
+              <SusunUtuh
+                foto={album}
+                jarak={2}
+                gambarkan={(f, i, bentuk) => (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-label={`Buka foto ${i + 1}`}
+                    onClick={() =>
+                      setLihat({
+                        isi: album.map((x) => ({ foto: x })),
+                        awal: i,
+                      })
+                    }
+                    className="cursor-pointer -outline-offset-4 focus-visible:outline-3 focus-visible:outline-white"
+                    style={{ ...bentuk, background: f }}
+                  />
+                )}
+              />
             </section>
           ),
           ucapan: (

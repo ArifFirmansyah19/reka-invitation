@@ -1,6 +1,7 @@
 import { ArrowLeft, LockKeyhole } from "lucide-react";
 import Link from "next/link";
 import { FOKUS, TAUTAN } from "@/components/landing/gaya";
+import KartuPratinjau from "./KartuPratinjau";
 import { KirimKePelanggan, Publikasikan } from "./Selesaikan";
 import KartuEdit from "@/components/studio/KartuEdit";
 import { bisaDihapus, yakinHapus } from "@/lib/hakEdit";
@@ -98,6 +99,7 @@ export default function DetailUndangan({
   alamatFoto,
   bolehEdit,
   pemilik,
+  drive,
 }) {
   const { ringkas, pesanan } = u;
   const lunas = Boolean(pesanan.lunas_pada);
@@ -216,6 +218,13 @@ export default function DetailUndangan({
           )}
         </div>
         <div className="flex flex-col gap-10">
+          {terbitkan && u.pratinjau && (
+            <KartuPratinjau
+              u={u}
+              alamat={`${situs}/lihat/${u.pratinjau.kode}`}
+              drive={drive}
+            />
+          )}
           {terbitkan ? (
             <Publikasikan
               u={u}

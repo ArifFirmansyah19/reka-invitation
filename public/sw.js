@@ -2,6 +2,24 @@
 // disimpan di HP, supaya data pelanggan tidak tertinggal dan isinya selalu baru.
 const SIMPANAN = "reka-1";
 const LURING = "/luring.html";
+// Kontak yang dibagikan dari aplikasi Kontak HP. Dititipkan di HP ini saja,
+// lalu dihapus begitu halaman WA Blast mengambilnya. Lihat lib/kontakHp.js.
+const TITIPAN = "reka-titipan";
+
+async function titipKontak(request) {
+  try {
+    const berkas = (await request.formData()).getAll("kontak");
+    const isi = await Promise.all(berkas.map((b) => b.text()));
+    const c = await caches.open(TITIPAN);
+    await c.put(
+      "/kontak-titipan",
+      new Response(isi.join("\n"), { headers: { "x-saat": `${Date.now()}` } }),
+    );
+    return Response.redirect("/user/blast?kontak=masuk", 303);
+  } catch {
+    return Response.redirect("/user/blast?kontak=ulangi", 303);
+  }
+}
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SIMPANAN).then((c) => c.add(LURING)));
@@ -14,7 +32,9 @@ self.addEventListener("activate", (e) => {
       .keys()
       .then((semua) =>
         Promise.all(
-          semua.filter((k) => k !== SIMPANAN).map((k) => caches.delete(k)),
+          semua
+            .filter((k) => ![SIMPANAN, TITIPAN].includes(k))
+            .map((k) => caches.delete(k)),
         ),
       )
       .then(() => self.clients.claim()),
@@ -23,6 +43,11 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   if (e.request.mode !== "navigate") return;
+  if (
+    e.request.method === "POST" &&
+    new URL(e.request.url).pathname === "/kontak-masuk"
+  )
+    return e.respondWith(titipKontak(e.request));
   e.respondWith(fetch(e.request).catch(() => caches.match(LURING)));
 });
 

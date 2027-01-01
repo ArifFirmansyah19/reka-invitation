@@ -52,25 +52,60 @@ function Nomor({ nilai, onUbah, className = "", ...sisa }) {
   );
 }
 
-// Mengisi beberapa tamu sekaligus. Dengan tamu: membetulkan satu yang sudah ada.
+// Kontak yang dipilih masuk ke baris isian, tinggal diperiksa namanya
+function gabung(baris, kontak) {
+  const isian = baris.filter((b) => b.nama.trim() || b.nomor.trim());
+  const ada = new Set(isian.map((b) => lengkapkan(tanpaAwalan(b.nomor))));
+  const baru = kontak.filter(
+    (k) => k.nomor && !ada.has(k.nomor) && ada.add(k.nomor),
+  );
+  const tanpaNomor = kontak.filter((k) => !k.nomor).length;
+  const kembar = kontak.length - tanpaNomor - baru.length;
+  const hasil = [
+    ...isian,
+    ...baru.map((k) => ({
+      ...kosong(),
+      nama: k.nama,
+      nomor: k.nomor.startsWith("62") ? k.nomor.slice(2) : `+${k.nomor}`,
+    })),
+  ];
+  return {
+    baris: hasil.length ? hasil : [kosong()],
+    kabar: [
+      `${baru.length} kontak masuk.`,
+      baru.length > 0 && "Periksa namanya, karena tampil di undangan.",
+      tanpaNomor > 0 && `${tanpaNomor} dilewati karena nomornya tidak ada.`,
+      kembar > 0 && `${kembar} dilewati karena nomornya sama.`,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  };
+}
+
+// Mengisi beberapa tamu sekaligus. kontak: yang baru dibagikan dari HP.
+// Dengan tamu: membetulkan satu yang sudah ada.
 export default function IsiManual({
   undangan,
   tamu,
   saringBaru,
+  kontak,
   onBeres,
   onTutup,
 }) {
+  const [awal] = useState(() => kontak && gabung([], kontak));
   const [baris, setBaris] = useState(() =>
-    tamu
-      ? [
-          {
-            ...tamu,
-            nomor: tamu.nomor.startsWith("62")
-              ? tamu.nomor.slice(2)
-              : `+${tamu.nomor}`,
-          },
-        ]
-      : [kosong(), kosong(), kosong()],
+    awal
+      ? awal.baris
+      : tamu
+        ? [
+            {
+              ...tamu,
+              nomor: tamu.nomor.startsWith("62")
+                ? tamu.nomor.slice(2)
+                : `+${tamu.nomor}`,
+            },
+          ]
+        : [kosong(), kosong(), kosong()],
   );
   const [galat, setGalat] = useState("");
   const [proses, mulai] = useTransition();
@@ -78,41 +113,17 @@ export default function IsiManual({
   const ubah = (id, isi) =>
     setBaris((lama) => lama.map((b) => (b.id === id ? { ...b, ...isi } : b)));
 
-  const [kabar, setKabar] = useState("");
+  const [kabar, setKabar] = useState(awal?.kabar ?? "");
   const kabarRef = useRef(null);
   // Setelah memilih kontak, hasilnya langsung terlihat
   useEffect(() => {
     if (kabar) kabarRef.current?.scrollIntoView({ block: "center" });
   }, [kabar]);
-  // Kontak yang dipilih masuk ke baris di bawah, tinggal diperiksa namanya
   const masukkan = (kontak) => {
     setGalat("");
-    const isian = baris.filter((b) => b.nama.trim() || b.nomor.trim());
-    const ada = new Set(isian.map((b) => lengkapkan(tanpaAwalan(b.nomor))));
-    const baru = kontak.filter(
-      (k) => k.nomor && !ada.has(k.nomor) && ada.add(k.nomor),
-    );
-    const tanpaNomor = kontak.filter((k) => !k.nomor).length;
-    const kembar = kontak.length - tanpaNomor - baru.length;
-    const hasil = [
-      ...isian,
-      ...baru.map((k) => ({
-        ...kosong(),
-        nama: k.nama,
-        nomor: k.nomor.startsWith("62") ? k.nomor.slice(2) : `+${k.nomor}`,
-      })),
-    ];
-    setBaris(hasil.length ? hasil : [kosong()]);
-    setKabar(
-      [
-        `${baru.length} kontak masuk.`,
-        baru.length > 0 && "Periksa namanya, karena tampil di undangan.",
-        tanpaNomor > 0 && `${tanpaNomor} dilewati karena nomornya tidak ada.`,
-        kembar > 0 && `${kembar} dilewati karena nomornya sama.`,
-      ]
-        .filter(Boolean)
-        .join(" "),
-    );
+    const hasil = gabung(baris, kontak);
+    setBaris(hasil.baris);
+    setKabar(hasil.kabar);
   };
 
   const simpan = (e) => {

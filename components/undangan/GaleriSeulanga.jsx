@@ -3,79 +3,20 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
+import SusunUtuh from "./FotoUtuh";
 import gaya from "./Rumoh.module.css";
 import { useJudul } from "./Susun";
 
-// Susunan yang dipakai bergantian. Tinggi fotonya berbeda-beda, tapi tiap
-// susunan selalu penuh sampai tepi, jadi tidak ada celah kosong. Angkanya:
-// kolom mulai / lebar, baris mulai / tinggi, dan tinggi satu baris (cqw).
-const POLA = ["lebar", "besarkiri", "silang", "besarkanan", "lima"];
-const SUSUNAN = {
-  lebar: { baris: 72, isi: ["1 / span 6 / 1 / span 1"] },
-  dua: {
-    baris: 78,
-    isi: ["1 / span 3 / 1 / span 1", "4 / span 3 / 1 / span 1"],
-  },
-  besarkiri: {
-    baris: 43,
-    isi: [
-      "1 / span 4 / 1 / span 2",
-      "5 / span 2 / 1 / span 1",
-      "5 / span 2 / 2 / span 1",
-    ],
-  },
-  besarkanan: {
-    baris: 43,
-    isi: [
-      "1 / span 2 / 1 / span 1",
-      "3 / span 4 / 1 / span 2",
-      "1 / span 2 / 2 / span 1",
-    ],
-  },
-  silang: {
-    baris: 23,
-    isi: [
-      "1 / span 3 / 1 / span 3",
-      "4 / span 3 / 1 / span 2",
-      "4 / span 3 / 3 / span 3",
-      "1 / span 3 / 4 / span 2",
-    ],
-  },
-  lima: {
-    baris: 20,
-    isi: [
-      "1 / span 2 / 1 / span 3",
-      "3 / span 2 / 1 / span 5",
-      "5 / span 2 / 1 / span 2",
-      "1 / span 2 / 4 / span 2",
-      "5 / span 2 / 3 / span 3",
-    ],
-  },
-};
-const SISA = [null, "lebar", "dua", "besarkiri", "silang"];
 const AWAL = 12;
 
-function bagi(foto) {
-  const baris = [];
-  for (let i = 0, n = 0; i < foto.length; n++) {
-    const sisa = foto.length - i;
-    let pola = POLA[n % POLA.length];
-    if (SUSUNAN[pola].isi.length > sisa) pola = SISA[sisa];
-    const banyak = SUSUNAN[pola].isi.length;
-    baris.push({ pola, mulai: i, isi: foto.slice(i, i + banyak) });
-    i += banyak;
-  }
-  return baris;
-}
-
-function Foto({ gambar, nomor, letak, urutan, onBuka }) {
+function Foto({ gambar, nomor, bentuk, urutan, onBuka }) {
   return (
     <motion.button
       type="button"
       aria-label={`Perbesar foto ${nomor + 1}`}
       onClick={onBuka}
       className={`group relative cursor-pointer hover:z-10 ${FOKUS_TERANG}`}
-      style={{ gridColumn: letak[0], gridRow: letak[1] }}
+      style={bentuk}
       initial={{ opacity: 0, y: 34, scale: 0.94 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.25 }}
@@ -87,11 +28,8 @@ function Foto({ gambar, nomor, letak, urutan, onBuka }) {
     >
       {/* Disentuh atau dilewati kursor: fotonya mendekat dan bertepi emas */}
       <span className="absolute inset-0 overflow-clip rounded-[3px] transition-[scale,box-shadow] duration-500 ease-out group-hover:scale-[1.025] group-hover:shadow-[0_10px_30px_rgb(0_0_0/0.6)] group-active:scale-[0.98] group-active:duration-150">
-        <span className="absolute inset-0 transition-[scale,filter] duration-700 ease-out group-hover:scale-110 group-hover:brightness-110 group-active:scale-105 group-active:brightness-110">
-          <span
-            className={`absolute inset-0 ${gaya.hirup}`}
-            style={{ background: gambar, animationDelay: `${-nomor * 2.3}s` }}
-          />
+        <span className="absolute inset-0 transition-[scale,filter] duration-700 ease-out group-hover:scale-105 group-hover:brightness-110 group-active:scale-105 group-active:brightness-110">
+          <span className="absolute inset-0" style={{ background: gambar }} />
         </span>
         <span className="absolute inset-0 rounded-[3px] border-2 border-[color:var(--w-e6cb95,#E6CB95)] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-active:opacity-100" />
       </span>
@@ -252,29 +190,20 @@ export default function GaleriSeulanga({ tema }) {
       >
         {judul}
       </h2>
-      <div className="@container mt-6 flex flex-col gap-2">
-        {bagi(tampil).map(({ pola, mulai, isi }) => (
-          <div
-            key={mulai}
-            className="grid grid-cols-6 gap-2"
-            style={{ gridAutoRows: `${SUSUNAN[pola].baris}cqw` }}
-          >
-            {isi.map((gambar, i) => {
-              const [a, b, c, d] = SUSUNAN[pola].isi[i].split(" / ");
-              return (
-                <Foto
-                  key={mulai + i}
-                  gambar={gambar}
-                  nomor={mulai + i}
-                  letak={[`${a} / ${b}`, `${c} / ${d}`]}
-                  urutan={i}
-                  onBuka={() => setBuka(mulai + i)}
-                />
-              );
-            })}
-          </div>
-        ))}
-      </div>
+      <SusunUtuh
+        foto={tampil}
+        className="mt-6"
+        gambarkan={(gambar, i, bentuk, urutan) => (
+          <Foto
+            key={i}
+            gambar={gambar}
+            nomor={i}
+            bentuk={bentuk}
+            urutan={urutan}
+            onBuka={() => setBuka(i)}
+          />
+        )}
+      />
       {tampil.length < foto.length && (
         <button
           type="button"

@@ -1,6 +1,7 @@
 "use client";
 
 import { daftarSiaran } from "@/lib/siaran";
+import { lebarGeser, useRasio } from "./FotoUtuh";
 import TombolSiaran from "./TombolSiaran";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
@@ -257,6 +258,7 @@ function Kisah({ data, latar }) {
 function Rol({ foto, latar }) {
   const [buka, setBuka] = useState(null);
   const [kini, setKini] = useState(0);
+  const rasio = useRasio(foto);
   return (
     <section
       data-latar={latar}
@@ -269,12 +271,13 @@ function Rol({ foto, latar }) {
           const jalan = scrollLeft / Math.max(1, scrollWidth - clientWidth);
           setKini(Math.round(jalan * (foto.length - 1)));
         }}
-        className="flex snap-x snap-mandatory scroll-px-7 gap-3 overflow-x-auto px-7 [scrollbar-width:none]"
+        className="flex snap-x snap-mandatory scroll-px-7 items-center gap-3 overflow-x-auto px-7 [scrollbar-width:none]"
       >
         {foto.map((gambar, i) => (
           <li
             key={i}
-            className="aspect-3/4 w-[78%] shrink-0 snap-start overflow-clip"
+            className="shrink-0 snap-start overflow-clip"
+            style={lebarGeser(rasio[i])}
           >
             <button
               type="button"

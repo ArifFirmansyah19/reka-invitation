@@ -21,7 +21,7 @@ export default function AjakanPasang({ href, terpasang, tombol, children }) {
         {children}
       </p>
       <Link href={href} className={`mt-4 w-full ${gayaTombol("utama")}`}>
-        {terpasang ? "Kembali ke pengaturan" : tombol}
+        {terpasang ? "Kembali" : tombol}
         {!terpasang && <ArrowRight aria-hidden="true" size={19} />}
       </Link>
     </section>

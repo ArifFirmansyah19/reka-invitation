@@ -4,8 +4,11 @@ export const adaKutipan = (k) => Boolean(k?.teks || k?.arab);
 export const pakaiArti = (k) =>
   Boolean(k.teks) && (!k.arab || k.tampil !== "arab");
 
+export const pakaiArab = (k) =>
+  Boolean(k.arab) && !(k.tampil === "teks" && k.teks);
+
 export default function AyatArab({ k, warna, className = "" }) {
-  if (!k.arab || (k.tampil === "teks" && k.teks)) return null;
+  if (!pakaiArab(k)) return null;
   return (
     <p
       lang="ar"

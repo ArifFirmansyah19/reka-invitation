@@ -16,6 +16,7 @@ import {
   teks,
 } from "@/lib/isian";
 import { batasFotoTema } from "@/lib/batasFoto";
+import { cekEmail } from "@/lib/cekEmail";
 import { ambilKatalog } from "@/lib/katalog";
 import { tautanWhatsApp } from "@/lib/kontak";
 import { NAMA_KOSONG, tanpaPengganti } from "@/lib/kosong";
@@ -58,8 +59,8 @@ export async function simpanFormulir(_, isi) {
   const whatsapp = nomorWa(teks(isi, "whatsapp", 30));
   if (whatsapp === null) return WA_SALAH;
   const email = teks(isi, "email", 254).toLowerCase();
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    return { galat: "Emailnya belum benar." };
+  const salah = email && (await cekEmail(email));
+  if (salah) return { galat: salah };
   isi.set("slug", "baru");
   // Yang disimpan dulu boleh kelebihan foto, dirapikan sebelum dikirim
   const { baris, galat } = bacaUndangan(
@@ -71,6 +72,13 @@ export async function simpanFormulir(_, isi) {
   if (galat) return { galat };
   const u = tanpaPengganti(baris);
   const nama = teks(isi, "nama", 80);
+  // Isinya diperiksa database: hanya template yang ada, dan ya atau tidak
+  let tambahan = null;
+  try {
+    tambahan = JSON.parse(teks(isi, "tambahan", 2000) || "{}");
+  } catch {
+    // Dianggap tidak memilih apa pun
+  }
   const kurang = [
     !nama && "nama kamu",
     !whatsapp && "nomor WhatsApp",
@@ -86,6 +94,7 @@ export async function simpanFormulir(_, isi) {
         whatsapp,
         email,
         permintaan: teks(isi, "permintaan", 1500),
+        tambahan: tambahan ?? {},
         isi: {
           tema_id: u.tema_id,
           lagu_id: u.lagu_id,
@@ -115,6 +124,7 @@ export async function simpanFormulir(_, isi) {
         u,
         nama,
         permintaan: teks(isi, "permintaan", 1500),
+        tambahan,
         tema: tema.find((t) => t.id === u.tema_id)?.nama,
         situs: SITUS_TAMU,
       }),
@@ -135,7 +145,51 @@ export async function mintaFormulir(_, isi) {
   redirect(`/isi/${data}`);
 }
 
+/* Pratinjau yang dibuka pemesan dari linknya */
+
+const HASIL_TANGGAPAN = {
+  kosong: { galat: "Tulis dulu apa yang mau diubah." },
+  tayang: { galat: "Undangannya sudah tayang. Kabari admin lewat WhatsApp." },
+  sering: {
+    galat: "Sudah terlalu sering hari ini. Kabari admin lewat WA, ya.",
+  },
+};
+
+export async function tanggapiPratinjau(_, isi) {
+  const kode = teks(isi, "kode");
+  if (!KODE.test(kode)) return GAGAL;
+  const cocok = teks(isi, "cocok") === "ya";
+  const { data } = await db("rpc/tanggapi_pratinjau", {
+    metode: "POST",
+    isi: { p_kode: kode, p_cocok: cocok, p_isi: teks(isi, "isi", 1500) },
+  });
+  if (data !== "ok") return HASIL_TANGGAPAN[data] ?? GAGAL;
+  revalidatePath(`/lihat/${kode}`);
+  revalidatePath("/admin", "layout");
+  return {
+    pesan: cocok
+      ? "Terima kasih. Admin sudah dikabari."
+      : "Terkirim. Admin akan merevisinya.",
+  };
+}
+
 /* Admin */
+
+// tindakan: "kirim" saat linknya dikirim, "selesai" saat revisinya beres
+export async function aturPratinjau(_, isi) {
+  const id = teks(isi, "id");
+  const tindakan = teks(isi, "tindakan");
+  if (!UUID.test(id)) return GAGAL;
+  const hasil = await rpcAdmin("atur_pratinjau", {
+    p_undangan: id,
+    p_tindakan: tindakan,
+  });
+  return hasil === "ok"
+    ? segarkan(
+        tindakan === "selesai" ? "Ditandai sudah direvisi." : "Tersimpan.",
+      )
+    : GAGAL;
+}
 
 export async function terapkanFormulir(_, isi) {
   const id = teks(isi, "id");

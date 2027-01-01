@@ -23,6 +23,7 @@ import {
   bagianTerisi,
   dinyalakan,
   disembunyikan,
+  kutipanBawaan,
   rapikanSusun,
   urutanBagian,
 } from "@/lib/susun";
@@ -235,7 +236,7 @@ export default function ModeSusun({ isi, tema, onUbah, onSorot, onLihat }) {
     (id) => !bawaan.includes(id),
   );
 
-  const ada = bagianTerisi(isi);
+  const ada = bagianTerisi(isi, tema.susunan);
   const tutup = (id) =>
     disembunyikan(susun, id) ||
     (id in ada && !ada[id] && !dinyalakan(susun, id));
@@ -244,7 +245,12 @@ export default function ModeSusun({ isi, tema, onUbah, onSorot, onLihat }) {
       ? `Tampil kalau kamu memakai ${NAMA_BAGIAN[id]}`
       : id in ada && !ada[id]
         ? "Masih contoh. Isi dulu di tab Isi data."
-        : "";
+        : id === "kutipan"
+          ? (isi.kutipan?.teks || isi.kutipan?.arab
+              ? isi.kutipan
+              : kutipanBawaan(tema.susunan)
+            )?.sumber
+          : "";
 
   const ubah = (baru) => onUbah({ ...susun, ...baru });
   const sorotkan = (id) => onSorot?.(id);

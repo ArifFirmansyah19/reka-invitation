@@ -5,9 +5,15 @@ import { useState } from "react";
 import { Jendela } from "@/components/admin/Formulir";
 import { KOLOM, gayaTombol } from "@/components/admin/gaya";
 import { FOKUS } from "@/components/landing/gaya";
-import { bacaFileKontak, bisaPilihKontak, pilihKontak } from "@/lib/kontakHp";
+import {
+  bacaFileKontak,
+  bisaPilihKontak,
+  diAndroid,
+  pilihKontak,
+} from "@/lib/kontakHp";
 
 const SEKALI = 100;
+const TEKS = `min-h-11 cursor-pointer font-semibold text-ceri ${FOKUS}`;
 
 // Isi file kontak, lalu dicentang siapa saja yang diundang
 function Centang({ kontak, onPakai, onTutup }) {
@@ -108,11 +114,12 @@ function Centang({ kontak, onPakai, onTutup }) {
   );
 }
 
-// Di sebagian HP ada dua layar: pemilih kontak HP, lalu layar milik Chrome yang
-// centangnya kosong lagi. Website tidak bisa melewati layar kedua itu.
-const DUA_LAYAR = [
-  "Centang tamunya, boleh banyak, lalu tekan Selesai.",
-  "Muncul layar Berbagi kontak. Tekan lagi namanya sampai tercentang, baru tekan Selesai.",
+// Android: lewat menu Bagikan di aplikasi Kontak. Pemilih kontak milik Chrome
+// buntu di sebagian HP, tombol Selesai di layar keduanya tidak pernah aktif.
+const BAGIKAN = [
+  "Buka aplikasi Kontak, tahan satu nama, lalu centang tamu yang lain.",
+  "Tekan Bagikan. Kalau ditanya, pilih File.",
+  "Pilih Reka. Nama dan nomornya langsung masuk ke sini.",
 ];
 
 const LANGKAH = [
@@ -127,79 +134,81 @@ const LANGKAH = [
   ["Laptop", "Buka contacts.google.com, tekan Ekspor, lalu pilih vCard."],
 ];
 
-// Tombol di atas isian manual. Android: pemilih kontak bawaan HP. Yang lain
+// Di atas isian manual. Android: dibagikan dari aplikasi Kontak. Yang lain
 // lewat file kontak, karena browsernya belum mengizinkan.
 export default function DariKontak({ onPakai }) {
   // Hanya dipasang setelah jendelanya dibuka, jadi selalu di browser
-  const [langsung] = useState(bisaPilihKontak);
-  const [pakaiFile, setPakaiFile] = useState(!langsung);
+  const [android] = useState(diAndroid);
+  const [langsung, setLangsung] = useState(bisaPilihKontak);
+  const [pakaiFile, setPakaiFile] = useState(!android);
   const [kontak, setKontak] = useState(null);
   const [galat, setGalat] = useState("");
   const buka = async () => {
     setGalat("");
     try {
       const hasil = await pilihKontak();
-      if (hasil.length) onPakai(hasil);
-      else
-        setGalat(
-          "Belum ada kontak yang diterima. Di layar Berbagi kontak, tekan lagi namanya sampai huruf depannya jadi centang, baru tekan Selesai.",
-        );
-    } catch (e) {
-      // Ditekan dua kali, pemilihnya sudah terbuka
-      if (e.name === "InvalidStateError") return;
-      setPakaiFile(true);
-      setGalat(
-        "Kontaknya belum bisa dibuka. Izinkan akses kontak untuk Chrome di pengaturan HP, atau pakai file kontak.",
-      );
+      if (hasil.length) return onPakai(hasil);
+    } catch {
+      // Sama saja dengan tidak ada yang diterima
     }
+    setLangsung(false);
+    setGalat(
+      "HP ini tidak mengirim kontaknya lewat Chrome. Pakai cara Bagikan di atas.",
+    );
   };
   return (
     <section className="mb-5 rounded-2xl bg-ceri-muda p-4 lg:rounded">
-      {langsung && (
+      <h3 className="flex items-center gap-2.5 text-lg font-bold">
+        <ContactRound aria-hidden="true" size={21} className="text-ceri" />
+        Ambil dari kontak HP
+      </h3>
+      {android ? (
         <>
-          <button
-            type="button"
-            onClick={buka}
-            className={`w-full gap-2.5 ${gayaTombol("utama")}`}
-          >
-            <ContactRound aria-hidden="true" size={21} className="shrink-0" />
-            Pilih dari kontak HP
-          </button>
-          <ol className="mt-3 grid gap-2 text-sm">
-            {DUA_LAYAR.map((cara, i) => (
-              <li key={i} className="flex gap-2.5">
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white font-bold text-ceri">
+          <ol className="mt-3 grid gap-2.5">
+            {BAGIKAN.map((cara, i) => (
+              <li key={i} className="flex gap-3 leading-snug">
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white font-bold text-ceri">
                   {i + 1}
                 </span>
                 <span className="pt-0.5">{cara}</span>
               </li>
             ))}
           </ol>
+          <p className="mt-3 text-sm">
+            Reka tidak ada di pilihannya? Hapus aplikasi Reka dari HP, lalu
+            pasang lagi lewat Chrome.
+          </p>
         </>
+      ) : (
+        <p className="mt-2 mb-3">
+          Pilih file kontak dulu, lalu centang tamunya di sini.
+        </p>
       )}
       <p role="alert" className="mt-2.5 font-semibold text-ceri empty:hidden">
         {galat}
       </p>
-      {!pakaiFile && (
-        <button
-          type="button"
-          onClick={() => setPakaiFile(true)}
-          className={`mt-1.5 min-h-11 cursor-pointer text-left text-sm font-semibold text-ceri ${FOKUS}`}
-        >
-          Tamunya banyak? Pakai file kontak, cukup centang sekali
-        </button>
+      {android && (langsung || !pakaiFile) && (
+        <div className="mt-1 flex flex-wrap gap-x-5">
+          {langsung && (
+            <button type="button" onClick={buka} className={TEKS}>
+              Coba pilih langsung
+            </button>
+          )}
+          {!pakaiFile && (
+            <button
+              type="button"
+              onClick={() => setPakaiFile(true)}
+              className={TEKS}
+            >
+              Pakai file kontak
+            </button>
+          )}
+        </div>
       )}
       {pakaiFile && (
         <>
-          {!langsung && (
-            <p className="mb-3">
-              <strong>Ambil dari kontak.</strong> Di HP Android, buka halaman
-              ini lewat Chrome untuk memilih langsung. Di sini pakai file kontak
-              dulu.
-            </p>
-          )}
           <label
-            className={`w-full gap-2.5 focus-within:outline-3 ${langsung ? "mt-3" : ""} ${gayaTombol("garis")}`}
+            className={`w-full gap-2.5 focus-within:outline-3 ${android ? "mt-2" : ""} ${gayaTombol("garis")}`}
           >
             <FileUp aria-hidden="true" size={19} className="shrink-0" />
             Buka file kontak (.vcf)

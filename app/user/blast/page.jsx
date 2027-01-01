@@ -1,5 +1,6 @@
 import { ArrowLeftRight, Megaphone } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Ajakan, Kepala } from "@/components/admin/Bagian";
 import { gayaTombol } from "@/components/admin/gaya";
 import PilihUndangan from "@/components/pengguna/PilihUndangan";
@@ -16,10 +17,13 @@ export const metadata = { title: "WA Blast, Reka" };
 const bisa = (u) => u.keadaan === "aktif" && u.sisa >= -1;
 
 export default async function Halaman({ searchParams }) {
-  const { undangan: minta } = await searchParams;
+  // kontak: "masuk" setelah kontak dibagikan dari HP, "ulangi" kalau gagal
+  const { undangan: minta, kontak } = await searchParams;
   const semua = await ambilUndanganSaya();
   const tayang = semua.filter(bisa);
   const dipilih = tayang.find((u) => u.id === minta);
+  if (kontak && !dipilih && tayang.length === 1)
+    redirect(`/user/blast?undangan=${tayang[0].id}&kontak=${kontak}`);
   if (dipilih) {
     const [u, tamu, { hargaBlast }] = await Promise.all([
       ambilSatuSaya(dipilih.id),
@@ -69,6 +73,7 @@ export default async function Halaman({ searchParams }) {
           batas={u.pesanan.batas_tamu}
           hapus={terakhirTamu(u.tanggal_acara)}
           hargaLangsung={hargaBlast}
+          kontakGagal={kontak === "ulangi"}
         />
       </>
     );
@@ -77,7 +82,9 @@ export default async function Halaman({ searchParams }) {
     return (
       <>
         <Kepala judul="WA Blast">
-          Pilih undangan yang mau dikirim ke tamu.
+          {kontak === "masuk"
+            ? "Kontakmu sudah diterima. Pilih dulu undangannya."
+            : "Pilih undangan yang mau dikirim ke tamu."}
         </Kepala>
         <PilihUndangan
           undangan={tayang}

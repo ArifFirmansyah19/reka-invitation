@@ -17,7 +17,10 @@ export const metadata = {
 export default async function Halaman({ params }) {
   const { kode } = await params;
   if (!/^[0-9a-f]{32}$/.test(kode)) notFound();
-  const [{ data: f }, { tema, lagu, admin }] = await Promise.all([
+  const [
+    { data: f },
+    { tema, lagu, admin, bingkai, hargaBooth, hargaSuara, hargaGaleri },
+  ] = await Promise.all([
     db("rpc/buka_formulir", { metode: "POST", isi: { p_kode: kode } }),
     ambilKatalog(),
   ]);
@@ -30,11 +33,23 @@ export default async function Halaman({ params }) {
       {f.status === "diterapkan" ? (
         <section className="rounded-3xl bg-white p-6 lg:rounded-lg lg:p-8">
           <h1 className="text-[28px] leading-tight font-bold tracking-[-0.03em]">
-            Undanganmu sedang disusun
+            {f.pratinjau
+              ? "Undanganmu sudah bisa dilihat"
+              : "Undanganmu sedang disusun"}
           </h1>
           <p className="mt-2 text-redup">
-            Datanya sudah dipakai admin. Ada yang berubah? Kabari admin saja.
+            {f.pratinjau
+              ? "Cek hasilnya. Mau ada yang diubah? Tulis di halaman itu."
+              : "Datanya sudah dipakai admin. Ada yang berubah? Kabari admin saja."}
           </p>
+          {f.pratinjau && (
+            <Link
+              href={`/lihat/${f.pratinjau}`}
+              className={`mt-5 mr-3 max-sm:w-full ${gayaTombol("utama")}`}
+            >
+              Lihat undangannya
+            </Link>
+          )}
           <Link
             href={
               tautanWhatsApp(
@@ -42,7 +57,7 @@ export default async function Halaman({ params }) {
                 "Halo Admin Reka, saya mau mengubah data undangan saya.",
               ) ?? "/bantuan"
             }
-            className={`mt-5 ${gayaTombol("utama")}`}
+            className={`max-sm:w-full ${f.pratinjau ? "mt-3" : "mt-5"} ${gayaTombol(f.pratinjau ? "garis" : "utama")}`}
           >
             Kabari admin
           </Link>
@@ -66,6 +81,8 @@ export default async function Halaman({ params }) {
           tema={siap}
           lagu={lagu}
           alamatFoto={alamatBerkas("undangan", "")}
+          bingkai={bingkai}
+          harga={{ booth: hargaBooth, suara: hargaSuara, galeri: hargaGaleri }}
           wa={tautanWhatsApp(
             kontak,
             pesanFormulir({
@@ -77,6 +94,7 @@ export default async function Halaman({ params }) {
               },
               nama: f.nama,
               permintaan: f.permintaan,
+              tambahan: f.tambahan,
               tema: siap.find((t) => t.id === baris.tema_id)?.nama,
               situs: SITUS_TAMU,
             }),

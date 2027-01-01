@@ -13,6 +13,7 @@ import IkonWa from "@/components/IkonWa";
 import { hapusFormulir, terapkanFormulir } from "@/components/formulir/aksi";
 import { WA_SALAH, nomorWa } from "@/lib/isian";
 import { bagikanWhatsApp, tautanWhatsApp } from "@/lib/kontak";
+import { sebutTambahan } from "@/lib/pesanAdmin";
 import { hariJakarta, uraiTanggal } from "@/lib/tanggal";
 import { Kepala, Kosong, Status } from "./Bagian";
 import { Jendela, TombolAksi } from "./Formulir";
@@ -158,6 +159,7 @@ function Isi({ f, tema, alamatFoto, onTutup }) {
             .join("\n")}
         </Baris>
         <Baris nama="Permintaan khusus">{f.permintaan}</Baris>
+        <Baris nama="Tambahan">{sebutTambahan(f.tambahan)}</Baris>
         <Baris nama="Tema pilihan">
           {tema.find((t) => t.id === b.tema_id)?.nama}
         </Baris>

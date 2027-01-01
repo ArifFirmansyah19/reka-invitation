@@ -161,7 +161,8 @@ function TulisSendiri({ isi, onUbah }) {
   );
 }
 
-export default function Kutipan({ isi, onUbah }) {
+// bawaan: kutipan yang sudah tampil dari temanya selama belum memilih sendiri
+export default function Kutipan({ isi, bawaan, onUbah }) {
   const [daftar, setDaftar] = useState(null);
   const [jenis, setJenis] = useState("");
   useEffect(() => {
@@ -171,16 +172,19 @@ export default function Kutipan({ isi, onUbah }) {
       batal = true;
     };
   }, []);
-  const terpilih = daftar?.find((k) => k.teks === isi.teks);
+  const kosong = !isi.teks && !isi.arab;
+  const terpilih = daftar?.find(
+    (k) => k.teks === (kosong ? bawaan?.teks : isi.teks),
+  );
   const agama = AGAMA.filter((a) => daftar?.some((k) => k.agama === a));
   const buka =
     jenis ||
-    (terpilih?.agama ??
-      (isi.teks || isi.arab || !agama.length ? SENDIRI : agama[0]));
+    (terpilih?.agama ?? (!kosong || !agama.length ? SENDIRI : agama[0]));
   const tampil = Object.hasOwn(TAMPIL, isi.tampil ?? "")
     ? isi.tampil
     : "keduanya";
-  const pilihTampil = (nilai) => onUbah({ ...isi, tampil: nilai });
+  const pilihTampil = (nilai) =>
+    onUbah({ ...(kosong ? bawaan : isi), tampil: nilai });
   const berarab = daftar?.some((k) => k.agama === buka && k.arab);
   if (!daftar) return <p className="text-redup">Memuat pilihan kutipan.</p>;
   return (

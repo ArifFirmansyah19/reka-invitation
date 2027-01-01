@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { ALAMAT_KEMBALI, COOKIE_DRIVE, halamanTambahan } from "@/lib/izinDrive";
 import { UUID } from "@/lib/isian";
 import { tokenSaya } from "@/lib/pengguna";
+import { KODE_PRATINJAU } from "@/lib/pratinjau";
 import { fungsi } from "@/lib/supabase";
 
 // Google kembali ke sini. Tanda di cookie memastikan yang kembali adalah orang
@@ -18,6 +19,19 @@ export async function GET(request) {
     // Cookie rusak dianggap tidak ada
   }
   cookie.delete({ name: COOKIE_DRIVE, path: "/drive" });
+  if (KODE_PRATINJAU.test(bekal.kode ?? "")) {
+    const kembali = `/lihat/${bekal.kode}?drive=`;
+    if (!bekal.tanda || isi.get("state") !== bekal.tanda)
+      redirect(`${kembali}gagal`);
+    if (!isi.get("code")) redirect(`${kembali}izin`);
+    const hasil = await fungsi("drive-pratinjau", {
+      pratinjau: bekal.kode,
+      code: isi.get("code"),
+      verifier: bekal.rahasia,
+      kembali: ALAMAT_KEMBALI,
+    });
+    redirect(kembali + encodeURIComponent(hasil?.kode ?? "gagal"));
+  }
   if (!UUID.test(bekal.id ?? "")) redirect("/user");
   const halaman = halamanTambahan(bekal.dari, bekal.id, bekal.untuk);
   if (!bekal.tanda || isi.get("state") !== bekal.tanda)

@@ -148,7 +148,8 @@ export default function Undangan({
       data={data}
       tamu={tamu}
       slug={slug}
-      alamat={suara}
+      // "coba": di pratinjau rekamannya tidak dikirim
+      alamat={suara === "coba" ? undefined : suara}
       onJeda={musik.jeda}
     />
   );
@@ -226,7 +227,9 @@ export default function Undangan({
                 <PanelSamping
                   tema={tema}
                   musik={musik}
-                  onFoto={(!slug || booth) && bukaFoto}
+                  onFoto={
+                    (!slug || booth) && pratinjau !== "pemesan" && bukaFoto
+                  }
                 />
               )}
               {terbuka && Isi && (

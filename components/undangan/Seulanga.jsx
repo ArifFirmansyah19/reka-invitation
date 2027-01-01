@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useInView } from "motion/react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
+import { kutipanBawaan } from "@/lib/susun";
 import { uraiTanggal } from "@/lib/tanggal";
 import {
   Instagram,
@@ -30,7 +31,7 @@ import GambarTema from "./GambarTema";
 import gaya from "./Rumoh.module.css";
 import TombolBuka from "./TombolBuka";
 import Susun from "./Susun";
-import AyatArab, { adaKutipan, pakaiArti } from "./AyatArab";
+import { adaKutipan, pakaiArab, pakaiArti } from "./AyatArab";
 import NamaLengkap from "./NamaLengkap";
 
 // Lama adegan masuk lewat pintu rumah, dalam detik
@@ -120,30 +121,34 @@ export function SampulSeulanga({ data, tamu, terbuka, onBuka }) {
 
 // Tulisan Arabnya jangan diubah tanpa mencocokkannya lagi dengan mushaf
 const BASMALAH = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
-const AYAT =
-  "وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً";
-const ARTI =
-  "Di antara tanda-tanda kebesaran-Nya, Dia menciptakan pasangan untukmu dari jenismu sendiri, agar kamu merasa tenteram bersamanya. Dia menjadikan rasa cinta dan kasih sayang di antara kamu.";
-const SURAH = "QS. Ar-Rum: 21";
+const dariQuran = (sumber) => /^(qs|q\.\s?s|surah|surat)\b/i.test(sumber ?? "");
 
 // Lama mengetik satu huruf, dalam detik
 const ARAB = 0.016;
 const LATIN = 0.006;
-const hurufArab = (kata) => kata.replace(/\p{M}/gu, "").length;
-const lamaArab = (teks) => hurufArab(teks.replaceAll(" ", "")) * ARAB;
+// Tulisan sepanjang apa pun selesai paling lama segini, dalam detik
+const PALING_LAMA = 2.4;
+// Tanda baca yang berdiri sendiri tetap dihitung satu huruf
+const hurufArab = (kata) => Math.max(1, kata.replace(/\p{M}/gu, "").length);
+const pecah = (teks) => teks.trim().split(/\s+/);
+const jumlahArab = (kata) => kata.reduce((n, k) => n + hurufArab(k), 0);
+const lajuArab = (teks) =>
+  Math.min(ARAB, PALING_LAMA / jumlahArab(pecah(teks)));
+const lamaArab = (teks) => jumlahArab(pecah(teks)) * lajuArab(teks);
 
 // Huruf Arab saling menyambung, jadi katanya tidak dipecah: tiap kata dibuka
 // dari kanan, selangkah untuk tiap hurufnya.
 function KetikArab({ teks, mulai }) {
-  const kata = teks.split(" ");
+  const kata = pecah(teks);
+  const laju = lajuArab(teks);
   return kata.map((k, i) => (
     <Fragment key={i}>
       {i > 0 && " "}
       <span
         className={gaya.kataarab}
         style={{
-          "--awal": `${(mulai + lamaArab(kata.slice(0, i).join(" "))).toFixed(2)}s`,
-          "--lama": `${(hurufArab(k) * ARAB).toFixed(2)}s`,
+          "--awal": `${(mulai + jumlahArab(kata.slice(0, i)) * laju).toFixed(2)}s`,
+          "--lama": `${(hurufArab(k) * laju).toFixed(2)}s`,
           "--langkah": hurufArab(k),
         }}
       >
@@ -154,7 +159,7 @@ function KetikArab({ teks, mulai }) {
 }
 
 function Ketik({ teks, mulai }) {
-  const kata = teks.split(" ");
+  const kata = pecah(teks);
   return (
     <>
       <span className="sr-only">{teks}</span>
@@ -164,7 +169,7 @@ function Ketik({ teks, mulai }) {
           return (
             <Fragment key={i}>
               {i > 0 && " "}
-              <span className="whitespace-nowrap">
+              <span className={k.length > 24 ? "" : "whitespace-nowrap"}>
                 {[...k].map((h, j) => (
                   <span
                     key={j}
@@ -185,16 +190,26 @@ function Ketik({ teks, mulai }) {
   );
 }
 
-// Basmalah, penggalan QS. Ar-Rum ayat 21, dan artinya, diketik cepat. Selesai sekitar 2 detik
-function Ayat() {
+// Satu tempat untuk kutipan apa pun: ayat, hadis, kitab lain, atau kalimat
+// sendiri. Yang diketik hanya bagian yang dipilih: Arabnya, artinya, atau
+// keduanya. Basmalah hanya mendampingi ayat Al-Qur'an yang ditulis Arab.
+function Kutipan({ k }) {
   const ref = useRef(null);
   const terlihat = useInView(ref, { once: true, amount: 0.25 });
   const [utuh, setUtuh] = useState(false);
-  const mulaiAyat = lamaArab(BASMALAH) + 0.1;
+  const arab = pakaiArab(k) ? k.arab : "";
+  const arti = pakaiArti(k) ? k.teks : "";
+  const basmalah = Boolean(arab) && dariQuran(k.sumber);
+  const mulaiArab = basmalah ? lamaArab(BASMALAH) + 0.1 : 0;
   // Artinya mulai muncul saat ayatnya baru setengah jalan
-  const mulaiArti = mulaiAyat + lamaArab(AYAT) / 2;
-  const mulaiSurah = mulaiArti + ARTI.length * LATIN;
-  const habis = mulaiSurah + SURAH.length * LATIN + 0.3;
+  const mulaiArti = mulaiArab + (arab ? lamaArab(arab) / 2 : 0);
+  const mulaiSumber = arti
+    ? mulaiArti + arti.length * LATIN
+    : mulaiArab + lamaArab(arab);
+  const habis =
+    Math.max(mulaiSumber, arab ? mulaiArab + lamaArab(arab) : 0) +
+    (k.sumber?.length ?? 0) * LATIN +
+    0.3;
 
   // Setelah selesai diketik, efeknya dilepas supaya ayatnya pasti tampil utuh
   useEffect(() => {
@@ -206,41 +221,60 @@ function Ayat() {
   return (
     <section
       ref={ref}
-      aria-label="QS. Ar-Rum ayat 21"
+      aria-label="Kutipan"
       className={`relative overflow-clip px-6 pt-14 pb-48 text-center ${gaya.hidup}`}
     >
       <Taman />
       <Awan />
-      <div
+      <blockquote
         className={`relative ${utuh ? "" : gaya.ketik} ${terlihat ? "" : gaya.jeda}`}
       >
-        <p
-          lang="ar"
-          dir="rtl"
-          className={`py-2 text-[31px] leading-[1.9] ${gaya.arab}`}
-        >
-          <KetikArab teks={BASMALAH} mulai={0} />
-        </p>
-        <div
-          className={`mt-5 mb-7 ${gaya.bilah}`}
-          style={{ "--awal": `${mulaiAyat - 0.1}s` }}
-        >
-          <Bilah />
-        </div>
-        <p
-          lang="ar"
-          dir="rtl"
-          className={`mx-auto max-w-[19em] text-[25px] leading-[2.15] text-balance ${gaya.arab}`}
-        >
-          <KetikArab teks={AYAT} mulai={mulaiAyat} />
-        </p>
-        <p className="mx-auto mt-7 max-w-[34ch] text-balance">
-          <Ketik teks={ARTI} mulai={mulaiArti} />
-        </p>
-        <p className="mt-4 font-semibold text-[color:var(--w-e6cb95,#E6CB95)]">
-          <Ketik teks={SURAH} mulai={mulaiSurah} />
-        </p>
-      </div>
+        {basmalah ? (
+          <>
+            <p
+              lang="ar"
+              dir="rtl"
+              className={`py-2 text-[31px] leading-[1.9] ${gaya.arab}`}
+            >
+              <KetikArab teks={BASMALAH} mulai={0} />
+            </p>
+            <div
+              className={`mt-5 mb-7 ${gaya.bilah}`}
+              style={{ "--awal": `${mulaiArab - 0.1}s` }}
+            >
+              <Bilah />
+            </div>
+          </>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src="/tema/seulanga/bunga.svg"
+            alt=""
+            className="mx-auto mb-5 w-14"
+          />
+        )}
+        {arab && (
+          <p
+            lang="ar"
+            dir="rtl"
+            className={`mx-auto max-w-[19em] text-[25px] leading-[2.15] text-balance ${gaya.arab}`}
+          >
+            <KetikArab teks={arab} mulai={mulaiArab} />
+          </p>
+        )}
+        {arti && (
+          <p
+            className={`mx-auto max-w-[34ch] text-balance wrap-anywhere ${arab ? "mt-7" : ""}`}
+          >
+            <Ketik teks={arti} mulai={mulaiArti} />
+          </p>
+        )}
+        {k.sumber && (
+          <footer className="mt-4 font-semibold text-[color:var(--w-e6cb95,#E6CB95)]">
+            <Ketik teks={k.sumber} mulai={mulaiSumber} />
+          </footer>
+        )}
+      </blockquote>
     </section>
   );
 }
@@ -573,6 +607,7 @@ export default function Seulanga({
   titipSuara,
 }) {
   const { wanita, pria, kutipan, susun = {} } = data;
+  const dikutip = adaKutipan(kutipan) ? kutipan : kutipanBawaan("seulanga");
   const satu = (i, ...bagian) =>
     tema.mempelai[i] ?? tema.galeri[i] ?? potongan(tema.foto, ...bagian);
   return (
@@ -615,8 +650,13 @@ export default function Seulanga({
         tema={tema}
         data={data}
         isi={{
-          // Tidak ditampilkan dua kali kalau pasangannya sudah mengutip ayat ini
-          ayat: !/\bar[- ]?ru+m\b/i.test(kutipan?.sumber ?? "") && <Ayat />,
+          // Dipasang ulang saat kutipannya diganti, supaya diketik dari awal
+          kutipan: (
+            <Kutipan
+              key={`${dikutip.arab}${dikutip.teks}${dikutip.tampil}`}
+              k={dikutip}
+            />
+          ),
           mempelai: (
             <section
               aria-label="Kedua mempelai"
@@ -665,25 +705,6 @@ export default function Seulanga({
           siaran: <Siaran tema={tema} data={data} />,
           busana: <WarnaBusana tema={tema} data={data} />,
           turut: <Undang tema={tema} data={data} />,
-          kutipan: adaKutipan(kutipan) && (
-            <blockquote className="px-8 pt-14 pb-16 text-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/tema/seulanga/bunga.svg"
-                alt=""
-                className="mx-auto w-16 motion-safe:animate-ayun"
-              />
-              <AyatArab k={kutipan} warna={"var(--w-f0dcae,#F0DCAE)"} />
-              {pakaiArti(kutipan) && (
-                <p className="mt-6 font-[family-name:var(--font-garamond)] text-[27px] leading-[1.25] font-semibold text-balance text-[color:var(--w-f0dcae,#F0DCAE)]">
-                  {kutipan.teks}
-                </p>
-              )}
-              {kutipan.sumber && (
-                <footer className="mt-4">{kutipan.sumber}</footer>
-              )}
-            </blockquote>
-          ),
         }}
       />
       <motion.div {...muncul()} className="px-6 pt-10 pb-14 text-center">

@@ -1,6 +1,7 @@
 "use client";
 
 import { daftarSiaran } from "@/lib/siaran";
+import SusunUtuh from "./FotoUtuh";
 import TombolSiaran from "./TombolSiaran";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -321,16 +322,18 @@ export function Cerita({ tema, data }) {
 
 export function Galeri({ tema }) {
   return (
-    <section aria-label="Galeri foto" className="grid grid-cols-2 gap-2 px-2">
-      {(tema.galeri.length ? tema.galeri : [tema.foto]).map((gambar, i) => (
-        <div
-          key={gambar}
-          role="img"
-          aria-label={`Foto ${i + 1}`}
-          className={i === 0 ? "col-span-2 aspect-4/3" : "aspect-3/4"}
-          style={{ background: gambar }}
-        />
-      ))}
+    <section aria-label="Galeri foto" className="px-2">
+      <SusunUtuh
+        foto={tema.galeri.length ? tema.galeri : [tema.foto]}
+        gambarkan={(gambar, i, bentuk) => (
+          <div
+            key={i}
+            role="img"
+            aria-label={`Foto ${i + 1}`}
+            style={{ ...bentuk, background: gambar }}
+          />
+        )}
+      />
     </section>
   );
 }

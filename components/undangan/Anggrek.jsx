@@ -4,6 +4,7 @@ import { cloneElement } from "react";
 import { motion } from "motion/react";
 import { LuruhAnggrek, gaya } from "@/components/landing/GerakSampul";
 import { uraiTanggal } from "@/lib/tanggal";
+import SusunUtuh, { useRasio } from "./FotoUtuh";
 import {
   Busana,
   Cerita,
@@ -132,6 +133,7 @@ export default function Anggrek({
   const tema = { ...asli, aksen: ANGGREK, gelap: "var(--w-f7ece8,#F7ECE8)" };
   const { wanita, pria } = data;
   const [besar, ...galeri] = asli.galeri.length ? asli.galeri : [asli.foto];
+  const [rasioBesar] = useRasio([besar]);
   return (
     <div
       className={`@container overflow-x-clip bg-[linear-gradient(var(--w-f3e6e1,#F3E6E1),#E8D0C9_30%,#F1E2DC_55%,var(--w-e3c6be,#E3C6BE))] text-[color:var(--w-4a2430,#4A2430)] [&_:focus-visible]:outline-[color:var(--w-6b2337,#6B2337)]! [&_li]:border-current/20! ${gaya.gerak}`}
@@ -220,29 +222,28 @@ export default function Anggrek({
           galeri: (
             <section
               aria-label="Galeri foto"
-              className="relative grid grid-cols-2 gap-x-3 gap-y-3 px-6 pt-8 pb-10"
+              className="relative px-6 pt-8 pb-10"
             >
               <motion.div
                 {...muncul()}
                 role="img"
                 aria-label="Foto 1"
-                className="col-span-2 aspect-4/5 rounded-t-full"
-                style={{ background: besar }}
+                className="mb-3 rounded-t-full"
+                style={{ background: besar, aspectRatio: rasioBesar }}
               />
-              {galeri.map((gambar, i) => (
-                <motion.div
-                  key={gambar}
-                  {...muncul((i % 2) * 0.12)}
-                  role="img"
-                  aria-label={`Foto ${i + 2}`}
-                  className={
-                    galeri.length % 2 && i === galeri.length - 1
-                      ? "col-span-2 aspect-4/3"
-                      : "aspect-3/4"
-                  }
-                  style={{ background: gambar }}
-                />
-              ))}
+              <SusunUtuh
+                foto={galeri}
+                jarak={12}
+                gambarkan={(gambar, i, bentuk, urutan) => (
+                  <motion.div
+                    key={i}
+                    {...muncul(urutan * 0.12)}
+                    role="img"
+                    aria-label={`Foto ${i + 2}`}
+                    style={{ ...bentuk, background: gambar }}
+                  />
+                )}
+              />
               <Rangkai
                 nama="lengkung"
                 balik

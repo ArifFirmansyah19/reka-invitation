@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
 import { uraiTanggal } from "@/lib/tanggal";
+import { lebarGeser, useRasio } from "./FotoUtuh";
 import NamaLengkap from "./NamaLengkap";
 import { Instagram, Sapaan, tautanKalender, useSisaWaktu } from "./Bagian";
 import { bagianBiasa } from "./Rangkai";
@@ -112,16 +113,17 @@ function Mundur({ tema, foto, data }) {
 }
 
 function GaleriGeser({ foto }) {
+  const rasio = useRasio(foto);
   return (
     <section aria-label="Galeri foto" className="py-4">
-      <ul className="flex snap-x snap-mandatory [scrollbar-width:none] gap-3 overflow-x-auto pr-6 pl-15">
+      <ul className="flex snap-x snap-mandatory [scrollbar-width:none] items-center gap-3 overflow-x-auto pr-6 pl-15">
         {foto.map((f, i) => (
           <li
             key={i}
             role="img"
             aria-label={`Foto ${i + 1} dari ${foto.length}`}
-            className="aspect-3/4 w-[78%] shrink-0 snap-center"
-            style={{ background: f }}
+            className="shrink-0 snap-center"
+            style={{ ...lebarGeser(rasio[i]), background: f }}
           />
         ))}
       </ul>

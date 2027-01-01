@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Centang, Kolom } from "@/components/admin/Formulir";
 import { KOLOM, gayaTombol } from "@/components/admin/gaya";
+import KolomEmail from "@/components/isian/KolomEmail";
 import { rupiah } from "@/lib/paket";
 
 export const PEMESAN_KOSONG = {
@@ -43,15 +44,12 @@ export default function Pemesan({ isi, onUbah, tema, pesanan }) {
             {...kolom("whatsapp")}
           />
         </Kolom>
-        <Kolom label="Email">
-          <input
-            type="email"
-            placeholder="Contoh: naya@email.com"
-            maxLength={254}
-            autoComplete="off"
-            {...kolom("email")}
-          />
-        </Kolom>
+        <KolomEmail
+          value={isi.email}
+          onUbah={(email) => onUbah({ ...isi, email })}
+          placeholder="Contoh: naya@email.com"
+          autoComplete="off"
+        />
         <Kolom label="Catatan" className="sm:col-span-2">
           <textarea
             rows={3}

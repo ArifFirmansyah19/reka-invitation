@@ -12,12 +12,13 @@ import {
   UserPlus,
   Zap,
 } from "lucide-react";
-import { useOptimistic, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useState, useTransition } from "react";
 import { Kosong } from "@/components/admin/Bagian";
 import { Jendela } from "@/components/admin/Formulir";
 import { gayaTombol } from "@/components/admin/gaya";
 import { FOKUS, pilihan } from "@/components/landing/gaya";
 import { bacaTamu } from "@/lib/excel";
+import { ambilTitipan } from "@/lib/kontakHp";
 import { rupiah } from "@/lib/paket";
 import {
   bukaWhatsApp,
@@ -202,10 +203,24 @@ export default function WaBlast({
   batas,
   hapus,
   hargaLangsung,
+  kontakGagal,
 }) {
   const [jendela, setJendela] = useState("");
   const [baca, setBaca] = useState(null);
-  const [kabar, setKabar] = useState("");
+  const [kabar, setKabar] = useState(
+    kontakGagal ? "Kontaknya belum terkirim. Bagikan sekali lagi, ya." : "",
+  );
+  // Kontak yang baru dibagikan dari aplikasi Kontak langsung masuk ke isian
+  const [kontakMasuk, setKontakMasuk] = useState(null);
+  useEffect(() => {
+    ambilTitipan()
+      .then((kontak) => {
+        if (!kontak) return;
+        setKontakMasuk(kontak);
+        setJendela("manual");
+      })
+      .catch((galat) => setKabar(galat.message));
+  }, []);
   const [saring, setSaring] = useState("semua");
   const [cari, setCari] = useState("");
   const [banyak, setBanyak] = useState(SEKALI);
@@ -523,11 +538,16 @@ export default function WaBlast({
           undangan={u.id}
           tamu={jendela.id ? jendela : null}
           saringBaru={saringBaru}
+          kontak={jendela.id ? null : kontakMasuk}
           onBeres={(tulisan) => {
             setKabar(tulisan);
             setJendela("");
+            setKontakMasuk(null);
           }}
-          onTutup={() => setJendela("")}
+          onTutup={() => {
+            setJendela("");
+            setKontakMasuk(null);
+          }}
         />
       )}
       {jendela === "pesan" && (

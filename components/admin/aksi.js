@@ -24,6 +24,7 @@ import {
 } from "@/lib/isian";
 import { dbSaya, tokenSaya } from "@/lib/pengguna";
 import { batasFotoTema } from "@/lib/batasFoto";
+import { cekEmail } from "@/lib/cekEmail";
 import { TANDA_KATALOG, ambilKatalog } from "@/lib/katalog";
 import {
   fungsi,
@@ -871,12 +872,12 @@ export const aturBingkai = async (_, isi) => aturKatalog("bingkai", isi);
 /* Pesanan */
 
 // Data pemesan dan harga dari Studio. Namanya boleh menyusul.
-function bacaPemesan(isi) {
+async function bacaPemesan(isi) {
   const whatsapp = nomorWa(teks(isi, "whatsapp", 30));
   if (whatsapp === null) return WA_SALAH;
   const email = teks(isi, "email", 254).toLowerCase();
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    return { galat: "Email pemesan belum benar." };
+  const salah = email && (await cekEmail(email));
+  if (salah) return { galat: salah };
   const harga = teks(isi, "harga") && angka(isi, "harga", 0, 100000000);
   if (harga === null) return { galat: "Harga ditulis angka saja." };
   return {
@@ -900,7 +901,7 @@ function bacaPemesan(isi) {
 export async function simpanStudioAdmin(isi) {
   await wajibAdmin();
   let id = teks(isi, "id");
-  const { p, galat: salah } = bacaPemesan(isi);
+  const { p, galat: salah } = await bacaPemesan(isi);
   if (salah) return { galat: salah };
   if (!id) {
     const batas = batasFotoTema(await ambilKatalog(), teks(isi, "tema_id"));
@@ -1227,8 +1228,8 @@ export async function tambahAdmin(_, isi) {
   const nama = teks(isi, "nama", 60);
   const email = teks(isi, "email", 254).toLowerCase();
   const sandi = String(isi.get("sandi") ?? "");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    return { galat: "Tulis email lengkap, misalnya nama@gmail.com." };
+  const salah = await cekEmail(email);
+  if (salah) return { galat: salah };
 
   // Email yang sudah punya akun Reka cukup diangkat, kata sandinya tetap
   const { data: ada } = await dbAdmin(

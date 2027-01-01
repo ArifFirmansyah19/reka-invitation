@@ -11,6 +11,7 @@ import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
 import { uraiTanggal } from "@/lib/tanggal";
+import { IsiUtuh } from "./FotoUtuh";
 import {
   Instagram,
   kelompokAcara,
@@ -313,9 +314,10 @@ function GeserFoto({ foto }) {
             key={i}
             role="img"
             aria-label={`Foto ${i + 1} dari ${foto.length}`}
-            className="h-full w-full shrink-0 snap-center"
-            style={{ background: f }}
-          />
+            className="relative h-full w-full shrink-0 snap-center"
+          >
+            <IsiUtuh gambar={f} />
+          </li>
         ))}
       </ul>
       <p className="absolute top-5 right-4 rounded-full bg-[color:var(--w-1b0f2b,#1B0F2B)]/70 px-3.5 py-1.5 font-bold tabular-nums">

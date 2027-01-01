@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { FOKUS_TERANG } from "@/components/landing/gaya";
 import { susunDaftar, tandaSusun } from "@/lib/susun";
 import { uraiTanggal } from "@/lib/tanggal";
+import { IsiUtuh } from "./FotoUtuh";
 import {
   Instagram,
   kelompokAcara,
@@ -414,8 +415,9 @@ function RakAlbum({ foto, nyala }) {
             role="img"
             aria-label={`Foto ${i + 1} dari ${foto.length}`}
             className="relative aspect-square shadow-[8px_0_24px_rgb(10_4_10/0.45)]"
-            style={{ background: f }}
-          />
+          >
+            <IsiUtuh gambar={f} />
+          </div>
         </li>
       ))}
     </ul>
